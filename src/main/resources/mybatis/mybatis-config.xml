@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE configuration PUBLIC "-//mybatis.org//DTD Config 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-config.dtd">
+<configuration>
+
+    <settings>
+        <!-- 下划线列名自动映射到驼峰属性：real_name -> realName -->
+        <setting name="mapUnderscoreToCamelCase" value="true"/>
+        <!-- 查询结果为 null 的列也调用 setter，避免 Map 丢键 -->
+        <setting name="callSettersOnNulls" value="true"/>
+        <!-- 打印 SQL，便于联调；上线前可改回 SLF4J -->
+        <setting name="logImpl" value="STDOUT_LOGGING"/>
+    </settings>
+
+    <typeAliases>
+        <package name="com.bjfu.senzhi.entity"/>
+        <package name="com.bjfu.senzhi.dto"/>
+    </typeAliases>
+
+</configuration>

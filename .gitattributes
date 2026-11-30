@@ -1,0 +1,11 @@
+# 统一换行：避免 Windows 同学 clone 后 shell 脚本带 CRLF 跑不起来
+* text=auto eol=lf
+*.sh  text eol=lf
+*.bat text eol=crlf
+*.cmd text eol=crlf
+*.war binary
+*.jar binary
+*.jpg binary
+*.png binary
+*.mp3 binary
+*.wav binary

@@ -1,0 +1,68 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  spring-context.xml  —— 根容器（Service / Mapper / 数据源 / 事务）
+  只扫描 service 与 mapper，不扫描 controller（controller 在 spring-mvc.xml）
+-->
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xmlns:context="http://www.springframework.org/schema/context"
+       xmlns:tx="http://www.springframework.org/schema/tx"
+       xmlns:aop="http://www.springframework.org/schema/aop"
+       xsi:schemaLocation="
+         http://www.springframework.org/schema/beans
+         http://www.springframework.org/schema/beans/spring-beans.xsd
+         http://www.springframework.org/schema/context
+         http://www.springframework.org/schema/context/spring-context.xsd
+         http://www.springframework.org/schema/tx
+         http://www.springframework.org/schema/tx/spring-tx.xsd
+         http://www.springframework.org/schema/aop
+         http://www.springframework.org/schema/aop/spring-aop.xsd">
+
+    <!-- 1. 读取数据库配置（口令只出现在本地 jdbc.properties，禁止写进 JSP/前端） -->
+    <!-- 主配置 + 本机覆盖：后者存在时以其为准；不存在也不报错 -->
+    <context:property-placeholder
+            location="classpath:jdbc.properties,classpath:jdbc.properties.local"
+            ignore-resource-not-found="true"/>
+
+    <!-- 2. 扫描 Service（Controller 交给 spring-mvc.xml） -->
+    <context:component-scan base-package="com.bjfu.senzhi.service,com.bjfu.senzhi.aspect"/>
+
+    <!-- 3. 数据源：课程环境统一用 commons-dbcp2（不要私自换 Druid/HikariCP） -->
+    <bean id="dataSource" class="org.apache.commons.dbcp2.BasicDataSource" destroy-method="close">
+        <property name="driverClassName" value="${jdbc.driver}"/>
+        <property name="url" value="${jdbc.url}"/>
+        <property name="username" value="${jdbc.username}"/>
+        <property name="password" value="${jdbc.password}"/>
+        <property name="initialSize" value="2"/>
+        <property name="maxTotal" value="20"/>
+        <property name="maxIdle" value="10"/>
+        <property name="minIdle" value="2"/>
+        <property name="maxWaitMillis" value="5000"/>
+        <property name="validationQuery" value="SELECT 1"/>
+        <property name="testOnBorrow" value="true"/>
+        <property name="defaultAutoCommit" value="true"/>
+    </bean>
+
+    <!-- 4. MyBatis SqlSessionFactory -->
+    <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
+        <property name="dataSource" ref="dataSource"/>
+        <property name="configLocation" value="classpath:mybatis/mybatis-config.xml"/>
+        <property name="mapperLocations" value="classpath:mybatis/mapper/*.xml"/>
+    </bean>
+
+    <!-- 5. Mapper 接口扫描：Mapping 接口与 XML 同名同包，无需逐个注册 -->
+    <bean class="org.mybatis.spring.mapper.MapperScannerConfigurer">
+        <property name="basePackage" value="com.bjfu.senzhi.mapper"/>
+        <property name="sqlSessionFactoryBeanName" value="sqlSessionFactory"/>
+    </bean>
+
+    <!-- 5.5 开启 @Aspect 注解切面（课程知识点：AOP 记录操作日志） -->
+    <aop:aspectj-autoproxy/>
+
+    <!-- 6. 事务管理器 + 注解事务（Service 层 @Transactional 生效） -->
+    <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
+        <property name="dataSource" ref="dataSource"/>
+    </bean>
+    <tx:annotation-driven transaction-manager="transactionManager"/>
+
+</beans>

@@ -1,0 +1,69 @@
+package com.bjfu.senzhi.dto;
+
+import java.util.Date;
+
+/**
+ * 账号列表行（管理员账号列表用）。
+ * 角色名由 SQL 的 GROUP_CONCAT 聚合而来，演示「一对多」查询的写法。
+ */
+public class UserRow {
+
+    private Long id;
+    private String account;
+    private String realName;
+    private String status;
+    /** 逗号分隔的角色名，如「超级管理员」或「注册用户,专家」 */
+    private String roleNames;
+    private Date lastLoginTime;
+
+    public UserRow() {
+    }
+
+    public Long getId() {
+        return id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+
+    public String getAccount() {
+        return account;
+    }
+
+    public void setAccount(String account) {
+        this.account = account;
+    }
+
+    public String getRealName() {
+        return realName;
+    }
+
+    public void setRealName(String realName) {
+        this.realName = realName;
+    }
+
+    public String getStatus() {
+        return status;
+    }
+
+    public void setStatus(String status) {
+        this.status = status;
+    }
+
+    public String getRoleNames() {
+        return roleNames;
+    }
+
+    public void setRoleNames(String roleNames) {
+        this.roleNames = roleNames;
+    }
+
+    public Date getLastLoginTime() {
+        return lastLoginTime;
+    }
+
+    public void setLastLoginTime(Date lastLoginTime) {
+        this.lastLoginTime = lastLoginTime;
+    }
+}

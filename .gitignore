@@ -1,0 +1,18 @@
+# 本机数据库口令不进仓库（每台机器自己改 jdbc.properties）
+# 本机覆盖配置（口令），绝不提交
+src/main/resources/jdbc.properties.local
+
+# 本地自查记录（不推送，避免组员/老师看到排错过程）
+VERIFY.md
+
+# 构建产物
+target/
+build/
+dist/
+*.war
+.idea/
+*.iml
+.classpath
+.project
+.settings/
+.DS_Store

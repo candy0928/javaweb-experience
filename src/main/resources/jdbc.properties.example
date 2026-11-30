@@ -1,0 +1,6 @@
+## 把本文件复制为 jdbc.properties，再改成自己电脑的 MySQL 口令
+## 课程设计要求口令统一为 123456；若本机不是，只改 jdbc.password 这一行
+jdbc.driver=com.mysql.cj.jdbc.Driver
+jdbc.url=jdbc:mysql://localhost:3306/senzhi?useUnicode=true&characterEncoding=utf8&useSSL=false&serverTimezone=Asia/Shanghai&allowPublicKeyRetrieval=true
+jdbc.username=root
+jdbc.password=123456

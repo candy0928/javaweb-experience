@@ -1,0 +1,101 @@
+package com.bjfu.senzhi.controller;
+
+import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.interceptor.LoginInterceptor;
+import com.bjfu.senzhi.service.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpSession;
+
+/**
+ * 登录 / 退出 / 首页。
+ *
+ * <p>会话用 HttpSession 维护；退出时 session.invalidate()，
+ * 之后直接访问受限地址必须重新鉴权（由 LoginInterceptor 保证）。</p>
+ */
+@Controller
+public class LoginController {
+
+    private static final Logger log = LoggerFactory.getLogger(LoginController.class);
+
+    @Autowired
+    private UserService userService;
+
+    /** 登录页 */
+    @RequestMapping(value = "/login", method = RequestMethod.GET)
+    public String loginPage(HttpServletRequest request, Model model) {
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(LoginInterceptor.SESSION_USER) != null) {
+            return "redirect:/home";
+        }
+        model.addAttribute("loggedOut", request.getParameter("logout") != null);
+        return "login";
+    }
+
+    /** 登录提交（POST，禁止 GET 写入） */
+    @RequestMapping(value = "/login", method = RequestMethod.POST)
+    public String doLogin(@RequestParam(value = "account", required = false) String account,
+                          @RequestParam(value = "password", required = false) String password,
+                          @RequestParam(value = "redirect", required = false) String redirect,
+                          HttpServletRequest request,
+                          Model model) {
+        try {
+            SysUser user = userService.login(account, password);
+            HttpSession old = request.getSession(false);
+            if (old != null) {
+                old.invalidate(); // 防会话固定攻击：登录成功后换新会话
+            }
+            HttpSession session = request.getSession(true);
+            session.setAttribute(LoginInterceptor.SESSION_USER, user);
+            session.setMaxInactiveInterval(30 * 60); // 30 分钟
+
+            if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+                return "redirect:" + redirect;
+            }
+            return "redirect:/home";
+        } catch (BizException e) {
+            log.info("登录被拒绝：{}", e.getMessage());
+            model.addAttribute("error", e.getMessage());
+            model.addAttribute("account", account);
+            return "login";
+        }
+    }
+
+    /** 登录后的个人首页 */
+    @RequestMapping(value = "/home", method = RequestMethod.GET)
+    public String home(HttpServletRequest request, Model model) {
+        // 拦截器会塞 request 属性；这里再兜底从 Session 取一次，防止将来路由调整后 NPE
+        SysUser loginUser = (SysUser) request.getAttribute("loginUser");
+        if (loginUser == null) {
+            HttpSession session = request.getSession(false);
+            if (session != null) {
+                loginUser = (SysUser) session.getAttribute(LoginInterceptor.SESSION_USER);
+            }
+        }
+        if (loginUser == null) {
+            return "redirect:/login";
+        }
+        model.addAttribute("user", loginUser);
+        model.addAttribute("roleNames", userService.roleNamesOf(loginUser.getId()));
+        return "home";
+    }
+
+    /** 退出：销毁会话 */
+    @RequestMapping(value = "/logout", method = RequestMethod.GET)
+    public String logout(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        if (session != null) {
+            session.invalidate();
+        }
+        return "redirect:/login?logout=1";
+    }
+}

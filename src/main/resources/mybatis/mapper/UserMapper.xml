@@ -1,0 +1,122 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  UserMapper.xml  —— 业务 SQL 只写在这里，禁止在 Controller / JSP 内拼 SQL
+-->
+<mapper namespace="com.bjfu.senzhi.mapper.UserMapper">
+
+    <resultMap id="userMap" type="com.bjfu.senzhi.entity.SysUser">
+        <id     column="id"             property="id"/>
+        <result column="account"        property="account"/>
+        <result column="password_hash"  property="passwordHash"/>
+        <result column="real_name"      property="realName"/>
+        <result column="email"          property="email"/>
+        <result column="phone"          property="phone"/>
+        <result column="status"         property="status"/>
+        <result column="security_question" property="securityQuestion"/>
+        <result column="login_fail_cnt" property="loginFailCnt"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+        <result column="create_time"    property="createTime"/>
+    </resultMap>
+
+    <resultMap id="userRowMap" type="com.bjfu.senzhi.dto.UserRow">
+        <id     column="id"         property="id"/>
+        <result column="account"    property="account"/>
+        <result column="real_name"  property="realName"/>
+        <result column="status"     property="status"/>
+        <result column="role_names" property="roleNames"/>
+        <result column="last_login_time" property="lastLoginTime"/>
+    </resultMap>
+
+    <sql id="userColumns">
+        id, account, password_hash, real_name, email, phone, status,
+        security_question, login_fail_cnt, last_login_time, create_time
+    </sql>
+
+    <!-- 分页查询的公共列：角色名用 GROUP_CONCAT 聚合（一对多） -->
+    <sql id="pageSelect">
+        SELECT u.id,
+               u.account,
+               u.real_name,
+               u.status,
+               u.last_login_time,
+               GROUP_CONCAT(r.role_name ORDER BY r.id SEPARATOR '、') AS role_names
+        FROM sys_user u
+        LEFT JOIN sys_user_role ur ON ur.user_id = u.id AND ur.status = 'ACTIVE'
+        LEFT JOIN sys_role r       ON r.id = ur.role_id
+        WHERE u.deleted = 0
+        GROUP BY u.id, u.account, u.real_name, u.status, u.last_login_time
+    </sql>
+
+    <select id="selectByAccount" resultMap="userMap">
+        SELECT <include refid="userColumns"/>
+        FROM sys_user
+        WHERE account = #{account}
+          AND deleted = 0
+    </select>
+
+    <select id="selectById" resultMap="userMap">
+        SELECT <include refid="userColumns"/>
+        FROM sys_user
+        WHERE id = #{id}
+          AND deleted = 0
+    </select>
+
+    <select id="selectAllWithRoles" resultMap="userRowMap">
+        <include refid="pageSelect"/>
+        ORDER BY u.id ASC
+    </select>
+
+    <!-- 分页：LIMIT #{offset}, #{limit}。offset/limit 由 PageQuery 计算，均来自整型，无注入风险 -->
+    <select id="selectPage" resultMap="userRowMap">
+        <include refid="pageSelect"/>
+        ORDER BY u.id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectRoleNames" resultType="java.lang.String">
+        SELECT GROUP_CONCAT(r.role_name ORDER BY r.id SEPARATOR '、')
+        FROM sys_user_role ur
+        JOIN sys_role r ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId}
+          AND ur.status = 'ACTIVE'
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE deleted = 0
+    </select>
+
+    <update id="updateLastLogin">
+        UPDATE sys_user
+        SET last_login_time = #{time}
+        WHERE id = #{id}
+    </update>
+
+    <!--
+      失败次数 +1；第 5 次失败即锁定。
+      注意赋值顺序：MySQL 的 SET 是从左到右求值，后面的表达式会读到前面刚更新过的值。
+      所以必须「先判状态、再累加」——否则 IF 里读到的是已 +1 的新值，会出现差一错误
+      （实测：第 4 次就被锁，但提示仍是“密码不正确”）。
+    -->
+    <update id="increaseFailCnt">
+        UPDATE sys_user
+        SET status = IF(login_fail_cnt + 1 &gt;= 5, 'LOCKED', status),
+            login_fail_cnt = login_fail_cnt + 1
+        WHERE id = #{id}
+    </update>
+
+    <update id="resetFailCnt">
+        UPDATE sys_user
+        SET login_fail_cnt = 0
+        WHERE id = #{id}
+    </update>
+
+    <insert id="insert" parameterType="com.bjfu.senzhi.entity.SysUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (account, password_hash, real_name, email, phone, status, create_by)
+        VALUES (#{account}, #{passwordHash}, #{realName}, #{email}, #{phone},
+                #{status}, #{createBy})
+    </insert>
+
+</mapper>
