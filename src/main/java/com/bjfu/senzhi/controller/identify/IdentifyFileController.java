@@ -1,0 +1,89 @@
+package com.bjfu.senzhi.controller.identify;
+
+import com.bjfu.senzhi.dto.*;
+import com.bjfu.senzhi.dto.identify.FileView;
+import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.entity.identify.FileInfo;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.interceptor.LoginInterceptor;
+import com.bjfu.senzhi.service.identify.IdentifyFileService;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.ResponseEntity;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+import javax.servlet.http.*;
+import java.io.*;
+import java.nio.charset.StandardCharsets;
+import java.security.MessageDigest;
+import java.util.*;
+import org.slf4j.*;
+
+@Controller
+public class IdentifyFileController {
+    public static final String SESSION_CSRF="m2FileUploadCsrf";
+    private static final Logger log=LoggerFactory.getLogger(IdentifyFileController.class);
+    private final IdentifyFileService files;
+    @Autowired public IdentifyFileController(IdentifyFileService files){this.files=files;}
+    private Long actor(HttpServletRequest r){
+        Object value=r.getAttribute(LoginInterceptor.SESSION_USER);
+        Long id=value instanceof SysUser?((SysUser)value).getId():null;
+        if(id==null||id<1)throw new BizException(401,"请先登录");return id;
+    }
+    private String csrf(HttpServletRequest r){
+        HttpSession s=r.getSession();synchronized(s){Object token=s.getAttribute(SESSION_CSRF);
+            if(token==null){token=UUID.randomUUID().toString();s.setAttribute(SESSION_CSRF,token);}return token.toString();}
+    }
+    private void verifyCsrf(HttpServletRequest r){
+        HttpSession s=r.getSession(false);Object expected=s==null?null:s.getAttribute(SESSION_CSRF);
+        String supplied=r.getHeader("X-CSRF-Token");
+        if(expected==null||supplied==null||!MessageDigest.isEqual(expected.toString().getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8)))
+            throw new BizException(403,"页面已过期，请刷新后重新上传");
+    }
+    private void model(Model model,HttpServletRequest r){
+        model.addAttribute("uploadCsrf",csrf(r));model.addAttribute("maxImageBytes",files.maxImageBytes());
+        model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
+    }
+    @GetMapping("/identify/file/list")
+    public String page(@RequestParam(value="pageNum",defaultValue="1")int pageNum,
+                       @RequestParam(value="pageSize",defaultValue="10")int pageSize,HttpServletRequest r,Model model){
+        Long actor=actor(r);model(model,r);model.addAttribute("page",files.pageMine(actor,new PageQuery(pageNum,pageSize)));
+        return "identify/file_list";
+    }
+    @GetMapping("/api/file/list") @ResponseBody
+    public Result<PageResult<FileView>> list(@RequestParam(value="pageNum",defaultValue="1")int pageNum,
+             @RequestParam(value="pageSize",defaultValue="10")int pageSize,HttpServletRequest r){
+        return Result.ok(files.pageMine(actor(r),new PageQuery(pageNum,pageSize)));
+    }
+    @PostMapping("/api/file/upload") @ResponseBody
+    public Result<FileView> upload(HttpServletRequest r)throws IOException {
+        Long actor=actor(r);verifyCsrf(r);
+        MultipartImageReader.ImagePart part=MultipartImageReader.read(r,files.maxImageBytes());
+        try(InputStream in=new ByteArrayInputStream(part.bytes)){return Result.ok(files.upload(actor,part.filename,in,part.bytes.length));}
+    }
+    @GetMapping("/api/file/{id}/content")
+    public void content(@PathVariable("id")Long id,HttpServletRequest r,HttpServletResponse response)throws IOException {
+        Long actor=actor(r);FileInfo f=files.metadataMine(actor,id);
+        if(!"image/png".equals(f.getFileType())&&!"image/jpeg".equals(f.getFileType()))throw new BizException(415,"本入口仅支持图片预览");
+        try(InputStream in=files.openMine(actor,id)){
+            String type="image/png".equals(f.getFileType())?"image/png":"image/jpeg";
+            response.setContentType(type);response.setContentLengthLong(f.getFileSize());
+            response.setHeader("X-Content-Type-Options","nosniff");response.setHeader("Cache-Control","private, no-store");
+            response.setHeader("Content-Disposition","inline");
+            byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)response.getOutputStream().write(b,0,n);
+        }
+    }
+    @ExceptionHandler(BizException.class)
+    public Object business(BizException e,HttpServletRequest r){return error(e.getCode(),e.getMessage(),r);}
+    @ExceptionHandler(Exception.class)
+    public Object failure(Exception e,HttpServletRequest r){
+        log.error("成员2文件请求失败",e);return error(500,"文件服务暂不可用，请稍后重试",r);
+    }
+    private Object error(int code,String message,HttpServletRequest r){
+        if(r.getRequestURI().startsWith(r.getContextPath()+"/api/file/"))return ResponseEntity.status(code).body(Result.fail(code,message));
+        ModelAndView view=new ModelAndView("identify/file_list");view.setStatus(org.springframework.http.HttpStatus.valueOf(code));
+        view.addObject("error",message);view.addObject("maxImageBytes",files.maxImageBytes());view.addObject("uploadCsrf",csrf(r));
+        return view;
+    }
+}
