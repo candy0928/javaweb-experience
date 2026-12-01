@@ -3,6 +3,7 @@ package com.bjfu.senzhi.service;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.ChatSession;
+import com.bjfu.senzhi.dto.ChatSessionRow;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.ChatSessionMapper;
 import com.bjfu.senzhi.service.impl.ChatSessionServiceImpl;
@@ -41,22 +42,34 @@ public class ChatSessionServiceTest {
     }
     @Test public void pageUsesOnlyTrustedOwnerAndClampsOverflow() {
         mapper.total=21;
-        PageResult<ChatSession> p=service.pageMine(7L,new PageQuery(Integer.MAX_VALUE,10));
+        PageResult<ChatSessionRow> p=service.pageMine(7L,new PageQuery(Integer.MAX_VALUE,10));
         assertEquals(Long.valueOf(7),mapper.queriedUser); assertEquals(20,mapper.offset);
         assertEquals(3,p.getPageNum()); assertEquals(21,p.getTotal());
     }
     @Test public void emptyListHasValidFirstPage() {
-        PageResult<ChatSession> p=service.pageMine(3L,new PageQuery(999,999));
+        PageResult<ChatSessionRow> p=service.pageMine(3L,new PageQuery(999,999));
         assertEquals(1,p.getPageNum()); assertEquals(10,p.getPageSize()); assertTrue(p.getList().isEmpty());
     }
     @Test public void failedInsertIsNotReportedAsSuccess() {
         mapper.failInsert=true;
         try { service.create(3L,"x"); fail(); } catch(BizException e) { assertEquals(500,e.getCode()); }
     }
+    @Test public void keywordUsesLiteralWildcardsAndSameCountFilter() {
+        service.pageMine(3L, new PageQuery(), "  50%_物种=  ");
+        assertEquals("%50=%=_物种==%", mapper.pattern);
+        assertEquals(mapper.pattern, mapper.listPattern);
+    }
+    @Test public void sessionListReturnsPageProjection() {
+        ChatSession row = new ChatSession(); row.setId(8L); row.setTitle("标题");
+        mapper.rows = Collections.singletonList(row);
+        assertEquals("标题", service.pageMine(3L, null).getList().get(0).getTitle());
+    }
     private static class RecordingMapper implements ChatSessionMapper {
         ChatSession inserted; Long queriedUser; int total,offset; boolean failInsert;
+        String pattern, listPattern;
+        List<ChatSession> rows = Collections.emptyList();
         public int insert(ChatSession s) { inserted=s; if(failInsert)return 0; s.setId(42L); return 1; }
-        public int countByUser(Long id) { queriedUser=id; return total; }
-        public List<ChatSession> selectPageByUser(Long id,int from,int limit) { queriedUser=id;offset=from;return Collections.emptyList(); }
+        public int countByUser(Long id, String keyword) { queriedUser=id;pattern=keyword; return total; }
+        public List<ChatSession> selectPageByUser(Long id,int from,int limit,String keyword) { queriedUser=id;offset=from;listPattern=keyword;return rows; }
     }
 }

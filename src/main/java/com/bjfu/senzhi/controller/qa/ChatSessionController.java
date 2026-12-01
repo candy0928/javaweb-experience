@@ -48,6 +48,7 @@ public class ChatSessionController {
     @RequestMapping(value = "/session/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+                       @RequestParam(value = "keyword", required = false) String keyword,
                        HttpServletRequest request, Model model) {
         Long userId = loginId(request);
         HttpSession session = request.getSession(false);
@@ -57,7 +58,8 @@ public class ChatSessionController {
             }
             model.addAttribute("csrfToken", session.getAttribute(CSRF_KEY));
         }
-        model.addAttribute("page", chatSessionService.pageMine(userId, new PageQuery(pageNum, pageSize)));
+        model.addAttribute("page", chatSessionService.pageMine(userId, new PageQuery(pageNum, pageSize), keyword));
+        model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         return "qa/session_list";
     }

@@ -9,7 +9,9 @@
         <result property="updateTime" column="update_time"/>
         <result property="deleted" column="deleted"/>
     </resultMap>
-    <sql id="ownedVisible">user_id = #{userId} AND deleted = 0</sql>
+    <sql id="ownedVisible">user_id = #{userId} AND deleted = 0
+        <if test="keyword != null">AND title LIKE #{keyword} ESCAPE '='</if>
+    </sql>
     <insert id="insert" parameterType="com.bjfu.senzhi.entity.ChatSession"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO chat_session (user_id, title) VALUES (#{userId}, #{title})
