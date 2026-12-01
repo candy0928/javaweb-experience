@@ -1,0 +1,34 @@
+package com.bjfu.senzhi.mapper;
+
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/** 角色与授权 SQL（owner：成员1） */
+public interface RoleMapper {
+
+    /** 用户当前生效的角色码（status='ACTIVE'） */
+    List<String> selectRoleCodes(@Param("userId") Long userId);
+
+    /** 用户的有效功能权限串（多个角色用逗号拼接；超管为 *） */
+    List<String> selectPermFlags(@Param("userId") Long userId);
+
+    /** 某用户是否拥有指定角色（>0 表示有） */
+    int countUserRole(@Param("userId") Long userId, @Param("roleCode") String roleCode);
+
+    /** 有效超级管理员数量（is_super=1 且账号 ENABLED 且角色 ACTIVE） */
+    int countEnabledSuperAdmins();
+
+    /** 按角色码查角色ID，不存在返回 null */
+    Long selectRoleIdByCode(@Param("roleCode") String roleCode);
+
+    /** 授权：存在则恢复为 ACTIVE，不存在则插入（唯一键 user_id+role_id） */
+    int upsertUserRole(@Param("userId") Long userId,
+                       @Param("roleId") Long roleId,
+                       @Param("operatorId") Long operatorId);
+
+    /** 撤销角色：置 REVOKED 并记录撤销人/时间 */
+    int revokeUserRole(@Param("userId") Long userId,
+                       @Param("roleId") Long roleId,
+                       @Param("operatorId") Long operatorId);
+}
