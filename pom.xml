@@ -76,7 +76,7 @@
     <dependency>
       <groupId>org.aspectj</groupId>
       <artifactId>aspectjweaver</artifactId>
-      <version>1.8.13</version>
+      <version>1.9.7</version>
     </dependency>
     <!-- 课程 jar 用的是 commons-logging，不要换成 spring-jcl，否则与实验环境不一致 -->
     <dependency>

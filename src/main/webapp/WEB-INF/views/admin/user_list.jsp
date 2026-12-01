@@ -60,7 +60,7 @@
         <span>共 <strong><c:out value="${page.total}"/></strong> 条，
               第 <c:out value="${page.pageNum}"/> / <c:out value="${page.totalPages}"/> 页，
               每页
-              <c:forEach var="size" items="${[10,20,50,100]}">
+              <c:forEach var="size" items="${pageSizes}">
                   <c:choose>
                       <c:when test="${page.pageSize == size}">
                           <strong><c:out value="${size}"/></strong>
