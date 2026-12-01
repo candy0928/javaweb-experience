@@ -190,6 +190,9 @@
           <source>1.8</source>
           <target>1.8</target>
           <encoding>UTF-8</encoding>
+          <!-- 保留调试信息 + 参数名：@RequestParam 未显式命名时也能正常绑定 -->
+          <debug>true</debug>
+          <parameters>true</parameters>
         </configuration>
       </plugin>
       <plugin>

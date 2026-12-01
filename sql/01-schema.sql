@@ -20,6 +20,30 @@ CREATE DATABASE IF NOT EXISTS senzhi
   COLLATE utf8mb4_general_ci;
 USE senzhi;
 
+DROP TABLE IF EXISTS observation;
+DROP TABLE IF EXISTS task_acceptance;
+DROP TABLE IF EXISTS point_check;
+DROP TABLE IF EXISTS task_flight_log;
+DROP TABLE IF EXISTS task_plan_line;
+DROP TABLE IF EXISTS task_plan_point;
+DROP TABLE IF EXISTS field_task;
+DROP TABLE IF EXISTS survey_site;
+DROP TABLE IF EXISTS project_area;
+DROP TABLE IF EXISTS work_area_version;
+DROP TABLE IF EXISTS work_area;
+DROP TABLE IF EXISTS survey_project;
+DROP TABLE IF EXISTS content_review;
+DROP TABLE IF EXISTS report_record;
+DROP TABLE IF EXISTS post_like;
+DROP TABLE IF EXISTS post_comment;
+DROP TABLE IF EXISTS post;
+DROP TABLE IF EXISTS expert_question_supplement;
+DROP TABLE IF EXISTS expert_reply;
+DROP TABLE IF EXISTS expert_question;
+DROP TABLE IF EXISTS expert_profile;
+DROP TABLE IF EXISTS answer_reference;
+DROP TABLE IF EXISTS chat_message;
+DROP TABLE IF EXISTS chat_session;
 DROP TABLE IF EXISTS operation_log;
 DROP TABLE IF EXISTS biz_history;
 DROP TABLE IF EXISTS notification;
@@ -54,7 +78,7 @@ CREATE TABLE sys_user (
   PRIMARY KEY (id),
   UNIQUE KEY uk_user_account (account),
   KEY idx_user_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户';
 
 -- ---------------------------------------------------------------------
 -- 2. 角色
@@ -72,7 +96,7 @@ CREATE TABLE sys_role (
   create_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   UNIQUE KEY uk_role_code (role_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='角色';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='角色';
 
 -- ---------------------------------------------------------------------
 -- 3. 用户角色关系（一人可多角色）
@@ -94,7 +118,7 @@ CREATE TABLE sys_user_role (
   KEY idx_ur_role (role_id),
   CONSTRAINT fk_ur_user FOREIGN KEY (user_id) REFERENCES sys_user (id),
   CONSTRAINT fk_ur_role FOREIGN KEY (role_id) REFERENCES sys_role (id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='用户角色关系';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='用户角色关系';
 
 -- ---------------------------------------------------------------------
 -- 后续表清单（各模块认领后追加，禁止私自建表）
@@ -125,7 +149,7 @@ CREATE TABLE sys_org (
   deleted     TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_org_name (org_name)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单位';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='单位';
 
 CREATE TABLE sys_org_member (
   id          BIGINT      NOT NULL AUTO_INCREMENT,
@@ -140,7 +164,7 @@ CREATE TABLE sys_org_member (
   PRIMARY KEY (id),
   UNIQUE KEY uk_org_member (org_id, user_id),
   KEY idx_om_user (user_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单位成员关系';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='单位成员关系';
 
 CREATE TABLE notification (
   id          BIGINT        NOT NULL AUTO_INCREMENT,
@@ -154,7 +178,7 @@ CREATE TABLE notification (
   PRIMARY KEY (id),
   UNIQUE KEY uk_notify_biz (receiver_id, biz_type, biz_id),
   KEY idx_noti_receiver (receiver_id, read_flag)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内通知';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='站内通知';
 
 CREATE TABLE biz_history (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
@@ -168,7 +192,7 @@ CREATE TABLE biz_history (
   operate_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
   KEY idx_bh_obj (obj_type, obj_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='业务状态历史';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='业务状态历史';
 
 CREATE TABLE operation_log (
   id            BIGINT       NOT NULL AUTO_INCREMENT,
@@ -184,7 +208,7 @@ CREATE TABLE operation_log (
   PRIMARY KEY (id),
   KEY idx_ol_operator (operator_id, operate_time),
   KEY idx_ol_type (biz_type)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='关键操作日志';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='关键操作日志';
 
 CREATE TABLE api_config (
   id          BIGINT       NOT NULL AUTO_INCREMENT,
@@ -199,7 +223,7 @@ CREATE TABLE api_config (
   deleted     TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_api_code (api_code)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部接口配置';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='外部接口配置';
 
 CREATE TABLE bulletin (
   id           BIGINT       NOT NULL AUTO_INCREMENT,
@@ -212,4 +236,568 @@ CREATE TABLE bulletin (
   deleted      TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   KEY idx_bulletin_status (status, publish_time)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='公告';
+
+
+-- =====================================================================
+-- 来自 sql/pending/M5-qa-expert.sql（组长已合并）
+-- =====================================================================
+
+-- 成员5第一轮竖切：请由调用方显式选择独立开发/测试库；无USE/建库/清空。
+-- 本文件只建成员5七表，不升级已有旧结构；无物理FK，逻辑关联见字段字典。
+-- 成员5七表DDL，2026-12-01；结构来自PR #1组长最终复核通过版本。
+-- 正式schema仅由组长统一追加；本片段仅由调用方选择独立开发/测试库执行。
+-- 不建物理FK。本版七表53字段已获组长设计复核通过；不重新设计数据库。
+-- R1：从基线DDL移除expert_profile.deleted（依据C16）；expert_reply亦移除原deleted。
+-- expert_profile/expert_reply/chat_message/answer_reference/expert_question_supplement：本表不含 deleted，删除策略见 批量删除规范.md 5.2；只增表另见5.1/5.3。
+-- IF NOT EXISTS不升级已存在的表；本文件不是旧六表库的迁移脚本。
+-- 无建库/USE/DROP/INSERT/ALTER。逻辑关联、状态、缺口见设计评审和逐项核对。
+
+-- 原基线行 266
+CREATE TABLE IF NOT EXISTS chat_session (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  user_id     BIGINT       NOT NULL,
+  title       VARCHAR(200) NOT NULL DEFAULT '新会话',
+  create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  deleted     TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_cs_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='问答会话';
+
+-- 原基线行 278
+CREATE TABLE IF NOT EXISTS chat_message (
+  id          BIGINT   NOT NULL AUTO_INCREMENT,
+  session_id  BIGINT   NOT NULL,
+  msg_type    VARCHAR(10) NOT NULL COMMENT 'USER/BOT',
+  content     TEXT     NOT NULL,
+  answer_mode VARCHAR(20) DEFAULT NULL COMMENT 'TEMPLATE/KEYWORD/REMOTE_MODEL',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_cm_session (session_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='问答消息';
+
+-- 原基线行 290
+CREATE TABLE IF NOT EXISTS answer_reference (
+  id             BIGINT   NOT NULL AUTO_INCREMENT,
+  message_id     BIGINT   NOT NULL COMMENT '机器人回答消息ID',
+  ref_type       VARCHAR(20) NOT NULL COMMENT 'SPECIES/KNOWLEDGE',
+  ref_id         BIGINT   NOT NULL COMMENT '被引用的真实条目ID',
+  ref_desc       VARCHAR(300) COMMENT '引用说明',
+  create_time    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ar_msg (message_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='问答引用溯源';
+
+-- 原基线行 107
+CREATE TABLE IF NOT EXISTS expert_profile (
+  id            BIGINT       NOT NULL AUTO_INCREMENT,
+  user_id       BIGINT       NOT NULL COMMENT '关联用户',
+  direction     VARCHAR(50)  NOT NULL COMMENT '专业方向(动物/植物/鸟类等)',
+  intro         TEXT         COMMENT '简介',
+  proof_file_id BIGINT       DEFAULT NULL COMMENT '证明材料附件ID',
+  cert_status   VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED/REVOKED',
+  audit_opinion VARCHAR(500) DEFAULT NULL COMMENT '审核意见',
+  audit_by      BIGINT       DEFAULT NULL COMMENT '审核人',
+  audit_time    DATETIME     DEFAULT NULL,
+  create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time   DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_expert_user (user_id),
+  KEY idx_expert_cert (cert_status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家资料与认证';
+
+-- 原基线行 591
+CREATE TABLE IF NOT EXISTS expert_question (
+  id             BIGINT       NOT NULL AUTO_INCREMENT,
+  question_no    VARCHAR(40)  NOT NULL COMMENT '问题编号',
+  asker_id       BIGINT       NOT NULL,
+  expert_id      BIGINT       DEFAULT NULL COMMENT '受理专家',
+  direction      VARCHAR(50)  COMMENT '请求方向(动物/植物)',
+  title          VARCHAR(200) NOT NULL,
+  background     TEXT         COMMENT '问题背景',
+  status         VARCHAR(20)  NOT NULL DEFAULT 'UNASSIGNED',
+  is_public      TINYINT      NOT NULL DEFAULT 0,
+  from_chat_msg_id BIGINT     DEFAULT NULL COMMENT '由本人有效会话的BOT消息转来',
+  create_time    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time    DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  deleted        TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_eq_no (question_no),
+  KEY idx_eq_expert (expert_id, status),
+  KEY idx_eq_asker (asker_id),
+  KEY idx_eq_status (status, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家问题';
+
+-- 原基线行 612
+CREATE TABLE IF NOT EXISTS expert_reply (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  question_id BIGINT       NOT NULL,
+  author_id   BIGINT       NOT NULL,
+  content     TEXT         NOT NULL,
+  reply_type  VARCHAR(20)  NOT NULL DEFAULT 'ANSWER' COMMENT 'ANSWER/ASK_SUPPLEMENT',
+  create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_er_question (question_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家答复';
+
+-- 新增，不在基线内：expert_question_supplement（C08），只增不改、无deleted。
+-- 本表不含 deleted，删除策略见 批量删除规范.md 5.2（并见5.1/5.3）。
+-- 五字段结构已获复核；附件拟用QUESTION_SUPPLEMENT，仍需成员2确认，不在本表存附件ID串。
+CREATE TABLE IF NOT EXISTS expert_question_supplement (
+  id          BIGINT   NOT NULL AUTO_INCREMENT,
+  question_id BIGINT   NOT NULL,
+  author_id   BIGINT   NOT NULL COMMENT '必须等于问题asker_id',
+  content     TEXT     NOT NULL COMMENT '补充说明，纯附件补充时可为空字符串',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_eqs_question (question_id, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家问题用户补充材料';
+
+
+-- =====================================================================
+-- 来自 sql/pending/M6-community.sql（组长已合并）
+-- =====================================================================
+
+-- 社区交流与内容审核评审稿，MySQL 8.0.16+。
+-- 组长评审后统一合并。快照字段及评论隐藏映射见评审记录。
+
+CREATE TABLE post (
+  id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  author_id        BIGINT       NOT NULL COMMENT '作者用户 ID',
+  category         VARCHAR(20)  NOT NULL COMMENT '帖子分类',
+  title            VARCHAR(200) NOT NULL COMMENT '帖子标题',
+  content          TEXT         NOT NULL COMMENT '帖子正文',
+  status           VARCHAR(20)  NOT NULL DEFAULT 'DRAFT' COMMENT '帖子状态',
+  observation_id   BIGINT       DEFAULT NULL COMMENT '关联观察记录 ID',
+  publish_time     DATETIME     DEFAULT NULL COMMENT '最近批准发布的时间',
+  review_opinion   VARCHAR(500) DEFAULT NULL COMMENT '最近审核意见',
+  demo_key         VARCHAR(64)  DEFAULT NULL COMMENT '课程演示数据的固定标识，待评审',
+  create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
+  create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
+  update_time      DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_post_demo_key (demo_key),
+  KEY idx_post_status_publish (status, deleted, publish_time, id),
+  KEY idx_post_author (author_id, deleted, id),
+  CONSTRAINT ck_post_category CHECK (category IN ('OBSERVATION_NOTE', 'SCIENCE', 'ASK_ID')),
+  CONSTRAINT ck_post_status CHECK (status IN ('DRAFT', 'REVIEW', 'PUBLISHED', 'REJECTED', 'OFFLINE')),
+  CONSTRAINT ck_post_publish_time CHECK (status NOT IN ('PUBLISHED', 'OFFLINE') OR publish_time IS NOT NULL),
+  CONSTRAINT ck_post_deleted CHECK (deleted IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存社区帖子工作稿及当前审核状态';
+
+CREATE TABLE post_comment (
+  id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  post_id          BIGINT       NOT NULL COMMENT '所属帖子 ID',
+  user_id          BIGINT       NOT NULL COMMENT '评论人用户 ID',
+  content          VARCHAR(1000) NOT NULL COMMENT '评论正文',
+  status           VARCHAR(20)  NOT NULL DEFAULT 'VISIBLE' COMMENT '评论状态',
+  create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
+  create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
+  update_time      DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
+  PRIMARY KEY (id),
+  KEY idx_comment_post (post_id, deleted, status, id),
+  CONSTRAINT ck_post_comment_status CHECK (status IN ('VISIBLE', 'HIDDEN')),
+  CONSTRAINT ck_post_comment_deleted CHECK (deleted IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存帖子评论及可见状态';
+
+CREATE TABLE post_like (
+  id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  post_id          BIGINT       NOT NULL COMMENT '帖子 ID',
+  user_id          BIGINT       NOT NULL COMMENT '点赞用户 ID',
+  create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
+  create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
+  update_time      DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_post_like (post_id, user_id),
+  KEY idx_like_post_active (post_id, deleted),
+  CONSTRAINT ck_post_like_deleted CHECK (deleted IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存帖子点赞关系';
+
+CREATE TABLE report_record (
+  id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  biz_type         VARCHAR(20)  NOT NULL COMMENT '举报对象类型，POST 或 COMMENT',
+  biz_id           BIGINT       NOT NULL COMMENT '举报对象 ID',
+  reporter_id      BIGINT       NOT NULL COMMENT '举报人用户 ID',
+  reason           VARCHAR(500) NOT NULL COMMENT '举报原因',
+  status           VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT '举报处理状态',
+  handler_id       BIGINT       DEFAULT NULL COMMENT '处理人用户 ID',
+  handle_opinion   VARCHAR(500) DEFAULT NULL COMMENT '处理意见',
+  handle_time      DATETIME     DEFAULT NULL COMMENT '处理时间',
+  create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
+  create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
+  update_time      DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
+  PRIMARY KEY (id),
+  KEY idx_report_status (status, deleted, id),
+  KEY idx_report_target (biz_type, biz_id),
+  CONSTRAINT ck_report_record_target CHECK (biz_type IN ('POST', 'COMMENT')),
+  CONSTRAINT ck_report_record_status CHECK (status IN ('PENDING', 'ACCEPTED', 'REJECTED')),
+  CONSTRAINT ck_report_record_handling CHECK ((status = 'PENDING' AND handler_id IS NULL AND handle_opinion IS NULL AND handle_time IS NULL)
+    OR (status IN ('ACCEPTED', 'REJECTED') AND handler_id IS NOT NULL
+        AND handle_opinion IS NOT NULL AND CHAR_LENGTH(TRIM(handle_opinion)) > 0 AND handle_time IS NOT NULL)),
+  CONSTRAINT ck_report_record_deleted CHECK (deleted IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存举报及处理结果';
+
+CREATE TABLE content_review (
+  id               BIGINT       NOT NULL AUTO_INCREMENT COMMENT '自增主键',
+  biz_type         VARCHAR(20)  NOT NULL COMMENT '审核对象类型，POST 或 COMMENT',
+  biz_id           BIGINT       NOT NULL COMMENT '审核对象 ID',
+  operator_id      BIGINT       NOT NULL COMMENT '审核人用户 ID',
+  result           VARCHAR(20)  NOT NULL COMMENT '审核结果',
+  opinion          VARCHAR(500) NOT NULL COMMENT '审核意见',
+  review_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '审核时间',
+  create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
+  create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
+  update_time      DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '最后修改时间',
+  deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
+  PRIMARY KEY (id),
+  KEY idx_review_target (biz_type, biz_id, review_time, id),
+  CONSTRAINT ck_content_review_target CHECK (biz_type IN ('POST', 'COMMENT')),
+  CONSTRAINT ck_content_review_result CHECK (result IN ('PASS', 'REJECT', 'OFFLINE')),
+  CONSTRAINT ck_content_review_opinion CHECK (CHAR_LENGTH(TRIM(opinion)) > 0),
+  CONSTRAINT ck_content_review_deleted CHECK (deleted IN (0, 1))
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存内容审核和下架操作历史';
+
+
+-- =====================================================================
+-- 来自 sql/pending/M7-area.sql（组长已合并）
+-- =====================================================================
+
+-- =====================================================================
+-- M7-area.sql  成员7：调查项目 / 作业区 / 样点（第一轮竖切 DDL）
+--
+-- 表清单（5 张）：
+--   survey_project      调查项目
+--   work_area           作业区（区域 AREA / 分区 ZONE，parent_id 自关联）
+--   work_area_version   作业区边界版本留痕
+--   project_area        项目-区域 关联
+--   survey_site         样点
+--
+-- 约定（全员统一口径）：
+--   1. utf8mb4 / InnoDB
+--   2. 主键 id BIGINT AUTO_INCREMENT
+--   3. deleted TINYINT DEFAULT 0（逻辑删除）
+--   4. 不建物理外键，xxx_id 为逻辑外键（见 字段字典.md 约束清单）
+--   5. 状态一律字符串枚举，取值以 状态字典.md 为准
+--   6. 本文件可重复执行：先 DROP 再 CREATE
+--
+-- 用法：
+--   mysql -uroot -p123456 --default-character-set=utf8mb4 < sql/pending/M7-area.sql
+--   注意：DROP 会清掉本模块已有数据，正式环境只跑一次
+-- =====================================================================
+
+SET NAMES utf8mb4;
+
+DROP TABLE IF EXISTS work_area_version;
+DROP TABLE IF EXISTS project_area;
+DROP TABLE IF EXISTS survey_site;
+DROP TABLE IF EXISTS work_area;
+DROP TABLE IF EXISTS survey_project;
+
+-- ---------------------------------------------------------------------
+-- 1. 调查项目
+-- ---------------------------------------------------------------------
+CREATE TABLE survey_project (
+  id            BIGINT       NOT NULL AUTO_INCREMENT              COMMENT '主键',
+  project_code  VARCHAR(32)  NOT NULL                             COMMENT '项目编号，如 PRJ-2026-001',
+  project_name  VARCHAR(100) NOT NULL                             COMMENT '项目名称',
+  org_id        BIGINT       NOT NULL                             COMMENT '承担单位（逻辑外键 sys_org.id）',
+  leader_id     BIGINT       NULL                                 COMMENT '项目负责人（逻辑外键 sys_user.id）',
+  start_date    DATE         NULL                                 COMMENT '开始日期',
+  end_date      DATE         NULL                                 COMMENT '结束日期',
+  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'            COMMENT '⚠️ 状态字典未定义；暂用 ACTIVE/INACTIVE，待组长裁定',
+  description   VARCHAR(500) NULL                                 COMMENT '项目简介',
+  create_by     BIGINT       NULL                                 COMMENT '创建人（逻辑外键 sys_user.id）',
+  create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP   COMMENT '创建时间',
+  update_by     BIGINT       NULL                                 COMMENT '更新人',
+  update_time   DATETIME     NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  deleted       TINYINT      NOT NULL DEFAULT 0                   COMMENT '0 正常 / 1 逻辑删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_project_code (project_code),
+  KEY idx_project_org (org_id),
+  KEY idx_project_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='调查项目';
+
+-- ---------------------------------------------------------------------
+-- 2. 作业区（区域 + 分区，自关联）
+--    node_type = AREA 时 parent_id 为 NULL；ZONE 时 parent_id 指向父区域
+--    boundary_type = CIRCLE 时用 center_lng/center_lat/radius_m 表达，
+--                    boundary_geojson 可空；POLYGON/RECTANGLE 用 boundary_geojson
+-- ---------------------------------------------------------------------
+CREATE TABLE work_area (
+  id                BIGINT        NOT NULL AUTO_INCREMENT            COMMENT '主键',
+  area_code         VARCHAR(32)   NOT NULL                           COMMENT '区域/分区编码，如 WA-001、WA-001-Z1',
+  area_name         VARCHAR(100)  NOT NULL                           COMMENT '区域/分区名称',
+  org_id            BIGINT        NOT NULL                           COMMENT '所属单位（逻辑外键 sys_org.id）',
+  project_id        BIGINT        NULL                               COMMENT '所属项目（逻辑外键 survey_project.id）',
+  parent_id         BIGINT        NULL                               COMMENT '父区域（逻辑外键 work_area.id）；NULL=区域，非NULL=分区',
+  node_type         VARCHAR(10)   NOT NULL DEFAULT 'AREA'            COMMENT 'AREA 区域 / ZONE 分区',
+  boundary_type     VARCHAR(10)   NOT NULL                           COMMENT 'POLYGON 多边形 / RECTANGLE 矩形 / CIRCLE 圆形',
+  boundary_geojson  LONGTEXT      NULL                               COMMENT '边界 GeoJSON；坐标顺序 [经度,纬度]',
+  center_lng        DECIMAL(10,6) NULL                               COMMENT '中心点经度（WGS84）',
+  center_lat        DECIMAL(10,6) NULL                               COMMENT '中心点纬度（WGS84）',
+  radius_m          DECIMAL(10,2) NULL                               COMMENT '半径（米）；boundary_type=CIRCLE 时必填',
+  area_size         DECIMAL(14,2) NULL                               COMMENT '面积（平方米），服务端按坐标计算后回写',
+  status            VARCHAR(20)   NOT NULL DEFAULT 'ACTIVE'          COMMENT 'ACTIVE 启用 / INACTIVE 停用',
+  version_no        INT           NOT NULL DEFAULT 1                 COMMENT '当前边界版本号，每次改边界 +1',
+  remark            VARCHAR(500)  NULL                               COMMENT '备注',
+  create_by         BIGINT        NULL                               COMMENT '创建人（逻辑外键 sys_user.id）',
+  create_time       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by         BIGINT        NULL                               COMMENT '更新人',
+  update_time       DATETIME      NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  deleted           TINYINT       NOT NULL DEFAULT 0                 COMMENT '0 正常 / 1 逻辑删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_area_code (area_code),
+  KEY idx_area_org (org_id),
+  KEY idx_area_project (project_id),
+  KEY idx_area_parent (parent_id),
+  KEY idx_area_status (status),
+  KEY idx_area_type (node_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='作业区（区域/分区）';
+
+-- ---------------------------------------------------------------------
+-- 3. 作业区边界版本（只增不改，用于留痕与回溯）
+-- ---------------------------------------------------------------------
+CREATE TABLE work_area_version (
+  id                BIGINT        NOT NULL AUTO_INCREMENT            COMMENT '主键',
+  area_id           BIGINT        NOT NULL                           COMMENT '所属作业区（逻辑外键 work_area.id）',
+  version_no        INT           NOT NULL                           COMMENT '版本号，与 work_area.version_no 对应',
+  boundary_type     VARCHAR(10)   NOT NULL                           COMMENT 'POLYGON / RECTANGLE / CIRCLE（同 work_area）',
+  boundary_geojson  LONGTEXT      NULL                               COMMENT '该版本的边界 GeoJSON',
+  center_lng        DECIMAL(10,6) NULL                               COMMENT '该版本中心点经度',
+  center_lat        DECIMAL(10,6) NULL                               COMMENT '该版本中心点纬度',
+  radius_m          DECIMAL(10,2) NULL                               COMMENT '该版本半径（米）',
+  area_size         DECIMAL(14,2) NULL                               COMMENT '该版本面积（平方米）',
+  change_reason     VARCHAR(200)  NULL                               COMMENT '变更原因（如：现场复核后修正边界）',
+  create_by         BIGINT        NULL                               COMMENT '操作人（逻辑外键 sys_user.id）',
+  create_time       DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '记录时间',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_area_version (area_id, version_no),
+  KEY idx_ver_area (area_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='作业区边界版本';
+
+-- ---------------------------------------------------------------------
+-- 4. 项目-区域 关联（一个项目覆盖多个区域，一个区域可被多个项目复用）
+-- ---------------------------------------------------------------------
+CREATE TABLE project_area (
+  id            BIGINT   NOT NULL AUTO_INCREMENT              COMMENT '主键',
+  project_id    BIGINT   NOT NULL                             COMMENT '项目（逻辑外键 survey_project.id）',
+  area_id       BIGINT   NOT NULL                             COMMENT '作业区（逻辑外键 work_area.id）',
+  create_by     BIGINT   NULL                                 COMMENT '创建人',
+  create_time   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP   COMMENT '创建时间',
+  deleted       TINYINT  NOT NULL DEFAULT 0                   COMMENT '0 正常 / 1 逻辑删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_project_area (project_id, area_id),
+  KEY idx_pa_project (project_id),
+  KEY idx_pa_area (area_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='项目-作业区关联';
+
+-- ---------------------------------------------------------------------
+-- 5. 样点（区域内的具体采样/观察位置）
+-- ---------------------------------------------------------------------
+CREATE TABLE survey_site (
+  id               BIGINT        NOT NULL AUTO_INCREMENT            COMMENT '主键',
+  site_code        VARCHAR(32)   NOT NULL                           COMMENT '样点编号，如 SS-001',
+  site_name        VARCHAR(100)  NOT NULL                           COMMENT '样点名称',
+  area_id          BIGINT        NOT NULL                           COMMENT '所属作业区（逻辑外键 work_area.id）',
+  org_id           BIGINT        NOT NULL                           COMMENT '所属单位（逻辑外键 sys_org.id）',
+  lng              DECIMAL(10,6) NOT NULL                           COMMENT '经度（WGS84，6 位小数）',
+  lat              DECIMAL(10,6) NOT NULL                           COMMENT '纬度（WGS84，6 位小数）',
+  location_source  VARCHAR(20)   NOT NULL DEFAULT 'MANUAL'          COMMENT 'GPS / MAP_PICK / MANUAL / SIMULATED',
+  elevation        DECIMAL(8,2)  NULL                               COMMENT '海拔（米）',
+  habitat          VARCHAR(100)  NULL                               COMMENT '生境描述',
+  remark           VARCHAR(500)  NULL                               COMMENT '备注',
+  create_by        BIGINT        NULL                               COMMENT '创建人',
+  create_time      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
+  update_by        BIGINT        NULL                               COMMENT '更新人',
+  update_time      DATETIME      NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP COMMENT '更新时间',
+  deleted          TINYINT       NOT NULL DEFAULT 0                 COMMENT '0 正常 / 1 逻辑删除',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_site_code (site_code),
+  KEY idx_site_area (area_id),
+  KEY idx_site_org (org_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='样点';
+
+-- =====================================================================
+-- 自检：建完后应看到 5 张表
+--   SHOW TABLES LIKE '%area%';
+--   SHOW TABLES LIKE 'survey%';
+-- =====================================================================
+
+
+-- =====================================================================
+-- 来自 sql/pending/M8-field.sql（组长已合并）
+-- =====================================================================
+
+-- 成员8 7张表评审稿；仅新增，不修改公共表。无物理外键。MySQL 8 / utf8mb4。
+
+CREATE TABLE IF NOT EXISTS field_task (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  revision_of BIGINT NULL COMMENT '原成果任务ID；另建修订任务保留原证据',
+  task_no VARCHAR(50) NOT NULL,
+  name VARCHAR(120) NOT NULL,
+  project_id BIGINT NOT NULL,
+  org_id BIGINT NULL,
+  work_area_id BIGINT NULL,
+  survey_site_id BIGINT NULL,
+  species_id BIGINT NULL,
+  create_by BIGINT NOT NULL,
+  leader_id BIGINT NOT NULL,
+  executor_id BIGINT NULL,
+  exec_type VARCHAR(40) NOT NULL,
+  priority VARCHAR(40) NOT NULL,
+  objective VARCHAR(1000) NOT NULL,
+  requirements VARCHAR(2000) NOT NULL,
+  start_time DATETIME NULL,
+  end_time DATETIME NULL,
+  status VARCHAR(40) NOT NULL DEFAULT 'DRAFT',
+  plan_version INT NOT NULL DEFAULT 1,
+  boundary_json LONGTEXT NULL,
+  plan_snapshot LONGTEXT NULL,
+  summary VARCHAR(4000) NULL,
+  max_accuracy DOUBLE NOT NULL,
+  min_audio INT NOT NULL,
+  version INT NOT NULL DEFAULT 0,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_m8_task_no (task_no),
+  KEY idx_m8_task_scope (org_id,deleted,status),
+  KEY idx_m8_executor (executor_id,deleted,status),
+  KEY idx_m8_area (work_area_id,deleted,start_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS task_plan_point (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  name VARCHAR(120) NOT NULL,
+  point_type VARCHAR(40) NOT NULL,
+  sort_no INT NOT NULL,
+  longitude DECIMAL(12,6) NOT NULL,
+  latitude DECIMAL(12,6) NOT NULL,
+  required_flag INT NOT NULL,
+  arrival_radius DOUBLE NOT NULL,
+  min_photos INT NOT NULL,
+  instructions VARCHAR(1000) NOT NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_m8_point (task_id,plan_version,sort_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS task_plan_line (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  name VARCHAR(120) NOT NULL,
+  coordinates_json LONGTEXT NOT NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_m8_line (task_id,plan_version)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS task_flight_log (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  user_id BIGINT NOT NULL,
+  flight_no VARCHAR(50) NOT NULL,
+  start_time DATETIME NULL,
+  end_time DATETIME NULL,
+  status VARCHAR(40) NOT NULL,
+  notes VARCHAR(2000) NOT NULL,
+  exception_reason VARCHAR(1000) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_m8_flight (task_id,plan_version,flight_no)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS point_check (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NULL,
+  point_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  user_id BIGINT NOT NULL,
+  longitude DECIMAL(12,6) NOT NULL,
+  latitude DECIMAL(12,6) NOT NULL,
+  coordinate_system VARCHAR(40) NOT NULL,
+  location_source VARCHAR(40) NOT NULL,
+  accuracy DOUBLE NOT NULL,
+  located_at DATETIME NOT NULL,
+  distance_meters DOUBLE NOT NULL,
+  result VARCHAR(40) NOT NULL,
+  reason VARCHAR(1000) NULL,
+  approved_by BIGINT NULL,
+  approval_reason VARCHAR(1000) NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_m8_check (task_id,plan_version,point_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS task_acceptance (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  task_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  user_id BIGINT NOT NULL,
+  result VARCHAR(40) NOT NULL,
+  opinion VARCHAR(2000) NOT NULL,
+  evidence_json LONGTEXT NOT NULL,
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_m8_accept (task_id,plan_version,create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+CREATE TABLE IF NOT EXISTS observation (
+  id BIGINT NOT NULL AUTO_INCREMENT,
+  user_id BIGINT NOT NULL,
+  org_id BIGINT NULL,
+  task_id BIGINT NULL,
+  work_area_id BIGINT NULL,
+  survey_site_id BIGINT NULL,
+  point_id BIGINT NULL,
+  flight_id BIGINT NULL,
+  plan_version INT NOT NULL DEFAULT 1,
+  species_id BIGINT NULL,
+  tentative_name VARCHAR(120) NOT NULL,
+  observed_at DATETIME NOT NULL,
+  quantity INT NOT NULL,
+  habitat VARCHAR(300) NOT NULL,
+  description VARCHAR(4000) NOT NULL,
+  longitude DECIMAL(12,6) NOT NULL,
+  latitude DECIMAL(12,6) NOT NULL,
+  coordinate_system VARCHAR(40) NOT NULL,
+  location_source VARCHAR(40) NOT NULL,
+  source_type VARCHAR(40) NOT NULL,
+  source_id BIGINT NULL,
+  public_scope VARCHAR(40) NOT NULL,
+  status VARCHAR(40) NOT NULL DEFAULT 'DRAFT',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted TINYINT NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_m8_obs_task (task_id,plan_version,deleted,status),
+  KEY idx_m8_obs_user (user_id,deleted),
+  KEY idx_m8_obs_species (species_id,deleted,status),
+  UNIQUE KEY uk_m8_obs_source (source_type,source_id,user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+

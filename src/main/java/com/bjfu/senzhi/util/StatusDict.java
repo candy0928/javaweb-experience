@@ -61,6 +61,8 @@ public final class StatusDict {
     public static final String REVIEW_RESULT = "REVIEW_RESULT";     // content_review.result
     public static final String AREA = "AREA";                       // work_area.status
     public static final String BOUNDARY = "BOUNDARY";               // work_area.boundary_type
+    public static final String PROJECT = "PROJECT";                 // survey_project.status
+    public static final String WORK_AREA_NODE = "WORK_AREA_NODE";    // work_area.node_type
     public static final String TASK = "TASK";                       // field_task.status
     public static final String EXEC_TYPE = "EXEC_TYPE";             // field_task.exec_type
     public static final String PRIORITY = "PRIORITY";               // field_task.priority
@@ -129,6 +131,10 @@ public final class StatusDict {
 
         d.put(AREA, dict("ACTIVE", "启用", "INACTIVE", "停用"));
         d.put(BOUNDARY, dict("POLYGON", "多边形", "RECTANGLE", "矩形", "CIRCLE", "圆形"));
+        // 成员7 裁定新增：项目状态沿用 ACTIVE/INACTIVE（与 sys_org 口径一致）
+        d.put(PROJECT, dict("ACTIVE", "进行中", "INACTIVE", "已停用"));
+        // 成员7 裁定新增：作业区节点类型（不是状态，但同样要翻译成中文）
+        d.put(WORK_AREA_NODE, dict("AREA", "区域", "ZONE", "分区"));
         // 9 个值对应 9 个标签，别把待接收/待开始写反
         d.put(TASK, dict("DRAFT", "草稿", "UNASSIGNED", "待分派", "PUBLISHED", "待接收",
                 "STARTED", "待开始", "EXECUTING", "进行中", "SUBMITTED", "待验收",
