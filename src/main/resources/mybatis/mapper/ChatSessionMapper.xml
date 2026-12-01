@@ -12,6 +12,14 @@
     <sql id="ownedVisible">user_id = #{userId} AND deleted = 0
         <if test="keyword != null">AND title LIKE #{keyword} ESCAPE '='</if>
     </sql>
+    <select id="findOwned" resultMap="sessionMap">
+        SELECT id,user_id,title,create_time,update_time,deleted FROM chat_session
+        WHERE id=#{sessionId} AND user_id=#{userId} AND deleted=0
+    </select>
+    <select id="lockOwned" resultMap="sessionMap">
+        SELECT id,user_id,title,create_time,update_time,deleted FROM chat_session
+        WHERE id=#{sessionId} AND user_id=#{userId} AND deleted=0 FOR UPDATE
+    </select>
     <insert id="insert" parameterType="com.bjfu.senzhi.entity.ChatSession"
             useGeneratedKeys="true" keyProperty="id" keyColumn="id">
         INSERT INTO chat_session (user_id, title) VALUES (#{userId}, #{title})

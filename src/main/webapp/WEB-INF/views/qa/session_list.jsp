@@ -9,7 +9,7 @@
 <body>
 <header class="topbar"><h1>智能问答 · 我的会话</h1><p>当前用户：<c:out value="${loginUser.realName}"/> · <a href="${ctx}/home">返回首页</a></p></header>
 <main class="container">
-<p>本轮提供会话新建与历史列表；智能回答功能尚未开放。</p>
+<p>支持模拟问答与历史记录；点击会话标题进入。未接入真实大模型。</p>
 <c:if test="${not empty successMessage}"><p class="alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
 <c:if test="${not empty errorMessage}"><p class="alert-error" role="alert"><c:out value="${errorMessage}"/></p></c:if>
 <form class="form-card" action="${ctx}/qa/session/create" method="post" id="create-form">
@@ -24,7 +24,7 @@
 <input type="hidden" name="pageSize" value="${page.pageSize}"><button type="submit">查询</button></form>
 <table class="table"><thead><tr><th>会话编号</th><th>标题</th><th>创建时间</th></tr></thead><tbody>
 <c:forEach items="${page.list}" var="item"><tr><td><c:out value="${item.id}"/></td>
-<td><c:out value="${item.title}"/></td><td><fmt:formatDate value="${item.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/></td></tr></c:forEach>
+<td><c:url var="detailUrl" value="/qa/session/${item.id}"/><a href="${detailUrl}"><c:out value="${item.title}"/></a></td><td><fmt:formatDate value="${item.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/></td></tr></c:forEach>
 <c:if test="${empty page.list}"><tr><td colspan="3">暂无会话，点击“新建会话”开始。</td></tr></c:if>
 </tbody></table>
 <p>共 <c:out value="${page.total}"/> 条，第 <c:out value="${page.pageNum}"/> / <c:out value="${page.totalPages == 0 ? 1 : page.totalPages}"/> 页</p>

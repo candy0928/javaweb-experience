@@ -4,6 +4,8 @@ import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.ChatSessionService;
+import com.bjfu.senzhi.service.ChatConversationService;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
@@ -25,6 +27,7 @@ public class ChatSessionController {
     private static final String CSRF_KEY = "m5ChatCsrf";
     @Autowired
     private ChatSessionService chatSessionService;
+    @Autowired private ChatConversationService conversationService;
 
     private Long loginId(HttpServletRequest request) {
         Object value = request.getAttribute("loginUser");
@@ -51,13 +54,7 @@ public class ChatSessionController {
                        @RequestParam(value = "keyword", required = false) String keyword,
                        HttpServletRequest request, Model model) {
         Long userId = loginId(request);
-        HttpSession session = request.getSession(false);
-        synchronized (session) {
-            if (session.getAttribute(CSRF_KEY) == null) {
-                session.setAttribute(CSRF_KEY, UUID.randomUUID().toString());
-            }
-            model.addAttribute("csrfToken", session.getAttribute(CSRF_KEY));
-        }
+        model.addAttribute("csrfToken", csrf(request));
         model.addAttribute("page", chatSessionService.pageMine(userId, new PageQuery(pageNum, pageSize), keyword));
         model.addAttribute("keyword", keyword == null ? "" : keyword.trim());
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
@@ -69,11 +66,7 @@ public class ChatSessionController {
                          @RequestParam(value = "csrfToken", required = false) String csrfToken,
                          HttpServletRequest request, RedirectAttributes flash) {
         Long userId = loginId(request);
-        HttpSession session = request.getSession(false);
-        Object expected = session == null ? null : session.getAttribute(CSRF_KEY);
-        if (!(expected instanceof String) || !expected.equals(csrfToken)) {
-            throw new BizException(403, "页面已失效，请刷新后重试");
-        }
+        verifyCsrf(request, csrfToken);
         try {
             chatSessionService.create(userId, title);
             flash.addFlashAttribute("successMessage", "会话已保存");
@@ -83,5 +76,38 @@ public class ChatSessionController {
         }
         // POST/Redirect/GET：刷新列表不会再次提交创建。
         return "redirect:/qa/session/list";
+    }
+
+    private String csrf(HttpServletRequest request) {
+        HttpSession session=request.getSession();
+        synchronized (session) {
+            if (session.getAttribute(CSRF_KEY)==null) { session.setAttribute(CSRF_KEY,UUID.randomUUID().toString()); }
+            return (String) session.getAttribute(CSRF_KEY);
+        }
+    }
+    private void verifyCsrf(HttpServletRequest request,String token) {
+        HttpSession session=request.getSession(false);
+        Object expected=session==null ? null : session.getAttribute(CSRF_KEY);
+        if (!(expected instanceof String) || !expected.equals(token)) { throw new BizException(403,"页面已失效，请刷新后重试"); }
+    }
+    @RequestMapping(value="/session/{sessionId}",method=RequestMethod.GET)
+    public String detail(@PathVariable("sessionId") Long sessionId, HttpServletRequest request,Model model) {
+        model.addAttribute("detail",conversationService.detail(loginId(request),sessionId));
+        model.addAttribute("csrfToken",csrf(request));
+        return "qa/session_detail";
+    }
+    @RequestMapping(value="/session/{sessionId}/message",method=RequestMethod.POST)
+    public String send(@PathVariable("sessionId") Long sessionId,
+                       @RequestParam(value="question",required=false) String question,
+                       @RequestParam(value="csrfToken",required=false) String token,
+                       HttpServletRequest request,RedirectAttributes flash) {
+        Long userId=loginId(request);
+        verifyCsrf(request,token);
+        try { conversationService.send(userId,sessionId,question); }
+        catch (BizException error) {
+            if (error.getCode()!=422) { throw error; }
+            flash.addFlashAttribute("errorMessage",error.getMessage());
+        }
+        return "redirect:/qa/session/"+sessionId;
     }
 }

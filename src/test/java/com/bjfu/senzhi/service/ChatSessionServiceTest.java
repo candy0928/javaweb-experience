@@ -65,6 +65,8 @@ public class ChatSessionServiceTest {
         assertEquals("标题", service.pageMine(3L, null).getList().get(0).getTitle());
     }
     private static class RecordingMapper implements ChatSessionMapper {
+        public ChatSession findOwned(Long sessionId, Long userId) { return null; }
+        public ChatSession lockOwned(Long sessionId, Long userId) { return null; }
         ChatSession inserted; Long queriedUser; int total,offset; boolean failInsert;
         String pattern, listPattern;
         List<ChatSession> rows = Collections.emptyList();

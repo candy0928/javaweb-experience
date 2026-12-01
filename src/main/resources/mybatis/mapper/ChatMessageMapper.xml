@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.ChatMessageMapper">
+    <resultMap id="messageMap" type="com.bjfu.senzhi.entity.ChatMessage">
+        <id property="id" column="id"/>
+        <result property="sessionId" column="session_id"/>
+        <result property="msgType" column="msg_type"/>
+        <result property="content" column="content"/>
+        <result property="answerMode" column="answer_mode"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <resultMap id="referenceMap" type="com.bjfu.senzhi.entity.AnswerReference">
+        <id property="id" column="id"/>
+        <result property="messageId" column="message_id"/>
+        <result property="refType" column="ref_type"/>
+        <result property="refId" column="ref_id"/>
+        <result property="refDesc" column="ref_desc"/>
+        <result property="createTime" column="create_time"/>
+    </resultMap>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO chat_message(session_id,msg_type,content,answer_mode)
+        VALUES(#{sessionId},#{msgType},#{content},#{answerMode})
+    </insert>
+    <insert id="insertReference" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO answer_reference(message_id,ref_type,ref_id,ref_desc)
+        VALUES(#{messageId},#{refType},#{refId},#{refDesc})
+    </insert>
+    <select id="history" resultMap="messageMap">
+        SELECT m.id,m.session_id,m.msg_type,m.content,m.answer_mode,m.create_time
+        FROM chat_message m JOIN chat_session s ON s.id=m.session_id
+        WHERE s.id=#{sessionId} AND s.user_id=#{userId} AND s.deleted=0
+        ORDER BY m.create_time ASC,m.id ASC
+    </select>
+    <select id="references" resultMap="referenceMap">
+        SELECT r.id,r.message_id,r.ref_type,r.ref_id,r.ref_desc,r.create_time
+        FROM answer_reference r JOIN chat_message m ON m.id=r.message_id
+        JOIN chat_session s ON s.id=m.session_id
+        WHERE s.id=#{sessionId} AND s.user_id=#{userId} AND s.deleted=0 AND m.msg_type='BOT'
+        ORDER BY r.create_time ASC,r.id ASC
+    </select>
+</mapper>
