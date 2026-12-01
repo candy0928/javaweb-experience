@@ -22,6 +22,8 @@ public interface NotifyService {
     String BIZ_REPLY = "REPLY";
     String BIZ_REVIEW_RETURN = "REVIEW_RETURN";
     String BIZ_EXPERT_AUDIT = "EXPERT_AUDIT";
+    /** 驳回后重新申请、再次审核的结果（与首次审核区分，避免幂等键把重审通知挡掉） */
+    String BIZ_EXPERT_REAUDIT = "EXPERT_REAUDIT";
 
     /**
      * 推送一条站内通知。
