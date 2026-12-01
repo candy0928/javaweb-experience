@@ -1,11 +1,15 @@
 package com.bjfu.senzhi.mapper;
 
+import com.bjfu.senzhi.dto.RoleOption;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
 /** 角色与授权 SQL（owner：成员1） */
 public interface RoleMapper {
+
+    /** 全部可选角色（不含超管，超管只由初始化脚本创建） */
+    List<RoleOption> selectAllRoles();
 
     /** 用户当前生效的角色码（status='ACTIVE'） */
     List<String> selectRoleCodes(@Param("userId") Long userId);

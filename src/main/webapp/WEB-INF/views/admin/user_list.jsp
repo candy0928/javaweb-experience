@@ -42,7 +42,7 @@
             <th>角色</th>
             <th>状态</th>
             <th>最后登录</th>
-            <th style="width:110px">操作</th>
+            <th style="width:170px">操作</th>
         </tr>
         </thead>
         <tbody>
@@ -56,6 +56,7 @@
                 <td><c:out value="${u.statusLabel}"/></td>
                 <td><c:out value="${u.lastLoginTime}"/></td>
                 <td>
+                    <a href="${ctx}/admin/user/role?id=${u.id}" class="btn-mini">授权</a>
                     <c:choose>
                         <c:when test="${u.status == 'ENABLED'}">
                             <form method="post" action="${ctx}/admin/user/status" style="display:inline"

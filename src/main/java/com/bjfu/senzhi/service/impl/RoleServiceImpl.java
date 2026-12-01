@@ -90,6 +90,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    public List<com.bjfu.senzhi.dto.RoleOption> allRoles() {
+        return roleMapper.selectAllRoles();
+    }
+
+    @Override
     @Transactional
     public void grant(Long userId, String roleCode, Long operatorId) {
         if (userId == null) {
