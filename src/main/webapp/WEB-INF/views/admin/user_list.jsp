@@ -19,6 +19,13 @@
 
 <main class="container">
     <h1>账号列表</h1>
+
+    <c:if test="${not empty okMsg}">
+        <div class="alert-info"><c:out value="${okMsg}"/></div>
+    </c:if>
+    <c:if test="${not empty errMsg}">
+        <div class="alert-error"><c:out value="${errMsg}"/></div>
+    </c:if>
     <p class="hint">
         本页演示统一分页：<code>PageQuery</code> + <code>PageResult</code> + MyBatis <code>LIMIT</code>。
         复选 / 全选本页 / 已选数 / 批量删除 由成员3 的列表组件接入（P3），
@@ -35,6 +42,7 @@
             <th>角色</th>
             <th>状态</th>
             <th>最后登录</th>
+            <th style="width:110px">操作</th>
         </tr>
         </thead>
         <tbody>
@@ -45,12 +53,32 @@
                 <td><c:out value="${u.account}"/></td>
                 <td><c:out value="${u.realName}"/></td>
                 <td><c:out value="${u.roleNames}"/></td>
-                <td><c:out value="${u.status}"/></td>
+                <td><c:out value="${u.statusLabel}"/></td>
                 <td><c:out value="${u.lastLoginTime}"/></td>
+                <td>
+                    <c:choose>
+                        <c:when test="${u.status == 'ENABLED'}">
+                            <form method="post" action="${ctx}/admin/user/status" style="display:inline"
+                                  onsubmit="return confirm('确定禁用账号「${u.account}」？禁用后该账号将无法登录。')">
+                                <input type="hidden" name="id" value="${u.id}">
+                                <input type="hidden" name="status" value="DISABLED">
+                                <button type="submit" class="btn-mini btn-danger">禁用</button>
+                            </form>
+                        </c:when>
+                        <c:otherwise>
+                            <form method="post" action="${ctx}/admin/user/status" style="display:inline"
+                                  onsubmit="return confirm('确定启用账号「${u.account}」？')">
+                                <input type="hidden" name="id" value="${u.id}">
+                                <input type="hidden" name="status" value="ENABLED">
+                                <button type="submit" class="btn-mini">启用</button>
+                            </form>
+                        </c:otherwise>
+                    </c:choose>
+                </td>
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="7" class="empty">暂无数据</td></tr>
+            <tr><td colspan="8" class="empty">暂无数据</td></tr>
         </c:if>
         </tbody>
     </table>
