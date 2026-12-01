@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.ChatSessionMapper">
+    <resultMap id="sessionMap" type="com.bjfu.senzhi.entity.ChatSession">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="title" column="title"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+        <result property="deleted" column="deleted"/>
+    </resultMap>
+    <sql id="ownedVisible">user_id = #{userId} AND deleted = 0</sql>
+    <insert id="insert" parameterType="com.bjfu.senzhi.entity.ChatSession"
+            useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO chat_session (user_id, title) VALUES (#{userId}, #{title})
+    </insert>
+    <select id="countByUser" resultType="int">
+        SELECT COUNT(*) FROM chat_session WHERE <include refid="ownedVisible"/>
+    </select>
+    <select id="selectPageByUser" resultMap="sessionMap">
+        SELECT id, user_id, title, create_time, update_time, deleted
+        FROM chat_session WHERE <include refid="ownedVisible"/>
+        ORDER BY create_time DESC, id DESC LIMIT #{offset}, #{limit}
+    </select>
+</mapper>
