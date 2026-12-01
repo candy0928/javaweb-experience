@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.PostMapper">
+    <resultMap id="postMap" type="com.bjfu.senzhi.entity.Post">
+        <id column="id" property="id"/>
+        <result column="author_id" property="authorId"/>
+        <result column="category" property="category"/>
+        <result column="title" property="title"/>
+        <result column="content" property="content"/>
+        <result column="status" property="status"/>
+        <result column="observation_id" property="observationId"/>
+        <result column="publish_time" property="publishTime"/>
+        <result column="review_opinion" property="reviewOpinion"/>
+        <result column="demo_key" property="demoKey"/>
+        <result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+
+    <insert id="insertDraft" useGeneratedKeys="true" keyProperty="post.id" keyColumn="id">
+        INSERT INTO post (author_id, category, title, content, status, create_by)
+        VALUES (#{post.authorId}, #{post.category}, #{post.title}, #{post.content},
+                #{post.status}, #{post.createBy})
+    </insert>
+
+    <sql id="ownedFilter">
+        author_id = #{authorId} AND deleted = 0
+    </sql>
+
+    <select id="countOwned" resultType="long">
+        SELECT COUNT(*) FROM post
+        WHERE <include refid="ownedFilter"/>
+    </select>
+
+    <select id="selectOwnedPage" resultMap="postMap">
+        SELECT id, category, title, status, create_time
+        FROM post
+        WHERE <include refid="ownedFilter"/>
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectOwnedById" resultMap="postMap">
+        SELECT id, status
+        FROM post
+        WHERE id = #{id} AND <include refid="ownedFilter"/>
+    </select>
+
+    <update id="submitDraft">
+        UPDATE post
+        SET status = 'REVIEW', update_by = #{authorId}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND <include refid="ownedFilter"/> AND status = 'DRAFT'
+    </update>
+</mapper>
