@@ -1,5 +1,7 @@
 package com.bjfu.senzhi.entity;
 
+import com.bjfu.senzhi.util.StatusDict;
+
 import java.util.Date;
 
 /**
@@ -82,6 +84,14 @@ public class SysUser {
 
     public void setStatus(String status) {
         this.status = status;
+    }
+
+    /**
+     * JSP 里直接 ${user.statusLabel} 显示「正常/已禁用/已锁定」，
+     * 页面里不用再写 if-else 翻译状态。
+     */
+    public String getStatusLabel() {
+        return StatusDict.label(StatusDict.USER, status);
     }
 
     public String getSecurityQuestion() {

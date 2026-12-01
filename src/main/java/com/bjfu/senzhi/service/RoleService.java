@@ -1,0 +1,59 @@
+package com.bjfu.senzhi.service;
+
+import java.util.Set;
+
+/**
+ * 角色与功能权限（owner：成员1）。
+ *
+ * <p><b>调用方约定</b>：其他模块<b>禁止直接读写 {@code sys_user_role} 表</b>，
+ * 一律通过本接口；专家认证通过时由成员5 调 {@link #grant} 授权 EXPERT 角色。</p>
+ *
+ * <p><b>事务</b>：实现类写方法标 {@code @Transactional}；{@code grant}/{@code revoke}
+ * 必须同时写 {@code sys_user_role} + {@code operation_log} + {@code biz_history}，
+ * 三者同一事务。</p>
+ */
+public interface RoleService {
+
+    /**
+     * 是否拥有某角色。
+     *
+     * @param userId   用户ID，为 null 或用户不存在时返回 {@code false}（不抛异常）
+     * @param roleCode USER / EXPERT / FIELD_WORKER / ORG_MANAGER / ADMIN / SUPER_ADMIN
+     */
+    boolean hasRole(Long userId, String roleCode);
+
+    /** 是否拥有其中任意一个角色（多角色取并集判断用） */
+    boolean hasAnyRole(Long userId, String... roleCodes);
+
+    /**
+     * 是否拥有某功能权限码（取自 {@code sys_role.perm_flags}，如 IDENTIFY、VERIFY、TASK_MANAGE）。
+     * 超级管理员的 {@code *} 视为拥有全部权限。
+     */
+    boolean hasFunc(Long userId, String permCode);
+
+    /** 用户当前生效的角色码集合（只含 status='ACTIVE'） */
+    Set<String> rolesOf(Long userId);
+
+    /**
+     * 授予角色。
+     *
+     * <p><b>幂等</b>：已存在且为 ACTIVE 时直接返回，不报错、不重复写日志。</p>
+     * <p><b>禁止</b>：不允许授予 {@code SUPER_ADMIN}（超管只能由初始化脚本创建），
+     * 违者抛 {@code BizException(403, "A0202 禁止授予超级管理员")}。</p>
+     *
+     * @param operatorId 操作人（写日志用），由 Controller 从登录态取，**不接受前端传入**
+     * @throws com.bjfu.senzhi.exception.BizException 404 用户/角色不存在；403 禁止授予超管
+     */
+    void grant(Long userId, String roleCode, Long operatorId);
+
+    /**
+     * 撤销角色（status 置 REVOKED，不删除记录，保留授权历史）。
+     *
+     * <p><b>幂等</b>：已是 REVOKED 时直接返回。</p>
+     * <p><b>保护</b>：撤销后若该用户是最后一个有效超级管理员，抛
+     * {@code BizException(409, "A0302 禁止操作最后一个有效超级管理员")}。</p>
+     *
+     * @param reason 撤销原因，必填（写 biz_history）
+     */
+    void revoke(Long userId, String roleCode, Long operatorId, String reason);
+}
