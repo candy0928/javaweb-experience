@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import java.util.Arrays;
 import java.util.UUID;
 
 @Controller
@@ -57,6 +58,7 @@ public class ChatSessionController {
             model.addAttribute("csrfToken", session.getAttribute(CSRF_KEY));
         }
         model.addAttribute("page", chatSessionService.pageMine(userId, new PageQuery(pageNum, pageSize)));
+        model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         return "qa/session_list";
     }
 

@@ -25,7 +25,7 @@
 </tbody></table>
 <p>共 <c:out value="${page.total}"/> 条，第 <c:out value="${page.pageNum}"/> / <c:out value="${page.totalPages == 0 ? 1 : page.totalPages}"/> 页</p>
 <form method="get" action="${ctx}/qa/session/list"><label for="size">每页</label><select id="size" name="pageSize">
-<c:forEach items="${[10,20,50,100]}" var="size"><option value="${size}" ${page.pageSize == size ? 'selected' : ''}>${size}</option></c:forEach>
+<c:forEach items="${pageSizes}" var="size"><option value="${size}" ${page.pageSize == size ? 'selected' : ''}>${size}</option></c:forEach>
 </select><button type="submit">切换</button></form>
 <c:if test="${page.hasPrev}"><a href="${ctx}/qa/session/list?pageNum=${page.pageNum-1}&amp;pageSize=${page.pageSize}">上一页</a></c:if>
 <c:if test="${page.hasNext}"><a href="${ctx}/qa/session/list?pageNum=${page.pageNum+1}&amp;pageSize=${page.pageSize}">下一页</a></c:if>
