@@ -1,0 +1,42 @@
+package com.bjfu.senzhi.service;
+
+import com.bjfu.senzhi.entity.Observation;
+import java.util.List;
+
+/**
+ * 成员8的跨模块只读端口（待成员7/2/4适配）。不提供假数据或默认放行实现。
+ * 区域坐标统一为 WGS84 闭合简单多边形 [[longitude,latitude],... ]。
+ * 圆/矩形由区域模块转换为经验证的保守多边形；返回不可变版本。
+ */
+public interface FieldIntegration {
+    Area area(Long workAreaId, Long surveySiteId, Long projectId, Long actorId);
+    List<Long> managedOrganizations(Long actorId);
+    /** 当前可执行的区域ID，用于列表、统计与详情保持同一权限范围。 */
+    List<Long> executableAreas(Long actorId);
+    boolean mayExecute(Long userId, Long orgId, Long workAreaId);
+    boolean speciesExists(Long speciesId);
+    /** 只统计真实、有效且已关联该观察的原始媒体，不能相信前端传数量。 */
+    Media media(List<Observation> observations);
+    /** 校验识别结果属于该用户且允许转存；不能仅相信前端传sourceId。 */
+    boolean maySaveIdentification(Long sourceId, Long actorId);
+    /** 验证文件归属后关联文件/样本；须参与调用方事务，重复关联幂等。 */
+    void attach(Observation observation, List<Long> fileIds, Long actorId);
+    /** 成员2文件服务验证真实格式并保存原件，成员4按file_id幂等建立样本；失败回滚并清理临时文件。 */
+    Long upload(Observation observation, java.io.InputStream content, long size, String filename, String mediaType, Long actorId);
+
+    class Area {
+        public Long orgId;
+        public String version;
+        public String boundaryJson;
+        public boolean active;
+    }
+    class Media {
+        public int images;
+        public int audio;
+        /** fileId/sampleId/mediaType/previewPath/resultSource/expertConclusion；previewPath为受控下载的应用内绝对路径。 */
+        public List<java.util.Map<String,Object>> items=new java.util.ArrayList<>();
+        public List<java.util.Map<String,Object>> getItems(){return items;}
+        public int getImages(){return images;}
+        public int getAudio(){return audio;}
+    }
+}
