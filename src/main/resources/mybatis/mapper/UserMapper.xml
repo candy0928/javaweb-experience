@@ -34,6 +34,18 @@
         security_question, login_fail_cnt, last_login_time, create_time
     </sql>
 
+    <!-- 列表筛选条件：关键词（账号/姓名）+ 状态 -->
+    <sql id="userPageWhere">
+        WHERE u.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (u.account LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND u.status = #{status}
+        </if>
+    </sql>
+
     <!-- 分页查询的公共列：角色名用 GROUP_CONCAT 聚合（一对多） -->
     <sql id="pageSelect">
         SELECT u.id,
@@ -45,7 +57,7 @@
         FROM sys_user u
         LEFT JOIN sys_user_role ur ON ur.user_id = u.id AND ur.status = 'ACTIVE'
         LEFT JOIN sys_role r       ON r.id = ur.role_id
-        WHERE u.deleted = 0
+        <include refid="userPageWhere"/>
         GROUP BY u.id, u.account, u.real_name, u.status, u.last_login_time
     </sql>
 
@@ -85,6 +97,19 @@
 
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM sys_user WHERE deleted = 0
+    </select>
+
+    <select id="countPage" resultType="int">
+        SELECT COUNT(*)
+        FROM sys_user u
+        WHERE u.deleted = 0
+        <if test="keyword != null and keyword != ''">
+            AND (u.account LIKE CONCAT('%', #{keyword}, '%')
+                 OR u.real_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND u.status = #{status}
+        </if>
     </select>
 
     <update id="updateLastLogin">

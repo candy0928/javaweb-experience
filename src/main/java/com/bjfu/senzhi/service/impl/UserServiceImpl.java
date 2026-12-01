@@ -94,9 +94,19 @@ public class UserServiceImpl implements UserService {
 
     @Override
     public PageResult<UserRow> page(PageQuery query) {
+        return page(query, null, null);
+    }
+
+    @Override
+    public PageResult<UserRow> page(PageQuery query, String keyword, String status) {
         PageQuery q = (query == null) ? new PageQuery() : query;
-        int total = userMapper.countAll();
-        List<UserRow> list = userMapper.selectPage(q.getOffset(), q.getPageSize());
+        String kw = (keyword == null || keyword.trim().isEmpty()) ? null : keyword.trim();
+        String st = (status == null || status.trim().isEmpty()) ? null : status.trim();
+
+        int total = userMapper.countPage(kw, st);
+        List<UserRow> list = (total == 0)
+                ? java.util.Collections.<UserRow>emptyList()
+                : userMapper.selectPage(q.getOffset(), q.getPageSize(), kw, st);
         return PageResult.of(total, q, list);
     }
 

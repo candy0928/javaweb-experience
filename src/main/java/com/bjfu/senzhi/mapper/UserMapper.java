@@ -24,8 +24,12 @@ public interface UserMapper {
     /** 账号列表（含角色名，一对多聚合） */
     List<UserRow> selectAllWithRoles();
 
-    /** 分页查询账号（LIMIT offset, size） */
-    List<UserRow> selectPage(@Param("offset") int offset, @Param("limit") int limit);
+    /** 分页查询账号（支持关键词与状态筛选） */
+    List<UserRow> selectPage(@Param("offset") int offset, @Param("limit") int limit,
+                             @Param("keyword") String keyword, @Param("status") String status);
+
+    /** 按关键词与状态统计条数（分页用） */
+    int countPage(@Param("keyword") String keyword, @Param("status") String status);
 
     /** 单用户的角色名（逗号分隔），比全表扫描后再筛更合理 */
     String selectRoleNames(@Param("userId") Long userId);

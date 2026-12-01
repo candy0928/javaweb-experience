@@ -85,3 +85,8 @@ h2 { font-size: 17px; margin: 24px 0 10px; }
 .btn-mini:hover { background: #f0f7f4; }
 .btn-mini.btn-danger { color: #c0392b; border-color: #e8b4ae; }
 .btn-mini.btn-danger:hover { background: #fff1f0; }
+
+/* 列表搜索栏 */
+.search-bar { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.search-bar input[type=text] { padding: 6px 10px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; width: 180px; }
+.search-bar select { padding: 6px 8px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; }

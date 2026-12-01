@@ -40,9 +40,14 @@ public class AdminUserController {
     @RequestMapping(value = "/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
+                       @RequestParam(value = "keyword", required = false) String keyword,
+                       @RequestParam(value = "status", required = false) String status,
                        Model model) {
         PageQuery query = new PageQuery(pageNum, pageSize);
-        PageResult<UserRow> page = userService.page(query);
+        PageResult<UserRow> page = userService.page(query, keyword, status);
+        model.addAttribute("keyword", keyword);
+        model.addAttribute("status", status);
+        model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.USER));
         model.addAttribute("page", page);
         // 每页条数选项放 model，避免在 JSP 里写 EL 列表字面量（部分容器/校验器不支持）
         model.addAttribute("pageSizes", java.util.Arrays.asList(10, 20, 50, 100));

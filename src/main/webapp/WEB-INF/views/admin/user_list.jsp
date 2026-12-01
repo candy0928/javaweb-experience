@@ -32,6 +32,23 @@
         接入时只替换表格区，分页参数不用改。
     </p>
 
+    <!-- 关键词查询 + 状态筛选（任务书 8(4) 要求） -->
+    <form method="get" action="${ctx}/admin/user/list" class="search-bar">
+        <input type="text" name="keyword" value="<c:out value='${keyword}'/>"
+               placeholder="账号或姓名" maxlength="50">
+        <select name="status">
+            <option value="">全部状态</option>
+            <c:forEach items="${statusOptions}" var="e">
+                <option value="${e.key}" <c:if test="${status == e.key}">selected</c:if>>
+                    <c:out value="${e.value}"/>
+                </option>
+            </c:forEach>
+        </select>
+        <input type="hidden" name="pageSize" value="${page.pageSize}">
+        <button type="submit" class="btn-mini">查询</button>
+        <a href="${ctx}/admin/user/list" class="btn-mini">重置</a>
+    </form>
+
     <table class="table">
         <thead>
         <tr>
@@ -95,7 +112,13 @@
                           <strong><c:out value="${size}"/></strong>
                       </c:when>
                       <c:otherwise>
-                          <a href="${ctx}/admin/user/list?pageNum=1&pageSize=${size}"><c:out value="${size}"/></a>
+                          <c:url var="sizeUrl" value="/admin/user/list">
+                              <c:param name="pageNum" value="1"/>
+                              <c:param name="pageSize" value="${size}"/>
+                              <c:param name="keyword" value="${keyword}"/>
+                              <c:param name="status" value="${status}"/>
+                          </c:url>
+                          <a href="${sizeUrl}"><c:out value="${size}"/></a>
                       </c:otherwise>
                   </c:choose>
               </c:forEach>
@@ -104,13 +127,25 @@
         <span class="pager-nav">
             <c:choose>
                 <c:when test="${page.hasPrev}">
-                    <a href="${ctx}/admin/user/list?pageNum=${page.pageNum - 1}&pageSize=${page.pageSize}">上一页</a>
+                    <c:url var="prevUrl" value="/admin/user/list">
+                        <c:param name="pageNum" value="${page.pageNum - 1}"/>
+                        <c:param name="pageSize" value="${page.pageSize}"/>
+                        <c:param name="keyword" value="${keyword}"/>
+                        <c:param name="status" value="${status}"/>
+                    </c:url>
+                    <a href="${prevUrl}">上一页</a>
                 </c:when>
                 <c:otherwise><span class="disabled">上一页</span></c:otherwise>
             </c:choose>
             <c:choose>
                 <c:when test="${page.hasNext}">
-                    <a href="${ctx}/admin/user/list?pageNum=${page.pageNum + 1}&pageSize=${page.pageSize}">下一页</a>
+                    <c:url var="nextUrl" value="/admin/user/list">
+                        <c:param name="pageNum" value="${page.pageNum + 1}"/>
+                        <c:param name="pageSize" value="${page.pageSize}"/>
+                        <c:param name="keyword" value="${keyword}"/>
+                        <c:param name="status" value="${status}"/>
+                    </c:url>
+                    <a href="${nextUrl}">下一页</a>
                 </c:when>
                 <c:otherwise><span class="disabled">下一页</span></c:otherwise>
             </c:choose>

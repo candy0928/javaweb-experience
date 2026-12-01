@@ -28,8 +28,16 @@ public interface UserService {
     /** 账号列表（不分页，骨架自检用） */
     List<UserRow> listAll();
 
-    /** 账号分页列表（管理员列表用，演示 MyBatis LIMIT 分页） */
+    /** 账号分页列表（无筛选，保留给旧调用） */
     PageResult<UserRow> page(PageQuery query);
+
+    /**
+     * 账号分页列表（带关键词与状态筛选）。
+     *
+     * @param keyword 账号或姓名模糊匹配，可为空
+     * @param status  ENABLED / DISABLED，可为空表示全部
+     */
+    PageResult<UserRow> page(PageQuery query, String keyword, String status);
 
     /** 账号总数 */
     int countAll();
