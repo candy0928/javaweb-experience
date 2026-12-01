@@ -63,9 +63,23 @@ public class WorkArea {
         return StatusDict.label(StatusDict.BOUNDARY, boundaryType);
     }
 
-    /** 节点类型中文：区域 / 分区 */
+    /**
+     * 节点类型中文：区域 / 分区。
+     *
+     * <p>按组长 2026-12-01 裁定，本字段已登记进状态字典（域 {@code WORK_AREA_NODE}），
+     * 页面只写 {@code ${wa.nodeTypeLabel}}，不要在 JSP 里写 if-else。</p>
+     *
+     * <p>域名字符串直接写在这里而不是引用常量：组长加的是 <b>StatusDict 里的域</b>，
+     * 我这边的分支不一定拿到他的提交；写成字符串时字典没到位也不会编译失败，
+     * 字典一到位自动变中文，不用再改这一行。下面保留兜底文案是为了"字典缺失时页面仍然可读"。</p>
+     */
     public String getNodeTypeLabel() {
-        return "ZONE".equals(nodeType) ? "分区" : "区域";
+        String cn = StatusDict.label("WORK_AREA_NODE", nodeType);
+        if (cn == null || cn.equals(nodeType)) {
+            // 字典里还没有 WORK_AREA_NODE 这个域 → 退回内置文案
+            return "ZONE".equals(nodeType) ? "分区" : "区域";
+        }
+        return cn;
     }
 
     /** 面积展示：小于 1 万平米用平方米，否则用公顷（保留两位） */

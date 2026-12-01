@@ -16,6 +16,12 @@
 --   5. 状态一律字符串枚举，取值以 状态字典.md 为准
 --   6. 本文件可重复执行：先 DROP 再 CREATE
 --
+-- 2026-12-01 组长裁定（已落实）：
+--   a) survey_project.status = ACTIVE / INACTIVE，已登记进状态字典第 7 节
+--   b) work_area.node_type = AREA / ZONE，已登记进 StatusDict（域 WORK_AREA_NODE）
+--   c) project_area / work_area_version 属评审裁定的"新增 6 张"，由组长合并时统一创建；
+--      本文件仍保留这两张的 CREATE，只为让单机环境能独立跑通，合并时以主干为准
+--
 -- 用法：
 --   mysql -uroot -p123456 --default-character-set=utf8mb4 < sql/pending/M7-area.sql
 --   注意：DROP 会清掉本模块已有数据，正式环境只跑一次
@@ -40,7 +46,7 @@ CREATE TABLE survey_project (
   leader_id     BIGINT       NULL                                 COMMENT '项目负责人（逻辑外键 sys_user.id）',
   start_date    DATE         NULL                                 COMMENT '开始日期',
   end_date      DATE         NULL                                 COMMENT '结束日期',
-  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'            COMMENT '⚠️ 状态字典未定义；暂用 ACTIVE/INACTIVE，待组长裁定',
+  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'            COMMENT 'ACTIVE 启用 / INACTIVE 停用（状态字典第 7 节，2026-12-01 已裁定）',
   description   VARCHAR(500) NULL                                 COMMENT '项目简介',
   create_by     BIGINT       NULL                                 COMMENT '创建人（逻辑外键 sys_user.id）',
   create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP   COMMENT '创建时间',
@@ -66,7 +72,7 @@ CREATE TABLE work_area (
   org_id            BIGINT        NOT NULL                           COMMENT '所属单位（逻辑外键 sys_org.id）',
   project_id        BIGINT        NULL                               COMMENT '所属项目（逻辑外键 survey_project.id）',
   parent_id         BIGINT        NULL                               COMMENT '父区域（逻辑外键 work_area.id）；NULL=区域，非NULL=分区',
-  node_type         VARCHAR(10)   NOT NULL DEFAULT 'AREA'            COMMENT 'AREA 区域 / ZONE 分区',
+  node_type         VARCHAR(10)   NOT NULL DEFAULT 'AREA'            COMMENT 'AREA 区域 / ZONE 分区（状态字典域 WORK_AREA_NODE）',
   boundary_type     VARCHAR(10)   NOT NULL                           COMMENT 'POLYGON 多边形 / RECTANGLE 矩形 / CIRCLE 圆形',
   boundary_geojson  LONGTEXT      NULL                               COMMENT '边界 GeoJSON；坐标顺序 [经度,纬度]',
   center_lng        DECIMAL(10,6) NULL                               COMMENT '中心点经度（WGS84）',
