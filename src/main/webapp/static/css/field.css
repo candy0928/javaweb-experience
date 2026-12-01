@@ -1,0 +1,22 @@
+/* 仅成员8业务布局，复用公共颜色/间距变量与app.css，基座交付后替换外壳。 */
+.container form { display:flex; flex-wrap:wrap; gap:var(--gap); align-items:end; margin-block:var(--gap); }
+.container label { display:flex; flex-direction:column; flex:1 1 12em; max-width:100%; }
+.container label:has(input[type=checkbox]) { display:inline; }
+.container input:not([type=checkbox]),.container select,.container textarea { max-width:100%; min-height:2.6em; font:inherit; }
+.container textarea { min-height:6em; width:100%; }
+.container button { min-height:2.6em; cursor:pointer; font:inherit; }
+.container button:disabled { cursor:not-allowed; }
+.container code, .container p { overflow-wrap:anywhere; }
+#fieldMap, #boundaryEditor { width:100%; height:auto; border:1px solid currentColor; touch-action:none; }
+#fieldMap .boundary { fill:var(--color-primary); fill-opacity:.08; stroke:currentColor; stroke-width:2; }
+#fieldMap .line { fill:none; stroke:currentColor; stroke-width:2; stroke-dasharray:6 4; }
+#fieldMap circle { fill:var(--color-primary); stroke:currentColor; }
+#fieldMap .check { fill:var(--color-danger); }
+#fieldMap text { font-size:12px; fill:currentColor; }
+@media(max-width:600px){.container{max-width:100%;}.topbar{flex-wrap:wrap;} .container form{display:flex;flex-direction:column;align-items:stretch;} .container label{flex:initial;} .container .table{display:block;overflow:auto;} .container button{width:100%;}}
+
+#boundaryEditor polygon { fill:none; stroke:currentColor; stroke-width:2; }
+#boundaryEditor circle { fill:currentColor; cursor:move; }
+#planEditor { width:100%; }
+
+.field-media { max-width:100%; height:auto; }
