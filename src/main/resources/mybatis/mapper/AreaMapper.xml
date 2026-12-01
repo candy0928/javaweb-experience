@@ -1,0 +1,108 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  AreaMapper.xml —— 成员7：作业区（区域 / 分区）SQL
+  约定：SQL 只写在这里，Controller / JSP 内禁止拼 SQL
+-->
+<mapper namespace="com.bjfu.senzhi.mapper.AreaMapper">
+
+    <resultMap id="areaMap" type="com.bjfu.senzhi.entity.WorkArea">
+        <id     column="id"                property="id"/>
+        <result column="area_code"         property="areaCode"/>
+        <result column="area_name"         property="areaName"/>
+        <result column="org_id"            property="orgId"/>
+        <result column="project_id"        property="projectId"/>
+        <result column="project_name"      property="projectName"/>
+        <result column="parent_id"         property="parentId"/>
+        <result column="node_type"         property="nodeType"/>
+        <result column="boundary_type"     property="boundaryType"/>
+        <result column="boundary_geojson"  property="boundaryGeojson"/>
+        <result column="center_lng"        property="centerLng"/>
+        <result column="center_lat"        property="centerLat"/>
+        <result column="radius_m"          property="radiusM"/>
+        <result column="area_size"         property="areaSize"/>
+        <result column="status"            property="status"/>
+        <result column="version_no"        property="versionNo"/>
+        <result column="remark"            property="remark"/>
+        <result column="create_by"         property="createBy"/>
+        <result column="create_time"       property="createTime"/>
+        <result column="deleted"           property="deleted"/>
+    </resultMap>
+
+    <!--
+      列表查询：项目名用 LEFT JOIN 带出来。
+      ⚠️ 不要在这里 join sys_org —— 那张表属成员1，尚未建，join 会让整页 500。
+    -->
+    <sql id="listSelect">
+        SELECT w.id, w.area_code, w.area_name, w.org_id, w.project_id,
+               w.parent_id, w.node_type, w.boundary_type,
+               w.center_lng, w.center_lat, w.radius_m, w.area_size,
+               w.status, w.version_no, w.remark, w.create_time, w.deleted,
+               p.project_name
+        FROM work_area w
+        LEFT JOIN survey_project p ON p.id = w.project_id AND p.deleted = 0
+        WHERE w.deleted = 0
+    </sql>
+
+    <!-- 排序：区域在前、分区在后（parent_id 为 NULL 的在前面），同层新的在上 -->
+    <select id="selectPage" resultMap="areaMap">
+        <include refid="listSelect"/>
+        ORDER BY (w.parent_id IS NULL) DESC, w.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM work_area WHERE deleted = 0
+    </select>
+
+    <select id="selectAll" resultMap="areaMap">
+        <include refid="listSelect"/>
+        ORDER BY (w.parent_id IS NULL) DESC, w.id ASC
+    </select>
+
+    <select id="selectById" resultMap="areaMap">
+        <include refid="listSelect"/>
+          AND w.id = #{id}
+    </select>
+
+    <select id="selectMaxId" resultType="java.lang.Long">
+        SELECT IFNULL(MAX(id), 0) FROM work_area
+    </select>
+
+    <!-- 下拉框：可选项目。复用 areaMap，只取 id 与 project_name 两列 -->
+    <select id="selectProjectOptions" resultMap="areaMap">
+        SELECT id, project_name
+        FROM survey_project
+        WHERE deleted = 0
+        ORDER BY id ASC
+    </select>
+
+    <!-- 注意：不过滤 deleted —— 唯一索引对已逻辑删除的行同样生效 -->
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM work_area WHERE area_code = #{areaCode}
+    </select>
+
+    <insert id="insert" parameterType="com.bjfu.senzhi.entity.WorkArea"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO work_area
+            (area_code, area_name, org_id, project_id, parent_id, node_type,
+             boundary_type, boundary_geojson, center_lng, center_lat, radius_m,
+             area_size, status, version_no, remark, create_by)
+        VALUES
+            (#{areaCode}, #{areaName}, #{orgId}, #{projectId}, #{parentId}, #{nodeType},
+             #{boundaryType}, #{boundaryGeojson}, #{centerLng}, #{centerLat}, #{radiusM},
+             #{areaSize}, #{status}, #{versionNo}, #{remark}, #{createBy})
+    </insert>
+
+    <!-- 边界版本留痕：与主表在同一个事务里写，保证「有边界必有版本」 -->
+    <insert id="insertVersion" parameterType="com.bjfu.senzhi.entity.WorkArea">
+        INSERT INTO work_area_version
+            (area_id, version_no, boundary_type, boundary_geojson,
+             center_lng, center_lat, radius_m, area_size, change_reason, create_by)
+        VALUES
+            (#{id}, #{versionNo}, #{boundaryType}, #{boundaryGeojson},
+             #{centerLng}, #{centerLat}, #{radiusM}, #{areaSize}, #{changeReason}, #{createBy})
+    </insert>
+
+</mapper>
