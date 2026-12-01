@@ -1,4 +1,6 @@
 ﻿#Requires -Version 5.1
+# 本参考脚本针对 Windows PowerShell 5.1 编写，不保证 macOS 或 Linux 兼容性。
+# 运行项目无需依赖本脚本。本脚本锁定当前 SQL 的字节哈希，注释变更也需要核对后更新基准。
 [CmdletBinding()]
 param(
     [ValidatePattern('\A[A-Za-z0-9_-]+\z')]
@@ -319,7 +321,7 @@ WHERE @m6_ok = 1 AND @m6_old_post = 10
 try {
     Assert-True (Test-Path -LiteralPath $mysql -PathType Leaf) 'MySQL 8.0 client not found.'
     $ddl = Read-PinnedSql (Join-Path $repo 'sql/pending/M6-community.sql') '9969E571B35A7E98474F29415C135A93E78BFD55C68C3D2470DC4E2229FD62E7'
-    $seed = Read-PinnedSql (Join-Path $repo 'sql/pending/M6-community-data.sql') 'FCA1A89E04E143FD63685F5F907D921050B41137A3899FDA019FD0E1BC411847'
+    $seed = Read-PinnedSql (Join-Path $repo 'sql/pending/M6-community-data.sql') 'F68730386A29C4E75C0F7E6ED6C84C8832F8B995B00357B40E1B3E7A74A85DA5'
     Assert-True ($database -cmatch '\Asenzhi_m6_tmp_[0-9a-f]{32}\z') 'Unsafe test database name.'
 
     $server = Invoke-MySql "SELECT CONCAT(@@port, '|', VERSION());" -WithoutDatabase

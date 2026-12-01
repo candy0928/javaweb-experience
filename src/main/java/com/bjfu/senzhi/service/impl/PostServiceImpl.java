@@ -5,9 +5,11 @@ import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.PostMapper;
+import com.bjfu.senzhi.service.BizHistoryService;
 import com.bjfu.senzhi.service.PostService;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.lang.Nullable;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,10 +23,12 @@ public class PostServiceImpl implements PostService {
     private static final int MAX_CONTENT_BYTES = 65_535;
 
     private final PostMapper postMapper;
+    private final BizHistoryService bizHistoryService;
 
     @Autowired
-    public PostServiceImpl(PostMapper postMapper) {
+    public PostServiceImpl(PostMapper postMapper, @Nullable BizHistoryService bizHistoryService) {
         this.postMapper = postMapper;
+        this.bizHistoryService = bizHistoryService;
     }
 
     @Override
@@ -76,21 +80,26 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional
-    public void submitDraft(Long authorId, Long id) {
+    public void submitDraft(Long authorId, Long postId) {
         requireUser(authorId);
-        if (id == null || id <= 0) {
+        if (postId == null || postId <= 0) {
             throw new BizException(422, "无效的帖子 ID");
         }
-        Post post = postMapper.selectOwnedById(id, authorId);
+        Post post = postMapper.selectOwnedById(postId, authorId);
         if (post == null) {
             throw new BizException(404, "未找到可操作的帖子");
         }
         if (!"DRAFT".equals(post.getStatus())) {
             throw new BizException(409, "只有草稿可以提交审核");
         }
-        if (postMapper.submitDraft(id, authorId) != 1) {
+        // 公共实现同步前保留草稿功能，提审必须等待历史服务就绪。
+        if (bizHistoryService == null) {
+            throw new BizException(500, "公共业务历史服务未就绪，暂不能提交审核");
+        }
+        if (postMapper.submitDraft(postId, authorId) != 1) {
             throw new BizException(409, "帖子状态已变化，请刷新后重试");
         }
+        bizHistoryService.record("POST", postId, "DRAFT", "REVIEW", "USER", null);
     }
 
     private void requireUser(Long authorId) {

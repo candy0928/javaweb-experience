@@ -1,4 +1,9 @@
 -- 待组长合并。仅供初始化部署和隔离课程演示库，禁止作为业务删数据入口。
+-- 完整系统重新初始化前，仅在明确允许清空数据的开发或演示环境执行 sql/00-reset.sql。
+-- 00-reset.sql 会删除整个固定名称的 senzhi 数据库。执行前确认目标实例，禁止用于须保留真实业务数据的环境。
+-- 重置后依次执行 sql/01-schema.sql、sql/02-init-data.sql；社区 SQL 尚未合入公共脚本时，
+-- 在同一目标库再依次执行 sql/pending/M6-community.sql、sql/pending/M6-community-data.sql，避免重复导入。
+-- CROSS_MODULE_REVIEW_REQUIRED 表示保护性跳过。即使客户端返回 0，也须看到 COMMITTED 才算重置成功。
 -- 必须在应用停写的窗口，用新的 mysql 批处理连接执行整个文件。
 -- 使用 UTF-8 客户端（--default-character-set=utf8mb4）、--skip-reconnect，关闭 --force。
 -- SQL 出错即终止并断开，未提交的 InnoDB 事务由服务器回滚。
