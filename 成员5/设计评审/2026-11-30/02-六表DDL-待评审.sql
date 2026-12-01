@@ -1,6 +1,8 @@
 -- 成员5七表DDL修订草案，2026-12-01；保留文件名以兼容原评审链接。
 -- PR #1有条件通过后的设计附件；正式schema仅由组长统一追加，不执行。
--- 不建物理FK。本版七表55字段；新补充表字段为成员5提案，待组长复核。
+-- 不建物理FK。本版七表53字段；新补充表字段为成员5提案，待组长复核。
+-- R1：从基线DDL移除expert_profile.deleted（依据C16）；expert_reply亦移除原deleted。
+-- expert_profile/expert_reply/chat_message/answer_reference/expert_question_supplement：本表不含 deleted，删除策略见 批量删除规范.md 5.2；只增表另见5.1/5.3。
 -- IF NOT EXISTS不升级已存在的表；本文件不是旧六表库的迁移脚本。
 -- 无建库/USE/DROP/INSERT/ALTER。逻辑关联、状态、缺口见设计评审和逐项核对。
 
@@ -88,19 +90,19 @@ CREATE TABLE IF NOT EXISTS expert_reply (
   content     TEXT         NOT NULL,
   reply_type  VARCHAR(20)  NOT NULL DEFAULT 'ANSWER' COMMENT 'ANSWER/ASK_SUPPLEMENT',
   create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted     TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   KEY idx_er_question (question_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家答复';
 
--- 评审新增专表；字段为本轮提案。附件绑定走成员2接口，不在本表存附件ID串。
+-- 新增，不在基线内：expert_question_supplement（C08），只增不改、无deleted。
+-- 本表不含 deleted，删除策略见 批量删除规范.md 5.2（并见5.1/5.3）。
+-- 其他字段为本轮提案；附件拟用QUESTION_SUPPLEMENT，需成员2确认，不在本表存附件ID串。
 CREATE TABLE IF NOT EXISTS expert_question_supplement (
   id          BIGINT   NOT NULL AUTO_INCREMENT,
   question_id BIGINT   NOT NULL,
   author_id   BIGINT   NOT NULL COMMENT '必须等于问题asker_id',
   content     TEXT     NOT NULL COMMENT '补充说明，纯附件补充时可为空字符串',
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  deleted     TINYINT  NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   KEY idx_eqs_question (question_id, create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家问题用户补充材料';
