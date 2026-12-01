@@ -38,6 +38,9 @@ public class UserServiceImpl implements UserService {
     @Autowired
     private LoginAttemptService loginAttemptService;
 
+    @Autowired
+    private com.bjfu.senzhi.mapper.OperationLogMapper operationLogMapper;
+
     @Override
     @Transactional
     public SysUser login(String account, String rawPassword) {
@@ -135,6 +138,22 @@ public class UserServiceImpl implements UserService {
         userMapper.updateStatus(userId, status);
         log.info("账号状态变更 operatorId={} targetId={} {} -> {}",
                 operatorId, userId, target.getStatus(), status);
+
+        // 关键操作留痕：写 operation_log（失败不影响业务，只告警）
+        try {
+            boolean disable = "DISABLED".equals(status);
+            operationLogMapper.insert(
+                    operatorId == null ? 0L : operatorId,
+                    "ADMIN",
+                    "USER",
+                    disable ? "DISABLE" : "ENABLE",
+                    (disable ? "禁用账号 " : "启用账号 ") + target.getAccount(),
+                    "SUCCESS",
+                    null,
+                    com.bjfu.senzhi.util.CurrentUser.clientIp());
+        } catch (Exception e) {
+            log.warn("写操作日志失败（不影响业务）：{}", e.getMessage());
+        }
     }
 
     @Override
