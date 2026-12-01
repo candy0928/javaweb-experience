@@ -1,7 +1,5 @@
 package com.bjfu.senzhi.dto;
 
-import com.bjfu.senzhi.util.StatusDict;
-
 import java.util.Date;
 
 /**
@@ -51,11 +49,6 @@ public class UserRow {
 
     public void setStatus(String status) {
         this.status = status;
-    }
-
-    /** JSP 用 ${u.statusLabel} 显示「正常/已禁用」，不写 if-else */
-    public String getStatusLabel() {
-        return StatusDict.label(StatusDict.USER, status);
     }
 
     public String getRoleNames() {

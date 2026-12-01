@@ -42,15 +42,6 @@ public interface UserMapper {
     /** 登录成功后清零失败计数 */
     int resetFailCnt(@Param("id") Long id);
 
-    /** 更新账号状态（ENABLED / DISABLED） */
-    int updateStatus(@Param("id") Long id, @Param("status") String status);
-
-    /** 统计"有效超级管理员"数量：is_super=1 且账号 ENABLED 且角色 ACTIVE */
-    int countEnabledSuperAdmins();
-
-    /** 某用户是否拥有超管角色（>0 表示是） */
-    int countSuperRoleOf(@Param("userId") Long userId);
-
     /** 新增用户（注册用） */
     int insert(SysUser user);
 }

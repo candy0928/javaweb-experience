@@ -36,20 +36,4 @@ public interface UserService {
 
     /** 用户拥有的角色名（逗号分隔），登录后展示用 */
     String roleNamesOf(Long userId);
-
-    /**
-     * 禁用 / 启用账号。
-     *
-     * <p>规则：</p>
-     * <ol>
-     *   <li>只允许 ENABLED / DISABLED 两个值；</li>
-     *   <li>不能禁用自己；</li>
-     *   <li>不能禁用最后一个有效超级管理员（任务书要求）；</li>
-     *   <li>状态相同视为幂等，直接返回。</li>
-     * </ol>
-     *
-     * @param operatorId 操作人（写日志用），由 Controller 从登录态取
-     * @throws com.bjfu.senzhi.exception.BizException 404 用户不存在 / 409 违反上面 2、3 条 / 422 参数非法
-     */
-    void updateStatus(Long userId, String status, Long operatorId);
 }
