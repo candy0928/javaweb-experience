@@ -34,6 +34,9 @@ public interface RoleService {
     /** 用户当前生效的角色码集合（只含 status='ACTIVE'） */
     Set<String> rolesOf(Long userId);
 
+    /** 全部可选角色（不含超级管理员） */
+    java.util.List<com.bjfu.senzhi.dto.RoleOption> allRoles();
+
     /**
      * 授予角色。
      *

@@ -20,6 +20,13 @@ CREATE DATABASE IF NOT EXISTS senzhi
   COLLATE utf8mb4_general_ci;
 USE senzhi;
 
+DROP TABLE IF EXISTS operation_log;
+DROP TABLE IF EXISTS biz_history;
+DROP TABLE IF EXISTS notification;
+DROP TABLE IF EXISTS bulletin;
+DROP TABLE IF EXISTS api_config;
+DROP TABLE IF EXISTS sys_org_member;
+DROP TABLE IF EXISTS sys_org;
 DROP TABLE IF EXISTS sys_user_role;
 DROP TABLE IF EXISTS sys_role;
 DROP TABLE IF EXISTS sys_user;
@@ -100,3 +107,109 @@ CREATE TABLE sys_user_role (
 --          task_acceptance, observation
 --   成员1: sys_org, sys_org_member, notification, biz_history, operation_log, api_config, bulletin
 -- ---------------------------------------------------------------------
+
+-- =====================================================================
+-- 4~10. 账号与系统管理相关（成员1 负责）
+-- =====================================================================
+
+CREATE TABLE sys_org (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  org_name    VARCHAR(100) NOT NULL COMMENT '单位名称',
+  org_code    VARCHAR(50)  DEFAULT NULL COMMENT '单位编号',
+  intro       TEXT         COMMENT '简介',
+  contact     VARCHAR(50)  DEFAULT NULL,
+  status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/INACTIVE',
+  create_by   BIGINT       DEFAULT NULL,
+  create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_time DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+  deleted     TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_org_name (org_name)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单位';
+
+CREATE TABLE sys_org_member (
+  id          BIGINT      NOT NULL AUTO_INCREMENT,
+  org_id      BIGINT      NOT NULL,
+  user_id     BIGINT      NOT NULL,
+  duty        VARCHAR(50) DEFAULT NULL COMMENT '职责/岗位',
+  status      VARCHAR(20) NOT NULL DEFAULT 'ACTIVE' COMMENT 'ACTIVE/LEFT',
+  join_time   DATETIME    DEFAULT NULL,
+  create_by   BIGINT      DEFAULT NULL,
+  create_time DATETIME    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted     TINYINT     NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_org_member (org_id, user_id),
+  KEY idx_om_user (user_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='单位成员关系';
+
+CREATE TABLE notification (
+  id          BIGINT        NOT NULL AUTO_INCREMENT,
+  receiver_id BIGINT        NOT NULL COMMENT '接收人',
+  biz_type    VARCHAR(30)   NOT NULL COMMENT 'TASK_ASSIGN/SUPPLEMENT/REPLY/REVIEW_RETURN/EXPERT_AUDIT',
+  biz_id      BIGINT        NOT NULL COMMENT '业务对象ID',
+  title       VARCHAR(200)  NOT NULL,
+  content     VARCHAR(1000) NOT NULL,
+  read_flag   TINYINT       NOT NULL DEFAULT 0 COMMENT '0未读 1已读',
+  create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_notify_biz (receiver_id, biz_type, biz_id),
+  KEY idx_noti_receiver (receiver_id, read_flag)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='站内通知';
+
+CREATE TABLE biz_history (
+  id            BIGINT       NOT NULL AUTO_INCREMENT,
+  obj_type      VARCHAR(30)  NOT NULL COMMENT 'OBSERVATION/POST/FIELD_TASK/EXPERT_QUESTION/...',
+  obj_id        BIGINT       NOT NULL,
+  old_status    VARCHAR(20)  DEFAULT NULL,
+  new_status    VARCHAR(20)  DEFAULT NULL,
+  operator_id   BIGINT       NOT NULL COMMENT '实际操作人',
+  exec_identity VARCHAR(30)  DEFAULT NULL COMMENT '本次执行身份',
+  reason        VARCHAR(500) DEFAULT NULL,
+  operate_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_bh_obj (obj_type, obj_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='业务状态历史';
+
+CREATE TABLE operation_log (
+  id            BIGINT       NOT NULL AUTO_INCREMENT,
+  operator_id   BIGINT       NOT NULL,
+  exec_identity VARCHAR(30)  DEFAULT NULL,
+  biz_type      VARCHAR(30)  NOT NULL COMMENT 'AUTH/ROLE/TASK/DELETE/EXPORT/UPLOAD/CROSS_ORG',
+  action        VARCHAR(100) NOT NULL,
+  target_desc   VARCHAR(300) DEFAULT NULL COMMENT '不含敏感坐标',
+  result        VARCHAR(20)  NOT NULL COMMENT 'SUCCESS/FAIL',
+  fail_reason   VARCHAR(300) DEFAULT NULL,
+  ip            VARCHAR(50)  DEFAULT NULL,
+  operate_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id),
+  KEY idx_ol_operator (operator_id, operate_time),
+  KEY idx_ol_type (biz_type)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='关键操作日志';
+
+CREATE TABLE api_config (
+  id          BIGINT       NOT NULL AUTO_INCREMENT,
+  api_code    VARCHAR(50)  NOT NULL,
+  api_name    VARCHAR(100) NOT NULL,
+  base_url    VARCHAR(300) DEFAULT NULL,
+  secret_key  VARCHAR(200) DEFAULT NULL COMMENT '仅后端使用，禁止下发前端',
+  call_mode   VARCHAR(20)  NOT NULL DEFAULT 'SIMULATED' COMMENT 'SIMULATED/REMOTE_API',
+  status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
+  remark      VARCHAR(300) DEFAULT NULL,
+  create_time DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted     TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_api_code (api_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='外部接口配置';
+
+CREATE TABLE bulletin (
+  id           BIGINT       NOT NULL AUTO_INCREMENT,
+  title        VARCHAR(200) NOT NULL,
+  content      TEXT,
+  publisher_id BIGINT       DEFAULT NULL,
+  status       VARCHAR(20)  NOT NULL DEFAULT 'PUBLISHED' COMMENT 'DRAFT/PUBLISHED/OFFLINE',
+  publish_time DATETIME     DEFAULT NULL,
+  create_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted      TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_bulletin_status (status, publish_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='公告';

@@ -78,3 +78,15 @@ h2 { font-size: 17px; margin: 24px 0 10px; }
 .form-card label { display: block; font-size: 13px; color: #4a5a63; margin: 12px 0 4px; }
 .form-card input[type=text], .form-card input[type=password] { width: 100%; padding: 9px 10px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 14px; }
 .form-card button { margin-top: 18px; padding: 9px 18px; border: 0; border-radius: 4px; background: #2f7d63; color: #fff; font-size: 14px; cursor: pointer; }
+
+/* 行内小按钮（列表操作列） */
+.btn-mini { padding: 3px 10px; font-size: 12px; border: 1px solid #cfd8e0; border-radius: 4px;
+            background: #fff; color: #2f7d63; cursor: pointer; }
+.btn-mini:hover { background: #f0f7f4; }
+.btn-mini.btn-danger { color: #c0392b; border-color: #e8b4ae; }
+.btn-mini.btn-danger:hover { background: #fff1f0; }
+
+/* 列表搜索栏 */
+.search-bar { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
+.search-bar input[type=text] { padding: 6px 10px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; width: 180px; }
+.search-bar select { padding: 6px 8px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; }

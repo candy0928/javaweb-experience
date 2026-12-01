@@ -24,8 +24,12 @@ public interface UserMapper {
     /** 账号列表（含角色名，一对多聚合） */
     List<UserRow> selectAllWithRoles();
 
-    /** 分页查询账号（LIMIT offset, size） */
-    List<UserRow> selectPage(@Param("offset") int offset, @Param("limit") int limit);
+    /** 分页查询账号（支持关键词与状态筛选） */
+    List<UserRow> selectPage(@Param("offset") int offset, @Param("limit") int limit,
+                             @Param("keyword") String keyword, @Param("status") String status);
+
+    /** 按关键词与状态统计条数（分页用） */
+    int countPage(@Param("keyword") String keyword, @Param("status") String status);
 
     /** 单用户的角色名（逗号分隔），比全表扫描后再筛更合理 */
     String selectRoleNames(@Param("userId") Long userId);
@@ -41,6 +45,15 @@ public interface UserMapper {
 
     /** 登录成功后清零失败计数 */
     int resetFailCnt(@Param("id") Long id);
+
+    /** 更新账号状态（ENABLED / DISABLED） */
+    int updateStatus(@Param("id") Long id, @Param("status") String status);
+
+    /** 统计"有效超级管理员"数量：is_super=1 且账号 ENABLED 且角色 ACTIVE */
+    int countEnabledSuperAdmins();
+
+    /** 某用户是否拥有超管角色（>0 表示是） */
+    int countSuperRoleOf(@Param("userId") Long userId);
 
     /** 新增用户（注册用） */
     int insert(SysUser user);
