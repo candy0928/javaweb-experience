@@ -1,5 +1,7 @@
--- 成员5六表DDL评审草案，2026-11-30。未经评审不得合入正式schema，不得执行。
--- 沿用基线列/键，仅显式指定仓库字符集/排序规则。无物理FK，最终待裁定。
+-- 成员5七表DDL修订草案，2026-12-01；保留文件名以兼容原评审链接。
+-- PR #1有条件通过后的设计附件；正式schema仅由组长统一追加，不执行。
+-- 不建物理FK。本版七表55字段；新补充表字段为成员5提案，待组长复核。
+-- IF NOT EXISTS不升级已存在的表；本文件不是旧六表库的迁移脚本。
 -- 无建库/USE/DROP/INSERT/ALTER。逻辑关联、状态、缺口见设计评审和逐项核对。
 
 -- 原基线行 266
@@ -30,7 +32,7 @@ CREATE TABLE IF NOT EXISTS chat_message (
 CREATE TABLE IF NOT EXISTS answer_reference (
   id             BIGINT   NOT NULL AUTO_INCREMENT,
   message_id     BIGINT   NOT NULL COMMENT '机器人回答消息ID',
-  ref_type       VARCHAR(20) NOT NULL COMMENT 'SPECIES/KNOWLEDGE/GUIDE',
+  ref_type       VARCHAR(20) NOT NULL COMMENT 'SPECIES/KNOWLEDGE',
   ref_id         BIGINT   NOT NULL COMMENT '被引用的真实条目ID',
   ref_desc       VARCHAR(300) COMMENT '引用说明',
   create_time    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -45,13 +47,12 @@ CREATE TABLE IF NOT EXISTS expert_profile (
   direction     VARCHAR(50)  NOT NULL COMMENT '专业方向(动物/植物/鸟类等)',
   intro         TEXT         COMMENT '简介',
   proof_file_id BIGINT       DEFAULT NULL COMMENT '证明材料附件ID',
-  cert_status   VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED',
+  cert_status   VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED/REVOKED',
   audit_opinion VARCHAR(500) DEFAULT NULL COMMENT '审核意见',
   audit_by      BIGINT       DEFAULT NULL COMMENT '审核人',
   audit_time    DATETIME     DEFAULT NULL,
   create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   update_time   DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
-  deleted       TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_expert_user (user_id),
   KEY idx_expert_cert (cert_status)
@@ -68,14 +69,15 @@ CREATE TABLE IF NOT EXISTS expert_question (
   background     TEXT         COMMENT '问题背景',
   status         VARCHAR(20)  NOT NULL DEFAULT 'UNASSIGNED',
   is_public      TINYINT      NOT NULL DEFAULT 0,
-  from_chat_msg_id BIGINT     DEFAULT NULL COMMENT '由智能问答转来',
+  from_chat_msg_id BIGINT     DEFAULT NULL COMMENT '由本人有效会话的BOT消息转来',
   create_time    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   update_time    DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   deleted        TINYINT      NOT NULL DEFAULT 0,
   PRIMARY KEY (id),
   UNIQUE KEY uk_eq_no (question_no),
   KEY idx_eq_expert (expert_id, status),
-  KEY idx_eq_asker (asker_id)
+  KEY idx_eq_asker (asker_id),
+  KEY idx_eq_status (status, create_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家问题';
 
 -- 原基线行 612
@@ -90,3 +92,15 @@ CREATE TABLE IF NOT EXISTS expert_reply (
   PRIMARY KEY (id),
   KEY idx_er_question (question_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家答复';
+
+-- 评审新增专表；字段为本轮提案。附件绑定走成员2接口，不在本表存附件ID串。
+CREATE TABLE IF NOT EXISTS expert_question_supplement (
+  id          BIGINT   NOT NULL AUTO_INCREMENT,
+  question_id BIGINT   NOT NULL,
+  author_id   BIGINT   NOT NULL COMMENT '必须等于问题asker_id',
+  content     TEXT     NOT NULL COMMENT '补充说明，纯附件补充时可为空字符串',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  deleted     TINYINT  NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_eqs_question (question_id, create_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='专家问题用户补充材料';
