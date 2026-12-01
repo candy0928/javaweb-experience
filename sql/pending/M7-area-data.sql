@@ -14,7 +14,7 @@
 --   要求：先执行 M7-area.sql 建表；本脚本先 DELETE 再 INSERT，可反复跑
 -- =====================================================================
 
-SET NAMES utf8mb4;
+SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
 
 -- 依赖说明：sys_org 是成员1 的表，本脚本不建、也不插。
 -- 约定 org_id=1 为「甲单位」、org_id=2 为「乙单位」。
