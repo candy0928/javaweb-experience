@@ -38,6 +38,7 @@ public class FieldDatabaseTest {
             public boolean hasAnyRole(Long u,String... rs){for(String r:rs)if(hasRole(u,r))return true;return false;}
             public boolean hasFunc(Long u,String p){return u==101||u==100;}
             public Set<String> rolesOf(Long u){return Collections.emptySet();}
+            public List<RoleOption> allRoles(){return Collections.emptyList();}
             public void grant(Long u,String r,Long o){throw new UnsupportedOperationException();}
             public void revoke(Long u,String r,Long o,String why){throw new UnsupportedOperationException();}
         };}
