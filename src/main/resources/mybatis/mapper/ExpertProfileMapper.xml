@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.ExpertProfileMapper">
+    <resultMap id="profileMap" type="com.bjfu.senzhi.entity.ExpertProfile">
+        <id property="id" column="id"/>
+        <result property="userId" column="user_id"/>
+        <result property="direction" column="direction"/>
+        <result property="intro" column="intro"/>
+        <result property="proofFileId" column="proof_file_id"/>
+        <result property="certStatus" column="cert_status"/>
+        <result property="auditOpinion" column="audit_opinion"/>
+        <result property="auditBy" column="audit_by"/>
+        <result property="auditTime" column="audit_time"/>
+        <result property="createTime" column="create_time"/>
+        <result property="updateTime" column="update_time"/>
+    </resultMap>
+    <resultMap id="rowMap" type="com.bjfu.senzhi.dto.ExpertProfileRow">
+        <result property="realName" column="real_name"/>
+        <association property="profile" resultMap="profileMap"/>
+    </resultMap>
+    <sql id="columns">p.id,p.user_id,p.direction,p.intro,p.proof_file_id,p.cert_status,p.audit_opinion,p.audit_by,p.audit_time,p.create_time,p.update_time</sql>
+    <sql id="visible">FROM expert_profile p JOIN sys_user u ON u.id=p.user_id WHERE u.deleted=0</sql>
+    <select id="lockActiveUser" resultType="long">SELECT id FROM sys_user WHERE id=#{userId} AND deleted=0 AND status='ENABLED' FOR UPDATE</select>
+    <select id="findMine" resultMap="profileMap">SELECT <include refid="columns"/> <include refid="visible"/> AND p.user_id=#{userId}</select>
+    <select id="findActive" resultMap="profileMap">SELECT <include refid="columns"/> <include refid="visible"/> AND u.status='ENABLED' AND p.id=#{id}</select>
+    <select id="lockProfile" resultMap="profileMap">SELECT <include refid="columns"/> <include refid="visible"/> AND u.status='ENABLED' AND p.id=#{id} FOR UPDATE</select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" keyColumn="id">
+        INSERT INTO expert_profile(user_id,direction,intro,cert_status) VALUES(#{userId},#{direction},#{intro},'PENDING')
+    </insert>
+    <update id="resubmit">
+        UPDATE expert_profile SET direction=#{direction},intro=#{intro},cert_status='PENDING'
+        WHERE id=#{id} AND cert_status='REJECTED'
+    </update>
+    <select id="count" resultType="int">SELECT COUNT(*) <include refid="visible"/><if test="status != null">AND p.cert_status=#{status}</if></select>
+    <select id="page" resultMap="rowMap">SELECT <include refid="columns"/>,u.real_name <include refid="visible"/><if test="status != null">AND p.cert_status=#{status}</if> ORDER BY p.create_time DESC,p.id DESC LIMIT #{offset},#{limit}</select>
+    <update id="audit">
+        UPDATE expert_profile SET cert_status=#{status},audit_opinion=#{opinion},audit_by=#{operatorId},audit_time=CURRENT_TIMESTAMP
+        WHERE id=#{id} AND cert_status='PENDING'
+    </update>
+</mapper>
