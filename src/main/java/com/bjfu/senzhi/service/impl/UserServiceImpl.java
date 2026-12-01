@@ -8,6 +8,7 @@ import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.UserMapper;
 import com.bjfu.senzhi.service.UserService;
 import com.bjfu.senzhi.util.PasswordUtil;
+import com.bjfu.senzhi.util.StatusDict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -99,6 +100,41 @@ public class UserServiceImpl implements UserService {
     @Override
     public int countAll() {
         return userMapper.countAll();
+    }
+
+    @Override
+    @Transactional
+    public void updateStatus(Long userId, String status, Long operatorId) {
+        if (userId == null) {
+            throw new BizException(422, "缺少用户ID");
+        }
+        if (!StatusDict.isValid(StatusDict.USER, status)
+                || (!"ENABLED".equals(status) && !"DISABLED".equals(status))) {
+            throw new BizException(422, "状态值非法，只允许 ENABLED / DISABLED");
+        }
+
+        SysUser target = userMapper.selectById(userId);
+        if (target == null) {
+            throw new BizException(404, "用户不存在");
+        }
+        if (status.equals(target.getStatus())) {
+            return; // 幂等：已经是这个状态
+        }
+
+        if ("DISABLED".equals(status)) {
+            if (operatorId != null && operatorId.equals(userId)) {
+                throw new BizException(409, "A0301 不能禁用自己的账号");
+            }
+            // 最后一个有效超管保护
+            if (userMapper.countSuperRoleOf(userId) > 0
+                    && userMapper.countEnabledSuperAdmins() <= 1) {
+                throw new BizException(409, "A0302 禁止操作最后一个有效超级管理员");
+            }
+        }
+
+        userMapper.updateStatus(userId, status);
+        log.info("账号状态变更 operatorId={} targetId={} {} -> {}",
+                operatorId, userId, target.getStatus(), status);
     }
 
     @Override
