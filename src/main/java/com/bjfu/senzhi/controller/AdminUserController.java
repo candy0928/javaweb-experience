@@ -32,6 +32,8 @@ public class AdminUserController {
         PageQuery query = new PageQuery(pageNum, pageSize);
         PageResult<UserRow> page = userService.page(query);
         model.addAttribute("page", page);
+        // 每页条数选项放 model，避免在 JSP 里写 EL 列表字面量（部分容器/校验器不支持）
+        model.addAttribute("pageSizes", java.util.Arrays.asList(10, 20, 50, 100));
         return "admin/user_list";
     }
 }
