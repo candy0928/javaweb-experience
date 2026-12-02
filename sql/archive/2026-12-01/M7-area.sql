@@ -15,6 +15,17 @@
 --   4. 不建物理外键，xxx_id 为逻辑外键（见 字段字典.md 约束清单）
 --   5. 状态一律字符串枚举，取值以 状态字典.md 为准
 --   6. 本文件可重复执行：先 DROP 再 CREATE
+--   7. **建表必须显式写 COLLATE=utf8mb4_general_ci**：
+--      MySQL 8 的库默认值是 utf8mb4_0900_ai_ci，不写就跟随默认；
+--      一旦和别的模块「写了 general_ci」的表做字段比较，
+--      就会报 Illegal mix of collations (utf8mb4_general_ci) and (utf8mb4_0900_ai_ci)。
+--      2026-12-01 合并时踩过这个坑（成员8 的种子脚本报错），全组统一显式指定。
+--
+-- 2026-12-01 组长裁定（已落实）：
+--   a) survey_project.status = ACTIVE / INACTIVE，已登记进状态字典第 7 节
+--   b) work_area.node_type = AREA / ZONE，已登记进 StatusDict（域 WORK_AREA_NODE）
+--   c) project_area / work_area_version 属评审裁定的"新增 6 张"，由组长合并时统一创建；
+--      本文件仍保留这两张的 CREATE，只为让单机环境能独立跑通，合并时以主干为准
 --
 -- 用法：
 --   mysql -uroot -p123456 --default-character-set=utf8mb4 < sql/pending/M7-area.sql
@@ -40,7 +51,7 @@ CREATE TABLE survey_project (
   leader_id     BIGINT       NULL                                 COMMENT '项目负责人（逻辑外键 sys_user.id）',
   start_date    DATE         NULL                                 COMMENT '开始日期',
   end_date      DATE         NULL                                 COMMENT '结束日期',
-  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'            COMMENT '⚠️ 状态字典未定义；暂用 ACTIVE/INACTIVE，待组长裁定',
+  status        VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE'            COMMENT 'ACTIVE 启用 / INACTIVE 停用（状态字典第 7 节，2026-12-01 已裁定）',
   description   VARCHAR(500) NULL                                 COMMENT '项目简介',
   create_by     BIGINT       NULL                                 COMMENT '创建人（逻辑外键 sys_user.id）',
   create_time   DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP   COMMENT '创建时间',
@@ -51,7 +62,7 @@ CREATE TABLE survey_project (
   UNIQUE KEY uk_project_code (project_code),
   KEY idx_project_org (org_id),
   KEY idx_project_status (status)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='调查项目';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='调查项目';
 
 -- ---------------------------------------------------------------------
 -- 2. 作业区（区域 + 分区，自关联）
@@ -66,7 +77,7 @@ CREATE TABLE work_area (
   org_id            BIGINT        NOT NULL                           COMMENT '所属单位（逻辑外键 sys_org.id）',
   project_id        BIGINT        NULL                               COMMENT '所属项目（逻辑外键 survey_project.id）',
   parent_id         BIGINT        NULL                               COMMENT '父区域（逻辑外键 work_area.id）；NULL=区域，非NULL=分区',
-  node_type         VARCHAR(10)   NOT NULL DEFAULT 'AREA'            COMMENT 'AREA 区域 / ZONE 分区',
+  node_type         VARCHAR(10)   NOT NULL DEFAULT 'AREA'            COMMENT 'AREA 区域 / ZONE 分区（状态字典域 WORK_AREA_NODE）',
   boundary_type     VARCHAR(10)   NOT NULL                           COMMENT 'POLYGON 多边形 / RECTANGLE 矩形 / CIRCLE 圆形',
   boundary_geojson  LONGTEXT      NULL                               COMMENT '边界 GeoJSON；坐标顺序 [经度,纬度]',
   center_lng        DECIMAL(10,6) NULL                               COMMENT '中心点经度（WGS84）',
@@ -88,7 +99,7 @@ CREATE TABLE work_area (
   KEY idx_area_parent (parent_id),
   KEY idx_area_status (status),
   KEY idx_area_type (node_type)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='作业区（区域/分区）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='作业区（区域/分区）';
 
 -- ---------------------------------------------------------------------
 -- 3. 作业区边界版本（只增不改，用于留痕与回溯）
@@ -109,7 +120,7 @@ CREATE TABLE work_area_version (
   PRIMARY KEY (id),
   UNIQUE KEY uk_area_version (area_id, version_no),
   KEY idx_ver_area (area_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='作业区边界版本';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='作业区边界版本';
 
 -- ---------------------------------------------------------------------
 -- 4. 项目-区域 关联（一个项目覆盖多个区域，一个区域可被多个项目复用）
@@ -125,7 +136,7 @@ CREATE TABLE project_area (
   UNIQUE KEY uk_project_area (project_id, area_id),
   KEY idx_pa_project (project_id),
   KEY idx_pa_area (area_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='项目-作业区关联';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='项目-作业区关联';
 
 -- ---------------------------------------------------------------------
 -- 5. 样点（区域内的具体采样/观察位置）
@@ -151,7 +162,7 @@ CREATE TABLE survey_site (
   UNIQUE KEY uk_site_code (site_code),
   KEY idx_site_area (area_id),
   KEY idx_site_org (org_id)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COMMENT='样点';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='样点';
 
 -- =====================================================================
 -- 自检：建完后应看到 5 张表
