@@ -290,6 +290,13 @@ h2 { font-size: 18px; font-weight: 600; }
 }
 
 /* M1移动布局 / M2全屏目录抽屉 */
+.sz-business-panel { margin-bottom: var(--space-lg); }
+.sz-business-entries { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--space-md); }
+.sz-business-entry { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding: var(--space-lg); border: 1px solid var(--color-border); border-radius: var(--radius); text-decoration: none; color: var(--color-text); background: var(--color-card); }
+.sz-business-entry:hover { background: var(--color-soft); border-color: var(--color-primary); }
+.sz-business-entry > span { color: var(--color-primary); }
+@media (max-width: 900px) { .sz-business-entries { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 600px) { .sz-business-entries { grid-template-columns: minmax(0, 1fr); } }
 .sz-mobile-body { background: var(--color-soft); }
 .sz-mobile-shell { max-width: var(--mobile-width); min-height: 100vh; min-height: 100dvh; margin: 0 auto; background: var(--color-bg); }
 .sz-mobile-header { position: sticky; top: 0; z-index: 20; display: flex; align-items: center; gap: var(--space-md); min-height: 68px; padding: var(--space-md) var(--space-lg); padding-top: max(var(--space-md), env(safe-area-inset-top)); background: var(--color-card); border-bottom: 1px solid var(--color-border); }

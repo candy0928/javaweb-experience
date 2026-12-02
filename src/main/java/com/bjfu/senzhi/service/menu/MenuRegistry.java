@@ -40,6 +40,7 @@ public class MenuRegistry {
         list.add(new Def("qa",      "智能问答",   "/qa/session/list",        null));
         list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null));
         list.add(new Def("identify","识图",       "/identify/file/list",     null));
+        list.add(new Def("audio",   "知音 · 声音辨识", "/audio/task/new",       "IDENTIFY"));
         list.add(new Def("community","社区交流",  "/community/post/list",    null));
         list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null));
         list.add(new Def("area",    "作业区",     "/area/list",              "AREA"));
