@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifyFileMapper">
+    <resultMap id="fileMap" type="com.bjfu.senzhi.entity.identify.FileInfo">
+        <id column="id" property="id"/>
+        <result column="original_name" property="originalName"/>
+        <result column="server_name" property="serverName"/>
+        <result column="server_path" property="serverPath"/>
+        <result column="file_type" property="fileType"/>
+        <result column="file_size" property="fileSize"/>
+        <result column="media_type" property="mediaType"/>
+        <result column="uploader_id" property="uploaderId"/>
+        <result column="access_scope" property="accessScope"/>
+        <result column="sha256" property="sha256"/>
+        <result column="image_width" property="imageWidth"/>
+        <result column="image_height" property="imageHeight"/>
+        <result column="create_time" property="createTime"/>
+        <result column="update_time" property="updateTime"/>
+        <result column="deleted" property="deleted"/>
+    </resultMap>
+    <sql id="columns">id, original_name, server_name, server_path, file_type, file_size, media_type,
+        uploader_id, access_scope, sha256, image_width, image_height, create_time, update_time, deleted</sql>
+    <insert id="insert" parameterType="com.bjfu.senzhi.entity.identify.FileInfo" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO file_info (original_name,server_name,server_path,file_type,file_size,media_type,
+            uploader_id,access_scope,sha256,image_width,image_height,create_by)
+        VALUES (#{originalName},#{serverName},#{serverPath},#{fileType},#{fileSize},'IMAGE',
+            #{uploaderId},'PRIVATE',#{sha256},#{imageWidth},#{imageHeight},#{uploaderId})
+    </insert>
+    <select id="countOwned" resultType="long">
+        SELECT COUNT(*) FROM file_info WHERE uploader_id=#{ownerId} AND deleted=0
+    </select>
+    <select id="pageOwned" resultMap="fileMap">
+        SELECT <include refid="columns"/> FROM file_info
+        WHERE uploader_id=#{ownerId} AND deleted=0
+        ORDER BY create_time DESC,id DESC LIMIT #{offset},#{limit}
+    </select>
+    <select id="findOwned" resultMap="fileMap">
+        SELECT <include refid="columns"/> FROM file_info
+        WHERE id=#{id} AND uploader_id=#{ownerId} AND deleted=0
+    </select>
+</mapper>
