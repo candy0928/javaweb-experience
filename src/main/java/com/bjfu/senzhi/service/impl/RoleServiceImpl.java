@@ -111,6 +111,30 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    public Set<String> allFuncs(Long userId) {
+        Set<String> result = new HashSet<String>();
+        if (userId == null) {
+            return result;
+        }
+        List<String> flags = roleMapper.selectPermFlags(userId);
+        if (flags == null) {
+            return result;
+        }
+        for (String flagsOfRole : flags) {
+            if (flagsOfRole == null) {
+                continue;
+            }
+            for (String one : flagsOfRole.split(",")) {
+                String trimmed = one.trim();
+                if (!trimmed.isEmpty()) {
+                    result.add(trimmed);
+                }
+            }
+        }
+        return result;
+    }
+
+    @Override
     public List<com.bjfu.senzhi.dto.RoleOption> allRoles() {
         return roleMapper.selectAllRoles();
     }

@@ -1,0 +1,48 @@
+package com.bjfu.senzhi.controller.support;
+
+import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.service.RoleService;
+import com.bjfu.senzhi.util.CurrentUser;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.ControllerAdvice;
+import org.springframework.web.bind.annotation.ModelAttribute;
+
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 把当前用户的权限码下发到页面，供成员3 的 L2 导航按权限显示菜单。
+ *
+ * <p>只影响"显示"，<b>不替代接口鉴权</b>：
+ * AdminUserController 里仍然显式校验 USER_ADMIN / ROLE_GRANT，
+ * 否则手输 URL 就能绕过菜单。</p>
+ */
+@ControllerAdvice
+public class PermissionAdvice {
+
+    /** 页面会用到的权限码，顺序即展示顺序 */
+    private static final String[] CODES = {
+            "USER_ADMIN", "ROLE_GRANT", "CONTENT_AUDIT", "LOG", "CONFIG",
+            "TASK_MANAGE", "ACCEPT", "EXPORT", "VERIFY"
+    };
+
+    @Autowired
+    private RoleService roleService;
+
+    @ModelAttribute("workbenchPermissions")
+    public Map<String, Boolean> workbenchPermissions() {
+        Map<String, Boolean> permissions = new LinkedHashMap<String, Boolean>();
+        SysUser loginUser = CurrentUser.get();
+        Set<String> owned = (loginUser == null)
+                ? Collections.<String>emptySet()
+                : roleService.allFuncs(loginUser.getId());
+        boolean all = owned.contains("*");
+        for (String code : CODES) {
+            permissions.put(code, all || owned.contains(code));
+        }
+        return permissions;
+    }
+}
