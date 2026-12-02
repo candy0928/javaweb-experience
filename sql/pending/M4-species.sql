@@ -1,6 +1,8 @@
 -- =====================================================================
--- 【成员4 物种知识模块】M4-species.sql（第一轮）
+-- 【成员4 物种知识模块】M4-species.sql（第二轮同步：maintainer_id）
 -- 内容：分类树 taxon_node + 物种档案 species 两张表 DDL
+-- 2026-12-02 变更：按组长裁定①在 species 中加回 maintainer_id，
+--   与主干 01-schema.sql（b7213e7 合并版）保持一致，其余字段不变
 -- 约定（遵循 sql/pending/README.md 与全组基线）：
 --   1) 不改 ../01-schema.sql，由组长评审后统一合并
 --   2) 不建库、不建物理外键；species_id / taxon_node_id 均为逻辑引用
@@ -42,7 +44,7 @@ CREATE TABLE IF NOT EXISTS taxon_node (
   KEY idx_m4_taxon_species (species_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='生物分类树节点(界-门-纲-目-科-属-种)';
 
--- 2. 物种档案（12 个业务字段 + 5 个通用审计字段，审计字段为全组约定必带）
+-- 2. 物种档案（13 个业务字段[组长裁定①加回 maintainer_id] + 5 个通用审计字段，审计字段为全组约定必带）
 --    identify_result / observation / field_task / verification 的
 --    species_id 逻辑引用本表 id；有历史关联的物种只允许逻辑删除或下架(OFFLINE)
 CREATE TABLE IF NOT EXISTS species (
@@ -57,6 +59,7 @@ CREATE TABLE IF NOT EXISTS species (
   intro            TEXT         NULL COMMENT '简介',
   protection_level VARCHAR(50)  NULL DEFAULT NULL COMMENT '保护等级；仅有明确来源时录入(国家一级/国家二级/三有名录)，否则为空',
   source           VARCHAR(300) NULL DEFAULT NULL COMMENT '资料来源',
+  maintainer_id    BIGINT       NULL DEFAULT NULL COMMENT '维护专家(sys_user.id，逻辑引用)；NULL 表示暂无指定维护人',
   audit_status     VARCHAR(20)  NOT NULL DEFAULT 'APPROVED' COMMENT '审核状态：PENDING/APPROVED/REJECTED/OFFLINE(状态字典§2)',
   create_by        BIGINT       NULL DEFAULT NULL COMMENT '创建人(sys_user.id)',
   create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
