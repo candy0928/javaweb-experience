@@ -21,9 +21,10 @@ public class IdentifyFileServiceImpl implements IdentifyFileService {
     @Autowired public IdentifyFileServiceImpl(IdentifyFileMapper mapper, LocalImageStorage storage) { this.mapper=mapper;this.storage=storage; }
     private void login(Long actor) { if(actor==null||actor<1)throw new BizException(401,"请先登录"); }
     @Override @Transactional(rollbackFor=Exception.class)
-    public FileView upload(Long actor, String filename, InputStream content, long declaredSize) throws IOException {
+    public FileView upload(Long actor, String filename, String contentType, InputStream content, long declaredSize) throws IOException {
         login(actor);
-        final FileInfo f=storage.store(content,filename,declaredSize); f.setUploaderId(actor);
+        if(declaredSize>storage.getMaxBytes())throw new BizException(413,LocalImageStorage.SIZE_MESSAGE);
+        final FileInfo f=storage.store(content,filename,contentType,declaredSize); f.setUploaderId(actor);
         try {
             if(TransactionSynchronizationManager.isSynchronizationActive()) {
                 TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter(){

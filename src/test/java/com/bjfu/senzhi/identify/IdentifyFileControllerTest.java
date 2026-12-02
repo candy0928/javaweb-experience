@@ -8,6 +8,14 @@ import com.bjfu.senzhi.interceptor.LoginInterceptor;
 import com.bjfu.senzhi.service.identify.LocalImageStorage;
 import com.bjfu.senzhi.service.impl.identify.IdentifyFileServiceImpl;
 import org.junit.*;
+import org.springframework.beans.factory.support.DefaultListableBeanFactory;
+import org.springframework.beans.factory.xml.XmlBeanDefinitionReader;
+import org.springframework.core.io.FileSystemResource;
+import org.springframework.web.multipart.*;
+import org.springframework.web.multipart.commons.CommonsMultipartResolver;
+import org.springframework.web.multipart.support.DefaultMultipartHttpServletRequest;
+import org.springframework.http.ResponseEntity;
+import com.bjfu.senzhi.dto.Result;
 import javax.servlet.*;
 import javax.servlet.http.*;
 import java.io.*;
@@ -18,35 +26,40 @@ import java.util.*;
 import java.util.stream.Stream;
 import static org.junit.Assert.*;
 
-/** 真实multipart解析+Controller+Service+磁盘；Mapper为内存替身，不作为MySQL联调证据。 */
+/** 主干真实CommonsMultipartResolver+Controller+Service+磁盘；Mapper为内存替身，不作为MySQL联调证据。 */
 public class IdentifyFileControllerTest {
     Path directory;IdentifyFileServiceTest.FakeMapper mapper;IdentifyFileController controller;
+    CommonsMultipartResolver resolver;int rawStreamReads;
     @Before public void setup()throws Exception {
         Files.createDirectories(IdentifyFileServiceTest.BASE);directory=Files.createTempDirectory(IdentifyFileServiceTest.BASE,"m2-http-");
         mapper=new IdentifyFileServiceTest.FakeMapper();
+        DefaultListableBeanFactory beans=new DefaultListableBeanFactory();
+        new XmlBeanDefinitionReader(beans).loadBeanDefinitions("classpath:spring/spring-mvc.xml");
+        resolver=beans.getBean("multipartResolver",CommonsMultipartResolver.class);
+        resolver.setUploadTempDir(new FileSystemResource(directory.toFile()));
         controller=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,1024*1024)));
     }
     @After public void clean()throws Exception {
         assertTrue(directory.toAbsolutePath().normalize().startsWith(IdentifyFileServiceTest.BASE));
         try(Stream<Path> paths=Files.walk(directory)){for(Path p:(Iterable<Path>)paths.sorted(Comparator.reverseOrder())::iterator)Files.deleteIfExists(p);}
     }
-    @Test public void realMultipartIgnoresClaimedMimeAndUsesAuthenticatedOwner()throws Exception {
-        HttpServletRequest request=request(7L,multipart("file","leaf.png","text/html",M2ImageFixtures.image("png",1)),true);
-        assertEquals(0,controller.upload(request).getCode());
+    @Test public void springResolvedMultipartUsesAuthenticatedOwnerWithoutReadingRawStreamAgain()throws Exception {
+        HttpServletRequest request=request(7L,multipart("file","leaf.png","image/png",M2ImageFixtures.image("png",1)),true);
+        assertEquals(0,upload(request).getCode());
         assertEquals(Long.valueOf(7),mapper.rows.get(1L).getUploaderId());assertEquals("image/png",mapper.rows.get(1L).getFileType());
     }
     @Test public void claimedImageMimeDoesNotMakeTextAnImage()throws Exception {
-        reject(415,()->controller.upload(request(7L,multipart("file","x.jpg","image/jpeg","fake".getBytes(StandardCharsets.UTF_8)),true)));
+        reject(415,()->upload(request(7L,multipart("file","x.jpg","image/jpeg","fake".getBytes(StandardCharsets.UTF_8)),true)));
         assertEquals(0,mapper.insertCalls);
     }
-    @Test public void missingSessionUserFailsBeforeParsing()throws Exception {
-        reject(401,()->controller.upload(request(null,new byte[0],true)));assertEquals(0,mapper.insertCalls);
+    @Test public void missingSessionUserFailsBeforeService()throws Exception {
+        reject(401,()->controller.upload(null,new DefaultMultipartHttpServletRequest(request(null,new byte[0],true))));assertEquals(0,mapper.insertCalls);
     }
-    @Test public void wrongCsrfFailsBeforeParsing()throws Exception {
-        reject(403,()->controller.upload(request(7L,new byte[0],false)));assertEquals(0,mapper.insertCalls);
+    @Test public void wrongCsrfFailsBeforeService()throws Exception {
+        reject(403,()->controller.upload(null,new DefaultMultipartHttpServletRequest(request(7L,new byte[0],false))));assertEquals(0,mapper.insertCalls);
     }
     @Test public void rejectsUnexpectedFileField()throws Exception {
-        reject(422,()->controller.upload(request(7L,multipart("avatar","x.png","image/png",M2ImageFixtures.image("png",0)),true)));
+        reject(422,()->upload(request(7L,multipart("avatar","x.png","image/png",M2ImageFixtures.image("png",0)),true)));
         assertEquals(0,mapper.insertCalls);
     }
     @Test public void rejectsMultipleFilesBeforePersistence()throws Exception {
@@ -54,17 +67,17 @@ public class IdentifyFileControllerTest {
         byte[] second=multipart("file","b.png","image/png",png);
         byte[] marker=("--"+BOUNDARY+"--\r\n").getBytes(StandardCharsets.UTF_8);
         ByteArrayOutputStream out=new ByteArrayOutputStream();out.write(first,0,first.length-marker.length);out.write(second);
-        reject(422,()->controller.upload(request(7L,out.toByteArray(),true)));assertEquals(0,mapper.insertCalls);
+        reject(422,()->upload(request(7L,out.toByteArray(),true)));assertEquals(0,mapper.insertCalls);
     }
     @Test public void multipartByteLimitIsEnforced()throws Exception {
         byte[] large=new byte[1024*1024+1];
-        reject(413,()->controller.upload(request(7L,multipart("file","x.png","image/png",large),true)));assertEquals(0,mapper.insertCalls);
+        reject(413,()->upload(request(7L,multipart("file","x.png","image/png",large),true)));assertEquals(0,mapper.insertCalls);
     }
     @Test public void emptyMultipartImageRejected()throws Exception {
-        reject(422,()->controller.upload(request(7L,multipart("file","x.png","image/png",new byte[0]),true)));assertEquals(0,mapper.insertCalls);
+        reject(422,()->upload(request(7L,multipart("file","x.png","image/png",new byte[0]),true)));assertEquals(0,mapper.insertCalls);
     }
     @Test public void controllerListNeverAcceptsAnOwnerParameter()throws Exception {
-        controller.upload(request(7L,multipart("file","x.png","image/png",M2ImageFixtures.image("png",0)),true));
+        upload(request(7L,multipart("file","x.png","image/png",M2ImageFixtures.image("png",0)),true));
         assertEquals(0,controller.list(1,10,request(8L,new byte[0],true)).getData().getTotal());
         assertEquals(1,controller.list(1,10,request(7L,new byte[0],true)).getData().getTotal());
     }
@@ -77,6 +90,66 @@ public class IdentifyFileControllerTest {
         });
         assertFalse(new LoginInterceptor().preHandle(request(null,new byte[0],false),response,new Object()));
         assertEquals(401,status[0]);assertTrue(body.toString().contains("A0201"));
+    }
+    @Test public void incorrectDeclaredMimeIsRejectedEvenForRealPng()throws Exception {
+        reject(415,()->upload(request(7L,multipart("file","x.png","text/html",M2ImageFixtures.image("png",1)),true)));
+        reject(415,()->upload(request(7L,multipart("file","x.png","image/jpeg",M2ImageFixtures.image("png",1)),true)));
+        assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void unknownTextFieldCannotInjectUploader()throws Exception {
+        byte[] first=multipart("file","a.png","image/png",M2ImageFixtures.image("png",1));
+        byte[] marker=("--"+BOUNDARY+"--\r\n").getBytes(StandardCharsets.UTF_8);
+        ByteArrayOutputStream out=new ByteArrayOutputStream();out.write(first,0,first.length-marker.length);
+        out.write(("--"+BOUNDARY+"\r\nContent-Disposition: form-data; name=\"uploaderId\"\r\n\r\n8\r\n--"+BOUNDARY+"--\r\n").getBytes(StandardCharsets.UTF_8));
+        reject(422,()->upload(request(7L,out.toByteArray(),true)));assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void moduleSizeFailureHasRealHttp413AndExactMessage() {
+        ResponseEntity<?> response=(ResponseEntity<?>)controller.business(new BizException(413,LocalImageStorage.SIZE_MESSAGE),request(7L,new byte[0],true));
+        assertEquals(413,response.getStatusCodeValue());
+        assertEquals("文件不能超过20MB",((Result<?>)response.getBody()).getMessage());
+    }
+    @Test public void mainResolverCurrentlyRejectsExact20MiBFileBecauseRequestIncludesEnvelope()throws Exception {
+        byte[] png=M2ImageFixtures.image("png",1),content=Arrays.copyOf(png,(int)LocalImageStorage.MAX_IMAGE_BYTES);
+        byte[] body=multipart("file","boundary.png","image/png",content);
+        assertTrue(body.length>LocalImageStorage.MAX_IMAGE_BYTES);
+        try {MultipartHttpServletRequest parsed=resolver.resolveMultipart(request(7L,body,true));resolver.cleanupMultipart(parsed);fail("Main configuration must be reviewed if this blocker no longer reproduces");}
+        catch(MaxUploadSizeExceededException expected) {assertEquals(LocalImageStorage.MAX_IMAGE_BYTES,expected.getMaxUploadSize());}
+        assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void mainGlobalOversizeHandlerCurrentlyDoesNotSetHttp413() {
+        com.bjfu.senzhi.exception.GlobalExceptionHandler handler=new com.bjfu.senzhi.exception.GlobalExceptionHandler();
+        org.springframework.web.servlet.ModelAndView view=handler.handleUploadTooLarge(new MaxUploadSizeExceededException(LocalImageStorage.MAX_IMAGE_BYTES),request(7L,new byte[0],true));
+        assertEquals(413,view.getModel().get("code"));
+        assertNull("Known main blocker: model code does not set actual HTTP status",view.getStatus());
+    }
+    @Test public void controllerRejects20MiBPlusOneBeforeOpeningMultipartFile()throws Exception {
+        IdentifyFileController full=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES)));
+        MultipartFile tooLarge=new MultipartFile(){
+            public String getName(){return "file";}public String getOriginalFilename(){return "large.png";}
+            public String getContentType(){return "image/png";}public boolean isEmpty(){return false;}
+            public long getSize(){return LocalImageStorage.MAX_IMAGE_BYTES+1;}
+            public byte[] getBytes(){throw new AssertionError("must not read");}
+            public InputStream getInputStream(){throw new AssertionError("must not open stream");}
+            public void transferTo(File destination){throw new AssertionError("must not transfer");}
+        };
+        org.springframework.util.MultiValueMap<String,MultipartFile> parts=new org.springframework.util.LinkedMultiValueMap<>();parts.add("file",tooLarge);
+        MultipartHttpServletRequest parsed=new DefaultMultipartHttpServletRequest(request(7L,new byte[0],true),parts,Collections.emptyMap(),Collections.emptyMap());
+        reject(413,()->full.upload(tooLarge,parsed));assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void proposedLimitsAllowExact20MiBOnlyInTestInstanceWithoutChangingXml()throws Exception {
+        // Demonstrates the proposed main fix; production XML is intentionally NOT changed.
+        resolver.setMaxUploadSize(LocalImageStorage.MAX_IMAGE_BYTES+65536);
+        resolver.setMaxUploadSizePerFile(LocalImageStorage.MAX_IMAGE_BYTES);
+        controller=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES)));
+        byte[] content=Arrays.copyOf(M2ImageFixtures.image("png",1),(int)LocalImageStorage.MAX_IMAGE_BYTES);
+        assertEquals(0,upload(request(7L,multipart("file","boundary.png","image/png",content),true)).getCode());
+        assertEquals(Long.valueOf(LocalImageStorage.MAX_IMAGE_BYTES),mapper.rows.get(1L).getFileSize());
+    }
+    private Result<com.bjfu.senzhi.dto.identify.FileView> upload(HttpServletRequest raw)throws Exception {
+        MultipartHttpServletRequest parsed=resolver.resolveMultipart(raw);
+        int reads=rawStreamReads;
+        try{return controller.upload(parsed.getFile("file"),parsed);}
+        finally{assertEquals("Controller must not parse raw body a second time",reads,rawStreamReads);resolver.cleanupMultipart(parsed);}
     }
     interface Call{void run()throws Exception;}
     void reject(int code,Call c)throws Exception{try{c.run();fail("Expected rejection");}catch(BizException e){assertEquals(code,e.getCode());}}
@@ -97,6 +170,11 @@ public class IdentifyFileControllerTest {
         return (HttpServletRequest)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{HttpServletRequest.class},(o,m,a)->{
             switch(m.getName()){
                 case "getAttribute":return attrs.get(a[0]);
+                case "setAttribute":attrs.put((String)a[0],a[1]);return null;
+                case "removeAttribute":attrs.remove(a[0]);return null;
+                case "getAttributeNames":return Collections.enumeration(attrs.keySet());
+                case "getParameterMap":return Collections.emptyMap();
+                case "getParameterNames":return Collections.enumeration(Collections.<String>emptyList());
                 case "getSession":return session;
                 case "getMethod":return "POST";
                 case "getContentType":return "multipart/form-data; boundary="+BOUNDARY;
@@ -106,7 +184,7 @@ public class IdentifyFileControllerTest {
                 case "getContextPath":return "/senzhi";
                 case "getRequestURI":return "/senzhi/api/file/upload";
                 case "getHeader":return "X-CSRF-Token".equalsIgnoreCase((String)a[0])?(csrf?"unit-token":"wrong"):null;
-                case "getInputStream":return new ServletInputStream(){
+                case "getInputStream":rawStreamReads++;return new ServletInputStream(){
                     final ByteArrayInputStream in=new ByteArrayInputStream(body);
                     public int read(){return in.read();}
                     public boolean isFinished(){return in.available()==0;}

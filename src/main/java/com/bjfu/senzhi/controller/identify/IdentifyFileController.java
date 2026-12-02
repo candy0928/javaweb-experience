@@ -13,6 +13,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.multipart.MultipartFile;
+import org.springframework.web.multipart.MultipartHttpServletRequest;
 import javax.servlet.http.*;
 import java.io.*;
 import java.nio.charset.StandardCharsets;
@@ -57,10 +59,13 @@ public class IdentifyFileController {
         return Result.ok(files.pageMine(actor(r),new PageQuery(pageNum,pageSize)));
     }
     @PostMapping("/api/file/upload") @ResponseBody
-    public Result<FileView> upload(HttpServletRequest r)throws IOException {
+    public Result<FileView> upload(@RequestParam(value="file",required=false) MultipartFile file,HttpServletRequest r)throws IOException {
         Long actor=actor(r);verifyCsrf(r);
-        MultipartImageReader.ImagePart part=MultipartImageReader.read(r,files.maxImageBytes());
-        try(InputStream in=new ByteArrayInputStream(part.bytes)){return Result.ok(files.upload(actor,part.filename,in,part.bytes.length));}
+        if(!(r instanceof MultipartHttpServletRequest))throw new BizException(415,"请使用multipart上传图片");
+        MultipartImageReader.validateResolved((MultipartHttpServletRequest)r,file,files.maxImageBytes());
+        try(InputStream in=file.getInputStream()) {
+            return Result.ok(files.upload(actor,file.getOriginalFilename(),file.getContentType(),in,file.getSize()));
+        }
     }
     @GetMapping("/api/file/{id}/content")
     public void content(@PathVariable("id")Long id,HttpServletRequest r,HttpServletResponse response)throws IOException {

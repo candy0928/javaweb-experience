@@ -12,7 +12,7 @@
     if (!file) { message.textContent = '请选择图片。'; return; }
     if (!/\.(jpe?g|png)$/i.test(file.name)) { message.textContent = '仅支持 JPG、JPEG、PNG。'; return; }
     if (file.size === 0) { message.textContent = '不能上传空文件。'; return; }
-    if (file.size > Number(form.dataset.limit)) { message.textContent = '图片超过当前上传大小限制。'; return; }
+    if (file.size > Number(form.dataset.limit)) { message.textContent = '文件不能超过20MB'; return; }
     const data = new FormData(); data.append('file', file);
     const xhr = new XMLHttpRequest(); xhr.open('POST', form.action);
     xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');

@@ -6,7 +6,7 @@
 <script defer src="${ctx}/static/js/identify/file_upload.js"></script></head><body>
 <header class="topbar"><strong>森知平台</strong><span class="badge">图片上传</span><span class="spacer"></span>
 <span><c:out value="${loginUser.realName}"/></span><a href="${ctx}/home">首页</a><a href="${ctx}/logout">退出</a></header>
-<main class="container"><h1>我的图片</h1><p class="hint">支持 JPG、JPEG、PNG。当前单文件上限 <c:out value="${maxImageBytes}"/> 字节。图片仅本人可查看，本轮上传不进行识别。</p>
+<main class="container"><h1>我的图片</h1><p class="hint">支持 JPG、JPEG、PNG。单文件最大20MB（<c:out value="${maxImageBytes}"/>字节）。图片仅本人可查看，本轮上传不进行识别。</p>
 <form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list" data-limit="${maxImageBytes}">
 <input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>">
 <label for="m2Image">选择图片</label><input id="m2Image" name="file" type="file" accept=".jpg,.jpeg,.png,image/jpeg,image/png" required>

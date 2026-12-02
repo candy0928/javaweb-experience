@@ -31,9 +31,9 @@ public final class M2ImageFixtures {
         for(int i=0;i<names.length;i++)writeNew(dir.resolve(names[i]),image(i==0?"jpeg":"png",variants[i]));
         writeNew(dir.resolve("invalid.jpg"),"not an image".getBytes(java.nio.charset.StandardCharsets.UTF_8));
         writeNew(dir.resolve("empty.png"),new byte[0]);
-        // Valid-format image with trailing padding: exceeds the provisional 10MiB limit, rejected before decoding.
-        byte[] original=image("png",1),large=new byte[10*1024*1024+1];System.arraycopy(original,0,large,0,original.length);
-        writeNew(dir.resolve("oversized.png"),large);
+        // Valid-format image with trailing padding: exceeds the confirmed 20MiB limit, rejected before decoding.
+        byte[] original=image("png",1),large=new byte[20*1024*1024+1];System.arraycopy(original,0,large,0,original.length);
+        writeNew(dir.resolve("oversized_20MiB_plus_1.png"),large);
         System.out.println("Local upload fixtures: "+dir+" (not in Git)");
     }
     private static void writeNew(Path p,byte[] bytes)throws IOException {

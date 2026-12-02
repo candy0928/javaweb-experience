@@ -1,4 +1,5 @@
--- 成员2第一轮设计草案；删除、图片限额、观察source_id未定稿。仅供组长评审，本轮未执行。
+-- 成员2第二轮：图片最大20MB(20971520字节)、identify_task逻辑删除及观察source_id=identify_result.id已确认。
+-- 其余未定接口见成员2文档；仅供组长评审，本轮未执行。
 -- 可重复运行只创建缺失表，不清空数据；IF NOT EXISTS不升级已存在结构，结构不符时须人工评审迁移。
 -- 不建库、不建物理外键、不修改其他成员表。individual不在本轮范围。
 SET NAMES utf8mb4;
@@ -11,7 +12,7 @@ CREATE TABLE IF NOT EXISTS file_info (
   server_name VARCHAR(200) NOT NULL COMMENT 'UUID与实际格式后缀',
   server_path VARCHAR(300) NOT NULL COMMENT '相对于仓库外存储根目录的路径',
   file_type VARCHAR(100) NOT NULL COMMENT '服务端解析的MIME，不信任客户端',
-  file_size BIGINT NOT NULL COMMENT '实际读取字节数',
+  file_size BIGINT NOT NULL COMMENT '实际读取字节数；本轮图片最大20971520字节',
   media_type VARCHAR(10) NOT NULL DEFAULT 'IMAGE' COMMENT 'IMAGE/AUDIO/DOC；本轮仅IMAGE',
   uploader_id BIGINT NOT NULL COMMENT '上传者sys_user.id，取有效登录态',
   org_id BIGINT NULL DEFAULT NULL COMMENT '单位逻辑引用；本轮个人上传为空',
@@ -47,6 +48,8 @@ CREATE TABLE IF NOT EXISTS file_relation (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='文件业务关联（待跨模块确认biz_type）';
 
 -- 图片与音频共用识别任务（本轮不创建识别任务）
+-- 删除：仅本人且不存在任何identify_result时UPDATE deleted=1；有结果拒绝：已有识别结果，不能删除。
+-- 禁止物理删除；结果写入和未来删除均需锁定同一任务行，避免并发穿透。
 CREATE TABLE IF NOT EXISTS identify_task (
   id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
   task_no VARCHAR(40) NOT NULL COMMENT '服务端业务编号，不复用',
@@ -65,7 +68,7 @@ CREATE TABLE IF NOT EXISTS identify_task (
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '数据库创建时间',
   update_by BIGINT NULL DEFAULT NULL COMMENT '服务端记录更新人',
   update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '数据库更新时间',
-  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0正常1逻辑删除；删除行为待确认',
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0正常1逻辑删除；仅本人且无任何识别结果可删除；禁止物理删除',
   PRIMARY KEY (id),
   UNIQUE KEY uk_m2_task_no (task_no),
   KEY idx_m2_task_owner (submitter_id, deleted, create_time, id),
@@ -75,7 +78,7 @@ CREATE TABLE IF NOT EXISTS identify_task (
 
 -- 识别候选结果（只增不覆盖）
 CREATE TABLE IF NOT EXISTS identify_result (
-  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键；观察IDENTIFY来源source_id引用本ID',
   task_id BIGINT NOT NULL COMMENT '逻辑引用identify_task.id',
   rank_no INT NOT NULL DEFAULT 1 COMMENT '候选排名，从1开始；重试/批次唯一策略待确认',
   species_id BIGINT NULL DEFAULT NULL COMMENT '成员4物种逻辑引用，不伪造物种ID',

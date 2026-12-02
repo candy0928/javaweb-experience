@@ -27,7 +27,7 @@ public class IdentifyFileServiceTest {
         assertTrue(directory.toAbsolutePath().normalize().startsWith(BASE));
         try(Stream<Path> paths=Files.walk(directory)){for(Path p:(Iterable<Path>)paths.sorted(Comparator.reverseOrder())::iterator)Files.deleteIfExists(p);}
     }
-    FileView upload(Long actor,String name,byte[] data)throws Exception {return service.upload(actor,name,new ByteArrayInputStream(data),data.length);}
+    FileView upload(Long actor,String name,byte[] data)throws Exception {return service.upload(actor,name,name.toLowerCase(Locale.ROOT).endsWith(".png")?"image/png":"image/jpeg",new ByteArrayInputStream(data),data.length);}
     long files()throws IOException {try(Stream<Path> paths=Files.walk(directory)){return paths.filter(Files::isRegularFile).count();}}
     interface Call {void run()throws Exception;}
     void rejected(int code,Call call)throws Exception {try{call.run();fail("Expected rejection");}catch(BizException e){assertEquals(code,e.getCode());}}
@@ -48,10 +48,10 @@ public class IdentifyFileServiceTest {
     @Test public void rejectsEmptyFile()throws Exception {rejected(422,()->upload(7L,"empty.png",new byte[0]));assertEquals(0,files());}
     @Test public void enforcesDeclaredAndActualByteLimit()throws Exception {
         LocalImageStorage small=new LocalImageStorage(directory,32);
-        rejected(413,()->small.store(new ByteArrayInputStream(new byte[33]),"x.png",33));
-        rejected(413,()->small.store(new ByteArrayInputStream(new byte[33]),"x.png",-1));assertEquals(0,files());
+        rejected(413,()->small.store(new ByteArrayInputStream(new byte[33]),"x.png","image/png",33));
+        rejected(413,()->small.store(new ByteArrayInputStream(new byte[33]),"x.png","image/png",-1));assertEquals(0,files());
     }
-    @Test public void rejectsIncompleteTransmission()throws Exception {byte[] bytes=M2ImageFixtures.image("png",0);rejected(422,()->storage.store(new ByteArrayInputStream(bytes),"x.png",bytes.length+1));assertEquals(0,files());}
+    @Test public void rejectsIncompleteTransmission()throws Exception {byte[] bytes=M2ImageFixtures.image("png",0);rejected(422,()->storage.store(new ByteArrayInputStream(bytes),"x.png","image/png",bytes.length+1));assertEquals(0,files());}
     @Test public void preventsTraversalAndAbsoluteNames()throws Exception {
         byte[] b=M2ImageFixtures.image("png",0);
         for(String name:new String[]{"../x.png","..\\x.png","C:x.png","folder/x.png","folder\\x.png","x"+(char)0+".png"})rejected(422,()->upload(7L,name,b));
@@ -69,7 +69,7 @@ public class IdentifyFileServiceTest {
     @Test public void interruptedInputCleansPartWithoutDeletingOtherUploads()throws Exception {
         upload(7L,"existing.png",M2ImageFixtures.image("png",0));
         InputStream interrupted=new InputStream(){int reads;public int read()throws IOException{if(++reads>16)throw new IOException("connection interrupted");return 1;}};
-        try{storage.store(interrupted,"x.png",-1);fail();}catch(IOException expected){}
+        try{storage.store(interrupted,"x.png","image/png",-1);fail();}catch(IOException expected){}
         assertEquals(1,files());assertEquals(1,mapper.rows.size());
     }
     @Test public void databaseExceptionRemovesSavedImage()throws Exception {
@@ -106,6 +106,35 @@ public class IdentifyFileServiceTest {
     @Test public void storedPathTamperingCannotReadOutsideRoot()throws Exception {
         FileView a=upload(7L,"a.png",M2ImageFixtures.image("png",0));mapper.rows.get(a.getFileId()).setServerPath("../outside.png");
         try{service.openMine(7L,a.getFileId());fail();}catch(IOException expected){}
+    }
+    @Test public void serviceIndependentlyRequiresMatchingContentType()throws Exception {
+        byte[] b=M2ImageFixtures.image("png",1);
+        for(String mime:new String[]{"image/jpeg","text/html","application/octet-stream","", "image/jpg"})
+            rejected(415,()->service.upload(7L,"a.png",mime,new ByteArrayInputStream(b),b.length));
+        rejected(415,()->service.upload(7L,"a.png",null,new ByteArrayInputStream(b),b.length));
+        assertEquals(0,files());assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void serviceAccepts20MiBMinusOneAndExact20MiB()throws Exception {
+        IdentifyFileServiceImpl full=new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES));
+        byte[] png=M2ImageFixtures.image("png",1);
+        for(int size:new int[]{(int)LocalImageStorage.MAX_IMAGE_BYTES-1,(int)LocalImageStorage.MAX_IMAGE_BYTES}){
+            byte[] b=Arrays.copyOf(png,size);
+            assertEquals(Long.valueOf(size),full.upload(7L,"boundary.png","image/png",new ByteArrayInputStream(b),size).getFileSize());
+        }
+        assertEquals(2,files());
+    }
+    @Test public void serviceRejects20MiBPlusOneWithoutReadingOrWriting()throws Exception {
+        IdentifyFileServiceImpl full=new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES));
+        rejected(413,()->full.upload(7L,"x.png","image/png",new InputStream(){public int read(){throw new AssertionError("must reject before reading");}},LocalImageStorage.MAX_IMAGE_BYTES+1));
+        assertEquals(0,files());assertEquals(0,mapper.insertCalls);
+    }
+    @Test public void storageEnforcesActual20MiBLimitEvenForUnknownLength()throws Exception {
+        LocalImageStorage full=new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES);
+        InputStream oversized=new InputStream(){long remaining=LocalImageStorage.MAX_IMAGE_BYTES+1;
+            public int read(){return remaining-- >0?0:-1;}
+            public int read(byte[] b,int off,int length){if(remaining==0)return -1;int n=(int)Math.min(remaining,length);Arrays.fill(b,off,off+n,(byte)0);remaining-=n;return n;}
+        };
+        rejected(413,()->full.store(oversized,"x.png","image/png",-1));assertEquals(0,files());
     }
     static class MemoryTransactionManager extends AbstractPlatformTransactionManager {
         protected Object doGetTransaction(){return new Object();}

@@ -5,6 +5,7 @@ import com.bjfu.senzhi.exception.BizException;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.http.MediaType;
 import javax.imageio.ImageIO;
 import javax.imageio.ImageReader;
 import javax.imageio.stream.FileImageInputStream;
@@ -22,14 +23,16 @@ import java.util.*;
 @Component
 public class LocalImageStorage {
     private static final Logger log = LoggerFactory.getLogger(LocalImageStorage.class);
+    public static final long MAX_IMAGE_BYTES = 20L * 1024 * 1024;
+    public static final String SIZE_MESSAGE = "文件不能超过20MB";
     private final Path root;
     private final long maxBytes;
     public LocalImageStorage() {
         this(Paths.get(System.getProperty("senzhi.m2.uploadRoot", "D:/北林/学习/javaweb/课设/runtime/upload/identify")),
-                Long.getLong("senzhi.m2.maxImageBytes", 10L * 1024 * 1024));
+                MAX_IMAGE_BYTES);
     }
     public LocalImageStorage(Path root, long maxBytes) {
-        if (root == null || !root.isAbsolute() || maxBytes < 1 || maxBytes > 100L * 1024 * 1024)
+        if (root == null || !root.isAbsolute() || maxBytes < 1 || maxBytes > MAX_IMAGE_BYTES)
             throw new IllegalArgumentException("Invalid M2 storage configuration");
         this.root = root.normalize(); this.maxBytes = maxBytes;
         for (Path p = this.root; p != null; p = p.getParent()) {
@@ -50,6 +53,22 @@ public class LocalImageStorage {
             throw new BizException(415, "仅支持 JPG、JPEG、PNG 图片");
         return ext;
     }
+    /** 声明类型只是第一道校验；后续仍校验签名和完整ImageIO解码。 */
+    public String validateMetadata(String name, String contentType) {
+        String extension = validateName(name);
+        if (contentType == null || contentType.trim().isEmpty())
+            throw new BizException(415, "图片Content-Type不能为空");
+        final String mime;
+        try {
+            MediaType parsed = MediaType.parseMediaType(contentType);
+            mime = (parsed.getType() + "/" + parsed.getSubtype()).toLowerCase(Locale.ROOT);
+        } catch (IllegalArgumentException e) {
+            throw new BizException(415, "图片Content-Type无效");
+        }
+        String expected = "png".equals(extension) ? "image/png" : "image/jpeg";
+        if (!expected.equals(mime)) throw new BizException(415, "扩展名与Content-Type不一致");
+        return extension;
+    }
     private void safeDirectory(Path directory) throws IOException {
         // Reject symlinks in every existing ancestor, including Windows junction aliases resolved by realPath.
         for (Path p = directory; p != null; p = p.getParent())
@@ -57,10 +76,10 @@ public class LocalImageStorage {
         Files.createDirectories(directory);
         if (!directory.toRealPath().startsWith(root.toRealPath())) throw new IOException("Storage directory escaped root");
     }
-    public FileInfo store(InputStream input, String originalName, long declaredSize) throws IOException {
-        String extension = validateName(originalName);
+    public FileInfo store(InputStream input, String originalName, String contentType, long declaredSize) throws IOException {
+        String extension = validateMetadata(originalName, contentType);
         if (input == null) throw new BizException(422, "请选择图片");
-        if (declaredSize > maxBytes) throw new BizException(413, "图片超过当前上传大小限制");
+        if (declaredSize > maxBytes) throw new BizException(413, SIZE_MESSAGE);
         safeDirectory(root); Path temporary = null, target = null; boolean success = false;
         try {
             Path tempDir = root.resolve(".tmp"); safeDirectory(tempDir);
@@ -71,7 +90,7 @@ public class LocalImageStorage {
                 while ((n = input.read(buffer)) != -1) {
                     if (n == 0) continue;
                     size += n;
-                    if (size > maxBytes) throw new BizException(413, "图片超过当前上传大小限制");
+                    if (size > maxBytes) throw new BizException(413, SIZE_MESSAGE);
                     digest.update(buffer, 0, n); out.write(buffer, 0, n);
                 }
             }
