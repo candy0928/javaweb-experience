@@ -89,6 +89,27 @@ public class RoleServiceImpl implements RoleService {
         return (codes == null) ? Collections.<String>emptySet() : new HashSet<String>(codes);
     }
 
+
+    /** 角色级别：数值越大越高；用于"不能授予同级或更高级角色" */
+    private static int levelOf(String roleCode) {
+        if (SUPER_ADMIN.equals(roleCode)) return 100;
+        if ("ADMIN".equals(roleCode)) return 80;
+        if ("ORG_MANAGER".equals(roleCode)) return 60;
+        if ("EXPERT".equals(roleCode)) return 50;
+        if ("FIELD_WORKER".equals(roleCode)) return 40;
+        if ("USER".equals(roleCode)) return 10;
+        return 0;
+    }
+
+    /** 操作人拥有的最高角色级别 */
+    private int maxLevelOf(Long userId) {
+        int max = 0;
+        for (String code : rolesOf(userId)) {
+            max = Math.max(max, levelOf(code));
+        }
+        return max;
+    }
+
     @Override
     public List<com.bjfu.senzhi.dto.RoleOption> allRoles() {
         return roleMapper.selectAllRoles();
@@ -105,6 +126,16 @@ public class RoleServiceImpl implements RoleService {
         }
         if (SUPER_ADMIN.equals(roleCode)) {
             throw new BizException(403, "A0202 禁止授予超级管理员");
+        }
+        if (operatorId != null && operatorId.equals(userId)) {
+            throw new BizException(403, "A0203 不能修改自己的角色");
+        }
+        // 只能授予比自己级别低的角色，防止同级/向上提权
+        if (operatorId != null) {
+            int operatorLevel = maxLevelOf(operatorId);
+            if (operatorLevel != 100 && levelOf(roleCode) >= operatorLevel) {
+                throw new BizException(403, "A0204 不能授予与自己同级或更高的角色");
+            }
         }
 
         SysUser user = userMapper.selectById(userId);
@@ -136,6 +167,15 @@ public class RoleServiceImpl implements RoleService {
         }
         if (reason == null || reason.trim().isEmpty()) {
             throw new BizException(422, "请填写撤销原因");
+        }
+        if (operatorId != null && operatorId.equals(userId)) {
+            throw new BizException(403, "A0203 不能修改自己的角色");
+        }
+        if (operatorId != null) {
+            int operatorLevel = maxLevelOf(operatorId);
+            if (operatorLevel != 100 && levelOf(roleCode) >= operatorLevel) {
+                throw new BizException(403, "A0205 不能撤销与自己同级或更高的角色");
+            }
         }
         if (!hasRole(userId, roleCode)) {
             return; // 幂等：本来就没有

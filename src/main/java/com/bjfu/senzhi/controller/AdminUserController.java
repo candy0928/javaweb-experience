@@ -42,7 +42,9 @@ public class AdminUserController {
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
                        @RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "status", required = false) String status,
-                       Model model) {
+                       Model model,
+                       HttpServletRequest request) {
+        requireFunc(request, "USER_ADMIN");
         PageQuery query = new PageQuery(pageNum, pageSize);
         PageResult<UserRow> page = userService.page(query, keyword, status);
         model.addAttribute("keyword", keyword);
@@ -64,9 +66,42 @@ public class AdminUserController {
         return "admin/user_list";
     }
 
+
+    /** 取当前登录人；拿不到就 401 */
+    private SysUser operator(HttpServletRequest request) {
+        Object value = request.getAttribute("loginUser");
+        if (!(value instanceof SysUser)) {
+            throw new BizException(401, "请先登录");
+        }
+        return (SysUser) value;
+    }
+
+    /** L2 权限校验：必须拥有指定功能权限码 */
+    private SysUser requireFunc(HttpServletRequest request, String permCode) {
+        SysUser current = operator(request);
+        if (!roleService.hasFunc(current.getId(), permCode)) {
+            throw new BizException(403, "没有权限执行该操作（缺少 " + permCode + "）");
+        }
+        return current;
+    }
+
+
+    /** 非超管不得调整超管账号（角色或状态） */
+    private void requireTargetNotSuper(SysUser operator, Long targetId) {
+        if (roleService.hasRole(targetId, "SUPER_ADMIN")
+                && !roleService.hasRole(operator.getId(), "SUPER_ADMIN")) {
+            throw new BizException(403, "只有超级管理员可以操作超级管理员账号");
+        }
+    }
+
     /** 角色授权页面：显示用户当前角色 + 全部可选角色 */
     @RequestMapping(value = "/role", method = RequestMethod.GET)
-    public String rolePage(@RequestParam("id") Long id, Model model) {
+    public String rolePage(@RequestParam("id") Long id, Model model, HttpServletRequest request) {
+        SysUser current = requireFunc(request, "ROLE_GRANT");
+        if (current.getId().equals(id)) {
+            throw new BizException(403, "不能修改自己的角色");
+        }
+        requireTargetNotSuper(current, id);
         com.bjfu.senzhi.entity.SysUser user = userService.getById(id);
         if (user == null) {
             throw new BizException(404, "用户不存在");
@@ -83,21 +118,25 @@ public class AdminUserController {
                            @RequestParam(value = "roleCodes", required = false) List<String> roleCodes,
                            HttpServletRequest request,
                            RedirectAttributes ra) {
-        SysUser loginUser = (SysUser) request.getAttribute("loginUser");
-        Long operatorId = (loginUser == null) ? null : loginUser.getId();
+        SysUser current = requireFunc(request, "ROLE_GRANT");
+        Long operatorId = current.getId();
+        if (operatorId.equals(id)) {
+            throw new BizException(403, "不能修改自己的角色");
+        }
+        requireTargetNotSuper(current, id);
         try {
-            Set<String> current = roleService.rolesOf(id);
+            Set<String> currentRoles = roleService.rolesOf(id);
             Set<String> target = (roleCodes == null) ? new HashSet<String>() : new HashSet<String>(roleCodes);
 
             int granted = 0;
             int revoked = 0;
             for (String code : target) {
-                if (!current.contains(code)) {
+                if (!currentRoles.contains(code)) {
                     roleService.grant(id, code, operatorId);
                     granted++;
                 }
             }
-            for (String code : current) {
+            for (String code : currentRoles) {
                 if (!target.contains(code)) {
                     roleService.revoke(id, code, operatorId, "管理员在授权页调整角色");
                     revoked++;
@@ -119,8 +158,9 @@ public class AdminUserController {
                                @RequestParam("status") String status,
                                HttpServletRequest request,
                                RedirectAttributes ra) {
-        SysUser loginUser = (SysUser) request.getAttribute("loginUser");
-        Long operatorId = (loginUser == null) ? null : loginUser.getId();
+        SysUser current = requireFunc(request, "USER_ADMIN");
+        Long operatorId = current.getId();
+        requireTargetNotSuper(current, id);
         try {
             userService.updateStatus(id, status, operatorId);
             ra.addFlashAttribute("okMsg", "DISABLED".equals(status)

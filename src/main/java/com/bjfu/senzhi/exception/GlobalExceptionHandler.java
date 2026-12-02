@@ -23,8 +23,12 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(BizException.class)
     public ModelAndView handleBiz(BizException e, HttpServletRequest request) {
-        log.info("业务异常 uri={} msg={}", request.getRequestURI(), e.getMessage());
-        return errorView(e.getCode(), e.getMessage());
+        log.info("业务异常 uri={} code={} msg={}", request.getRequestURI(), e.getCode(), e.getMessage());
+        ModelAndView mv = errorView(e.getCode(), e.getMessage());
+        if (e.getCode() >= 400 && e.getCode() < 600) {
+            mv.setStatus(HttpStatus.valueOf(e.getCode()));
+        }
+        return mv;
     }
 
     /**
