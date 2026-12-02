@@ -174,10 +174,12 @@ CREATE TABLE notification (
   title       VARCHAR(200)  NOT NULL,
   content     VARCHAR(1000) NOT NULL,
   read_flag   TINYINT       NOT NULL DEFAULT 0 COMMENT '0未读 1已读',
+  dedupe_key  VARCHAR(160)  NOT NULL COMMENT '幂等键：默认 bizType#bizId；多轮业务自带轮次',
   create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
-  UNIQUE KEY uk_notify_biz (receiver_id, biz_type, biz_id),
-  KEY idx_noti_receiver (receiver_id, read_flag)
+  UNIQUE KEY uk_notify_key (receiver_id, dedupe_key),
+  KEY idx_noti_receiver (receiver_id, read_flag),
+  KEY idx_noti_biz (biz_type, biz_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='站内通知';
 
 CREATE TABLE biz_history (

@@ -13,10 +13,12 @@
         <result column="create_time" property="createTime"/>
     </resultMap>
 
-    <!-- INSERT IGNORE + 唯一键 (receiver_id,biz_type,biz_id) 实现幂等 -->
+    <!-- INSERT IGNORE + 唯一键 (receiver_id, dedupe_key) 实现幂等；
+         dedupe_key 由业务传入，多轮业务可带轮次，避免"第二轮被当成重复" -->
     <insert id="insertIgnore">
-        INSERT IGNORE INTO notification (receiver_id, biz_type, biz_id, title, content, read_flag)
-        VALUES (#{receiverId}, #{bizType}, #{bizId}, #{title}, #{content}, 0)
+        INSERT IGNORE INTO notification
+            (receiver_id, biz_type, biz_id, dedupe_key, title, content, read_flag)
+        VALUES (#{receiverId}, #{bizType}, #{bizId}, #{dedupeKey}, #{title}, #{content}, 0)
     </insert>
 
     <sql id="wherePage">

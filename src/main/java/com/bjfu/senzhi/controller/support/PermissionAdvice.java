@@ -40,6 +40,8 @@ public class PermissionAdvice {
                 ? Collections.<String>emptySet()
                 : roleService.allFuncs(loginUser.getId());
         boolean all = owned.contains("*");
+        // "是否超管" 供页面做越权置灰：非超管不得操作超管账号
+        permissions.put("SUPER_ADMIN", all);
         for (String code : CODES) {
             permissions.put(code, all || owned.contains(code));
         }

@@ -30,14 +30,25 @@ public class NotifyServiceImpl implements NotifyService {
      * 内部 catch 所有异常，只记日志（契约要求"不抛异常"）。
      */
     @Override
-    @Transactional(propagation = Propagation.REQUIRES_NEW)
     public boolean push(Long receiverId, String bizType, Long bizId, String title, String content) {
+        // 默认幂等键保持旧行为：bizType#bizId
+        String dedupeKey = (bizType == null || bizId == null) ? null : (bizType + "#" + bizId);
+        return push(receiverId, bizType, bizId, dedupeKey, title, content);
+    }
+
+    @Override
+    @Transactional(propagation = Propagation.REQUIRES_NEW)
+    public boolean push(Long receiverId, String bizType, Long bizId, String dedupeKey,
+                        String title, String content) {
         if (receiverId == null || bizType == null || bizId == null) {
             log.warn("通知参数不完整，跳过：receiverId={} bizType={} bizId={}", receiverId, bizType, bizId);
             return false;
         }
+        if (dedupeKey == null || dedupeKey.trim().isEmpty()) {
+            dedupeKey = bizType + "#" + bizId;
+        }
         try {
-            int rows = notifyMapper.insertIgnore(receiverId, bizType, bizId,
+            int rows = notifyMapper.insertIgnore(receiverId, bizType, bizId, dedupeKey.trim(),
                     (title == null ? "" : title), (content == null ? "" : content));
             if (rows == 0) {
                 log.debug("通知已存在（幂等命中）：{} {} {}", receiverId, bizType, bizId);

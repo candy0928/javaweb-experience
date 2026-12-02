@@ -26,6 +26,7 @@
         <result column="real_name"  property="realName"/>
         <result column="status"     property="status"/>
         <result column="role_names" property="roleNames"/>
+        <result column="is_super_flag" property="isSuper"/>
         <result column="last_login_time" property="lastLoginTime"/>
     </resultMap>
 
@@ -53,7 +54,8 @@
                u.real_name,
                u.status,
                u.last_login_time,
-               GROUP_CONCAT(r.role_name ORDER BY r.id SEPARATOR '、') AS role_names
+               GROUP_CONCAT(r.role_name ORDER BY r.id SEPARATOR '、') AS role_names,
+               IFNULL(MAX(r.is_super), 0) AS is_super_flag
         FROM sys_user u
         LEFT JOIN sys_user_role ur ON ur.user_id = u.id AND ur.status = 'ACTIVE'
         LEFT JOIN sys_role r       ON r.id = ur.role_id

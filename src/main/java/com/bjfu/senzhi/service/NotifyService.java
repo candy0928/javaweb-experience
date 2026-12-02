@@ -33,6 +33,19 @@ public interface NotifyService {
      */
     boolean push(Long receiverId, String bizType, Long bizId, String title, String content);
 
+    /**
+     * 推送通知（显式幂等键，供"同一对象多轮流转"的业务使用）。
+     *
+     * <p>幂等键 = {@code receiverId + dedupeKey}。默认实现用 {@code bizType#bizId}；
+     * 但专家审核这种"驳回一次、补材料再审"的业务，bizId 始终是同一个 profileId，
+     * 必须额外带轮次，否则第二轮起会被当成重复通知而被拦掉。</p>
+     *
+     * <p>约定写法：{@code EXPERT_AUDIT#<profileId>#R<轮次>}，
+     * 轮次 = 该申请的第几次审核（从 1 开始），来源必须稳定，禁止用时间戳/随机数。</p>
+     */
+    boolean push(Long receiverId, String bizType, Long bizId, String dedupeKey,
+                 String title, String content);
+
     /** 我的通知分页（只看自己的，不接受前端传 receiverId） */
     PageResult<NotifyRow> page(Long receiverId, String readFlag, PageQuery query);
 

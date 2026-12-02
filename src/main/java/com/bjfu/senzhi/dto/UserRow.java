@@ -16,6 +16,8 @@ public class UserRow {
     private String status;
     /** 逗号分隔的角色名，如「超级管理员」或「注册用户,专家」 */
     private String roleNames;
+    /** 1 表示该账号拥有超级管理员角色（用于前端置灰越权操作） */
+    private Integer isSuper;
     private Date lastLoginTime;
 
     public UserRow() {
@@ -64,6 +66,14 @@ public class UserRow {
 
     public void setRoleNames(String roleNames) {
         this.roleNames = roleNames;
+    }
+
+    public Integer getIsSuper() {
+        return isSuper;
+    }
+
+    public void setIsSuper(Integer isSuper) {
+        this.isSuper = isSuper;
     }
 
     public Date getLastLoginTime() {

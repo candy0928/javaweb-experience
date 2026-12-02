@@ -12,6 +12,7 @@ public interface NotifyMapper {
     int insertIgnore(@Param("receiverId") Long receiverId,
                      @Param("bizType") String bizType,
                      @Param("bizId") Long bizId,
+                     @Param("dedupeKey") String dedupeKey,
                      @Param("title") String title,
                      @Param("content") String content);
 

@@ -54,8 +54,19 @@
                             <c:when test="${not empty u.lastLoginTime}"><fmt:formatDate value="${u.lastLoginTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></c:when>
                             <c:otherwise><span class="sz-count">尚未登录</span></c:otherwise>
                         </c:choose>
+                            </c:otherwise>
+                        </c:choose>
                     </td>
                     <td>
+                        <c:choose>
+                            <%-- 非超管不得操作超管账号：按钮置灰并说明原因（后端同样会拦） --%>
+                            <c:when test="${u.isSuper == 1 and not workbenchPermissions['SUPER_ADMIN']}">
+                                <button type="button" class="sz-button" disabled
+                                        title="只有超级管理员可以操作超级管理员账号">授权</button>
+                                <button type="button" class="sz-button" disabled
+                                        title="只有超级管理员可以操作超级管理员账号">禁用</button>
+                            </c:when>
+                            <c:otherwise>
                         <a class="sz-button" href="${ctx}/admin/user/role?id=${u.id}"
                            title="分配或撤销该账号的角色">授权</a>
                         <c:choose>
