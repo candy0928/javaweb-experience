@@ -4,7 +4,11 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.beans.TypeMismatchException;
 import org.springframework.http.HttpStatus;
+import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.web.bind.MissingServletRequestParameterException;
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
@@ -50,10 +54,46 @@ public class GlobalExceptionHandler {
         return mv;
     }
 
+    /**
+     * 请求参数格式错误（如 pageNum=abc、缺少必填参数、JSON 解析失败）→ 400。
+     * 这类是调用方错误，不能报"系统忙"500，也不能返回 200。
+     */
+    @ExceptionHandler({MethodArgumentTypeMismatchException.class,
+            TypeMismatchException.class,
+            MissingServletRequestParameterException.class,
+            HttpMessageNotReadableException.class})
+    public Object handleBadRequest(Exception e, HttpServletRequest request) {
+        log.info("请求参数错误 uri={} type={} msg={}",
+                request.getRequestURI(), e.getClass().getSimpleName(), e.getMessage());
+        String message = "请求参数格式不正确，请检查输入";
+        if (isApiRequest(request)) {
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"code\":400,\"message\":\"" + message + "\"}");
+        }
+        ModelAndView mv = errorView(400, message);
+        mv.setStatus(HttpStatus.BAD_REQUEST);
+        return mv;
+    }
+
     @ExceptionHandler(Exception.class)
-    public ModelAndView handleAll(Exception e, HttpServletRequest request) {
+    public Object handleAll(Exception e, HttpServletRequest request) {
         log.error("系统异常 uri=" + request.getRequestURI(), e);
-        return errorView(500, "系统忙，请稍后重试");
+        String message = "系统忙，请稍后重试";
+        if (isApiRequest(request)) {
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"code\":500,\"message\":\"" + message + "\"}");
+        }
+        ModelAndView mv = errorView(500, message);
+        mv.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
+        return mv;
+    }
+
+    /** 接口请求返回 JSON，页面请求返回错误页 */
+    private boolean isApiRequest(HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        return uri != null && (uri.contains("/api/") || uri.contains("/api"));
     }
 
     private ModelAndView errorView(int code, String message) {
