@@ -1,0 +1,12 @@
+/* 成员5内容槽位样式；颜色、间距和圆角均沿用成员3变量。 */
+.m5-question { display: grid; gap: var(--space-lg); min-width: 0; }
+.m5-question h2, .m5-question p { overflow-wrap: anywhere; }
+.m5-question h2 { margin-bottom: var(--space-md); }
+.m5-question form { display: grid; gap: var(--space-md); margin-top: var(--space-md); }
+.m5-question form[data-question-submit] label,
+.m5-question form[data-list-filter] label { display: grid; gap: var(--space-sm); min-width: 0; }
+.m5-question .sz-field { min-width: 0; max-width: 100%; }
+.m5-question form > .sz-button { justify-self: start; }
+.m5-question article { padding: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
+.m5-question .m5-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
+.m5-question .sz-list-toolbar { margin-top: var(--space-md); }

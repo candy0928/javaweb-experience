@@ -2,13 +2,23 @@ package com.bjfu.senzhi.service;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
+import com.bjfu.senzhi.dto.PublicPost;
 import com.bjfu.senzhi.entity.Post;
 
+import java.util.Map;
+
 public interface PostService {
-
     Long saveDraft(Long authorId, String category, String title, String content);
-
+    Long saveDraft(Long authorId, Long postId, String category, String title, String content);
     PageResult<Post> pageOwned(Long authorId, PageQuery query);
-
-    void submitDraft(Long authorId, Long id);
+    PageResult<Post> pageOwned(Long authorId, String status, PageQuery query);
+    Post getOwnedDraft(Long authorId, Long postId);
+    void submitDraft(Long authorId, Long postId);
+    void deleteDraft(Long authorId, Long postId);
+    void sendOfflineToReview(Long operatorId, Long postId);
+    PageResult<PublicPost> pagePublished(String category, String keyword, PageQuery query);
+    PublicPost getPublished(Long postId);
+    PageResult<Post> pageReviewQueue(Long operatorId, String status, String category, String keyword, PageQuery query);
+    Post getForReview(Long operatorId, Long postId);
+    Map<String, Object> review(Long operatorId, Long postId, String result, String opinion);
 }

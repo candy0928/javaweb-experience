@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.ReportMapper">
+    <resultMap id="report" type="com.bjfu.senzhi.entity.ReportRecord">
+        <id column="id" property="id"/>
+        <result column="biz_id" property="bizId"/>
+        <result column="reporter_id" property="reporterId"/>
+        <result column="reason" property="reason"/>
+        <result column="status" property="status"/>
+        <result column="handler_id" property="handlerId"/>
+        <result column="handle_opinion" property="handleOpinion"/>
+        <result column="handle_time" property="handleTime"/>
+        <result column="create_time" property="createTime"/>
+        <result column="post_title" property="postTitle"/>
+        <result column="post_status" property="postStatus"/>
+    </resultMap>
+
+    <sql id="fields">
+        r.id, r.biz_id, r.reporter_id, r.reason, r.status, r.handler_id,
+        r.handle_opinion, r.handle_time, r.create_time
+    </sql>
+    <sql id="postReport">r.biz_type = 'POST' AND r.deleted = 0</sql>
+    <sql id="pageFilter"><include refid="postReport"/> AND r.status = #{status}</sql>
+
+    <select id="findPending" resultType="long">
+        SELECT r.id FROM report_record r
+        WHERE <include refid="postReport"/> AND r.biz_id = #{postId}
+          AND r.reporter_id = #{reporterId} AND r.status = 'PENDING'
+        LIMIT 1 FOR UPDATE
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="report.id" keyColumn="id">
+        INSERT INTO report_record (biz_type, biz_id, reporter_id, reason, status, create_by)
+        VALUES ('POST', #{report.bizId}, #{report.reporterId}, #{report.reason}, 'PENDING', #{report.reporterId})
+    </insert>
+
+    <select id="get" resultMap="report">
+        SELECT <include refid="fields"/>, p.title AS post_title, p.status AS post_status
+        FROM report_record r LEFT JOIN post p ON p.id = r.biz_id AND p.deleted = 0
+        WHERE r.id = #{id} AND <include refid="postReport"/>
+    </select>
+
+    <select id="lock" resultMap="report">
+        SELECT <include refid="fields"/> FROM report_record r
+        WHERE r.id = #{id} AND <include refid="postReport"/> FOR UPDATE
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM report_record r WHERE <include refid="pageFilter"/>
+    </select>
+
+    <select id="page" resultMap="report">
+        SELECT <include refid="fields"/>, p.title AS post_title, p.status AS post_status
+        FROM report_record r LEFT JOIN post p ON p.id = r.biz_id AND p.deleted = 0
+        WHERE <include refid="pageFilter"/>
+        ORDER BY r.id DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <update id="finish">
+        UPDATE report_record
+        SET status = #{status}, handler_id = #{handlerId}, handle_opinion = #{opinion},
+            handle_time = CURRENT_TIMESTAMP, update_by = #{handlerId}, update_time = CURRENT_TIMESTAMP
+        WHERE id = #{id} AND biz_type = 'POST' AND status = 'PENDING' AND deleted = 0
+    </update>
+</mapper>

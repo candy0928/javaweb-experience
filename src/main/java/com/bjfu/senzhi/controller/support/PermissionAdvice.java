@@ -2,6 +2,8 @@ package com.bjfu.senzhi.controller.support;
 
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.service.RoleService;
+import com.bjfu.senzhi.service.menu.MenuItem;
+import com.bjfu.senzhi.service.menu.MenuRegistry;
 import com.bjfu.senzhi.util.CurrentUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.ui.Model;
@@ -33,6 +35,9 @@ public class PermissionAdvice {
     @Autowired
     private RoleService roleService;
 
+    @Autowired
+    private MenuRegistry menuRegistry;
+
     @ModelAttribute("workbenchPermissions")
     public Map<String, Boolean> workbenchPermissions() {
         Map<String, Boolean> permissions = new LinkedHashMap<String, Boolean>();
@@ -47,5 +52,11 @@ public class PermissionAdvice {
             permissions.put(code, all || owned.contains(code));
         }
         return permissions;
+    }
+
+    /** 统一菜单：各模块入口由 MenuRegistry 登记，页面不再各自拼导航 */
+    @ModelAttribute("workbenchMenus")
+    public java.util.List<MenuItem> workbenchMenus() {
+        return menuRegistry.menusFor(CurrentUser.get());
     }
 }
