@@ -54,12 +54,10 @@
                             <c:when test="${not empty u.lastLoginTime}"><fmt:formatDate value="${u.lastLoginTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></c:when>
                             <c:otherwise><span class="sz-count">尚未登录</span></c:otherwise>
                         </c:choose>
-                            </c:otherwise>
-                        </c:choose>
                     </td>
                     <td>
+                        <%-- 非超管不得操作超管账号：按钮置灰并说明原因（后端同样会拦） --%>
                         <c:choose>
-                            <%-- 非超管不得操作超管账号：按钮置灰并说明原因（后端同样会拦） --%>
                             <c:when test="${u.isSuper == 1 and not workbenchPermissions['SUPER_ADMIN']}">
                                 <button type="button" class="sz-button" disabled
                                         title="只有超级管理员可以操作超级管理员账号">授权</button>
@@ -67,24 +65,26 @@
                                         title="只有超级管理员可以操作超级管理员账号">禁用</button>
                             </c:when>
                             <c:otherwise>
-                        <a class="sz-button" href="${ctx}/admin/user/role?id=${u.id}"
-                           title="分配或撤销该账号的角色">授权</a>
-                        <c:choose>
-                            <c:when test="${u.id == loginUser.id}"><button type="button" class="sz-button" disabled title="不能禁用自己的账号">当前账号</button></c:when>
-                            <c:otherwise>
-                                <form method="post" action="${ctx}/admin/user/status" class="sz-inline-form" onsubmit="return confirm('确定更改此账号的启用状态？')">
-                                    <input type="hidden" name="id" value="<c:out value='${u.id}'/>">
-                                    <c:choose>
-                                        <c:when test="${u.status == 'ENABLED'}">
-                                            <input type="hidden" name="status" value="DISABLED">
-                                            <button type="submit" class="sz-button sz-button-danger">禁用</button>
-                                        </c:when>
-                                        <c:otherwise>
-                                            <input type="hidden" name="status" value="ENABLED">
-                                            <button type="submit" class="sz-button">启用</button>
-                                        </c:otherwise>
-                                    </c:choose>
-                                </form>
+                                <a class="sz-button" href="${ctx}/admin/user/role?id=${u.id}"
+                                   title="分配或撤销该账号的角色">授权</a>
+                                <c:choose>
+                                    <c:when test="${u.id == loginUser.id}"><button type="button" class="sz-button" disabled title="不能禁用自己的账号">当前账号</button></c:when>
+                                    <c:otherwise>
+                                        <form method="post" action="${ctx}/admin/user/status" class="sz-inline-form" onsubmit="return confirm('确定更改此账号的启用状态？')">
+                                            <input type="hidden" name="id" value="<c:out value='${u.id}'/>">
+                                            <c:choose>
+                                                <c:when test="${u.status == 'ENABLED'}">
+                                                    <input type="hidden" name="status" value="DISABLED">
+                                                    <button type="submit" class="sz-button sz-button-danger">禁用</button>
+                                                </c:when>
+                                                <c:otherwise>
+                                                    <input type="hidden" name="status" value="ENABLED">
+                                                    <button type="submit" class="sz-button">启用</button>
+                                                </c:otherwise>
+                                            </c:choose>
+                                        </form>
+                                    </c:otherwise>
+                                </c:choose>
                             </c:otherwise>
                         </c:choose>
                     </td>
