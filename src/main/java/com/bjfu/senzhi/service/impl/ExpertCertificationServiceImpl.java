@@ -18,7 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
-/** 成员5 P1-3；审核权限/首轮通知策略经用户确认，仍待组长复核。 */
+/** 成员5 P1-3；ROLE_GRANT及按稳定审核轮次去重的通知遵循组长6b90966新规则。 */
 @Service
 public class ExpertCertificationServiceImpl implements ExpertCertificationService {
     private static final Logger log=LoggerFactory.getLogger(ExpertCertificationServiceImpl.class);
@@ -63,7 +63,7 @@ public class ExpertCertificationServiceImpl implements ExpertCertificationServic
         } else {
             if (!"REJECTED".equals(profile.getCertStatus())) { throw new BizException(409,"当前状态不允许提交或修改申请"); }
             oldStatus="REJECTED";
-            // 保留最近审核时间/意见，用于展示历史及识别后续轮次；不增加字段。
+            // 保留最近审核时间/意见供页面展示；通知轮次只依据审核历史。
             if (profileMapper.resubmit(profile.getId(),value,description)!=1) { throw new BizException(409,"申请状态已变化，请刷新"); }
         }
         historyService.record("EXPERT_PROFILE",profile.getId(),oldStatus,"PENDING",identity(userId),oldStatus==null ? "本人申请" : "本人重提");
@@ -94,20 +94,24 @@ public class ExpertCertificationServiceImpl implements ExpertCertificationServic
         if (profile==null) { throw new BizException(404,"申请不存在或账号不可用"); }
         if (operator.equals(profile.getUserId())) { throw new BizException(403,"本轮不允许审核自己的申请"); }
         if (!"PENDING".equals(profile.getCertStatus())) { throw new BizException(409,"申请已审核或状态不可审核"); }
-        boolean firstReview=profile.getAuditTime()==null;
         if (profileMapper.audit(profileId,decision,operator,reason)!=1) { throw new BizException(409,"申请状态已变化，请刷新"); }
         if ("APPROVED".equals(decision)) { roleService.grant(profile.getUserId(),"EXPERT",operator); }
         historyService.record("EXPERT_PROFILE",profileId,"PENDING",decision,identity(operator),reason);
-        if (firstReview) { notifyAfterCommit(profile.getUserId(),profileId,decision); }
+        // 档案写锁覆盖状态变更、历史写入及计数；回滚不会消耗轮次。
+        int round=profileMapper.countAuditRounds(profileId);
+        if (round<1) { throw new IllegalStateException("审核历史未写入，无法确定通知轮次"); }
+        notifyAfterCommit(profile.getUserId(),profileId,decision,round);
     }
-    private void notifyAfterCommit(final Long userId,final Long profileId,final String decision) {
+    private void notifyAfterCommit(final Long userId,final Long profileId,final String decision,final int round) {
+        final String dedupeKey=NotifyService.BIZ_EXPERT_AUDIT+"#"+profileId+"#R"+round;
+        final String reviewLabel=round==1 ? "首次审核" : "重审";
         // 只能在有真实事务同步的审核入口注册；业务回滚不会执行afterCommit。
         if (!TransactionSynchronizationManager.isSynchronizationActive()) { throw new IllegalStateException("审核缺少事务上下文"); }
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter() {
             @Override public void afterCommit() {
                 try {
-                    boolean sent=notifyService.push(userId,NotifyService.BIZ_EXPERT_AUDIT,profileId,"专家认证首次审核结果",
-                            "首次审核结果："+StatusDict.label(StatusDict.CERT,decision)+"。后续状态请查看专家申请页。");
+                    boolean sent=notifyService.push(userId,NotifyService.BIZ_EXPERT_AUDIT,profileId,dedupeKey,"专家认证"+reviewLabel+"结果",
+                            reviewLabel+"结果："+StatusDict.label(StatusDict.CERT,decision)+"。当前状态请查看专家申请页。");
                     if (!sent) { log.warn("专家审核通知未新增，可能失败或幂等命中，profileId={}",profileId); }
                 } catch (RuntimeException error) {
                     // 包含公共接口代理提交阶段异常；业务已经提交，不再向页面报告业务失败。

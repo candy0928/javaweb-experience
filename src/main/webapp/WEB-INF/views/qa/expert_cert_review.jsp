@@ -6,7 +6,7 @@
 <body><header class="topbar"><h1>专家认证审核</h1></header><main class="container">
 <c:url var="mine" value="/expert/cert/mine"/><a href="${mine}">我的申请</a>
 <c:if test="${not empty successMessage}"><p role="status"><c:out value="${successMessage}"/></p></c:if>
-<p>本轮仅审核他人的待审申请，不提供自审、通过后修改、资格撤销及撤销角色入口。通知仅用于首次审核，重提后状态以申请页为准。</p>
+<p>本轮仅审核他人的待审申请，不提供自审、通过后修改、资格撤销及撤销角色入口。每轮审核后通知申请人，当前状态以申请页为准。</p>
 <c:url var="review" value="/expert/cert/review"/><form method="get" action="${review}"><label for="status">认证状态</label>
 <select id="status" name="status"><c:forEach items="${statusOptions}" var="option"><option value="${option.key}" ${status == option.key ? 'selected' : ''}><c:out value="${option.value}"/></option></c:forEach></select><button type="submit">筛选</button></form>
 <table class="table"><thead><tr><th>申请编号</th><th>申请人</th><th>方向与简介</th><th>状态</th><th>审核</th></tr></thead><tbody>

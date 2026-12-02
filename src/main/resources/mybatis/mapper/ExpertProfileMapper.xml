@@ -37,4 +37,11 @@
         UPDATE expert_profile SET cert_status=#{status},audit_opinion=#{opinion},audit_by=#{operatorId},audit_time=CURRENT_TIMESTAMP
         WHERE id=#{id} AND cert_status='PENDING'
     </update>
+    <!-- 当前读避免MySQL可重复读复用先前快照；调用时已持有该申请及用户行锁。 -->
+    <select id="countAuditRounds" resultType="int">
+        SELECT COUNT(*) FROM biz_history
+        WHERE obj_type='EXPERT_PROFILE' AND obj_id=#{id}
+          AND old_status='PENDING' AND new_status IN ('APPROVED','REJECTED')
+        FOR UPDATE
+    </select>
 </mapper>

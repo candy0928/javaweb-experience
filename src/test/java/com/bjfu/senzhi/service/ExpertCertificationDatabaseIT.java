@@ -6,6 +6,8 @@ import org.junit.runners.MethodSorters;
 import org.springframework.aop.framework.Advised;
 import org.springframework.context.support.ClassPathXmlApplicationContext;
 import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
 import org.springframework.web.context.request.*;
 import javax.servlet.http.HttpServletRequest;
 import javax.sql.DataSource;
@@ -29,13 +31,16 @@ public class ExpertCertificationDatabaseIT {
     private static SysUser actor;
     @BeforeClass public static void open() throws Exception {
         Assume.assumeTrue("YES".equals(System.getenv("M5_CERT_IT")));
+        String database=System.getenv("M5_CERT_IT_DB");
+        if(database==null)database="senzhi_m5_p13_20261201";
+        assertTrue(database.matches("senzhi_m5_p13_[a-z0-9_]+"));
         Properties local=new Properties();
         try(java.io.InputStream in=ExpertCertificationDatabaseIT.class.getResourceAsStream("/jdbc.properties.local")){assertNotNull(in);local.load(in);}
-        assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13365/senzhi_m5_p13_20261201?"));
+        assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13365/"+database+"?"));
         context=new ClassPathXmlApplicationContext("spring/spring-context.xml");
         jdbc=new JdbcTemplate(context.getBean(DataSource.class));
         assertEquals(Integer.valueOf(13365),jdbc.queryForObject("SELECT @@port",Integer.class));
-        assertEquals("senzhi_m5_p13_20261201",jdbc.queryForObject("SELECT DATABASE()",String.class));
+        assertEquals(database,jdbc.queryForObject("SELECT DATABASE()",String.class));
         assertTrue(jdbc.queryForObject("SELECT @@datadir",String.class).contains("Codex"));
         assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM expert_profile",Integer.class));
         service=context.getBean(ExpertCertificationService.class);
@@ -78,6 +83,33 @@ public class ExpertCertificationDatabaseIT {
         field("notifyService",Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{NotifyService.class},(proxy,method,args)->{assertEquals("APPROVED",status(2));throw new IllegalStateException("M5 notification boundary failure");}));
         try{service.audit(profile,"APPROVED","通知异常测试");}finally{field("notifyService",notify);}
         assertEquals("APPROVED",status(2));assertTrue(roles.hasRole(2L,"EXPERT"));
+    }
+    @Test public void dRollbackAfterNotificationRegistrationDoesNotConsumeRound() {
+        login(2);long profile=profiles.get(3L);
+        TransactionTemplate transaction=new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        try {
+            transaction.execute(status->{
+                service.audit(profile,"REJECTED","外层回滚测试");
+                assertEquals(Integer.valueOf(1),jdbc.queryForObject("SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_PROFILE' AND obj_id=? AND old_status='PENDING'",Integer.class,profile));
+                throw new IllegalStateException("rollback after notification registration");
+            });
+            fail();
+        } catch(IllegalStateException expected) { assertEquals("rollback after notification registration",expected.getMessage()); }
+        assertEquals("PENDING",status(3));
+        assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_PROFILE' AND obj_id=? AND old_status='PENDING'",Integer.class,profile));
+        assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE receiver_id=3 AND biz_id=?",Integer.class,profile));
+    }
+    @Test public void ePublicNotificationContractDeduplicatesEachRoundAndKeepsLegacyDefault() {
+        long profile=profiles.get(1L);String prefix="EXPERT_AUDIT#"+profile+"#R";
+        assertTrue(notify.push(1L,NotifyService.BIZ_EXPERT_AUDIT,profile,prefix+1,"首次审核","驳回"));
+        assertFalse(notify.push(1L,NotifyService.BIZ_EXPERT_AUDIT,profile,prefix+1,"重复首次审核","重复"));
+        assertTrue(notify.push(1L,NotifyService.BIZ_EXPERT_AUDIT,profile,prefix+2,"重审","驳回"));
+        assertTrue(notify.push(1L,NotifyService.BIZ_EXPERT_AUDIT,profile,prefix+3,"重审","审核通过"));
+        assertFalse(notify.push(1L,NotifyService.BIZ_EXPERT_AUDIT,profile,prefix+3,"重复重审","重复"));
+        assertEquals(Integer.valueOf(3),jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE receiver_id=1 AND biz_type='EXPERT_AUDIT' AND biz_id=?",Integer.class,profile));
+        assertEquals("审核通过",jdbc.queryForObject("SELECT content FROM notification WHERE receiver_id=1 AND dedupe_key=?",String.class,prefix+3));
+        assertTrue(notify.push(2L,NotifyService.BIZ_TASK_ASSIGN,900001L,"兼容旧调用","测试"));
+        assertFalse(notify.push(2L,NotifyService.BIZ_TASK_ASSIGN,900001L,"TASK_ASSIGN#900001","同一默认键","测试"));
     }
     @AfterClass public static void close(){RequestContextHolder.resetRequestAttributes();if(context!=null)context.close();}
 }
