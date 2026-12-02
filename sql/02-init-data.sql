@@ -52,6 +52,13 @@ UNION ALL SELECT 'user_roles', COUNT(*) FROM sys_user_role;
 SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
 
 -- =====================================================================
+-- ---------- 单位（成员1 提供；成员7/8 的任务与区域用 org_id=1/2 引用）----------
+DELETE FROM sys_org;
+ALTER TABLE sys_org AUTO_INCREMENT = 1;
+INSERT INTO sys_org (id, org_name, org_code, intro, contact, status, create_by) VALUES
+(1, '北京林业大学林学院', 'ORG-BJFU-LX', '甲单位：教学科研单位，负责物种鉴定与知识审核', '010-62338100', 'ACTIVE', 1),
+(2, '松山国家级自然保护区管理处', 'ORG-SS-PA', '乙单位：保护区管理单位，负责任务发布与数据采集', '010-69112000', 'ACTIVE', 1);
+
 -- 成员5 问答会话种子（2 条会话）
 -- 来源：sql/pending/M5-qa-expert-data.sql
 -- =====================================================================
