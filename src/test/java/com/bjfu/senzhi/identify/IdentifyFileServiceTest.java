@@ -152,5 +152,11 @@ public class IdentifyFileServiceTest {
         public long countOwned(Long owner){return rows.values().stream().filter(f->owner.equals(f.getUploaderId())&&f.getDeleted()==0).count();}
         public List<FileInfo> pageOwned(Long owner,int offset,int limit){return rows.values().stream().filter(f->owner.equals(f.getUploaderId())&&f.getDeleted()==0).sorted((a,b)->b.getId().compareTo(a.getId())).skip(offset).limit(limit).collect(Collectors.toList());}
         public FileInfo findOwned(Long id,Long owner){FileInfo f=rows.get(id);return f!=null&&owner.equals(f.getUploaderId())&&f.getDeleted()==0?f:null;}
+        public FileInfo lockOwnedFile(Long id,Long owner){throw new UnsupportedOperationException("relation test mapper required");}
+        public com.bjfu.senzhi.entity.identify.FileRelation findRelationForUpdate(Long id,String type,Long biz){throw new UnsupportedOperationException("relation test mapper required");}
+        public int upsertRelation(com.bjfu.senzhi.entity.identify.FileRelation relation){throw new UnsupportedOperationException("relation test mapper required");}
+        public int deleteRelationLogically(Long file,String type,Long biz,Long owner){throw new UnsupportedOperationException("relation test mapper required");}
+        public List<FileInfo> listOwnedByBiz(String type,Long biz,Long owner){throw new UnsupportedOperationException("relation test mapper required");}
+
     }
 }

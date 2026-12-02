@@ -38,4 +38,36 @@
         SELECT <include refid="columns"/> FROM file_info
         WHERE id=#{id} AND uploader_id=#{ownerId} AND deleted=0
     </select>
+    <resultMap id="relationMap" type="com.bjfu.senzhi.entity.identify.FileRelation">
+        <id column="id" property="id"/><result column="file_id" property="fileId"/>
+        <result column="biz_type" property="bizType"/><result column="biz_id" property="bizId"/>
+        <result column="deleted" property="deleted"/><result column="create_by" property="createBy"/>
+        <result column="create_time" property="createTime"/><result column="update_by" property="updateBy"/>
+        <result column="update_time" property="updateTime"/>
+    </resultMap>
+    <select id="lockOwnedFile" resultMap="fileMap">
+        SELECT <include refid="columns"/> FROM file_info
+        WHERE id=#{fileId} AND uploader_id=#{ownerId} AND deleted=0 FOR UPDATE
+    </select>
+    <select id="findRelationForUpdate" resultMap="relationMap">
+        SELECT * FROM file_relation WHERE file_id=#{fileId} AND biz_type=#{bizType} AND biz_id=#{bizId} FOR UPDATE
+    </select>
+    <insert id="upsertRelation">
+        INSERT INTO file_relation(file_id,biz_type,biz_id,create_by)
+        VALUES(#{fileId},#{bizType},#{bizId},#{createBy})
+        ON DUPLICATE KEY UPDATE
+          update_by=IF(deleted=1,#{createBy},update_by),
+          deleted=IF(deleted=1,0,deleted)
+    </insert>
+    <update id="deleteRelationLogically">
+        UPDATE file_relation SET deleted=1,update_by=#{ownerId}
+        WHERE file_id=#{fileId} AND biz_type=#{bizType} AND biz_id=#{bizId} AND deleted=0
+        AND EXISTS(SELECT 1 FROM file_info f WHERE f.id=#{fileId} AND f.uploader_id=#{ownerId} AND f.deleted=0)
+    </update>
+    <select id="listOwnedByBiz" resultMap="fileMap">
+        SELECT f.* FROM file_relation r INNER JOIN file_info f ON f.id=r.file_id
+        WHERE r.biz_type=#{bizType} AND r.biz_id=#{bizId} AND r.deleted=0
+          AND f.uploader_id=#{ownerId} AND f.deleted=0
+        ORDER BY r.create_time ASC,r.id ASC
+    </select>
 </mapper>
