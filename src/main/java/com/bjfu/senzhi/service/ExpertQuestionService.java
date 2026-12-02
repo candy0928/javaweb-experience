@@ -4,6 +4,8 @@ import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.ExpertQuestion;
 import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.entity.ExpertReply;
+import com.bjfu.senzhi.entity.ExpertQuestionSupplement;
 import java.util.List;
 
 public interface ExpertQuestionService {
@@ -17,4 +19,12 @@ public interface ExpertQuestionService {
     boolean canClose();
     boolean isExpert();
     List<SysUser> eligibleExperts();
+    void requestSupplement(Long id,String content);
+    void supplement(Long id,String content);
+    void answer(Long id,String content);
+    void close(Long id,String reason);
+    List<ExpertReply> replies(Long id);
+    List<ExpertQuestionSupplement> supplements(Long id);
+    /** Web写入口在同一事务内验证历史版本，防止旧表单跨轮次重放。 */
+    void execute(Long id,String action,Long expertId,String content,Long expectedVersion);
 }

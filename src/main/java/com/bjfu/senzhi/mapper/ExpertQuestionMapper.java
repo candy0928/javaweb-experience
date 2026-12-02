@@ -2,6 +2,8 @@ package com.bjfu.senzhi.mapper;
 
 import com.bjfu.senzhi.entity.ExpertQuestion;
 import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.entity.ExpertReply;
+import com.bjfu.senzhi.entity.ExpertQuestionSupplement;
 import org.apache.ibatis.annotations.Param;
 import java.util.List;
 
@@ -18,4 +20,9 @@ public interface ExpertQuestionMapper {
     List<ExpertQuestion> page(@Param("actor") Long actor,@Param("scope") String scope,@Param("status") String status,@Param("offset") int offset,@Param("limit") int limit);
     int transition(@Param("id") Long id,@Param("oldStatus") String oldStatus,@Param("status") String status,@Param("expertId") Long expertId);
     int rounds(@Param("id") Long id,@Param("oldStatus") String oldStatus,@Param("newStatus") String newStatus);
+    long historyVersion(@Param("id") Long id);
+    int insertReply(ExpertReply reply);
+    int insertSupplement(ExpertQuestionSupplement supplement);
+    List<ExpertReply> replies(@Param("id") Long id);
+    List<ExpertQuestionSupplement> supplements(@Param("id") Long id);
 }

@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.ExpertQuestionMapper">
     <sql id="visible">FROM expert_question q JOIN sys_user a ON a.id=q.asker_id AND a.deleted=0 LEFT JOIN sys_user e ON e.id=q.expert_id WHERE q.deleted=0</sql>
-    <sql id="columns">q.*,a.real_name AS asker_name,e.real_name AS expert_name</sql>
+    <sql id="columns">q.*,a.real_name AS asker_name,e.real_name AS expert_name,(SELECT COUNT(*) FROM biz_history h WHERE h.obj_type='EXPERT_QUESTION' AND h.obj_id=q.id) AS version</sql>
     <sql id="filters">
         <if test="scope == 'mine'">AND q.asker_id=#{actor}</if>
         <if test="scope == 'assigned'">AND q.expert_id=#{actor}</if>
@@ -23,4 +23,9 @@
     <update id="transition">UPDATE expert_question SET status=#{status},expert_id=#{expertId} WHERE id=#{id} AND deleted=0 AND status=#{oldStatus}</update>
     <!-- 问题行锁串行化流转；当前读计数含本次、排除回滚记录和其他动作。 -->
     <select id="rounds" resultType="int">SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_QUESTION' AND obj_id=#{id} AND old_status=#{oldStatus} AND new_status=#{newStatus} FOR UPDATE</select>
+    <select id="historyVersion" resultType="long">SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_QUESTION' AND obj_id=#{id} FOR UPDATE</select>
+    <insert id="insertReply" useGeneratedKeys="true" keyProperty="id">INSERT INTO expert_reply(question_id,author_id,content,reply_type) VALUES(#{questionId},#{authorId},#{content},#{replyType})</insert>
+    <insert id="insertSupplement" useGeneratedKeys="true" keyProperty="id">INSERT INTO expert_question_supplement(question_id,author_id,content) VALUES(#{questionId},#{authorId},#{content})</insert>
+    <select id="replies" resultType="com.bjfu.senzhi.entity.ExpertReply">SELECT r.*,u.real_name AS author_name FROM expert_reply r LEFT JOIN sys_user u ON u.id=r.author_id WHERE r.question_id=#{id} ORDER BY r.create_time,r.id</select>
+    <select id="supplements" resultType="com.bjfu.senzhi.entity.ExpertQuestionSupplement">SELECT s.*,u.real_name AS author_name FROM expert_question_supplement s LEFT JOIN sys_user u ON u.id=s.author_id WHERE s.question_id=#{id} ORDER BY s.create_time,s.id</select>
 </mapper>

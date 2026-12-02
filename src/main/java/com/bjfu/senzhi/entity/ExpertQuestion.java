@@ -3,6 +3,10 @@ package com.bjfu.senzhi.entity;
 import com.bjfu.senzhi.util.StatusDict;
 /** 成员5专家问题；后两项为只读姓名投影，不新增数据库列。 */
 public class ExpertQuestion {
+    private Long version;
+    /** 只读历史条数投影，用于拒绝跨轮次的旧表单，不新增数据库列。 */
+    public Long getVersion(){return version;}
+    public void setVersion(Long value){version=value;}
     private Long id;
     private String questionNo;
     private Long askerId;

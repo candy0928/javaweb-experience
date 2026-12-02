@@ -93,4 +93,51 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         Long user=actor();String r=text(reason,400,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");
         change(q,"UNASSIGNED",null,"专家ID="+user+"拒收："+r);
     }
+    @Transactional(readOnly=true) public List<ExpertReply> replies(Long id){detail(id);return mapper.replies(id);}
+    @Transactional(readOnly=true) public List<ExpertQuestionSupplement> supplements(Long id){detail(id);return mapper.supplements(id);}
+    private void reply(ExpertQuestion q,String content,String type){ExpertReply r=new ExpertReply();r.setQuestionId(q.getId());r.setAuthorId(actor());r.setContent(content);r.setReplyType(type);if(mapper.insertReply(r)!=1)throw new IllegalStateException("答复保存失败");}
+    @Transactional public void requestSupplement(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
+        reply(q,value,"ASK_SUPPLEMENT");change(q,"NEED_SUPPLEMENT",q.getExpertId(),"专家请求补充");int n=round(q,"IN_PROGRESS","NEED_SUPPLEMENT");
+        notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_SUPPLEMENT,id,"SUPPLEMENT#"+id+"#S"+n,"专家请求补充材料");
+    }
+    @Transactional public void supplement(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);
+        if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");state(q,"NEED_SUPPLEMENT");
+        ExpertQuestionSupplement s=new ExpertQuestionSupplement();s.setQuestionId(id);s.setAuthorId(user);s.setContent(value);if(mapper.insertSupplement(s)!=1)throw new IllegalStateException("补充保存失败");
+        change(q,"IN_PROGRESS",q.getExpertId(),"提问者补充");int n=round(q,"NEED_SUPPLEMENT","IN_PROGRESS");
+        notifyAfterCommit(q.getExpertId(),NotifyService.BIZ_SUPPLEMENT_DONE,id,"SUPPLEMENT_DONE#"+id+"#S"+n,"提问者已补充材料");
+    }
+    @Transactional public void answer(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
+        reply(q,value,"ANSWER");change(q,"ANSWERED",q.getExpertId(),"专家正式答复");
+        notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_REPLY,id,"REPLY#"+id,"专家已答复");
+    }
+    @Transactional public void close(Long id,String reason){
+        Long user=actor();ExpertQuestion q=locked(id);boolean owner=user.equals(q.getAskerId());
+        if(!owner && !canClose())throw new BizException(403,"没有关闭权限");state(q,"ANSWERED");String value=text(reason,400,!owner);
+        change(q,"CLOSED",q.getExpertId(),owner?"提问者确认关闭":"管理员代关："+value);
+        if(!owner)notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_EXPERT_CLOSE,id,"EXPERT_CLOSE#"+id,"管理员已关闭专家问题");
+    }
+    @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion){
+        Long user=actor();ExpertQuestion q=locked(id);
+        switch(action){
+            case "ASSIGN":if(!canDispatch())throw new BizException(403,"没有分派权限");break;
+            case "ACCEPT":case "REJECT":case "REQUEST":case "ANSWER":assigned(q,user);break;
+            case "SUPPLEMENT":if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");break;
+            case "CLOSE":if(!user.equals(q.getAskerId()) && !canClose())throw new BizException(403,"没有关闭权限");break;
+            default:throw new BizException(422,"操作无效");
+        }
+        if(expectedVersion==null || expectedVersion.longValue()!=mapper.historyVersion(id))throw new BizException(409,"页面版本已变化，请刷新后操作");
+        switch(action){
+            case "ASSIGN":assign(id,expertId);break;
+            case "ACCEPT":accept(id);break;
+            case "REJECT":reject(id,content);break;
+            case "REQUEST":requestSupplement(id,content);break;
+            case "SUPPLEMENT":supplement(id,content);break;
+            case "ANSWER":answer(id,content);break;
+            case "CLOSE":close(id,content);break;
+            default:throw new IllegalStateException("未知操作");
+        }
+    }
 }

@@ -18,8 +18,10 @@ public class ExpertQuestionServiceTest {
     private ExpertQuestion question;
     private long user;
     private boolean enabled=true,dispatch=true,expertValid=true,writeWins=true;
-    private int histories,assignRounds,notices,total,offset;
+    private int histories,assignRounds,requestRounds,doneRounds,notices,total,offset;
     private final List<String> keys=new ArrayList<>();
+    private final List<ExpertReply> replies=new ArrayList<>();
+    private final List<ExpertQuestionSupplement> supplements=new ArrayList<>();
     @Before public void setup() throws Exception {
         service=new ExpertQuestionServiceImpl();login(3);
         inject("mapper",proxy(ExpertQuestionMapper.class,(p,m,a)->{
@@ -30,7 +32,12 @@ public class ExpertQuestionServiceTest {
                 case "find":case "lock":return question!=null && question.getId().equals(a[0])?question:null;
                 case "insert":question=(ExpertQuestion)a[0];question.setId(21L);question.setStatus("UNASSIGNED");return 1;
                 case "transition":return writeWins?1:0;
-                case "rounds":return assignRounds;
+                case "rounds":return "UNASSIGNED".equals(a[1])?assignRounds:"NEED_SUPPLEMENT".equals(a[1])?doneRounds:requestRounds;
+                case "historyVersion":return (long)histories;
+                case "insertReply":replies.add((ExpertReply)a[0]);return 1;
+                case "insertSupplement":supplements.add((ExpertQuestionSupplement)a[0]);return 1;
+                case "replies":return replies;
+                case "supplements":return supplements;
                 case "count":return total;
                 case "page":offset=(Integer)a[3];return Collections.emptyList();
                 case "candidates":return Collections.emptyList();
@@ -43,7 +50,7 @@ public class ExpertQuestionServiceTest {
             if(m.getName().equals("hasFunc"))return "ASK".equals(a[1]) || "EXPERT_REPLY".equals(a[1]) && Long.valueOf(1).equals(a[0]) || dispatch && Long.valueOf(2).equals(a[0]);
             throw new AssertionError(m);
         }));
-        inject("history",proxy(BizHistoryService.class,(p,m,a)->{histories++;if("UNASSIGNED".equals(a[2]) && "ASSIGNED".equals(a[3]))assignRounds++;return null;}));
+        inject("history",proxy(BizHistoryService.class,(p,m,a)->{histories++;if("UNASSIGNED".equals(a[2]) && "ASSIGNED".equals(a[3]))assignRounds++;if("IN_PROGRESS".equals(a[2]) && "NEED_SUPPLEMENT".equals(a[3]))requestRounds++;if("NEED_SUPPLEMENT".equals(a[2]) && "IN_PROGRESS".equals(a[3]))doneRounds++;return null;}));
         inject("notifications",proxy(NotifyService.class,(p,m,a)->{assertEquals(6,a.length);notices++;keys.add((String)a[3]);return true;}));
     }
     private Object proxy(Class<?> type,InvocationHandler handler){return Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{type},handler);}
@@ -63,4 +70,14 @@ public class ExpertQuestionServiceTest {
     @Test public void invalidFieldsAndFiltersRejected(){denied(422,()->service.create(" ","",""));denied(422,()->service.page("other",null,null));denied(422,()->service.page("mine","BAD",null));assertEquals(0,histories);}
     @Test public void pageClampsToLastPage(){total=21;PageResult<ExpertQuestion> p=service.page("mine",null,new PageQuery(Integer.MAX_VALUE,10));assertEquals(3,p.getPageNum());assertEquals(20,offset);}
     @Test public void failedConditionalUpdateDoesNotWriteHistory(){pending();login(2);writeWins=false;denied(409,()->service.assign(21L,1L));assertEquals(0,histories);assertEquals(0,notices);}
+    @Test public void fullCycleUsesSeparateRoundKeysAndFinalNotifications(){
+        pending();login(2);commit(()->service.assign(21L,1L));login(1);service.accept(21L);
+        for(int n=0;n<2;n++){login(1);commit(()->service.requestSupplement(21L,"请补充说明"));login(3);commit(()->service.supplement(21L,"实际补充"));}
+        login(1);commit(()->service.answer(21L,"正式答复"));login(2);commit(()->service.close(21L,"确认处理完成"));
+        assertEquals("CLOSED",question.getStatus());assertEquals(3,replies.size());assertEquals(2,supplements.size());
+        assertEquals(Arrays.asList("EXPERT_ASSIGN#21#A1","SUPPLEMENT#21#S1","SUPPLEMENT_DONE#21#S1","SUPPLEMENT#21#S2","SUPPLEMENT_DONE#21#S2","REPLY#21","EXPERT_CLOSE#21"),keys);
+    }
+    @Test public void administratorCannotSupplementAndWrongExpertCannotAnswer(){pending().setStatus("NEED_SUPPLEMENT");question.setExpertId(1L);login(2);denied(403,()->service.supplement(21L,"代补"));login(3);denied(403,()->service.answer(21L,"代答"));assertEquals(0,histories);}
+    @Test public void closeRequiresAnsweredAndManagerReasonButOwnerNeedsNoReason(){pending().setStatus("IN_PROGRESS");login(2);denied(409,()->service.close(21L,"提前关闭"));question.setStatus("ANSWERED");denied(422,()->service.close(21L," "));login(4);denied(403,()->service.close(21L,"无权"));login(3);commit(()->service.close(21L,""));assertEquals("CLOSED",question.getStatus());assertEquals(0,notices);}
+    @Test public void staleCommandCannotBecomeAnotherAssignmentRound(){pending();histories=1;login(2);commit(()->service.execute(21L,"ASSIGN",1L,null,1L));login(1);service.reject(21L,"拒收");login(2);denied(409,()->service.execute(21L,"ASSIGN",1L,null,1L));assertEquals(3,histories);commit(()->service.execute(21L,"ASSIGN",1L,null,3L));assertEquals("EXPERT_ASSIGN#21#A2",keys.get(1));}
 }
