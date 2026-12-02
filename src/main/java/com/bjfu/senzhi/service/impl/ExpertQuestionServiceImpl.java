@@ -1,0 +1,143 @@
+package com.bjfu.senzhi.service.impl;
+
+import com.bjfu.senzhi.dto.*;
+import com.bjfu.senzhi.entity.*;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.mapper.ExpertQuestionMapper;
+import com.bjfu.senzhi.service.*;
+import com.bjfu.senzhi.util.CurrentUser;
+import com.bjfu.senzhi.util.StatusDict;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.*;
+import java.util.*;
+
+/** 已批准六态的文字业务；身份、状态及通知轮次均在服务端决定。 */
+@Service
+public class ExpertQuestionServiceImpl implements ExpertQuestionService {
+    private static final Logger log=LoggerFactory.getLogger(ExpertQuestionServiceImpl.class);
+    @Autowired private ExpertQuestionMapper mapper;
+    @Autowired private RoleService roles;
+    @Autowired private BizHistoryService history;
+    @Autowired private NotifyService notifications;
+
+    private Long actor() {
+        SysUser user=CurrentUser.get();
+        if(user==null || user.getId()==null)throw new BizException(401,"请先登录");
+        if(!"ENABLED".equals(user.getStatus()))throw new BizException(403,"账号不可用");
+        return user.getId();
+    }
+    private boolean admin(Long id,String permission) {return roles.hasAnyRole(id,"ADMIN","SUPER_ADMIN") && roles.hasFunc(id,permission);}
+    public boolean canDispatch(){return admin(actor(),"EXPERT_DISPATCH");}
+    public boolean canClose(){return admin(actor(),"EXPERT_CLOSE");}
+    public boolean isExpert(){Long id=actor();return roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
+    private String identity(Long id){return roles.hasRole(id,"SUPER_ADMIN") ? "SUPER_ADMIN" : roles.hasRole(id,"ADMIN") ? "ADMIN" : roles.hasRole(id,"EXPERT") ? "EXPERT" : "USER";}
+    private String text(String value,int max,boolean required){String s=value==null?"":value.trim();if((required&&s.isEmpty()) || s.length()>max)throw new BizException(422,"正文或字段长度不符合要求");return s;}
+    private ExpertQuestion locked(Long id){actor();if(id==null || id<=0)throw new BizException(404,"问题不存在");ExpertQuestion q=mapper.lock(id);if(q==null)throw new BizException(404,"问题不存在");return q;}
+    private void state(ExpertQuestion q,String expected){if(!expected.equals(q.getStatus()))throw new BizException(409,"问题状态已变化，请刷新");}
+    private void assigned(ExpertQuestion q,Long id){
+        if(!id.equals(q.getExpertId()) || mapper.lockExpert(id)==null || !roles.hasRole(id,"EXPERT") || !roles.hasFunc(id,"EXPERT_REPLY"))throw new BizException(403,"仅当前有效受理专家可操作");
+    }
+    private void change(ExpertQuestion q,String next,Long expert,String reason){
+        String before=q.getStatus();
+        if(mapper.transition(q.getId(),before,next,expert)!=1)throw new BizException(409,"问题状态已变化，请刷新");
+        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),before,next,identity(actor()),reason);
+        q.setStatus(next);q.setExpertId(expert);
+    }
+    private int round(ExpertQuestion q,String before,String after){int n=mapper.rounds(q.getId(),before,after);if(n<1)throw new IllegalStateException("缺少本次操作历史");return n;}
+    private void notifyAfterCommit(final Long receiver,final String type,final Long id,final String key,final String title){
+        if(!TransactionSynchronizationManager.isSynchronizationActive())throw new IllegalStateException("缺少业务事务");
+        if(key.length()>160)throw new IllegalStateException("通知幂等键超长");
+        TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter(){
+            @Override public void afterCommit(){try{if(!notifications.push(receiver,type,id,key,title,"请进入专家问题详情查看最新进度。"))log.warn("专家问题通知未新增，id={} key={}",id,key);}catch(RuntimeException error){log.warn("专家问题已提交，通知失败，id="+id,error);}}
+        });
+    }
+    @Transactional public Long create(String title,String direction,String background){
+        Long id=actor();if(!roles.hasFunc(id,"ASK"))throw new BizException(403,"没有提问权限");
+        String t=text(title,200,true),d=text(direction,50,false),b=text(background,4000,false);
+        if(mapper.lockUser(id)==null)throw new BizException(403,"账号不可用");
+        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);
+        if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
+        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),"文字提问");return q.getId();
+    }
+    @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,PageQuery query){
+        Long id=actor();String s=scope==null?"mine":scope;
+        if(!Arrays.asList("mine","assigned","manage").contains(s))throw new BizException(422,"列表范围无效");
+        if("manage".equals(s) && !canDispatch() && !canClose())throw new BizException(403,"没有管理权限");
+        if("assigned".equals(s) && !isExpert())throw new BizException(403,"没有有效专家资格");
+        String filter=status==null || status.trim().isEmpty()?null:status.trim();
+        if(filter!=null && !StatusDict.isValid(StatusDict.QUESTION,filter))throw new BizException(422,"问题状态无效");
+        PageQuery p=query==null?new PageQuery():new PageQuery(query.getPageNum(),query.getPageSize());
+        int total=mapper.count(id,s,filter);p.setPageNum(Math.min(p.getPageNum(),Math.max(1,(int)(((long)total+p.getPageSize()-1)/p.getPageSize()))));
+        return PageResult.of(total,p,mapper.page(id,s,filter,p.getOffset(),p.getPageSize()));
+    }
+    @Transactional(readOnly=true) public ExpertQuestion detail(Long id){
+        Long user=actor();ExpertQuestion q=id==null?null:mapper.find(id);if(q==null)throw new BizException(404,"问题不存在");
+        if(!user.equals(q.getAskerId()) && !user.equals(q.getExpertId()) && !canDispatch() && !canClose())throw new BizException(403,"无权查看该问题");return q;
+    }
+    @Transactional(readOnly=true) public List<SysUser> eligibleExperts(){
+        if(!canDispatch())throw new BizException(403,"没有分派权限");List<SysUser> result=new ArrayList<>();
+        for(SysUser u:mapper.candidates())if(roles.hasRole(u.getId(),"EXPERT") && roles.hasFunc(u.getId(),"EXPERT_REPLY"))result.add(u);return result;
+    }
+    @Transactional public void assign(Long id,Long expertId){
+        if(!canDispatch())throw new BizException(403,"没有分派权限");ExpertQuestion q=locked(id);state(q,"UNASSIGNED");
+        if(expertId==null || mapper.lockExpert(expertId)==null || !roles.hasRole(expertId,"EXPERT") || !roles.hasFunc(expertId,"EXPERT_REPLY"))throw new BizException(422,"目标专家账号、认证或角色无效");
+        change(q,"ASSIGNED",expertId,"分派专家ID="+expertId);int n=round(q,"UNASSIGNED","ASSIGNED");
+        notifyAfterCommit(expertId,NotifyService.BIZ_EXPERT_ASSIGN,id,"EXPERT_ASSIGN#"+id+"#A"+n,"专家问题分派");
+    }
+    @Transactional public void accept(Long id){Long user=actor();ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");change(q,"IN_PROGRESS",user,"专家接收");}
+    @Transactional public void reject(Long id,String reason){
+        Long user=actor();String r=text(reason,400,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");
+        change(q,"UNASSIGNED",null,"专家ID="+user+"拒收："+r);
+    }
+    @Transactional(readOnly=true) public List<ExpertReply> replies(Long id){detail(id);return mapper.replies(id);}
+    @Transactional(readOnly=true) public List<ExpertQuestionSupplement> supplements(Long id){detail(id);return mapper.supplements(id);}
+    private void reply(ExpertQuestion q,String content,String type){ExpertReply r=new ExpertReply();r.setQuestionId(q.getId());r.setAuthorId(actor());r.setContent(content);r.setReplyType(type);if(mapper.insertReply(r)!=1)throw new IllegalStateException("答复保存失败");}
+    @Transactional public void requestSupplement(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
+        reply(q,value,"ASK_SUPPLEMENT");change(q,"NEED_SUPPLEMENT",q.getExpertId(),"专家请求补充");int n=round(q,"IN_PROGRESS","NEED_SUPPLEMENT");
+        notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_SUPPLEMENT,id,"SUPPLEMENT#"+id+"#S"+n,"专家请求补充材料");
+    }
+    @Transactional public void supplement(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);
+        if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");state(q,"NEED_SUPPLEMENT");
+        ExpertQuestionSupplement s=new ExpertQuestionSupplement();s.setQuestionId(id);s.setAuthorId(user);s.setContent(value);if(mapper.insertSupplement(s)!=1)throw new IllegalStateException("补充保存失败");
+        change(q,"IN_PROGRESS",q.getExpertId(),"提问者补充");int n=round(q,"NEED_SUPPLEMENT","IN_PROGRESS");
+        notifyAfterCommit(q.getExpertId(),NotifyService.BIZ_SUPPLEMENT_DONE,id,"SUPPLEMENT_DONE#"+id+"#S"+n,"提问者已补充材料");
+    }
+    @Transactional public void answer(Long id,String content){
+        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
+        reply(q,value,"ANSWER");change(q,"ANSWERED",q.getExpertId(),"专家正式答复");
+        notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_REPLY,id,"REPLY#"+id,"专家已答复");
+    }
+    @Transactional public void close(Long id,String reason){
+        Long user=actor();ExpertQuestion q=locked(id);boolean owner=user.equals(q.getAskerId());
+        if(!owner && !canClose())throw new BizException(403,"没有关闭权限");state(q,"ANSWERED");String value=text(reason,400,!owner);
+        change(q,"CLOSED",q.getExpertId(),owner?"提问者确认关闭":"管理员代关："+value);
+        if(!owner)notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_EXPERT_CLOSE,id,"EXPERT_CLOSE#"+id,"管理员已关闭专家问题");
+    }
+    @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion){
+        Long user=actor();ExpertQuestion q=locked(id);
+        switch(action){
+            case "ASSIGN":if(!canDispatch())throw new BizException(403,"没有分派权限");break;
+            case "ACCEPT":case "REJECT":case "REQUEST":case "ANSWER":assigned(q,user);break;
+            case "SUPPLEMENT":if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");break;
+            case "CLOSE":if(!user.equals(q.getAskerId()) && !canClose())throw new BizException(403,"没有关闭权限");break;
+            default:throw new BizException(422,"操作无效");
+        }
+        if(expectedVersion==null || expectedVersion.longValue()!=mapper.historyVersion(id))throw new BizException(409,"页面版本已变化，请刷新后操作");
+        switch(action){
+            case "ASSIGN":assign(id,expertId);break;
+            case "ACCEPT":accept(id);break;
+            case "REJECT":reject(id,content);break;
+            case "REQUEST":requestSupplement(id,content);break;
+            case "SUPPLEMENT":supplement(id,content);break;
+            case "ANSWER":answer(id,content);break;
+            case "CLOSE":close(id,content);break;
+            default:throw new IllegalStateException("未知操作");
+        }
+    }
+}
