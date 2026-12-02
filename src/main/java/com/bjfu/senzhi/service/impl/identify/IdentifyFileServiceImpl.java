@@ -3,6 +3,7 @@ package com.bjfu.senzhi.service.impl.identify;
 import com.bjfu.senzhi.dto.*;
 import com.bjfu.senzhi.dto.identify.FileView;
 import com.bjfu.senzhi.entity.identify.FileInfo;
+import com.bjfu.senzhi.entity.identify.FileRelation;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.identify.IdentifyFileMapper;
 import com.bjfu.senzhi.util.CurrentUser;
@@ -19,7 +20,12 @@ import java.util.*;
 public class IdentifyFileServiceImpl implements IdentifyFileService {
     private final IdentifyFileMapper mapper;
     private final LocalImageStorage storage;
-    @Autowired public IdentifyFileServiceImpl(IdentifyFileMapper mapper, LocalImageStorage storage) { this.mapper=mapper;this.storage=storage; }
+    private final FileRelationTransactions relationTransactions;
+    /** 兼容既有上传单元测试；关联操作必须使用注入事务执行器的构造器。 */
+    public IdentifyFileServiceImpl(IdentifyFileMapper mapper, LocalImageStorage storage) { this(mapper,storage,null); }
+    @Autowired public IdentifyFileServiceImpl(IdentifyFileMapper mapper,LocalImageStorage storage,FileRelationTransactions transactions) {
+        this.mapper=mapper;this.storage=storage;this.relationTransactions=transactions;
+    }
     private Long authenticatedActor(Long actor) {
         Long current=CurrentUser.id();
         if(current==null||current<1||actor==null||actor<1)throw new BizException(401,"请先登录");
@@ -63,4 +69,52 @@ public class IdentifyFileServiceImpl implements IdentifyFileService {
     }
     @Override public InputStream openMine(Long actor,Long id)throws IOException {return Files.newInputStream(storage.ownedPath(metadataMine(actor,id)));}
     @Override public long maxImageBytes(){return storage.getMaxBytes();}
+    private String businessType(String type, Long bizId) {
+        if(bizId==null||bizId<1)throw new BizException(422,"业务对象编号无效");
+        if(type==null||type.trim().isEmpty()||type.trim().length()>30)throw new BizException(422,"业务类型须为1至30个字符");
+        return type.trim();
+    }
+    private FileInfo lockRelationFile(Long fileId, Long owner) {
+        if(fileId==null||fileId<1)throw new BizException(422,"文件编号无效");
+        relationTransactions.beforeFileLock(fileId);
+        FileInfo file=mapper.lockOwnedFile(fileId,owner);
+        if(file==null)throw new BizException(404,"文件不存在或无权访问");
+        return file;
+    }
+    private FileRelationTransactions relationTransactions() {
+        if(relationTransactions==null)throw new IllegalStateException("File relation transaction executor is required");
+        return relationTransactions;
+    }
+    @Override
+    public Long bind(Long fileId,String bizType,Long bizId,Long operatorId) {
+        return relationTransactions().execute(()->{
+            Long owner=authenticatedActor(operatorId);String type=businessType(bizType,bizId);
+            lockRelationFile(fileId,owner);
+            FileRelation input=new FileRelation();input.fileId=fileId;input.bizType=type;input.bizId=bizId;input.createBy=owner;
+            // 影响行数允许0/1/2；不能用它区分新建、重复、恢复。当前读验证状态并取原ID。
+            mapper.upsertRelation(input);
+            FileRelation stored=mapper.findRelationForUpdate(fileId,type,bizId);
+            if(stored==null||stored.id==null||!Integer.valueOf(0).equals(stored.deleted))
+                throw new BizException(500,"文件关联保存失败");
+            return stored.id;
+        });
+    }
+    @Override
+    public void unbind(Long fileId,String bizType,Long bizId,Long operatorId) {
+        relationTransactions().execute(()->{
+            Long owner=authenticatedActor(operatorId);String type=businessType(bizType,bizId);
+            lockRelationFile(fileId,owner);
+            int rows=mapper.deleteRelationLogically(fileId,type,bizId,owner);
+            if(rows<0||rows>1)throw new BizException(500,"文件关联解绑异常");
+            return null;
+        });
+    }
+    @Override @Transactional(readOnly=true)
+    public List<FileView> listByBiz(String bizType,Long bizId) {
+        Long owner=authenticatedActor(CurrentUser.id());String type=businessType(bizType,bizId);
+        List<FileView> result=new ArrayList<>();
+        for(FileInfo file:mapper.listOwnedByBiz(type,bizId,owner))result.add(new FileView(file));
+        return result;
+    }
+
 }

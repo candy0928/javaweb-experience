@@ -45,6 +45,20 @@ public class IdentifyTaskServiceTest {
     @Test public void cannotUseOtherOwnersOrDeletedFiles(){files.rows.get(1L).setUploaderId(8L);reject(404,()->task());files.rows.get(1L).setUploaderId(7L);files.rows.get(1L).setDeleted(1);reject(404,()->task());}
     @Test public void fileMimeMustBeSupported(){files.rows.get(1L).setFileType("text/html");reject(415,()->task());}
     @Test public void savesLogicalSpeciesAndConfidenceAndCompletesTask(){Long task=task();Long id=service.saveResult(task,99999L,new BigDecimal("0.87654"),"SIMULATED");IdentifyResult r=db.results.get(id);assertEquals(Long.valueOf(99999),r.speciesId);assertEquals(new BigDecimal("0.8765"),r.score);assertEquals("SUCCESS",db.rows.get(task).status);assertEquals(1,db.locks);}
+    // 正式真值ID只出现在测试中；Mapper为替身，不代表物种表或MySQL写入已经验收。
+    private void assertAgreedSpeciesRoundTrip(Long speciesId,String type) {
+        Long taskId=service.createTask(type,"IMAGE",1L);
+        Long resultId=service.saveResult(taskId,speciesId,new BigDecimal("0.9200"),"SIMULATED");
+        IdentifyResult saved=db.results.get(resultId);
+        assertEquals(speciesId,saved.speciesId);assertEquals(taskId,saved.taskId);
+        assertEquals("SIMULATED",saved.resultSource);assertEquals(new BigDecimal("0.9200"),saved.score);
+        assertEquals("SUCCESS",db.rows.get(taskId).status);
+        assertEquals(speciesId,service.detailMine(taskId).results.stream().filter(r->resultId.equals(r.id)).findFirst().get().speciesId);
+    }
+    @Test public void savesPublishedSpeciesId1ForPlant(){assertAgreedSpeciesRoundTrip(1L,"PLANT_ID");}
+    @Test public void savesPublishedSpeciesId7(){assertAgreedSpeciesRoundTrip(7L,"ANIMAL_ID");}
+    @Test public void savesPublishedSpeciesId9(){assertAgreedSpeciesRoundTrip(9L,"ANIMAL_ID");}
+    @Test public void savesPublishedSpeciesId10(){assertAgreedSpeciesRoundTrip(10L,"ANIMAL_ID");}
     @Test public void speciesMayBeUnknownAndConfidenceBoundaryAllowed(){Long id=task();service.saveResult(id,null,BigDecimal.ZERO,"SIMULATED");assertNull(db.results.get(1L).speciesId);service.saveResult(task(),1L,BigDecimal.ONE,"MODEL");}
     @Test public void rejectsInvalidConfidenceAndSpecies(){Long id=task();for(BigDecimal c:new BigDecimal[]{null,new BigDecimal("-0.01"),new BigDecimal("1.01")})reject(422,()->service.saveResult(id,1L,c,"SIMULATED"));reject(422,()->service.saveResult(id,0L,BigDecimal.ONE,"SIMULATED"));assertTrue(db.results.isEmpty());}
     @Test public void rejectsInventedSourceAndExpertSpoofing(){Long id=task();reject(422,()->service.saveResult(id,1L,BigDecimal.ONE,"FAKE"));reject(403,()->service.saveResult(id,1L,BigDecimal.ONE,"EXPERT"));}

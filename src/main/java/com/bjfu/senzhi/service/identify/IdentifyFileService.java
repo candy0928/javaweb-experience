@@ -18,4 +18,10 @@ public interface IdentifyFileService {
     FileInfo metadataMine(Long actorId, Long id);
     InputStream openMine(Long actorId, Long id) throws IOException;
     long maxImageBytes();
+    /** 调用方先完成业务对象授权。本方法只检查登录、operatorId一致及文件本人归属。返回原关联ID，重复/恢复均幂等。独立事务死锁最多尝试3次，已有外层事务不做局部重试。 */
+    Long bind(Long fileId, String bizType, Long bizId, Long operatorId);
+    /** 仅逻辑解绑；不存在或已解绑的关联不产生副作用，但文件仍须属于本人且有效。同事务新文件锁按fileId升序，否则409并回滚。 */
+    void unbind(Long fileId, String bizType, Long bizId, Long operatorId);
+    /** 调用方负责业务对象授权；无论对象是否公开，本入口只返回当前登录用户自己的有效文件。 */
+    java.util.List<FileView> listByBiz(String bizType, Long bizId);
 }
