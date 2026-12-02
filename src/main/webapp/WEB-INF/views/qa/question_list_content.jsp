@@ -1,0 +1,27 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m5-question.css">
+<div class="m5-question">
+<c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
+<section class="sz-panel"><h2>提出问题</h2><p>提交后，管理员会为你安排专家。请勿填写无关的个人信息。</p>
+<c:url var="create" value="/expert/question/create"/>
+<form action="${create}" method="post" data-question-submit>
+<input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="formToken" value="<c:out value='${formToken}'/>">
+<label>标题<input class="sz-field" name="title" required maxlength="200"></label><label>专业方向<input class="sz-field" name="direction" maxlength="50"></label><label>背景说明<textarea class="sz-field" name="background" maxlength="4000" rows="4"></textarea></label><button class="sz-button sz-button-primary" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
+</form></section>
+<c:set var="listBasePath" value="/expert/question/list" scope="request"/>
+<section id="m5-question-list" class="sz-panel sz-list-ui" data-list-ui data-object-label="专家问题" data-can-delete="false" data-delete-url="" data-delete-reason="当前不提供删除入口" data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
+<h2>问题列表</h2><form action="${ctx}/expert/question/list" method="get" data-list-filter>
+<label>范围<select class="sz-field" name="scope"><option value="mine" ${scope == 'mine' ? 'selected' : ''}>我的问题</option><c:if test="${isExpert}"><option value="assigned" ${scope == 'assigned' ? 'selected' : ''}>分派给我</option></c:if><c:if test="${canDispatch or canClose}"><option value="manage" ${scope == 'manage' ? 'selected' : ''}>全部管理</option></c:if></select></label>
+<label>状态<select class="sz-field" name="status"><option value="">全部</option><c:forEach items="${statusOptions}" var="option"><option value="${option.key}" ${status == option.key ? 'selected' : ''}><c:out value="${option.value}"/></option></c:forEach></select></label><button class="sz-button" type="submit">查询</button></form>
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"/>
+<div class="sz-table-scroll"><table class="sz-table"><thead><tr><th><input type="checkbox" data-list-all aria-label="选择本页"></th><th>问题编号</th><th>标题</th><th>状态</th><th>受理专家</th></tr></thead><tbody>
+<c:forEach items="${page.list}" var="item"><tr data-question-id="${item.id}"><td><input type="checkbox" data-list-row value="${item.id}" aria-label="选择问题"></td><td><c:out value="${item.questionNo}"/></td><td><c:url var="detail" value="/expert/question/${item.id}"/><a href="${detail}"><c:out value="${item.title}"/></a></td><td><c:out value="${item.statusLabel}"/></td><td><c:out value="${item.expertName}" default="待分派"/></td></tr></c:forEach>
+<c:if test="${empty page.list}"><tr><td colspan="5" class="sz-state sz-state-empty">暂无符合条件的问题。</td></tr></c:if>
+</tbody></table></div>
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
+<div class="sz-state sz-state-error" role="alert" hidden data-list-error>加载失败，请刷新重试。</div><div class="sz-state sz-state-loading" role="status" hidden data-list-loading>正在加载…</div>
+</section><script src="${ctx}/static/js/m5-question.js" defer></script>
+
+</div>
