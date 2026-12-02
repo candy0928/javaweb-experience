@@ -54,6 +54,9 @@ public final class StatusDict {
     public static final String REF_TYPE = "REF_TYPE";               // answer_reference.ref_type
     public static final String QUESTION = "QUESTION";               // expert_question.status
     public static final String REPLY_TYPE = "REPLY_TYPE";           // expert_reply.reply_type
+    public static final String KNOWLEDGE_ENTITY_TYPE = "KNOWLEDGE_ENTITY_TYPE"; // knowledge_entity.entity_type
+    public static final String KNOWLEDGE_RELATION = "KNOWLEDGE_RELATION";       // knowledge_relation.relation_type
+    public static final String PROTECTION_LEVEL = "PROTECTION_LEVEL";           // species.protection_level
     public static final String POST_CATEGORY = "POST_CATEGORY";     // post.category
     public static final String POST = "POST";                       // post.status
     public static final String COMMENT = "COMMENT";                 // post_comment.status
@@ -121,6 +124,12 @@ public final class StatusDict {
                 "ANSWERED", "已答复", "CLOSED", "已关闭"));
         d.put(REPLY_TYPE, dict("ANSWER", "正式答复", "ASK_SUPPLEMENT", "要求补充"));
 
+        d.put(KNOWLEDGE_ENTITY_TYPE, dict("HABITAT", "生境", "FOOD", "食物",
+                "BEHAVIOR", "行为", "REGION", "地区", "OTHER", "其他"));
+        d.put(KNOWLEDGE_RELATION, dict("HABITAT", "栖息于", "FOOD", "取食",
+                "DISTRIBUTION", "分布于", "BEHAVIOR", "行为", "OBSERVATION", "关联观察"));
+        d.put(PROTECTION_LEVEL, dict("NATIONAL_1", "国家一级", "NATIONAL_2", "国家二级",
+                "THREE_BENEFICIAL", "三有名录"));
         d.put(POST_CATEGORY, dict("OBSERVATION_NOTE", "观察笔记", "SCIENCE", "科普分享",
                 "ASK_ID", "求鉴定"));
         d.put(POST, dict("DRAFT", "草稿", "REVIEW", "待审核", "PUBLISHED", "已发布",

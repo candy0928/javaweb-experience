@@ -664,8 +664,538 @@ SELECT 'species_full_path', COUNT(*) FROM species WHERE class_path IS NOT NULL A
 -- 预期：taxon_node=49(植物25+动物24), species=10, species_plant=5, species_animal=5, species_full_path=10
 
 -- =====================================================================
+-- 成员4 物种与分类树种子（30 条物种 + 118 个分类节点）
+-- 来源：sql/pending/M4-species-data.sql
+-- =====================================================================
+
+-- =====================================================================
+-- 【成员4 物种知识模块】M4-species-data.sql（第二轮：分类树 + 30 条物种）
+-- 说明：
+--   1) 执行顺序：先 M4-species.sql 建表，再本脚本
+--   2) 可重复执行：先 DELETE 再 INSERT（遵循 sql/pending/README.md）；
+--      未修改会话级 autocommit，不影响后续脚本（见 M6 教训）
+--   3) species_id 是全组真值，identify_result / observation / field_task /
+--      verification 的 species_id 请按下表引用，禁止伪造：
+--      植物 1-5 + 11-20（共15）：银杏1 侧柏2 油松3 国槐4 白蜡树5
+--                                白皮松11 山桃12 山杏13 栓皮栎14 荆条15
+--                                酸枣16 诸葛菜17 蒲公英18 连翘19 紫薇20
+--      动物 6-10 + 21-30（共15）：猕猴6 赤腹松鼠7 狗獾8 鸿雁9 红隼10
+--                                豹猫21 猪獾22 狍23 灰喜鹊24 珠颈斑鸠25
+--                                白头鹎26 大山雀27 黑斑蛙28 东北刺猬29 环颈雉30
+--      第一轮 1-10 编号不变（成员8 已按真值落库），本轮只新增、不改旧值
+--   4) taxon_node 的 id 分段：植物 1-99，动物 100-199，中间留空便于扩展
+--   5) 每条物种均含完整七级分类路径（界>门>纲>目>科>属>种）：
+--      species.class_path 为快照；taxon_node 中对应链路"种"级叶节点挂 species_id
+--   6) maintainer_id 全部留 NULL（当前库无专家账号，待成员1 初始化专家后可回填）
+--   7) 任务书第11节门槛：物种动物/植物各≥10条、总数≥30 —— 本轮已达标
+-- =====================================================================
+SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
+USE senzhi;
+
+-- ---------- 清空重灌（本两张表均由成员4 维护） ----------
+DELETE FROM taxon_node;
+DELETE FROM species;
+
+-- ---------- 1. 分类树：植物（id 1-99） ----------
+INSERT INTO taxon_node (id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id) VALUES
+(1,  NULL, '植物界',     'Plantae',          'KINGDOM', 'PLANT', '《中国植物志》分类体系', 1, NULL),
+(2,  1,    '裸子植物门', 'Gymnospermae',     'PHYLUM',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(3,  2,    '银杏纲',     'Ginkgoopsida',     'CLASS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(4,  3,    '银杏目',     'Ginkgoales',       'ORDER',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(5,  4,    '银杏科',     'Ginkgoaceae',      'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(6,  5,    '银杏属',     'Ginkgo',           'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(7,  6,    '银杏',       'Ginkgo biloba',    'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 1),
+(8,  2,    '松杉纲',     'Coniferopsida',    'CLASS',   'PLANT', '《中国植物志》分类体系', 2, NULL),
+(9,  8,    '松柏目',     'Coniferales',      'ORDER',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(10, 9,    '柏科',       'Cupressaceae',     'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(11, 10,   '侧柏属',     'Platycladus',      'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(12, 11,   '侧柏',       'Platycladus orientalis', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 2),
+(13, 9,    '松科',       'Pinaceae',         'FAMILY',  'PLANT', '《中国植物志》分类体系', 2, NULL),
+(14, 13,   '松属',       'Pinus',            'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(15, 14,   '油松',       'Pinus tabuliformis', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 3),
+(16, 1,    '被子植物门', 'Angiospermae',     'PHYLUM',  'PLANT', '《中国植物志》分类体系', 2, NULL),
+(17, 16,   '木兰纲',     'Magnoliopsida',    'CLASS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(18, 17,   '豆目',       'Fabales',          'ORDER',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(19, 18,   '豆科',       'Fabaceae',         'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(20, 19,   '槐属',       'Sophora',          'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(21, 20,   '国槐',       'Sophora japonica', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 4),
+(22, 17,   '玄参目',     'Scrophulariales',  'ORDER',   'PLANT', '《中国植物志》分类体系', 2, NULL),
+(23, 22,   '木犀科',     'Oleaceae',         'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(24, 23,   '梣属',       'Fraxinus',         'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(25, 24,   '白蜡树',     'Fraxinus chinensis', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 5),
+(26, 14,   '白皮松',     'Pinus bungeana',   'SPECIES', 'PLANT', '《中国植物志》分类体系', 2, 11),
+(27, 17,   '蔷薇目',     'Rosales',          'ORDER',   'PLANT', '《中国植物志》分类体系', 3, NULL),
+(28, 27,   '蔷薇科',     'Rosaceae',         'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(29, 28,   '桃属',       'Amygdalus',        'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(30, 29,   '山桃',       'Amygdalus davidiana', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 12),
+(31, 28,   '杏属',       'Armeniaca',        'GENUS',   'PLANT', '《中国植物志》分类体系', 2, NULL),
+(32, 31,   '山杏',       'Armeniaca sibirica', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 13),
+(33, 17,   '壳斗目',     'Fagales',          'ORDER',   'PLANT', '《中国植物志》分类体系', 4, NULL),
+(34, 33,   '壳斗科',     'Fagaceae',         'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(35, 34,   '栎属',       'Quercus',          'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(36, 35,   '栓皮栎',     'Quercus variabilis', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 14),
+(37, 17,   '唇形目',     'Lamiales',         'ORDER',   'PLANT', '《中国植物志》分类体系', 5, NULL),
+(38, 37,   '马鞭草科',   'Verbenaceae',      'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(39, 38,   '牡荆属',     'Vitex',            'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(40, 39,   '荆条',       'Vitex negundo var. heterophylla', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 15),
+(41, 17,   '鼠李目',     'Rhamnales',        'ORDER',   'PLANT', '《中国植物志》分类体系', 6, NULL),
+(42, 41,   '鼠李科',     'Rhamnaceae',       'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(43, 42,   '枣属',       'Ziziphus',         'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(44, 43,   '酸枣',       'Ziziphus jujuba var. spinosa', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 16),
+(45, 17,   '白花菜目',   'Capparales',       'ORDER',   'PLANT', '《中国植物志》分类体系', 7, NULL),
+(46, 45,   '十字花科',   'Brassicaceae',     'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(47, 46,   '诸葛菜属',   'Orychophragmus',   'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(48, 47,   '诸葛菜',     'Orychophragmus violaceus', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 17),
+(49, 17,   '桔梗目',     'Campanulales',     'ORDER',   'PLANT', '《中国植物志》分类体系', 8, NULL),
+(50, 49,   '菊科',       'Asteraceae',       'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(51, 50,   '蒲公英属',   'Taraxacum',        'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(52, 51,   '蒲公英',     'Taraxacum mongolicum', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 18),
+(53, 23,   '连翘属',     'Forsythia',        'GENUS',   'PLANT', '《中国植物志》分类体系', 2, NULL),
+(54, 53,   '连翘',       'Forsythia suspensa', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 19),
+(55, 17,   '桃金娘目',   'Myrtales',         'ORDER',   'PLANT', '《中国植物志》分类体系', 9, NULL),
+(56, 55,   '千屈菜科',   'Lythraceae',       'FAMILY',  'PLANT', '《中国植物志》分类体系', 1, NULL),
+(57, 56,   '紫薇属',     'Lagerstroemia',    'GENUS',   'PLANT', '《中国植物志》分类体系', 1, NULL),
+(58, 57,   '紫薇',       'Lagerstroemia indica', 'SPECIES', 'PLANT', '《中国植物志》分类体系', 1, 20);
+
+-- ---------- 2. 分类树：动物（id 100-199） ----------
+INSERT INTO taxon_node (id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id) VALUES
+(100, NULL, '动物界',     'Animalia',                'KINGDOM', 'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(101, 100,  '脊索动物门', 'Chordata',                'PHYLUM',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(102, 101,  '哺乳纲',     'Mammalia',                'CLASS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(103, 102,  '灵长目',     'Primates',                'ORDER',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(104, 103,  '猴科',       'Cercopithecidae',         'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(105, 104,  '猕猴属',     'Macaca',                  'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(106, 105,  '猕猴',       'Macaca mulatta',          'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 6),
+(107, 102,  '啮齿目',     'Rodentia',                'ORDER',   'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(108, 107,  '松鼠科',     'Sciuridae',               'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(109, 108,  '丽松鼠属',   'Callosciurus',            'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(110, 109,  '赤腹松鼠',   'Callosciurus erythraeus', 'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 7),
+(111, 102,  '食肉目',     'Carnivora',               'ORDER',   'ANIMAL', '《中国动物志》分类体系', 3, NULL),
+(112, 111,  '鼬科',       'Mustelidae',              'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(113, 112,  '獾属',       'Meles',                   'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(114, 113,  '狗獾',       'Meles meles',             'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 8),
+(115, 101,  '鸟纲',       'Aves',                    'CLASS',   'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(116, 115,  '雁形目',     'Anseriformes',            'ORDER',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(117, 116,  '鸭科',       'Anatidae',                'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(118, 117,  '雁属',       'Anser',                   'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(119, 118,  '鸿雁',       'Anser cygnoides',         'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 9),
+(120, 115,  '隼形目',     'Falconiformes',           'ORDER',   'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(121, 120,  '隼科',       'Falconidae',              'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(122, 121,  '隼属',       'Falco',                  'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(123, 122,  '红隼',       'Falco tinnunculus',       'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 10),
+(124, 111,  '猫科',       'Felidae',                 'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(125, 124,  '豹猫属',     'Prionailurus',            'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(126, 125,  '豹猫',       'Prionailurus bengalensis', 'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 21),
+(127, 112,  '猪獾属',     'Arctonyx',                'GENUS',   'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(128, 127,  '猪獾',       'Arctonyx collaris',       'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 22),
+(129, 102,  '偶蹄目',     'Artiodactyla',            'ORDER',   'ANIMAL', '《中国动物志》分类体系', 4, NULL),
+(130, 129,  '鹿科',       'Cervidae',                'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(131, 130,  '狍属',       'Capreolus',               'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(132, 131,  '狍',         'Capreolus pygargus',      'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 23),
+(133, 115,  '雀形目',     'Passeriformes',           'ORDER',   'ANIMAL', '《中国动物志》分类体系', 3, NULL),
+(134, 133,  '鸦科',       'Corvidae',                'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(135, 134,  '灰喜鹊属',   'Cyanopica',               'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(136, 135,  '灰喜鹊',     'Cyanopica cyanus',        'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 24),
+(137, 115,  '鸽形目',     'Columbiformes',           'ORDER',   'ANIMAL', '《中国动物志》分类体系', 4, NULL),
+(138, 137,  '鸠鸽科',     'Columbidae',              'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(139, 138,  '珠颈斑鸠属', 'Spilopelia',              'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(140, 139,  '珠颈斑鸠',   'Spilopelia chinensis',    'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 25),
+(141, 133,  '鹎科',       'Pycnonotidae',            'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 2, NULL),
+(142, 141,  '鹎属',       'Pycnonotus',              'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(143, 142,  '白头鹎',     'Pycnonotus sinensis',    'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 26),
+(144, 133,  '山雀科',     'Paridae',                 'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 3, NULL),
+(145, 144,  '山雀属',     'Parus',                   'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(146, 145,  '大山雀',     'Parus minor',             'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 27),
+(147, 101,  '两栖纲',     'Amphibia',                'CLASS',   'ANIMAL', '《中国动物志》分类体系', 3, NULL),
+(148, 147,  '无尾目',     'Anura',                   'ORDER',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(149, 148,  '蛙科',       'Ranidae',                 'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(150, 149,  '侧褶蛙属',   'Pelophylax',              'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(151, 150,  '黑斑蛙',     'Pelophylax nigromaculatus', 'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 28),
+(152, 102,  '食虫目',     'Insectivora',             'ORDER',   'ANIMAL', '《中国动物志》分类体系', 5, NULL),
+(153, 152,  '猬科',       'Erinaceidae',             'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(154, 153,  '猬属',       'Erinaceus',               'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(155, 154,  '东北刺猬',   'Erinaceus amurensis',     'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 29),
+(156, 115,  '鸡形目',     'Galliformes',             'ORDER',   'ANIMAL', '《中国动物志》分类体系', 5, NULL),
+(157, 156,  '雉科',       'Phasianidae',             'FAMILY',  'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(158, 157,  '雉属',       'Phasianus',               'GENUS',   'ANIMAL', '《中国动物志》分类体系', 1, NULL),
+(159, 158,  '环颈雉',     'Phasianus colchicus',     'SPECIES', 'ANIMAL', '《中国动物志》分类体系', 1, 30);
+
+-- ---------- 3. 物种档案：植物（id 1-5 + 11-20，共 15 条） ----------
+INSERT INTO species (id, taxon_node_id, name_cn, name_latin, category, class_path, habitat, morphology, intro, protection_level, source, audit_status) VALUES
+(1, 7,  '银杏', 'Ginkgo biloba', 'PLANT',
+ '植物界>裸子植物门>银杏纲>银杏目>银杏科>银杏属>银杏',
+ '温带落叶阔叶林、城市绿化带',
+ '落叶乔木；叶扇形，先端二裂，秋季转金黄；种子核果状，外种皮肉质有异味',
+ '中国特有孑遗植物，被誉为"活化石"，华北城市绿化常见',
+ NULL, '《中国植物志》第七卷', 'APPROVED'),
+(2, 12, '侧柏', 'Platycladus orientalis', 'PLANT',
+ '植物界>裸子植物门>松杉纲>松柏目>柏科>侧柏属>侧柏',
+ '山地阳坡、石灰岩山地、城市绿化',
+ '常绿乔木；小枝扁平，鳞叶交互对生；球果种鳞木质，成熟时开裂',
+ '华北地区主要常绿造林与绿化树种，耐旱耐瘠薄',
+ NULL, '《中国植物志》第七卷', 'APPROVED'),
+(3, 15, '油松', 'Pinus tabuliformis', 'PLANT',
+ '植物界>裸子植物门>松杉纲>松柏目>松科>松属>油松',
+ '山地针叶林、阳坡',
+ '常绿乔木；针叶两针一束，粗硬深绿；球果卵球形，宿存数年',
+ '华北山地代表性针叶树种，主要造林树种之一',
+ NULL, '《中国植物志》第七卷', 'APPROVED'),
+(4, 21, '国槐', 'Sophora japonica', 'PLANT',
+ '植物界>被子植物门>木兰纲>豆目>豆科>槐属>国槐',
+ '华北平原、城市行道树',
+ '落叶乔木；奇数羽状复叶；圆锥花序顶生，花黄白色；荚果念珠状',
+ '北京市市树之一，常见乡土行道树种，栽培历史悠久',
+ NULL, '《中国植物志》第四十卷', 'APPROVED'),
+(5, 25, '白蜡树', 'Fraxinus chinensis', 'PLANT',
+ '植物界>被子植物门>木兰纲>玄参目>木犀科>梣属>白蜡树',
+ '河岸滩地、平原绿化',
+ '落叶乔木；奇数羽状复叶，小叶对生；圆锥花序无花瓣；翅果倒披针形',
+ '耐水湿，常用作护岸与庭荫绿化树种',
+ NULL, '《中国植物志》第六十一卷', 'APPROVED'),
+(11, 26, '白皮松', 'Pinus bungeana', 'PLANT',
+ '植物界>裸子植物门>松杉纲>松柏目>松科>松属>白皮松',
+ '山地疏林、城市公园',
+ '常绿乔木；树皮不规则片状剥落，老树皮白色；针叶三针一束',
+ '树姿优美，著名观赏针叶树，华北城市公园常见',
+ NULL, '《中国植物志》第七卷', 'APPROVED'),
+(12, 30, '山桃', 'Amygdalus davidiana', 'PLANT',
+ '植物界>被子植物门>木兰纲>蔷薇目>蔷薇科>桃属>山桃',
+ '山地阳坡、沟谷路旁',
+ '落叶小乔木；树皮光滑紫褐色；叶卵状披针形；花先叶开放，粉白色',
+ '华北低山常见野生桃树，早春先花后叶，山花观赏树种',
+ NULL, '《中国植物志》第三十八卷', 'APPROVED'),
+(13, 32, '山杏', 'Armeniaca sibirica', 'PLANT',
+ '植物界>被子植物门>木兰纲>蔷薇目>蔷薇科>杏属>山杏',
+ '干旱阳坡、丘陵山地',
+ '落叶小乔木；小枝红褐色；花白色带粉；核果小而肉薄，果核具锐利边缘',
+ '耐旱耐寒的先锋树种，春季山地杏花景观的主要来源',
+ NULL, '《中国植物志》第三十八卷', 'APPROVED'),
+(14, 36, '栓皮栎', 'Quercus variabilis', 'PLANT',
+ '植物界>被子植物门>木兰纲>壳斗目>壳斗科>栎属>栓皮栎',
+ '阳坡阔叶林、山地林缘',
+ '落叶乔木；木栓层发达，树皮纵裂；叶背面密被灰白色星状毛；壳斗碗状',
+ '重要用材与软木原料树种，华北山地落叶阔叶林建群种之一',
+ NULL, '《中国植物志》第二十二卷', 'APPROVED'),
+(15, 40, '荆条', 'Vitex negundo var. heterophylla', 'PLANT',
+ '植物界>被子植物门>木兰纲>唇形目>马鞭草科>牡荆属>荆条',
+ '低山丘陵、林缘灌丛',
+ '落叶灌木；掌状复叶，小叶边缘有缺刻状锯齿；聚伞圆锥花序，花淡紫色',
+ '华北山区最常见灌丛优势种之一，蜜源植物',
+ NULL, '《中国植物志》第六十五卷', 'APPROVED'),
+(16, 44, '酸枣', 'Ziziphus jujuba var. spinosa', 'PLANT',
+ '植物界>被子植物门>木兰纲>鼠李目>鼠李科>枣属>酸枣',
+ '向阳山坡、田边路旁',
+ '灌木或小乔木；托叶刺一长一短；叶小卵形；核果小，味酸',
+ '枣的野生近缘种，常见于华北荒坡，果实可食可入药',
+ NULL, '《中国植物志》第四十八卷', 'APPROVED'),
+(17, 48, '诸葛菜', 'Orychophragmus violaceus', 'PLANT',
+ '植物界>被子植物门>木兰纲>白花菜目>十字花科>诸葛菜属>诸葛菜',
+ '林下、荒地、路边',
+ '一二年生草本；基生叶大头羽裂；总状花序，花淡紫色',
+ '又名二月兰，华北早春最常见野花之一，常作地被观赏',
+ NULL, '《中国植物志》第三十三卷', 'APPROVED'),
+(18, 52, '蒲公英', 'Taraxacum mongolicum', 'PLANT',
+ '植物界>被子植物门>木兰纲>桔梗目>菊科>蒲公英属>蒲公英',
+ '路旁、田野、荒地',
+ '多年生草本；叶莲座状平铺，倒向羽裂；头状花序黄色；瘦果具白色冠毛',
+ '最常见野花之一，果实随风传播，全草可入药',
+ NULL, '《中国植物志》第八十卷', 'APPROVED'),
+(19, 54, '连翘', 'Forsythia suspensa', 'PLANT',
+ '植物界>被子植物门>木兰纲>玄参目>木犀科>连翘属>连翘',
+ '山坡灌丛、山谷疏林',
+ '落叶灌木；枝条中空；花黄色，先叶开放；蒴果开裂',
+ '早春观花灌木，果实为传统药材，与白蜡树同科',
+ NULL, '《中国植物志》第六十一卷', 'APPROVED'),
+(20, 58, '紫薇', 'Lagerstroemia indica', 'PLANT',
+ '植物界>被子植物门>木兰纲>桃金娘目>千屈菜科>紫薇属>紫薇',
+ '城市绿化、庭院栽培',
+ '落叶小乔木；树皮光滑；花瓣皱缩，红色至紫色；花期长达百日',
+ '又名痒痒树，轻抚树干全株颤动，夏季主要观花树种',
+ NULL, '《中国植物志》第五十二卷', 'APPROVED');
+
+-- ---------- 4. 物种档案：动物（id 6-10 + 21-30，共 15 条） ----------
+INSERT INTO species (id, taxon_node_id, name_cn, name_latin, category, class_path, habitat, morphology, intro, protection_level, source, audit_status) VALUES
+(6, 106, '猕猴', 'Macaca mulatta', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>灵长目>猴科>猕猴属>猕猴',
+ '山地阔叶林、多岩山地',
+ '体型中等；毛色灰褐，背部毛较长；面部裸露呈肉红色；尾长约为体长之半',
+ '群居性灵长类，我国常见猴类',
+ '国家二级', '《中国动物志》兽纲·灵长目卷', 'APPROVED'),
+(7, 110, '赤腹松鼠', 'Callosciurus erythraeus', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>啮齿目>松鼠科>丽松鼠属>赤腹松鼠',
+ '阔叶林、城市公园',
+ '中小型松鼠；背部橄榄灰褐色，腹部及四肢内侧赤红色；尾蓬松',
+ '树栖性啮齿类，常见于城市绿地与林缘',
+ '三有名录', '《中国动物志》兽纲·啮齿目卷', 'APPROVED'),
+(8, 114, '狗獾', 'Meles meles', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>食肉目>鼬科>獾属>狗獾',
+ '林缘、灌丛、田野',
+ '体形粗壮；头尖吻长，面部具黑白相间条纹；背部灰褐，四肢黑棕色',
+ '夜行性鼬科动物，善于掘土穴居，华北丘陵常见',
+ '三有名录', '《中国动物志》兽纲·食肉目卷', 'APPROVED'),
+(9, 119, '鸿雁', 'Anser cygnoides', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>雁形目>鸭科>雁属>鸿雁',
+ '湖泊、湿地、稻田',
+ '体型大，颈较长；嘴黑色，额基具白色细带；体羽灰褐色，下腹及尾下白色',
+ '候鸟，家鹅的祖先之一，迁徙季结群见于华北湿地',
+ '国家二级', '《中国动物志》鸟纲·雁形目卷', 'APPROVED'),
+(10, 123, '红隼', 'Falco tinnunculus', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>隼形目>隼科>隼属>红隼',
+ '山地、旷野、城市上空',
+ '小型猛禽；雄鸟头灰色、背砖红色具黑斑；雌鸟通体棕褐带纵纹；尾羽末端黑色宽带',
+ '常见于城市上空，常悬停定翼捕食',
+ '国家二级', '《中国动物志》鸟纲·隼形目卷', 'APPROVED'),
+(21, 126, '豹猫', 'Prionailurus bengalensis', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>食肉目>猫科>豹猫属>豹猫',
+ '山地林区、林缘村庄',
+ '体型似家猫；全身布满黑色豹点斑纹；背部有数条黑色纵纹；尾长约为体长一半',
+ '夜行性小型猫科动物，华北山林残留种群，体型最小的野生猫科代表',
+ '国家二级', '《中国动物志》兽纲·食肉目卷', 'APPROVED'),
+(22, 128, '猪獾', 'Arctonyx collaris', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>食肉目>鼬科>猪獾属>猪獾',
+ '林缘、山坡灌丛、农田',
+ '体形粗壮；鼻垫与上唇裸露似猪吻；喉部白色；体毛黑白混杂',
+ '夜行性鼬科动物，善挖洞穴居，与狗獾同域分布易混淆',
+ '三有名录', '《中国动物志》兽纲·食肉目卷', 'APPROVED'),
+(23, 132, '狍', 'Capreolus pygargus', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>偶蹄目>鹿科>狍属>狍',
+ '山地林缘、灌丛草地',
+ '中小型鹿；臀部具白色心形斑；雄性角仅三叉；尾极短',
+ '俗称"傻狍子"，受惊原地回望，华北山地常见有蹄类',
+ '三有名录', '《中国动物志》兽纲·偶蹄目卷', 'APPROVED'),
+(24, 136, '灰喜鹊', 'Cyanopica cyanus', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>雀形目>鸦科>灰喜鹊属>灰喜鹊',
+ '城市公园、林缘',
+ '头黑色；背肩灰蓝色；尾长呈天蓝色；飞行轻盈',
+ '群居性鸟类，常结小群穿梭树间，华北城市常见留鸟',
+ '三有名录', '《中国动物志》鸟纲·雀形目卷', 'APPROVED'),
+(25, 140, '珠颈斑鸠', 'Spilopelia chinensis', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>鸽形目>鸠鸽科>珠颈斑鸠属>珠颈斑鸠',
+ '城市公园、居民区绿地',
+ '后颈具黑色半环、缀白色珠点；体羽粉褐色；外侧尾羽端部白色',
+ '城市常见鸠鸽类，鸣声为低沉"咕咕"，常在地面觅食',
+ '三有名录', '《中国动物志》鸟纲·鸽形目卷', 'APPROVED'),
+(26, 143, '白头鹎', 'Pycnonotus sinensis', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>雀形目>鹎科>鹎属>白头鹎',
+ '城市绿地、林缘',
+ '头顶黑色，枕部白色；上体橄榄绿；喉白，胸具灰褐色纵纹',
+ '又名白头翁，鸣声婉转多变，城市绿地最常见鸟类之一',
+ '三有名录', '《中国动物志》鸟纲·雀形目卷', 'APPROVED'),
+(27, 146, '大山雀', 'Parus minor', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>雀形目>山雀科>山雀属>大山雀',
+ '阔叶林、城市公园',
+ '头黑色，两颊具白色大斑；背灰绿色；胸腹中央具黑色纵带',
+ '活泼好动的小型山雀，常倒挂枝头觅食虫卵',
+ '三有名录', '《中国动物志》鸟纲·雀形目卷', 'APPROVED'),
+(28, 151, '黑斑蛙', 'Pelophylax nigromaculatus', 'ANIMAL',
+ '动物界>脊索动物门>两栖纲>无尾目>蛙科>侧褶蛙属>黑斑蛙',
+ '稻田、池塘、水沟',
+ '背部绿色或褐绿色，具黑斑；背侧褶明显；趾端圆',
+ '俗称青蛙，华北最常见两栖类，捕食农业害虫',
+ '三有名录', '《中国动物志》两栖纲·无尾目卷', 'APPROVED'),
+(29, 155, '东北刺猬', 'Erinaceus amurensis', 'ANIMAL',
+ '动物界>脊索动物门>哺乳纲>食虫目>猬科>猬属>东北刺猬',
+ '林缘、灌丛、城郊荒地',
+ '体背覆棘刺；面部尖吻；遇敌蜷缩成刺球',
+ '夜行性食虫兽，秋季大量进食后进入蛰伏，城郊常见',
+ '三有名录', '《中国动物志》兽纲·食虫目卷', 'APPROVED'),
+(30, 159, '环颈雉', 'Phasianus colchicus', 'ANIMAL',
+ '动物界>脊索动物门>鸟纲>鸡形目>雉科>雉属>环颈雉',
+ '草灌丛、农田边缘',
+ '雄鸟羽毛华丽，颈部具白色颈环，尾长而尖；雌鸟通体褐色具斑',
+ '俗称野鸡，雄鸟清晨鸣叫，草地常见雉类，无人机计数演示目标种之一',
+ '三有名录', '《中国动物志》鸟纲·鸡形目卷', 'APPROVED');
+
+-- ---------- 5. 自检 ----------
+SELECT 'taxon_node' AS t, COUNT(*) AS c FROM taxon_node UNION ALL
+SELECT 'species', COUNT(*) FROM species UNION ALL
+SELECT 'species_plant', COUNT(*) FROM species WHERE category='PLANT' UNION ALL
+SELECT 'species_animal', COUNT(*) FROM species WHERE category='ANIMAL' UNION ALL
+SELECT 'species_full_path', COUNT(*) FROM species WHERE class_path IS NOT NULL AND taxon_node_id IS NOT NULL;
+-- 预期：taxon_node=118(植物58+动物60), species=30, species_plant=15, species_animal=15, species_full_path=30
+
+-- =====================================================================
+-- 成员4 知识实体/三元组/收藏种子
+-- 来源：sql/pending/M4-knowledge-data.sql
+-- =====================================================================
+
+-- =====================================================================
+-- 【成员4 物种知识模块】M4-knowledge-data.sql（第二批种子数据）
+-- 内容：知识实体 15 条 + 知识关系三元组 20 条 + 物种收藏 5 条
+-- 说明：
+--   1) 执行顺序：先 M4-knowledge.sql 建表，且 M4-species-data.sql 已灌入
+--      （三元组的 SPECIES 主体引用 species.id 真值 1-30）
+--   2) 可重复执行：先 DELETE 再 INSERT；未修改会话级 autocommit
+--   3) knowledge_entity.id 1-15 为全组真值：
+--      1-6 HABITAT 生境、7-10 FOOD 食物、11-14 BEHAVIOR 行为、15 REGION 地区
+--      其中 12(候鸟迁徙)挂 taxon_node_id=115(鸟纲)、13(悬停定翼捕食)挂
+--      species_id=10(红隼)——演示两种挂接方式，其余通用实体两个挂接列均为 NULL
+--   4) 三元组 relation_type 取值：栖息于/取食/行为/分布于（登记进字段字典）
+--   5) 样本表（species_sample / sample_observation）本轮只交结构不灌种子：
+--      样本文件 file_id 属成员2 的 file_info 真实上传（一份媒体一条样本），
+--      60 条样本数据待成员2/3 提供真实 file_id 清单后由成员4 汇总灌入，不伪造
+--   6) 收藏种子使用公共演示账号：user01(id=3)、admin01(id=2)，不伪造专家资格
+-- =====================================================================
+SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
+USE senzhi;
+
+-- ---------- 清空重灌（本三张表均由成员4 维护） ----------
+DELETE FROM knowledge_relation;
+DELETE FROM knowledge_entity;
+DELETE FROM species_favorite;
+
+-- ---------- 1. 知识实体（15 条） ----------
+INSERT INTO knowledge_entity (id, entity_type, name, intro, species_id, taxon_node_id, source) VALUES
+(1,  'HABITAT', '温带落叶阔叶林', '华北典型森林生境，以栎类、椴类为主', NULL, NULL, '课程设计构造数据'),
+(2,  'HABITAT', '山地针叶林', '以油松、侧柏为主的山地针叶林生境', NULL, NULL, '课程设计构造数据'),
+(3,  'HABITAT', '城市湿地', '城市公园与河湖湿地生境', NULL, NULL, '课程设计构造数据'),
+(4,  'HABITAT', '林缘灌丛', '林缘与荒坡以荆条、酸枣为主的灌丛生境', NULL, NULL, '课程设计构造数据'),
+(5,  'HABITAT', '河湖湿地', '河流湖泊与沿岸滩涂生境', NULL, NULL, '课程设计构造数据'),
+(6,  'HABITAT', '城市公园绿地', '城市公园、行道与庭院绿地生境', NULL, NULL, '课程设计构造数据'),
+(7,  'FOOD', '植物种子', '鸟类与兽类常见食物来源', NULL, NULL, '课程设计构造数据'),
+(8,  'FOOD', '浆果', '灌木浆果类食物，秋冬季鸟类重要食源', NULL, NULL, '课程设计构造数据'),
+(9,  'FOOD', '昆虫', '鸟类、刺猬等的主要动物性食物', NULL, NULL, '课程设计构造数据'),
+(10, 'FOOD', '水生植物', '雁鸭类在水域取食的沉水与挺水植物', NULL, NULL, '课程设计构造数据'),
+(11, 'BEHAVIOR', '夜行性', '夜间活动、白天隐蔽的昼夜节律', NULL, NULL, '课程设计构造数据'),
+(12, 'BEHAVIOR', '候鸟迁徙', '随季节长距离往返繁殖地与越冬地的行为', NULL, 115, '课程设计构造数据(挂鸟纲节点)'),
+(13, 'BEHAVIOR', '悬停定翼捕食', '在空中定点悬停、锁定地面猎物后俯冲捕食', 10, NULL, '课程设计构造数据(挂红隼物种)'),
+(14, 'BEHAVIOR', '蛰伏越冬', '冬季低温期蛰伏洞中、依靠储脂越冬', NULL, NULL, '课程设计构造数据'),
+(15, 'REGION', '华北山地', '华北地区中低山及丘陵地带', NULL, NULL, '课程设计构造数据');
+
+-- ---------- 2. 知识关系三元组（20 条，主体-关系-客体均可回溯真实ID） ----------
+INSERT INTO knowledge_relation (id, subject_type, subject_ref_id, relation_type, object_type, object_ref_id, relation_desc, source) VALUES
+(1,  'SPECIES', 1,  '栖息于', 'ENTITY', 1, '银杏常见于温带落叶阔叶林与城市绿化', '课程设计构造数据'),
+(2,  'SPECIES', 4,  '栖息于', 'ENTITY', 1, '国槐为城市行道与落叶阔叶林常见种', '课程设计构造数据'),
+(3,  'SPECIES', 3,  '栖息于', 'ENTITY', 2, '油松是华北山地针叶林的建群种', '课程设计构造数据'),
+(4,  'SPECIES', 2,  '栖息于', 'ENTITY', 2, '侧柏多见于干旱阳坡与石灰岩山地', '课程设计构造数据'),
+(5,  'SPECIES', 15, '栖息于', 'ENTITY', 4, '荆条是林缘灌丛的优势种', '课程设计构造数据'),
+(6,  'SPECIES', 16, '栖息于', 'ENTITY', 4, '酸枣常与荆条组成灌丛', '课程设计构造数据'),
+(7,  'SPECIES', 9,  '栖息于', 'ENTITY', 3, '鸿雁迁徙季见于城市湿地', '课程设计构造数据'),
+(8,  'SPECIES', 30, '栖息于', 'ENTITY', 4, '环颈雉偏好草灌丛边缘', '课程设计构造数据'),
+(9,  'SPECIES', 6,  '取食',   'ENTITY', 7, '猕猴取食植物种子与果实', '课程设计构造数据'),
+(10, 'SPECIES', 7,  '取食',   'ENTITY', 7, '赤腹松鼠以种子为主食', '课程设计构造数据'),
+(11, 'SPECIES', 7,  '取食',   'ENTITY', 8, '赤腹松鼠秋冬季大量取食浆果', '课程设计构造数据'),
+(12, 'SPECIES', 24, '取食',   'ENTITY', 9, '灰喜鹊繁殖季捕食大量昆虫', '课程设计构造数据'),
+(13, 'SPECIES', 26, '取食',   'ENTITY', 8, '白头鹎秋冬以浆果为主食', '课程设计构造数据'),
+(14, 'SPECIES', 10, '取食',   'ENTITY', 9, '红隼捕食昆虫、鼠类等', '课程设计构造数据'),
+(15, 'SPECIES', 9,  '取食',   'ENTITY', 10, '鸿雁在浅水区取食水生植物', '课程设计构造数据'),
+(16, 'SPECIES', 8,  '行为',   'ENTITY', 11, '狗獾夜间外出觅食', '课程设计构造数据'),
+(17, 'SPECIES', 22, '行为',   'ENTITY', 11, '猪獾与狗獾同为夜行性', '课程设计构造数据'),
+(18, 'SPECIES', 29, '行为',   'ENTITY', 14, '东北刺猬冬季蛰伏越冬', '课程设计构造数据'),
+(19, 'SPECIES', 9,  '行为',   'ENTITY', 12, '鸿雁春秋两季沿湿地迁徙', '课程设计构造数据'),
+(20, 'SPECIES', 10, '行为',   'ENTITY', 13, '红隼典型捕食行为为悬停定翼', '课程设计构造数据');
+
+-- ---------- 3. 物种收藏种子（5 条；user01=3、admin01=2 为公共演示账号） ----------
+INSERT INTO species_favorite (id, user_id, species_id) VALUES
+(1, 3, 1),   -- user01 收藏 银杏
+(2, 3, 9),   -- user01 收藏 鸿雁
+(3, 3, 10),  -- user01 收藏 红隼
+(4, 3, 24),  -- user01 收藏 灰喜鹊
+(5, 2, 6);   -- admin01 收藏 猕猴
+
+-- ---------- 4. 自检 ----------
+SELECT 'knowledge_entity' AS t, COUNT(*) AS c FROM knowledge_entity UNION ALL
+SELECT 'knowledge_relation', COUNT(*) FROM knowledge_relation UNION ALL
+SELECT 'entity_species_linked', COUNT(*) FROM knowledge_entity WHERE species_id IS NOT NULL UNION ALL
+SELECT 'entity_taxon_linked', COUNT(*) FROM knowledge_entity WHERE taxon_node_id IS NOT NULL UNION ALL
+SELECT 'relation_species_subject', COUNT(*) FROM knowledge_relation WHERE subject_type='SPECIES' UNION ALL
+SELECT 'species_favorite', COUNT(*) FROM species_favorite;
+-- 预期：knowledge_entity=15, knowledge_relation=20, entity_species_linked=1,
+--       entity_taxon_linked=1, relation_species_subject=20, species_favorite=5
+
+-- =====================================================================
+-- 成员8 野外任务种子（4 任务 / 12 点位 / 20 观察）
+-- 来源：sql/pending/M8-field-1202-data.sql
+-- =====================================================================
+
+-- 成员8构造数据，坐标不指向珍稀物种真实位置。只写自己的七张表。
+-- 前置：成员1提供 manager/worker，成员7提供 area/project/org；先在同一连接设置下列变量。
+-- 变量不设时默认为NULL，不猜测/伪造他人ID。四任务只在前置ID齐全且区域/用户存在时插入。
+-- 示例（替换真实ID）：SET @m8_area_id=1,@m8_project_id=1,@m8_org_id=1,@m8_manager_id=1,@m8_worker_id=3;
+SET NAMES utf8mb4 COLLATE utf8mb4_general_ci;
+-- 仅补导成员8演示数据。未设变量时按真实业务编码/基线账号查询，不写公共表。
+SET @m8_area_id=COALESCE(@m8_area_id,(SELECT id FROM work_area WHERE area_code='WA-001' AND deleted=0));
+SET @m8_project_id=COALESCE(@m8_project_id,(SELECT id FROM survey_project WHERE project_code='PRJ-2026-001' AND deleted=0));
+SET @m8_org_id=COALESCE(@m8_org_id,(SELECT org_id FROM work_area WHERE id=@m8_area_id));
+SET @m8_manager_id=COALESCE(@m8_manager_id,(SELECT id FROM sys_user WHERE account='superadmin' AND deleted=0));
+SET @m8_worker_id=COALESCE(@m8_worker_id,(SELECT id FROM sys_user WHERE account='user01' AND deleted=0));
+-- 调用方先选择目标数据库，本文件不切库、不建库、不清空。
+-- 仅用于成员7 WA-001 松山演示区；不适用于任意作业区。先用联调配置.sql查找真实ID。
+-- 不创建/修改成员7的表；校验活动区域、单位、项目关联及任务范围包含关系。
+SET @m8_demo_boundary='[[115.494,40.513],[115.508,40.513],[115.508,40.525],[115.494,40.525],[115.494,40.513]]';
+SET @m8_area_boundary=(SELECT boundary_geojson FROM work_area WHERE id=@m8_area_id);
+SET @m8_area_version=(SELECT version_no FROM work_area WHERE id=@m8_area_id);
+SET @m8_ready=EXISTS(
+ SELECT 1 FROM work_area a
+ JOIN project_area pa ON pa.area_id=a.id AND pa.project_id=@m8_project_id AND pa.deleted=0
+ JOIN survey_project p ON p.id=pa.project_id AND p.deleted=0 AND p.status='ACTIVE'
+ WHERE a.id=@m8_area_id AND a.area_code='WA-001' AND a.node_type='AREA'
+ AND a.deleted=0 AND a.status='ACTIVE' AND a.org_id=@m8_org_id AND p.org_id=@m8_org_id
+ AND a.boundary_type IN ('POLYGON','RECTANGLE')
+ -- WKB往返统一为SRID 0，避免MySQL 8 GeoJSON默认SRID 4326与WKT的0不匹配。
+ AND ST_Contains(ST_GeomFromGeoJSON(a.boundary_geojson),
+     ST_GeomFromText('POLYGON((115.494 40.513,115.508 40.513,115.508 40.525,115.494 40.525,115.494 40.513))', 4326, 'axis-order=long-lat'))=1)
+ AND EXISTS(SELECT 1 FROM sys_user WHERE id=@m8_manager_id AND deleted=0 AND status='ENABLED')
+ AND EXISTS(SELECT 1 FROM sys_user WHERE id=@m8_worker_id AND deleted=0 AND status='ENABLED');
+-- 已有同编号任务不迁移、不覆盖。旧版坐标或不同账号/区域应另建隔离库验证。
+SET @m8_ready=@m8_ready AND NOT EXISTS(
+ SELECT 1 FROM field_task WHERE task_no IN ('M8-T-001','M8-T-002','M8-T-003','M8-T-004')
+ AND (deleted<>0 OR NOT (work_area_id <=> @m8_area_id) OR NOT (project_id <=> @m8_project_id)
+ OR NOT (org_id <=> @m8_org_id) OR NOT (create_by <=> @m8_manager_id)
+ OR NOT (boundary_json <=> @m8_demo_boundary)
+ OR (executor_id IS NOT NULL AND NOT (executor_id <=> @m8_worker_id))));
+-- 原始区域边界/版本来自成员7；仅是模拟状态样例，不代表真实发布授权或材料已齐备。
+SET @m8_demo_snapshot=JSON_ARRAY(JSON_OBJECT('areaVersion',CAST(@m8_area_version AS CHAR),
+ 'areaBoundary',@m8_area_boundary,'taskBoundary',@m8_demo_boundary,'planVersion',1,
+ 'requirements','演示数据，真实媒体由成员2/4供给后联验','simulation',true));
+START TRANSACTION;
+INSERT INTO field_task (task_no,name,project_id,org_id,work_area_id,create_by,leader_id,executor_id,exec_type,priority,objective,requirements,start_time,end_time,status,plan_version,boundary_json,plan_snapshot,summary,max_accuracy,min_audio,version) SELECT 'M8-T-001','林地地面调查草稿',@m8_project_id,@m8_org_id,@m8_area_id,@m8_manager_id,@m8_manager_id,NULL,'GROUND','NORMAL','构造样例：记录林地物种，未知物种保留待鉴定','每点至少1张照片；无人机架次需原始影像','2026-12-01 08:00:00','2026-12-13 17:00:00','DRAFT',1,'[[115.494,40.513],[115.508,40.513],[115.508,40.525],[115.494,40.525],[115.494,40.513]]',NULL,'模拟初始化记录；材料不足时正式验收仍会拒绝',50,0,0 WHERE @m8_ready ON DUPLICATE KEY UPDATE task_no=VALUES(task_no);
+SET @m8_t1=(SELECT id FROM field_task WHERE task_no='M8-T-001');
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t1,1,'1-A1','WALK',1,115.497000,40.516000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t1 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t1,1,'1-A2','WALK',2,115.501000,40.519000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t1 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t1,1,'1-A3','WALK',3,115.505000,40.522000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t1 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO field_task (task_no,name,project_id,org_id,work_area_id,create_by,leader_id,executor_id,exec_type,priority,objective,requirements,start_time,end_time,status,plan_version,boundary_json,plan_snapshot,summary,max_accuracy,min_audio,version) SELECT 'M8-T-002','无人机待接收示例',@m8_project_id,@m8_org_id,@m8_area_id,@m8_manager_id,@m8_manager_id,@m8_worker_id,'UAV','NORMAL','构造样例：记录林地物种，未知物种保留待鉴定','每点至少1张照片；无人机架次需原始影像','2026-12-01 08:00:00','2026-12-13 17:00:00','PUBLISHED',1,'[[115.494,40.513],[115.508,40.513],[115.508,40.525],[115.494,40.525],[115.494,40.513]]',@m8_demo_snapshot,'模拟初始化记录；材料不足时正式验收仍会拒绝',50,0,0 WHERE @m8_ready ON DUPLICATE KEY UPDATE task_no=VALUES(task_no);
+SET @m8_t2=(SELECT id FROM field_task WHERE task_no='M8-T-002');
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t2,1,'2-A1','TAKEOFF',1,115.497000,40.516000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t2 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t2,1,'2-A2','WALK',2,115.501000,40.519000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t2 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t2,1,'2-A3','LANDING',3,115.505000,40.522000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t2 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_line(task_id,plan_version,name,coordinates_json) SELECT @m8_t2,1,'M8构造样线','[[115.497,40.516],[115.501,40.519],[115.505,40.522]]' WHERE @m8_ready AND @m8_t2 IS NOT NULL AND NOT EXISTS(SELECT 1 FROM task_plan_line WHERE task_id=@m8_t2 AND plan_version=1 AND name='M8构造样线');
+INSERT INTO field_task (task_no,name,project_id,org_id,work_area_id,create_by,leader_id,executor_id,exec_type,priority,objective,requirements,start_time,end_time,status,plan_version,boundary_json,plan_snapshot,summary,max_accuracy,min_audio,version) SELECT 'M8-T-003','地面现场采集示例',@m8_project_id,@m8_org_id,@m8_area_id,@m8_manager_id,@m8_manager_id,@m8_worker_id,'GROUND','NORMAL','构造样例：记录林地物种，未知物种保留待鉴定','每点至少1张照片；无人机架次需原始影像','2026-12-01 08:00:00','2026-12-13 17:00:00','EXECUTING',1,'[[115.494,40.513],[115.508,40.513],[115.508,40.525],[115.494,40.525],[115.494,40.513]]',@m8_demo_snapshot,'模拟初始化记录；材料不足时正式验收仍会拒绝',50,0,0 WHERE @m8_ready ON DUPLICATE KEY UPDATE task_no=VALUES(task_no);
+SET @m8_t3=(SELECT id FROM field_task WHERE task_no='M8-T-003');
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t3,1,'3-A1','WALK',1,115.497000,40.516000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t3 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t3,1,'3-A2','WALK',2,115.501000,40.519000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t3 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t3,1,'3-A3','WALK',3,115.505000,40.522000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t3 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO field_task (task_no,name,project_id,org_id,work_area_id,create_by,leader_id,executor_id,exec_type,priority,objective,requirements,start_time,end_time,status,plan_version,boundary_json,plan_snapshot,summary,max_accuracy,min_audio,version) SELECT 'M8-T-004','无人机待验收示例',@m8_project_id,@m8_org_id,@m8_area_id,@m8_manager_id,@m8_manager_id,@m8_worker_id,'UAV','NORMAL','构造样例：记录林地物种，未知物种保留待鉴定','每点至少1张照片；无人机架次需原始影像','2026-12-01 08:00:00','2026-12-13 17:00:00','SUBMITTED',1,'[[115.494,40.513],[115.508,40.513],[115.508,40.525],[115.494,40.525],[115.494,40.513]]',@m8_demo_snapshot,'模拟初始化记录；材料不足时正式验收仍会拒绝',50,0,0 WHERE @m8_ready ON DUPLICATE KEY UPDATE task_no=VALUES(task_no);
+SET @m8_t4=(SELECT id FROM field_task WHERE task_no='M8-T-004');
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t4,1,'4-A1','TAKEOFF',1,115.497000,40.516000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t4 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t4,1,'4-A2','WALK',2,115.501000,40.519000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t4 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_point (task_id,plan_version,name,point_type,sort_no,longitude,latitude,required_flag,arrival_radius,min_photos,instructions) SELECT @m8_t4,1,'4-A3','LANDING',3,115.505000,40.522000,1,50,1,'构造测试点；现场使用GPS核验' WHERE @m8_ready AND @m8_t4 IS NOT NULL ON DUPLICATE KEY UPDATE task_id=VALUES(task_id);
+INSERT INTO task_plan_line(task_id,plan_version,name,coordinates_json) SELECT @m8_t4,1,'M8构造样线','[[115.497,40.516],[115.501,40.519],[115.505,40.522]]' WHERE @m8_ready AND @m8_t4 IS NOT NULL AND NOT EXISTS(SELECT 1 FROM task_plan_line WHERE task_id=@m8_t4 AND plan_version=1 AND name='M8构造样线');
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,NULL,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',2,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','MANUAL',880001,'PRIVATE','APPROVED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='MANUAL' AND source_id=880001);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,NULL,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',3,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','MANUAL',880002,'PRIVATE','APPROVED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='MANUAL' AND source_id=880002);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,NULL,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',4,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','MANUAL',880003,'PRIVATE','APPROVED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='MANUAL' AND source_id=880003);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,NULL,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',5,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','MANUAL',880004,'PRIVATE','APPROVED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='MANUAL' AND source_id=880004);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,NULL,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',1,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','MANUAL',880005,'PRIVATE','APPROVED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='MANUAL' AND source_id=880005);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',2,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880006,'PRIVATE','DRAFT' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880006);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',3,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880007,'PRIVATE','DRAFT' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880007);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',4,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880008,'PRIVATE','DRAFT' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880008);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',5,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880009,'PRIVATE','DRAFT' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880009);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',1,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880010,'PRIVATE','DRAFT' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880010);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',2,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880011,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880011);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',3,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880012,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880012);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',4,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880013,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880013);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',5,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880014,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880014);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t3,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',1,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880015,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880015);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t4,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',2,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880016,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880016);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t4,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',3,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880017,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880017);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t4,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',4,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880018,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880018);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t4,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',5,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880019,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880019);
+INSERT INTO observation(user_id,org_id,task_id,work_area_id,point_id,plan_version,species_id,tentative_name,observed_at,quantity,habitat,description,longitude,latitude,coordinate_system,location_source,source_type,source_id,public_scope,status) SELECT @m8_worker_id,@m8_org_id,@m8_t4,@m8_area_id,NULL,1,NULL,'待鉴定','2026-12-01 09:00:00',1,'构造林地生境','M8初始化演示记录，非真实专家鉴定，媒体需联调供给',115.501000,40.519000,'WGS84','SIMULATED','FIELD',880020,'PRIVATE','SUBMITTED' WHERE @m8_ready AND NOT EXISTS(SELECT 1 FROM observation WHERE user_id=@m8_worker_id AND source_type='FIELD' AND source_id=880020);
+COMMIT;
+SELECT IF(@m8_ready,'M8演示数据初始化完成；分派仍须真实作业人员角色及单位成员关系，验收仍需媒体契约','未初始化：关联ID/松山边界不匹配，或存在旧版同编号任务；请检查前置条件，勿覆盖已有数据') AS result;
+SELECT 'tasks' AS item,COUNT(*) AS total FROM field_task WHERE task_no IN ('M8-T-001','M8-T-002','M8-T-003','M8-T-004') UNION ALL SELECT 'points',COUNT(*) FROM task_plan_point WHERE task_id IN (@m8_t1,@m8_t2,@m8_t3,@m8_t4) UNION ALL SELECT 'observations',COUNT(*) FROM observation WHERE source_id BETWEEN 880001 AND 880020 AND user_id=@m8_worker_id;
+
+-- =====================================================================
 -- 待补充（暂未合并）
--- · 成员8 野外种子：需 sys_org 单位 + work_area 边界匹配后执行
--- · 成员4 物种 ≥30 / 知识关系 20 / 样本 60
--- · 成员2 识图与文件数据
+-- · 成员2/3 的样本 60 条（需真实 file_id 清单）
 -- =====================================================================
