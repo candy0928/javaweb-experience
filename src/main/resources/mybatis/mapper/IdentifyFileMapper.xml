@@ -23,7 +23,7 @@
     <insert id="insert" parameterType="com.bjfu.senzhi.entity.identify.FileInfo" useGeneratedKeys="true" keyProperty="id">
         INSERT INTO file_info (original_name,server_name,server_path,file_type,file_size,media_type,
             uploader_id,access_scope,sha256,image_width,image_height,create_by)
-        VALUES (#{originalName},#{serverName},#{serverPath},#{fileType},#{fileSize},'IMAGE',
+        VALUES (#{originalName},#{serverName},#{serverPath},#{fileType},#{fileSize},#{mediaType},
             #{uploaderId},'PRIVATE',#{sha256},#{imageWidth},#{imageHeight},#{uploaderId})
     </insert>
     <select id="countOwned" resultType="long">

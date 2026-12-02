@@ -23,7 +23,7 @@ public class IdentifyFileServiceImpl implements IdentifyFileService {
     @Override @Transactional(rollbackFor=Exception.class)
     public FileView upload(Long actor, String filename, String contentType, InputStream content, long declaredSize) throws IOException {
         login(actor);
-        if(declaredSize>storage.getMaxBytes())throw new BizException(413,LocalImageStorage.SIZE_MESSAGE);
+        if(declaredSize>storage.limitFor(filename))throw new BizException(413,LocalImageStorage.sizeMessage(filename));
         final FileInfo f=storage.store(content,filename,contentType,declaredSize); f.setUploaderId(actor);
         try {
             if(TransactionSynchronizationManager.isSynchronizationActive()) {

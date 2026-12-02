@@ -162,7 +162,7 @@ public class IdentifyFileControllerTest {
         } finally {resolver.cleanupMultipart(parsed);}
         assertEquals(0,mapper.insertCalls);
     }
-    private Result<com.bjfu.senzhi.dto.identify.FileView> upload(HttpServletRequest raw)throws Exception {
+    Result<com.bjfu.senzhi.dto.identify.FileView> upload(HttpServletRequest raw)throws Exception {
         MultipartHttpServletRequest parsed=resolver.resolveMultipart(raw);
         int reads=rawStreamReads;
         try{return controller.upload(parsed.getFile("file"),parsed);}
