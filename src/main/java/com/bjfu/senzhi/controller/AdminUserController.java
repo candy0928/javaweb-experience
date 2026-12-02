@@ -48,6 +48,16 @@ public class AdminUserController {
         model.addAttribute("keyword", keyword);
         model.addAttribute("status", status);
         model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.USER));
+
+        // 供成员3 的公共分页组件拼接链接：保证翻页/切换每页条数时不丢筛选条件
+        java.util.Map<String, String> listFilters = new java.util.LinkedHashMap<String, String>();
+        if (keyword != null && !keyword.trim().isEmpty()) {
+            listFilters.put("keyword", keyword.trim());
+        }
+        if (status != null && !status.trim().isEmpty()) {
+            listFilters.put("status", status.trim());
+        }
+        model.addAttribute("listFilters", listFilters);
         model.addAttribute("page", page);
         // 每页条数选项放 model，避免在 JSP 里写 EL 列表字面量（部分容器/校验器不支持）
         model.addAttribute("pageSizes", java.util.Arrays.asList(10, 20, 50, 100));

@@ -4,6 +4,9 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.servlet.ModelAndView;
 
@@ -24,11 +27,23 @@ public class GlobalExceptionHandler {
         return errorView(e.getCode(), e.getMessage());
     }
 
-    /** 上传超限：明确告诉用户上限是 20MB，而不是"系统忙" */
+    /**
+     * 上传超限：页面返回 413 页面，接口返回 413 JSON。
+     * 必须真正设置 HTTP 状态码，否则前端/前端拦截器拿到的仍是 200。
+     */
     @ExceptionHandler(MaxUploadSizeExceededException.class)
-    public ModelAndView handleUploadTooLarge(MaxUploadSizeExceededException e, HttpServletRequest request) {
-        log.info("上传超限 uri={} msg={}", request.getRequestURI(), e.getMessage());
-        return errorView(413, "文件不能超过 20MB，请压缩或换一张图片");
+    public Object handleUploadTooLarge(MaxUploadSizeExceededException e, HttpServletRequest request) {
+        String uri = request.getRequestURI();
+        log.info("上传超限 uri={} msg={}", uri, e.getMessage());
+        String message = "文件不能超过 20MB，请压缩或换一张图片";
+        if (uri != null && uri.contains("/api/")) {
+            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
+                    .contentType(MediaType.APPLICATION_JSON)
+                    .body("{\"code\":413,\"message\":\"" + message + "\"}");
+        }
+        ModelAndView mv = errorView(413, message);
+        mv.setStatus(HttpStatus.PAYLOAD_TOO_LARGE);
+        return mv;
     }
 
     @ExceptionHandler(Exception.class)

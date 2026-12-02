@@ -25,14 +25,16 @@
     <mvc:default-servlet-handler/>
 
     <!--
-      文件上传解析器：单文件上限 20MB（超出由 GlobalExceptionHandler 转 413），
-      2MB 以上写临时文件，避免大文件占内存。
+      文件上传解析器：整个请求上限 25MB，2MB 以上写临时文件避免占内存。
+      注意：20MB 是"单文件"上限，由业务代码逐个 MultipartFile 校验；
+      这里必须比 20MB 宽一些，否则 20MB 文件加上 multipart 边界/头信息会整包超限被拒。
+      超出本上限由 GlobalExceptionHandler 转 413。
       注意：bean 的 id 必须是 multipartResolver，Spring 按这个名字查找。
     -->
     <bean id="multipartResolver"
           class="org.springframework.web.multipart.commons.CommonsMultipartResolver">
         <property name="defaultEncoding" value="UTF-8"/>
-        <property name="maxUploadSize" value="20971520"/>
+        <property name="maxUploadSize" value="26214400"/>
         <property name="maxInMemorySize" value="2097152"/>
     </bean>
 
