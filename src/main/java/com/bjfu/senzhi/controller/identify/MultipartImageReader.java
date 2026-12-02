@@ -16,13 +16,13 @@ import java.util.Map;
 public final class MultipartImageReader {
     private MultipartImageReader() { }
     public static void validateResolved(MultipartHttpServletRequest request, MultipartFile file, long maxBytes) {
-        if(file==null)throw new BizException(422,"请选择图片");
+        if(file==null)throw new BizException(422,"请选择文件");
         int files=0;
         for(Map.Entry<String,List<MultipartFile>> entry:request.getMultiFileMap().entrySet()) {
             if(!"file".equals(entry.getKey()))throw new BizException(422,"不支持的上传字段");
             files+=entry.getValue().size();
         }
-        if(files!=1)throw new BizException(422,"每次只能上传一张图片，字段名为file");
+        if(files!=1)throw new BizException(422,"每次只能上传一个文件，字段名为file");
         int fields=files;
         for(Map.Entry<String,String[]> entry:request.getParameterMap().entrySet()) {
             // bizType is a compatibility hint only, never a trusted ownership/association input.
@@ -34,7 +34,8 @@ public final class MultipartImageReader {
                 if(value==null||value.getBytes(StandardCharsets.UTF_8).length>64)throw new BizException(422,"业务类型过长");
         }
         if(fields>4)throw new BizException(422,"上传字段过多");
-        if(file.getSize()>maxBytes)throw new BizException(413,LocalImageStorage.SIZE_MESSAGE);
+        long limit=LocalImageStorage.isAudioName(file.getOriginalFilename()) ? Math.min(maxBytes,com.bjfu.senzhi.service.identify.AudioUploadValidator.MAX_BYTES) : maxBytes;
+        if(file.getSize()>limit)throw new BizException(413,LocalImageStorage.sizeMessage(file.getOriginalFilename()));
         if(file.getSize()<0||file.isEmpty())throw new BizException(422,"不能上传空文件");
     }
 }

@@ -56,6 +56,13 @@ public class LocalImageStorage {
     }
     public long getMaxBytes() { return maxBytes; }
     public Path getRoot() { return root; }
+    public static boolean isAudioName(String name) {
+        if (name == null) return false;
+        int dot = name.lastIndexOf('.');
+        return dot >= 0 && AudioUploadValidator.supports(name.substring(dot + 1).toLowerCase(Locale.ROOT));
+    }
+    public long limitFor(String name) { return isAudioName(name) ? Math.min(maxBytes, AudioUploadValidator.MAX_BYTES) : maxBytes; }
+    public static String sizeMessage(String name) { return isAudioName(name) ? AudioUploadValidator.SIZE_MESSAGE : SIZE_MESSAGE; }
     public String validateName(String name) {
         if (name == null || name.trim().isEmpty() || name.length() > 200 || !name.equals(name.trim())
                 || name.contains("/") || name.contains("\\") || name.contains("..") || name.contains(":"))
@@ -63,13 +70,17 @@ public class LocalImageStorage {
         for (char c : name.toCharArray()) if (Character.isISOControl(c)) throw new BizException(422, "文件名不合法");
         int dot = name.lastIndexOf('.');
         String ext = dot < 0 ? "" : name.substring(dot + 1).toLowerCase(Locale.ROOT);
-        if (!("jpg".equals(ext) || "jpeg".equals(ext) || "png".equals(ext)))
-            throw new BizException(415, "仅支持 JPG、JPEG、PNG 图片");
+        if (!("jpg".equals(ext) || "jpeg".equals(ext) || "png".equals(ext) || AudioUploadValidator.supports(ext)))
+            throw new BizException(415, "仅支持 JPG、JPEG、PNG、MP3、WAV 文件");
         return ext;
     }
     /** 声明类型只是第一道校验；后续仍校验签名和完整ImageIO解码。 */
     public String validateMetadata(String name, String contentType) {
         String extension = validateName(name);
+        if (AudioUploadValidator.supports(extension)) {
+            AudioUploadValidator.validateMime(extension, contentType);
+            return extension;
+        }
         if (contentType == null || contentType.trim().isEmpty())
             throw new BizException(415, "图片Content-Type不能为空");
         final String mime;
@@ -92,8 +103,10 @@ public class LocalImageStorage {
     }
     public FileInfo store(InputStream input, String originalName, String contentType, long declaredSize) throws IOException {
         String extension = validateMetadata(originalName, contentType);
+        long limit = limitFor(originalName);
+        boolean audio = AudioUploadValidator.supports(extension);
         if (input == null) throw new BizException(422, "请选择图片");
-        if (declaredSize > maxBytes) throw new BizException(413, SIZE_MESSAGE);
+        if (declaredSize > limit) throw new BizException(413, sizeMessage(originalName));
         safeDirectory(root); Path temporary = null, target = null; boolean success = false;
         try {
             Path tempDir = root.resolve(".tmp"); safeDirectory(tempDir);
@@ -104,21 +117,24 @@ public class LocalImageStorage {
                 while ((n = input.read(buffer)) != -1) {
                     if (n == 0) continue;
                     size += n;
-                    if (size > maxBytes) throw new BizException(413, SIZE_MESSAGE);
+                    if (size > limit) throw new BizException(413, sizeMessage(originalName));
                     digest.update(buffer, 0, n); out.write(buffer, 0, n);
                 }
             }
             if (size == 0) throw new BizException(422, "不能上传空文件");
             if (declaredSize >= 0 && size != declaredSize) throw new BizException(422, "图片传输不完整，请重试");
-            Image image = decode(temporary, extension);
+            Image image = audio ? null : decode(temporary, extension);
+            String mime = audio ? AudioUploadValidator.validateHeader(temporary, extension) : image.mime;
+            String suffix = audio ? "." + extension : image.suffix;
             String month = LocalDate.now(ZoneId.of("Asia/Shanghai")).format(DateTimeFormatter.ofPattern("yyyyMM"));
             Path directory = root.resolve(month); safeDirectory(directory);
-            String serverName = UUID.randomUUID().toString() + image.suffix;
+            String serverName = UUID.randomUUID().toString() + suffix;
             target = directory.resolve(serverName);
             Files.move(temporary, target); // no REPLACE_EXISTING; never overwrite another upload
             FileInfo f = new FileInfo(); f.setOriginalName(originalName); f.setServerName(serverName);
-            f.setServerPath(month + "/" + serverName); f.setFileSize(size); f.setFileType(image.mime);
-            f.setMediaType("IMAGE"); f.setAccessScope("PRIVATE"); f.setImageWidth(image.width); f.setImageHeight(image.height);
+            f.setServerPath(month + "/" + serverName); f.setFileSize(size); f.setFileType(mime);
+            f.setMediaType(audio ? "AUDIO" : "IMAGE"); f.setAccessScope("PRIVATE");
+            f.setImageWidth(audio ? null : image.width); f.setImageHeight(audio ? null : image.height);
             StringBuilder hash = new StringBuilder(); for (byte b : digest.digest()) hash.append(String.format("%02x", b & 255));
             f.setSha256(hash.toString()); success = true; return f;
         } finally {

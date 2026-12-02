@@ -70,9 +70,9 @@ public class IdentifyFileController {
     @GetMapping("/api/file/{id}/content")
     public void content(@PathVariable("id")Long id,HttpServletRequest r,HttpServletResponse response)throws IOException {
         Long actor=actor(r);FileInfo f=files.metadataMine(actor,id);
-        if(!"image/png".equals(f.getFileType())&&!"image/jpeg".equals(f.getFileType()))throw new BizException(415,"本入口仅支持图片预览");
+        if(!Arrays.asList("image/png","image/jpeg","audio/mpeg","audio/wav").contains(f.getFileType()))throw new BizException(415,"文件格式不受支持");
         try(InputStream in=files.openMine(actor,id)){
-            String type="image/png".equals(f.getFileType())?"image/png":"image/jpeg";
+            String type=f.getFileType();
             response.setContentType(type);response.setContentLengthLong(f.getFileSize());
             response.setHeader("X-Content-Type-Options","nosniff");response.setHeader("Cache-Control","private, no-store");
             response.setHeader("Content-Disposition","inline");
