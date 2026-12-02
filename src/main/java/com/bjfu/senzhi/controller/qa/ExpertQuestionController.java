@@ -27,13 +27,7 @@ public class ExpertQuestionController {
     @SuppressWarnings("unchecked") private Map<String,Long> forms(HttpSession s){if(s.getAttribute(FORMS)==null)s.setAttribute(FORMS,new LinkedHashMap<String,Long>());return (Map<String,Long>)s.getAttribute(FORMS);}
     private void view(HttpServletRequest request,Model model){
         model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
-        List<Map<String,Object>> menus=new ArrayList<>();
-        menus.add(menu("questions","我的专家问题","/expert/question/list",true));
-        menus.add(menu("expert-inbox","专家受理","/expert/question/list?scope=assigned",service.isExpert()));
-        menus.add(menu("question-manage","问题管理","/expert/question/list?scope=manage",service.canDispatch() || service.canClose()));
-        menus.add(menu("chat","智能问答","/qa/session/list",true));model.addAttribute("workbenchMenus",menus);
     }
-    private Map<String,Object> menu(String key,String label,String path,boolean allowed){Map<String,Object> m=new LinkedHashMap<>();m.put("key",key);m.put("label",label);m.put("path",path);m.put("allowed",allowed);return m;}
     @ExceptionHandler(BizException.class) public ModelAndView error(BizException e){ModelAndView v=new ModelAndView("error");v.addObject("code",e.getCode());v.addObject("message",e.getMessage());v.setStatus(HttpStatus.valueOf(e.getCode()));return v;}
     @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="scope",defaultValue="mine") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
         model.addAttribute("page",service.page(scope,status,new PageQuery(pageNum,pageSize)));view(request,model);

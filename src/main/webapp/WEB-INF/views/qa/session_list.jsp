@@ -17,6 +17,7 @@
 <label for="title">会话标题</label><input id="title" name="title" maxlength="200" placeholder="留空则使用“新会话”">
 <button type="submit" id="create-button">新建会话</button><span id="loading" role="status" hidden>正在保存…</span>
 </form>
+<c:forEach items="${workbenchMenus}" var="menu"><c:if test="${menu.key == 'expertQ' and menu.allowed}"><c:url var="questionUrl" value="${menu.path}"/><p><a href="${questionUrl}">我的专家问题</a></p></c:if></c:forEach>
 <c:url var="certUrl" value="/expert/cert/mine"/><p><a href="${certUrl}">我的专家认证</a></p>
 <h2>已保存的会话</h2>
 <c:url var="listUrl" value="/qa/session/list"/>
