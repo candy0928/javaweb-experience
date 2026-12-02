@@ -8,6 +8,7 @@ import com.bjfu.senzhi.mapper.identify.IdentifyFileMapper;
 import com.bjfu.senzhi.service.identify.LocalImageStorage;
 import com.bjfu.senzhi.service.impl.identify.IdentifyFileServiceImpl;
 import org.junit.*;
+import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.transaction.*;
 import org.springframework.transaction.support.*;
 import java.io.*;
@@ -20,13 +21,16 @@ public class IdentifyFileServiceTest {
     static final Path BASE=Paths.get("D:/北林/学习/javaweb/课设/本地开发记录/2026-12-01/测试运行").toAbsolutePath().normalize();
     Path directory; LocalImageStorage storage; FakeMapper mapper; IdentifyFileServiceImpl service;
     @Before public void setup()throws Exception {
+        login(7L);
         Files.createDirectories(BASE);directory=Files.createTempDirectory(BASE,"m2-upload-");
         storage=new LocalImageStorage(directory,10485760);mapper=new FakeMapper();service=new IdentifyFileServiceImpl(mapper,storage);
     }
     @After public void clean()throws Exception {
+        RequestContextHolder.resetRequestAttributes();
         assertTrue(directory.toAbsolutePath().normalize().startsWith(BASE));
         try(Stream<Path> paths=Files.walk(directory)){for(Path p:(Iterable<Path>)paths.sorted(Comparator.reverseOrder())::iterator)Files.deleteIfExists(p);}
     }
+    static void login(Long actor) { IdentifyFileControllerTest.bind(new IdentifyFileControllerTest().request(actor,new byte[0],true)); }
     FileView upload(Long actor,String name,byte[] data)throws Exception {return service.upload(actor,name,name.toLowerCase(Locale.ROOT).endsWith(".png")?"image/png":"image/jpeg",new ByteArrayInputStream(data),data.length);}
     long files()throws IOException {try(Stream<Path> paths=Files.walk(directory)){return paths.filter(Files::isRegularFile).count();}}
     interface Call {void run()throws Exception;}
@@ -90,18 +94,18 @@ public class IdentifyFileServiceTest {
         assertEquals(1,files());
     }
     @Test public void ownersAreIsolatedAndDeletedRowsHidden()throws Exception {
-        FileView a=upload(7L,"a.png",M2ImageFixtures.image("png",0));upload(8L,"b.png",M2ImageFixtures.image("png",1));
+        FileView a=upload(7L,"a.png",M2ImageFixtures.image("png",0));login(8L);upload(8L,"b.png",M2ImageFixtures.image("png",1));login(7L);
         assertEquals(1,service.pageMine(7L,new PageQuery()).getTotal());
-        rejected(404,()->service.metadataMine(8L,a.getFileId()));rejected(404,()->service.openMine(8L,a.getFileId()));
+        login(8L);rejected(404,()->service.metadataMine(8L,a.getFileId()));rejected(404,()->service.openMine(8L,a.getFileId()));login(7L);
         mapper.rows.get(a.getFileId()).setDeleted(1);assertEquals(0,service.pageMine(7L,new PageQuery()).getTotal());
     }
     @Test public void paginationUsesOwnedCountAndClampsOverflow()throws Exception {
         byte[] b=M2ImageFixtures.image("png",0);for(int i=0;i<21;i++)upload(7L,"x.png",b);
-        upload(8L,"other.png",b);
+        login(8L);upload(8L,"other.png",b);login(7L);
         PageResult<FileView> first=service.pageMine(7L,new PageQuery(1,10));assertEquals(21,first.getTotal());assertEquals(10,first.getList().size());
         PageResult<FileView> last=service.pageMine(7L,new PageQuery(Integer.MAX_VALUE,10));assertEquals(3,last.getPageNum());assertEquals(1,last.getList().size());
         assertEquals(10,service.pageMine(7L,new PageQuery(1,999)).getPageSize());
-        assertEquals(1,service.pageMine(99L,new PageQuery(Integer.MAX_VALUE,10)).getPageNum());
+        login(99L);assertEquals(1,service.pageMine(99L,new PageQuery(Integer.MAX_VALUE,10)).getPageNum());
     }
     @Test public void storedPathTamperingCannotReadOutsideRoot()throws Exception {
         FileView a=upload(7L,"a.png",M2ImageFixtures.image("png",0));mapper.rows.get(a.getFileId()).setServerPath("../outside.png");

@@ -8,6 +8,7 @@ import com.bjfu.senzhi.interceptor.LoginInterceptor;
 import com.bjfu.senzhi.service.identify.LocalImageStorage;
 import com.bjfu.senzhi.service.impl.identify.IdentifyFileServiceImpl;
 import org.junit.*;
+import org.springframework.web.context.request.*;
 import org.springframework.beans.factory.support.DefaultListableBeanFactory;
 import org.springframework.beans.factory.xml.XmlBeanDefinitionReader;
 import org.springframework.core.io.FileSystemResource;
@@ -31,6 +32,7 @@ public class IdentifyFileControllerTest {
     Path directory;IdentifyFileServiceTest.FakeMapper mapper;IdentifyFileController controller;
     CommonsMultipartResolver resolver;int rawStreamReads;
     @Before public void setup()throws Exception {
+        IdentifyFileServiceTest.login(7L);
         Files.createDirectories(IdentifyFileServiceTest.BASE);directory=Files.createTempDirectory(IdentifyFileServiceTest.BASE,"m2-http-");
         mapper=new IdentifyFileServiceTest.FakeMapper();
         DefaultListableBeanFactory beans=new DefaultListableBeanFactory();
@@ -40,6 +42,7 @@ public class IdentifyFileControllerTest {
         controller=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,1024*1024)));
     }
     @After public void clean()throws Exception {
+        RequestContextHolder.resetRequestAttributes();
         assertTrue(directory.toAbsolutePath().normalize().startsWith(IdentifyFileServiceTest.BASE));
         try(Stream<Path> paths=Files.walk(directory)){for(Path p:(Iterable<Path>)paths.sorted(Comparator.reverseOrder())::iterator)Files.deleteIfExists(p);}
     }
@@ -78,8 +81,8 @@ public class IdentifyFileControllerTest {
     }
     @Test public void controllerListNeverAcceptsAnOwnerParameter()throws Exception {
         upload(request(7L,multipart("file","x.png","image/png",M2ImageFixtures.image("png",0)),true));
-        assertEquals(0,controller.list(1,10,request(8L,new byte[0],true)).getData().getTotal());
-        assertEquals(1,controller.list(1,10,request(7L,new byte[0],true)).getData().getTotal());
+        assertEquals(0,controller.list(1,10,bind(request(8L,new byte[0],true))).getData().getTotal());
+        assertEquals(1,controller.list(1,10,bind(request(7L,new byte[0],true))).getData().getTotal());
     }
     @Test public void actualLoginInterceptorRejectsAnonymousApiRequest()throws Exception {
         final int[] status={0};StringWriter body=new StringWriter();
@@ -165,7 +168,7 @@ public class IdentifyFileControllerTest {
     Result<com.bjfu.senzhi.dto.identify.FileView> upload(HttpServletRequest raw)throws Exception {
         MultipartHttpServletRequest parsed=resolver.resolveMultipart(raw);
         int reads=rawStreamReads;
-        try{return controller.upload(parsed.getFile("file"),parsed);}
+        try{return controller.upload(parsed.getFile("file"),bind(parsed));}
         finally{assertEquals("Controller must not parse raw body a second time",reads,rawStreamReads);resolver.cleanupMultipart(parsed);}
     }
     interface Call{void run()throws Exception;}
@@ -176,6 +179,7 @@ public class IdentifyFileControllerTest {
         out.write(("--"+BOUNDARY+"\r\nContent-Disposition: form-data; name=\""+field+"\"; filename=\""+name+"\"\r\nContent-Type: "+mime+"\r\n\r\n").getBytes(StandardCharsets.UTF_8));
         out.write(content);out.write(("\r\n--"+BOUNDARY+"--\r\n").getBytes(StandardCharsets.UTF_8));return out.toByteArray();
     }
+    static <T extends HttpServletRequest> T bind(T request) { RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));return request; }
     HttpServletRequest request(Long user,byte[] body,boolean csrf) {
         Map<String,Object> attrs=new HashMap<>(),sessionAttrs=new HashMap<>();sessionAttrs.put(IdentifyFileController.SESSION_CSRF,"unit-token");
         if(user!=null){SysUser actor=new SysUser();actor.setId(user);attrs.put(LoginInterceptor.SESSION_USER,actor);}

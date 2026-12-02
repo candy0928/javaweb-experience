@@ -74,7 +74,7 @@ public class AudioUploadTest {
     @Test public void traversalRejectedByService() throws Exception {http.reject(422,()->service.upload(7L,"../x.mp3","audio/mpeg",new ByteArrayInputStream(mp3(20)),20));}
     @Test public void anonymousRejected() throws Exception {http.reject(401,()->http.upload(http.request(null,IdentifyFileControllerTest.multipart("file","x.mp3","audio/mpeg",mp3(20)),true)));}
     @Test public void audioCsrfRejected() throws Exception {http.reject(403,()->http.upload(http.request(7L,IdentifyFileControllerTest.multipart("file","x.mp3","audio/mpeg",mp3(20)),false)));}
-    @Test public void ownersIsolated() throws Exception {Long id=upload("x.mp3","audio/mpeg",mp3(20)).getFileId();http.reject(404,()->service.openMine(8L,id));assertEquals(0,service.pageMine(8L,null).getTotal());}
+    @Test public void ownersIsolated() throws Exception {Long id=upload("x.mp3","audio/mpeg",mp3(20)).getFileId();IdentifyFileServiceTest.login(8L);http.reject(404,()->service.openMine(8L,id));assertEquals(0,service.pageMine(8L,null).getTotal());}
     @Test public void databaseFailureRemovesSavedAudio() throws Exception {http.mapper.failInsert=true;try{upload("x.wav","audio/wav",wav());fail();}catch(IllegalStateException expected){}try(java.util.stream.Stream<Path> paths=Files.walk(http.directory)){assertEquals(0,paths.filter(Files::isRegularFile).count());}}
     @Test public void serviceAndActualStreamIndependentlyEnforceAudioLimit() throws Exception {
         http.reject(413,()->service.upload(7L,"x.mp3","audio/mpeg",new ByteArrayInputStream(new byte[0]),AudioUploadValidator.MAX_BYTES+1));
@@ -88,7 +88,7 @@ public class AudioUploadTest {
             if(m.getName().equals("getOutputStream"))return new javax.servlet.ServletOutputStream(){public void write(int b){bytes.write(b);}public boolean isReady(){return true;}public void setWriteListener(javax.servlet.WriteListener l){}};
             return IdentifyFileControllerTest.defaultValue(m.getReturnType());
         });
-        http.controller.content(id,http.request(7L,new byte[0],true),response);assertEquals("audio/wav",headers.get("type"));assertArrayEquals(wav(),bytes.toByteArray());
-        http.reject(404,()->http.controller.content(id,http.request(8L,new byte[0],true),response));
+        http.controller.content(id,IdentifyFileControllerTest.bind(http.request(7L,new byte[0],true)),response);assertEquals("audio/wav",headers.get("type"));assertArrayEquals(wav(),bytes.toByteArray());
+        http.reject(404,()->http.controller.content(id,IdentifyFileControllerTest.bind(http.request(8L,new byte[0],true)),response));
     }
 }

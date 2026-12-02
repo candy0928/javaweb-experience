@@ -6,6 +6,12 @@ import com.bjfu.senzhi.dto.identify.FileView;
 import com.bjfu.senzhi.entity.identify.FileInfo;
 import java.io.*;
 
+/**
+ * 跨模块文件入口。actorId仅用于兼容和身份一致性校验，不授予调用方切换用户的能力。
+ * 文件操作要求CurrentUser登录态；调用方必须传当前用户ID，未登录401、不一致403。
+ * 内部调用必须经Spring代理并保留认证请求上下文；不支持无认证的后台代操作。
+ * 输入/输出流由调用方关闭，FileInfo为内部元数据，不直接序列化到前端。
+ */
 public interface IdentifyFileService {
     FileView upload(Long actorId, String filename, String contentType, InputStream content, long declaredSize) throws IOException;
     PageResult<FileView> pageMine(Long actorId, PageQuery query);
