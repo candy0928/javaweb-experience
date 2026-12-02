@@ -3,6 +3,8 @@ package com.bjfu.senzhi.service.impl;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.ChatSession;
+import com.bjfu.senzhi.dto.ChatSessionRow;
+import java.util.stream.Collectors;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.ChatSessionMapper;
 import com.bjfu.senzhi.service.ChatSessionService;
@@ -23,14 +25,23 @@ public class ChatSessionServiceImpl implements ChatSessionService {
 
     @Override
     @Transactional(readOnly = true)
-    public PageResult<ChatSession> pageMine(Long userId, PageQuery query) {
+    public PageResult<ChatSessionRow> pageMine(Long userId, PageQuery query) {
+        return pageMine(userId, query, null);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<ChatSessionRow> pageMine(Long userId, PageQuery query, String keyword) {
         requireUser(userId);
+        String text = keyword == null ? "" : keyword.trim();
+        if (text.length() > 200) { throw new BizException(422, "标题关键词最多200个字符"); }
+        String pattern = text.isEmpty() ? null : "%" + text.replace("=", "==").replace("%", "=%").replace("_", "=_") + "%";
         PageQuery q = query == null ? new PageQuery() : new PageQuery(query.getPageNum(), query.getPageSize());
-        int total = chatSessionMapper.countByUser(userId);
+        int total = chatSessionMapper.countByUser(userId, pattern);
         int pages = Math.max(1, (int) (((long) total + q.getPageSize() - 1) / q.getPageSize()));
         // 先收敛页码再计算offset，防止极大pageNum溢出；空页回有效页。
         q.setPageNum(Math.min(q.getPageNum(), pages));
-        return PageResult.of(total, q, chatSessionMapper.selectPageByUser(userId, q.getOffset(), q.getPageSize()));
+        return PageResult.of(total, q, chatSessionMapper.selectPageByUser(userId, q.getOffset(), q.getPageSize(), pattern).stream().map(ChatSessionRow::new).collect(Collectors.toList()));
     }
 
     @Override

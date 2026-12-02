@@ -1,0 +1,70 @@
+package com.bjfu.senzhi.service.impl;
+import com.bjfu.senzhi.dto.*;
+import com.bjfu.senzhi.entity.*;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.mapper.ChatMessageMapper;
+import com.bjfu.senzhi.mapper.ChatSessionMapper;
+import com.bjfu.senzhi.service.ChatConversationService;
+import com.bjfu.senzhi.service.qa.ChatKnowledgeSource;
+import com.bjfu.senzhi.service.qa.MockAnswerEngine;
+import com.bjfu.senzhi.util.StatusDict;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import java.util.*;
+@Service
+public class ChatConversationServiceImpl implements ChatConversationService {
+    public static final int MAX_QUESTION_LENGTH=2000;
+    @Autowired private ChatSessionMapper sessionMapper;
+    @Autowired private ChatMessageMapper messageMapper;
+    @Autowired private MockAnswerEngine answerEngine;
+    @Autowired private ChatKnowledgeSource knowledgeSource;
+    private void identity(Long userId, Long sessionId) {
+        if (userId==null || userId<=0) { throw new BizException(401,"请先登录"); }
+        if (sessionId==null || sessionId<=0) { throw new BizException(404,"会话不存在或不可访问"); }
+    }
+    private ChatSession requireSession(ChatSession row) {
+        if (row==null) { throw new BizException(404,"会话不存在或不可访问"); }
+        return row;
+    }
+    @Transactional(readOnly=true)
+    public ChatDetail detail(Long userId, Long sessionId) {
+        identity(userId,sessionId);
+        ChatSession row=requireSession(sessionMapper.findOwned(sessionId,userId));
+        Map<Long,List<ChatReferenceRow>> refs=new HashMap<>();
+        for (AnswerReference ref:messageMapper.references(sessionId,userId)) {
+            refs.computeIfAbsent(ref.getMessageId(), k->new ArrayList<>()).add(new ChatReferenceRow(ref));
+        }
+        List<ChatMessageRow> messages=new ArrayList<>();
+        for (ChatMessage message:messageMapper.history(sessionId,userId)) {
+            messages.add(new ChatMessageRow(message,refs.getOrDefault(message.getId(),Collections.emptyList())));
+        }
+        return new ChatDetail(new ChatSessionRow(row),messages);
+    }
+    @Transactional
+    public void send(Long userId, Long sessionId, String question) {
+        identity(userId,sessionId);
+        String text=question==null ? "" : question.trim();
+        if (text.isEmpty() || text.length()>MAX_QUESTION_LENGTH) { throw new BizException(422,"问题需为1至2000个字符"); }
+        // 锁本人有效会话，串行化同一会话的问答对；其他写入口也须先锁父行。
+        requireSession(sessionMapper.lockOwned(sessionId,userId));
+        MockAnswerEngine.Answer answer=answerEngine.answer(text);
+        ChatMessage user=message(sessionId,"USER",text,null);
+        save(user);
+        ChatMessage bot=message(sessionId,"BOT",answer.content,answer.mode);
+        save(bot);
+        for (AnswerReference ref:knowledgeSource.findVerifiedReferences(userId,text)) {
+            if (ref==null || ref.getRefId()==null || ref.getRefId()<=0 || !StatusDict.isValid(StatusDict.REF_TYPE,ref.getRefType())) {
+                throw new IllegalStateException("来源适配器返回了无效引用");
+            }
+            ref.setMessageId(bot.getId());
+            if (messageMapper.insertReference(ref)!=1) { throw new IllegalStateException("引用写入失败"); }
+        }
+    }
+    private void save(ChatMessage value) {
+        if (messageMapper.insert(value)!=1 || value.getId()==null) { throw new IllegalStateException("消息写入失败"); }
+    }
+    private ChatMessage message(Long sessionId,String type,String content,String mode) {
+        ChatMessage value=new ChatMessage();value.setSessionId(sessionId);value.setMsgType(type);value.setContent(content);value.setAnswerMode(mode);return value;
+    }
+}
