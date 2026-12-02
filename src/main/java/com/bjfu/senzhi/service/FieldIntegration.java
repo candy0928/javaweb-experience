@@ -13,6 +13,9 @@ public interface FieldIntegration {
     List<Long> managedOrganizations(Long actorId);
     /** 当前可执行的区域ID，用于列表、统计与详情保持同一权限范围。 */
     List<Long> executableAreas(Long actorId);
+    /** 单位内可分派的作业人员，返回 id/name 供页面展示。 */
+    default List<java.util.Map<String,Object>> workers(Long orgId){return java.util.Collections.emptyList();}
+    default List<java.util.Map<String,Object>> speciesOptions(){return java.util.Collections.emptyList();}
     boolean mayExecute(Long userId, Long orgId, Long workAreaId);
     boolean speciesExists(Long speciesId);
     /** 只统计真实、有效且已关联该观察的原始媒体，不能相信前端传数量。 */
@@ -31,6 +34,8 @@ public interface FieldIntegration {
         public boolean active;
     }
     class Media {
+        public boolean available=true;
+        public boolean isAvailable(){return available;}
         public int images;
         public int audio;
         /** fileId/sampleId/mediaType/previewPath/resultSource/expertConclusion；previewPath为受控下载的应用内绝对路径。 */

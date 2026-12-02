@@ -138,7 +138,9 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         need(in.getMaxAccuracy()!=null&&Double.isFinite(in.getMaxAccuracy())&&in.getMaxAccuracy()>=1&&in.getMaxAccuracy()<=300,422,"定位精度阈值应为1~300米");
         need(in.getMinAudio()!=null&&in.getMinAudio()>=0&&in.getMinAudio()<=20,422,"音频要求应为0~20");
         t.setName(text(in.getName(),120,"任务名称"));t.setProjectId(in.getProjectId());t.setWorkAreaId(in.getWorkAreaId());
-        t.setSurveySiteId(in.getSurveySiteId());t.setSpeciesId(in.getSpeciesId());t.setLeaderId(u);
+        t.setSurveySiteId(in.getSurveySiteId());
+        if(in.getSpeciesId()!=null)need(integration().speciesExists(in.getSpeciesId()),422,"目标物种不存在或未审核通过");
+        t.setSpeciesId(in.getSpeciesId());t.setLeaderId(u);
         t.setExecType(in.getExecType());t.setPriority(in.getPriority());t.setObjective(text(in.getObjective(),1000,"调查目标"));
         t.setRequirements(text(in.getRequirements(),2000,"材料要求"));t.setStartTime(in.getStartTime());t.setEndTime(in.getEndTime());
         t.setMaxAccuracy(in.getMaxAccuracy());t.setMinAudio(in.getMinAudio());
@@ -195,6 +197,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         versions.add(snapshot);t.setPlanSnapshot(encode(versions));
     }
     private void completedEvidence(FieldTask t){
+        need(integration().media(Collections.<Observation>emptyList()).available,409,"媒体样本关联尚未就绪，不能验收材料");
         List<Observation> obs=db.listObservation(t.getId(),t.getPlanVersion());
         need(!obs.isEmpty(),422,"至少需要一条已提交观察及现场总结");
         for(Observation o:obs)need(Arrays.asList("SUBMITTED","APPROVED").contains(o.getStatus()),422,"仍有草稿或需补正的观察");
@@ -256,7 +259,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         }
         record("FIELD_TASK",id,before,after,FieldRules.executorAction(action)?"FIELD_WORKER":superuser(u)?"SUPER_ADMIN":"ORG_MANAGER",reason);
         t.setStatus(after);t.setVersion(t.getVersion()+1);db.updateFieldTask(t);
-        if("assign".equals(action)||"return".equals(action))notifyAfterCommit(t.getExecutorId(),"assign".equals(action)?NotifyService.BIZ_TASK_ASSIGN:NotifyService.BIZ_REVIEW_RETURN,id,t.getName(),reason);
+        if("assign".equals(action)||"return".equals(action))notifyAfterCommit(t.getExecutorId(),"assign".equals(action)?NotifyService.BIZ_TASK_ASSIGN:NotifyService.BIZ_REVIEW_RETURN,id,t.getName(),"assign".equals(action)?"请接收调查任务："+t.getTaskNo():reason);
     }
     private void notifyAfterCommit(final Long receiver,final String type,final Long id,final String title,final String content){
         if(receiver==null||notices.getIfAvailable()==null)return;
@@ -365,13 +368,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         Observation o=getObservation(id,u);need(u.equals(o.getUserId()),403,"仅记录人可删除草稿");
         if(o.getTaskId()!=null){FieldTask t=task(o.getTaskId(),true);executing(t,u);}
         o=db.lockObservation(id);need(o!=null&&"DRAFT".equals(o.getStatus()),409,"仅草稿观察可逻辑删除，提交历史须保留");
-        FieldIntegration.Media media=integration().media(Collections.singletonList(o));need(media.images==0&&media.audio==0,409,"已关联媒体样本，请保留原始观察");
+        FieldIntegration.Media media=integration().media(Collections.singletonList(o));need(media.available&&media.images==0&&media.audio==0,409,"已关联媒体样本，请保留原始观察");
         db.deleteObservation(id);
     }
     private FieldIntegration.Media displayMedia(List<Observation> observations){
         FieldIntegration.Media result=integration().media(observations);
         need(result!=null&&result.images>=0&&result.audio>=0,409,"媒体服务返回无效统计");
-        FieldIntegration.Media safe=new FieldIntegration.Media();safe.images=result.images;safe.audio=result.audio;
+        FieldIntegration.Media safe=new FieldIntegration.Media();safe.available=result.available;safe.images=result.images;safe.audio=result.audio;
         for(Map<String,Object> original:result.items){Map<String,Object> item=new LinkedHashMap<>(original);Object path=item.get("previewPath");if(path!=null){String value=path.toString();
             if(!value.startsWith("/")||value.startsWith("//")||value.contains("..")||value.contains("\\"))item.remove("previewPath");}safe.items.add(item);}
         return safe;

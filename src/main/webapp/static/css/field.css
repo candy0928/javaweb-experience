@@ -20,3 +20,9 @@
 #planEditor { width:100%; }
 
 .field-media { max-width:100%; height:auto; }
+
+/* L2内容区兼容旧业务表单，不覆盖公共基座。 */
+.m8-workbench-content { --gap:16px; --color-primary:var(--sz-primary,#276749); width:100%; max-width:none; margin:0; padding:0; min-width:0; }
+.m8-workbench-content table { width:100%; border-collapse:collapse; }
+.m8-workbench-content th,.m8-workbench-content td { padding:10px; border-bottom:1px solid #d9e2dc; text-align:left; }
+.m8-workbench-content section { margin-block:20px; overflow-x:auto; }

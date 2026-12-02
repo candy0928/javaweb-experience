@@ -4,7 +4,7 @@
   const $ = (s, root = document) => root.querySelector(s);
   const all = (s, root = document) => Array.from(root.querySelectorAll(s));
   const feedback = message => { const p = $('#feedback'); if (p) p.textContent = message; };
-  const context = document.body.dataset.context;
+  const context = (document.querySelector('.m8-workbench-content') || document.body).dataset.context;
   async function request(url, options = {}) {
     const response = await fetch(url, { ...options, headers: { 'X-Requested-With': 'XMLHttpRequest', ...(options.headers || {}) } });
     const content = response.headers.get('content-type') || '';
@@ -44,13 +44,13 @@
       button.disabled = true; feedback('正在逐项校验并删除…');
       try {
         const result = await request(batch.dataset.batchUrl, { method: 'POST', body });
-        sessionStorage.setItem('m8BatchResult', JSON.stringify({ user: document.body.dataset.user, text: `删除 ${result.successCount} 条。${result.failList.map(f => `#${f.id}：${f.reason}`).join('；')}` }));
+        sessionStorage.setItem('m8BatchResult', JSON.stringify({ user: (document.querySelector('.m8-workbench-content') || document.body).dataset.user, text: `删除 ${result.successCount} 条。${result.failList.map(f => `#${f.id}：${f.reason}`).join('；')}` }));
         location.reload(); // 服务端会把空页纠正到有效页；筛选保留。
       } catch (error) { feedback(error.message); update(); }
     });
     try {
       const result = JSON.parse(sessionStorage.getItem('m8BatchResult') || 'null');
-      if (result && result.user === document.body.dataset.user) feedback(result.text);
+      if (result && result.user === (document.querySelector('.m8-workbench-content') || document.body).dataset.user) feedback(result.text);
       sessionStorage.removeItem('m8BatchResult');
     } catch (_) { /* 浏览器可能禁用存储 */ }
     window.addEventListener('pageshow', () => { boxes.forEach(b => b.checked = false); update(); });
@@ -69,7 +69,7 @@
   }));
   const obsForm = $('#observationForm');
   if (obsForm) {
-    const key = `m8Observation:${document.body.dataset.user}:${obsForm.dataset.draftKey}`;
+    const key = `m8Observation:${(document.querySelector('.m8-workbench-content') || document.body).dataset.user}:${obsForm.dataset.draftKey}`;
     const fields = ['tentativeName','speciesId','observedAt','quantity','habitat','description','longitude','latitude','coordinateSystem','locationSource','pointId','flightId'];
     const safely = action => { try { action(); } catch (_) { feedback('浏览器本地存储不可用，请保留页面并恢复网络后提交。'); } };
     $('#saveOffline').addEventListener('click', () => safely(() => {
