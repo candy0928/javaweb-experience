@@ -6,6 +6,7 @@ import com.bjfu.senzhi.entity.identify.FileInfo;
 public class FileView {
     private final FileInfo file;
     public FileView(FileInfo file) { this.file = file; }
+    public String getMediaType() { return file.getMediaType(); }
     public Long getFileId() { return file.getId(); }
     public String getOriginalName() { return file.getOriginalName(); }
     public String getFileType() { return file.getFileType(); }

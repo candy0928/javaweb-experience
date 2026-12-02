@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifyTaskMapper">
+  <resultMap id="task" type="com.bjfu.senzhi.entity.identify.IdentifyTask">
+    <id column="id" property="id"/>
+    <result column="task_no" property="taskNo"/>
+    <result column="submitter_id" property="submitterId"/>
+    <result column="task_type" property="taskType"/>
+    <result column="media_type" property="mediaType"/>
+    <result column="file_id" property="fileId"/>
+    <result column="call_mode" property="callMode"/>
+    <result column="status" property="status"/>
+    <result column="request_time" property="requestTime"/>
+    <result column="finish_time" property="finishTime"/>
+    <result column="error_reason" property="errorReason"/>
+    <result column="retry_count" property="retryCount"/>
+    <result column="org_id" property="orgId"/>
+    <result column="create_by" property="createBy"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_by" property="updateBy"/>
+    <result column="update_time" property="updateTime"/>
+    <result column="deleted" property="deleted"/>
+  </resultMap>
+  <resultMap id="result" type="com.bjfu.senzhi.entity.identify.IdentifyResult">
+    <id column="id" property="id"/>
+    <result column="task_id" property="taskId"/>
+    <result column="rank_no" property="rankNo"/>
+    <result column="species_id" property="speciesId"/>
+    <result column="individual_code" property="individualCode"/>
+    <result column="score" property="score"/>
+    <result column="target_count" property="targetCount"/>
+    <result column="boxes_json" property="boxesJson"/>
+    <result column="result_source" property="resultSource"/>
+    <result column="description" property="description"/>
+    <result column="create_by" property="createBy"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_by" property="updateBy"/>
+    <result column="update_time" property="updateTime"/>
+    <result column="deleted" property="deleted"/>
+  </resultMap>
+  <insert id="insertTask" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO identify_task(task_no,submitter_id,task_type,media_type,file_id,call_mode,status,create_by)
+    VALUES(#{taskNo},#{submitterId},#{taskType},#{mediaType},#{fileId},#{callMode},#{status},#{createBy})
+  </insert>
+  <select id="findOwned" resultMap="task">SELECT * FROM identify_task WHERE id=#{id} AND submitter_id=#{ownerId} AND deleted=0</select>
+  <select id="lockOwned" resultMap="task">SELECT * FROM identify_task WHERE id=#{id} AND submitter_id=#{ownerId} AND deleted=0 FOR UPDATE</select>
+  <select id="countOwned" resultType="long">SELECT COUNT(*) FROM identify_task WHERE submitter_id=#{ownerId} AND deleted=0</select>
+  <select id="pageOwned" resultMap="task">SELECT * FROM identify_task WHERE submitter_id=#{ownerId} AND deleted=0 ORDER BY create_time DESC,id DESC LIMIT #{offset},#{limit}</select>
+  <select id="resultsOwned" resultMap="result">
+    SELECT r.* FROM identify_result r INNER JOIN identify_task t ON t.id=r.task_id
+    WHERE r.task_id=#{id} AND t.submitter_id=#{ownerId} AND t.deleted=0 AND r.deleted=0 ORDER BY r.rank_no,r.id
+  </select>
+  <update id="start">UPDATE identify_task SET status='PROCESSING',request_time=CURRENT_TIMESTAMP,update_by=#{ownerId}
+    WHERE id=#{id} AND submitter_id=#{ownerId} AND deleted=0 AND status='PENDING'</update>
+  <update id="succeed">UPDATE identify_task SET status='SUCCESS',finish_time=CURRENT_TIMESTAMP,error_reason=NULL,update_by=#{ownerId}
+    WHERE id=#{id} AND submitter_id=#{ownerId} AND deleted=0 AND status='PROCESSING'</update>
+  <update id="fail">UPDATE identify_task SET status='FAILED',request_time=COALESCE(request_time,CURRENT_TIMESTAMP),finish_time=CURRENT_TIMESTAMP,error_reason='识别失败，请稍后重试',update_by=#{ownerId}
+    WHERE id=#{id} AND submitter_id=#{ownerId} AND deleted=0 AND status IN ('PENDING','PROCESSING')</update>
+  <insert id="insertResult" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO identify_result(task_id,rank_no,species_id,score,result_source,create_by)
+    VALUES(#{taskId},#{rankNo},#{speciesId,jdbcType=BIGINT},#{score},#{resultSource},#{createBy})
+  </insert>
+</mapper>

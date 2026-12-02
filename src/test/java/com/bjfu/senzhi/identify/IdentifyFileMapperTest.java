@@ -23,6 +23,7 @@ public class IdentifyFileMapperTest {
         }
         assertTrue(config.getMappedStatement(ns+"insert").getKeyGenerator() instanceof org.apache.ibatis.executor.keygen.Jdbc3KeyGenerator);
         assertArrayEquals(new String[]{"id"},config.getMappedStatement(ns+"insert").getKeyProperties());
+        assertTrue(config.getMappedStatement(ns+"insert").getBoundSql(new FileInfo()).getParameterMappings().stream().anyMatch(p->p.getProperty().equals("mediaType")));
         assertFalse(config.getMappedStatement(ns+"insert").getBoundSql(new FileInfo()).getSql().contains("create_time"));
     }
 }
