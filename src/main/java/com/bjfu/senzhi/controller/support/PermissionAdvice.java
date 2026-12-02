@@ -26,7 +26,8 @@ public class PermissionAdvice {
     /** 页面会用到的权限码，顺序即展示顺序 */
     private static final String[] CODES = {
             "USER_ADMIN", "ROLE_GRANT", "CONTENT_AUDIT", "LOG", "CONFIG",
-            "TASK_MANAGE", "ACCEPT", "EXPORT", "VERIFY"
+            "TASK_MANAGE", "ACCEPT", "EXPORT", "VERIFY",
+            "EXPERT_DISPATCH", "EXPERT_CLOSE"
     };
 
     @Autowired
