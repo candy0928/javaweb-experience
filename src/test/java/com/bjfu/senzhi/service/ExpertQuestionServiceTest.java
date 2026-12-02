@@ -1,0 +1,66 @@
+package com.bjfu.senzhi.service;
+
+import com.bjfu.senzhi.dto.*;
+import com.bjfu.senzhi.entity.*;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.mapper.ExpertQuestionMapper;
+import com.bjfu.senzhi.service.impl.ExpertQuestionServiceImpl;
+import org.junit.*;
+import org.springframework.transaction.support.*;
+import org.springframework.web.context.request.*;
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.*;
+import java.util.*;
+import static org.junit.Assert.*;
+
+public class ExpertQuestionServiceTest {
+    private ExpertQuestionServiceImpl service;
+    private ExpertQuestion question;
+    private long user;
+    private boolean enabled=true,dispatch=true,expertValid=true,writeWins=true;
+    private int histories,assignRounds,notices,total,offset;
+    private final List<String> keys=new ArrayList<>();
+    @Before public void setup() throws Exception {
+        service=new ExpertQuestionServiceImpl();login(3);
+        inject("mapper",proxy(ExpertQuestionMapper.class,(p,m,a)->{
+            switch(m.getName()){
+                case "lockUser":return (Long)a[0];
+                case "lockExpert":return expertValid && Long.valueOf(1).equals(a[0]) ? 1L:null;
+                case "approved":return expertValid && Long.valueOf(1).equals(a[0]) ? 1:0;
+                case "find":case "lock":return question!=null && question.getId().equals(a[0])?question:null;
+                case "insert":question=(ExpertQuestion)a[0];question.setId(21L);question.setStatus("UNASSIGNED");return 1;
+                case "transition":return writeWins?1:0;
+                case "rounds":return assignRounds;
+                case "count":return total;
+                case "page":offset=(Integer)a[3];return Collections.emptyList();
+                case "candidates":return Collections.emptyList();
+                default:throw new AssertionError(m);
+            }
+        }));
+        inject("roles",proxy(RoleService.class,(p,m,a)->{
+            if(m.getName().equals("hasAnyRole"))return ((Long)a[0])==2 || ((Long)a[0])==1;
+            if(m.getName().equals("hasRole"))return "EXPERT".equals(a[1])?Long.valueOf(1).equals(a[0]):"ADMIN".equals(a[1]) && Long.valueOf(2).equals(a[0]);
+            if(m.getName().equals("hasFunc"))return "ASK".equals(a[1]) || "EXPERT_REPLY".equals(a[1]) && Long.valueOf(1).equals(a[0]) || dispatch && Long.valueOf(2).equals(a[0]);
+            throw new AssertionError(m);
+        }));
+        inject("history",proxy(BizHistoryService.class,(p,m,a)->{histories++;if("UNASSIGNED".equals(a[2]) && "ASSIGNED".equals(a[3]))assignRounds++;return null;}));
+        inject("notifications",proxy(NotifyService.class,(p,m,a)->{assertEquals(6,a.length);notices++;keys.add((String)a[3]);return true;}));
+    }
+    private Object proxy(Class<?> type,InvocationHandler handler){return Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{type},handler);}
+    private void inject(String name,Object value)throws Exception{Field f=service.getClass().getDeclaredField(name);f.setAccessible(true);f.set(service,value);}
+    private void login(long id){user=id;HttpServletRequest request=(HttpServletRequest)proxy(HttpServletRequest.class,(p,m,a)->{if(!m.getName().equals("getAttribute"))return null;if(user==0)return null;SysUser u=new SysUser();u.setId(user);u.setStatus(enabled?"ENABLED":"DISABLED");return u;});RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));}
+    private ExpertQuestion pending(){question=new ExpertQuestion();question.setId(21L);question.setAskerId(3L);question.setStatus("UNASSIGNED");return question;}
+    private void denied(int code,Runnable action){try{action.run();fail();}catch(BizException e){assertEquals(code,e.getCode());}}
+    private void commit(Runnable action){TransactionSynchronizationManager.initSynchronization();try{action.run();for(TransactionSynchronization s:TransactionSynchronizationManager.getSynchronizations())s.afterCommit();}finally{TransactionSynchronizationManager.clearSynchronization();}}
+    @After public void close(){RequestContextHolder.resetRequestAttributes();if(TransactionSynchronizationManager.isSynchronizationActive())TransactionSynchronizationManager.clearSynchronization();}
+    @Test public void noLoginAndDisabledAccountDenied(){user=0;denied(401,()->service.create("问题","",""));user=3;enabled=false;denied(403,()->service.create("问题","",""));assertEquals(0,histories);}
+    @Test public void dispatchNeedsBackendPermission(){pending();denied(403,()->service.assign(21L,1L));login(2);dispatch=false;denied(403,()->service.assign(21L,1L));assertEquals(0,histories);}
+    @Test public void inactiveExpertCannotBeAssigned(){pending();login(2);expertValid=false;denied(422,()->service.assign(21L,1L));assertEquals("UNASSIGNED",question.getStatus());}
+    @Test public void onlyAssignedQualifiedExpertCanAccept(){pending().setStatus("ASSIGNED");question.setExpertId(1L);login(2);denied(403,()->service.accept(21L));login(1);expertValid=false;denied(403,()->service.accept(21L));assertEquals(0,histories);}
+    @Test public void rejectAndReassignCreateDistinctStableKeys(){pending();login(2);commit(()->service.assign(21L,1L));login(1);service.reject(21L,"方向不符");assertNull(question.getExpertId());login(2);commit(()->service.assign(21L,1L));assertEquals(Arrays.asList("EXPERT_ASSIGN#21#A1","EXPERT_ASSIGN#21#A2"),keys);login(1);service.accept(21L);denied(409,()->service.accept(21L));assertEquals(2,notices);}
+    @Test public void noticeWaitsForCommit(){pending();login(2);TransactionSynchronizationManager.initSynchronization();service.assign(21L,1L);assertEquals(0,notices);for(TransactionSynchronization s:TransactionSynchronizationManager.getSynchronizations())s.afterCompletion(TransactionSynchronization.STATUS_ROLLED_BACK);assertEquals(0,notices);}
+    @Test public void privateQuestionRequiresOwnerAssignedOrManager(){pending();login(4);denied(403,()->service.detail(21L));login(3);assertSame(question,service.detail(21L));denied(403,()->service.page("manage",null,null));denied(403,()->service.page("assigned",null,null));}
+    @Test public void invalidFieldsAndFiltersRejected(){denied(422,()->service.create(" ","",""));denied(422,()->service.page("other",null,null));denied(422,()->service.page("mine","BAD",null));assertEquals(0,histories);}
+    @Test public void pageClampsToLastPage(){total=21;PageResult<ExpertQuestion> p=service.page("mine",null,new PageQuery(Integer.MAX_VALUE,10));assertEquals(3,p.getPageNum());assertEquals(20,offset);}
+    @Test public void failedConditionalUpdateDoesNotWriteHistory(){pending();login(2);writeWins=false;denied(409,()->service.assign(21L,1L));assertEquals(0,histories);assertEquals(0,notices);}
+}

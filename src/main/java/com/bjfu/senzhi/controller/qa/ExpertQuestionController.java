@@ -1,0 +1,53 @@
+package com.bjfu.senzhi.controller.qa;
+
+import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.entity.ExpertQuestion;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.ExpertQuestionService;
+import com.bjfu.senzhi.util.CurrentUser;
+import com.bjfu.senzhi.util.StatusDict;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.ModelAndView;
+import org.springframework.web.servlet.mvc.support.RedirectAttributes;
+import javax.servlet.http.*;
+import java.util.*;
+
+@Controller
+@RequestMapping("/expert/question")
+public class ExpertQuestionController {
+    @Autowired private ExpertQuestionService service;
+    private static final String CSRF="m5QuestionCsrf",FORMS="m5QuestionForms";
+    private String token(HttpServletRequest request){HttpSession s=request.getSession();synchronized(s){if(s.getAttribute(CSRF)==null)s.setAttribute(CSRF,UUID.randomUUID().toString());return (String)s.getAttribute(CSRF);}}
+    private void verify(HttpServletRequest request,String csrf){HttpSession s=request.getSession(false);if(s==null || csrf==null || !csrf.equals(s.getAttribute(CSRF)))throw new BizException(403,"页面已失效，请刷新");}
+    @SuppressWarnings("unchecked") private Map<String,Long> forms(HttpSession s){if(s.getAttribute(FORMS)==null)s.setAttribute(FORMS,new LinkedHashMap<String,Long>());return (Map<String,Long>)s.getAttribute(FORMS);}
+    private void view(HttpServletRequest request,Model model){
+        model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
+        List<Map<String,Object>> menus=new ArrayList<>();
+        menus.add(menu("questions","我的专家问题","/expert/question/list",true));
+        menus.add(menu("expert-inbox","专家受理","/expert/question/list?scope=assigned",service.isExpert()));
+        menus.add(menu("question-manage","问题管理","/expert/question/list?scope=manage",service.canDispatch() || service.canClose()));
+        menus.add(menu("chat","智能问答","/qa/session/list",true));model.addAttribute("workbenchMenus",menus);
+    }
+    private Map<String,Object> menu(String key,String label,String path,boolean allowed){Map<String,Object> m=new LinkedHashMap<>();m.put("key",key);m.put("label",label);m.put("path",path);m.put("allowed",allowed);return m;}
+    @ExceptionHandler(BizException.class) public ModelAndView error(BizException e){ModelAndView v=new ModelAndView("error");v.addObject("code",e.getCode());v.addObject("message",e.getMessage());v.setStatus(HttpStatus.valueOf(e.getCode()));return v;}
+    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="scope",defaultValue="mine") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+        model.addAttribute("page",service.page(scope,status,new PageQuery(pageNum,pageSize)));view(request,model);
+        model.addAttribute("scope",scope);model.addAttribute("status",status);model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
+        Map<String,String> filters=new LinkedHashMap<>();filters.put("scope",scope);filters.put("status",status);model.addAttribute("listFilters",filters);
+        HttpSession s=request.getSession();synchronized(s){Map<String,Long> pending=forms(s);String nonce=UUID.randomUUID().toString();pending.put(CurrentUser.id()+":"+nonce,null);while(pending.size()>100)pending.remove(pending.keySet().iterator().next());model.addAttribute("formToken",nonce);}
+        return "qa/question_list";
+    }
+    @RequestMapping(value="/create",method=RequestMethod.POST) public String create(@RequestParam(value="title",required=false) String title,@RequestParam(value="direction",required=false) String direction,@RequestParam(value="background",required=false) String background,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="formToken",required=false) String nonce,HttpServletRequest request){
+        verify(request,csrf);HttpSession s=request.getSession();Long id;
+        synchronized(s){Map<String,Long> pending=forms(s);String key=CurrentUser.id()+":"+nonce;if(nonce==null || !pending.containsKey(key))throw new BizException(409,"提问表单已失效，请刷新");id=pending.get(key);if(id==null){id=service.create(title,direction,background);pending.put(key,id);}}
+        return "redirect:/expert/question/"+id;
+    }
+    @RequestMapping(value="/{id}",method=RequestMethod.GET) public String detail(@PathVariable("id") Long id,HttpServletRequest request,Model model){ExpertQuestion q=service.detail(id);model.addAttribute("question",q);view(request,model);if(service.canDispatch() && "UNASSIGNED".equals(q.getStatus()))model.addAttribute("experts",service.eligibleExperts());return "qa/question_detail";}
+    @RequestMapping(value="/{id}/assign",method=RequestMethod.POST) public String assign(@PathVariable("id") Long id,@RequestParam(value="expertId",required=false) Long expertId,@RequestParam(value="csrfToken",required=false) String csrf,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.assign(id,expertId);flash.addFlashAttribute("successMessage","已分派专家");return "redirect:/expert/question/"+id;}
+    @RequestMapping(value="/{id}/accept",method=RequestMethod.POST) public String accept(@PathVariable("id") Long id,@RequestParam(value="csrfToken",required=false) String csrf,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.accept(id);flash.addFlashAttribute("successMessage","已接收问题");return "redirect:/expert/question/"+id;}
+    @RequestMapping(value="/{id}/reject",method=RequestMethod.POST) public String reject(@PathVariable("id") Long id,@RequestParam(value="reason",required=false) String reason,@RequestParam(value="csrfToken",required=false) String csrf,HttpServletRequest request){verify(request,csrf);service.reject(id,reason);return "redirect:/expert/question/list?scope=assigned";}
+}

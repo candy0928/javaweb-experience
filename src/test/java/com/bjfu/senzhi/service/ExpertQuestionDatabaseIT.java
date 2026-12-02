@@ -1,0 +1,67 @@
+package com.bjfu.senzhi.service;
+
+import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.exception.BizException;
+import org.junit.*;
+import org.junit.runners.MethodSorters;
+import org.springframework.aop.framework.Advised;
+import org.springframework.context.support.ClassPathXmlApplicationContext;
+import org.springframework.jdbc.core.JdbcTemplate;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.support.TransactionTemplate;
+import org.springframework.web.context.request.*;
+import javax.servlet.http.HttpServletRequest;
+import javax.sql.DataSource;
+import java.lang.reflect.*;
+import java.util.*;
+import java.util.concurrent.*;
+import static org.junit.Assert.*;
+
+/** 显式环境开关；仅本机独立新库，写公共表始终通过owner服务。 */
+@FixMethodOrder(MethodSorters.NAME_ASCENDING)
+public class ExpertQuestionDatabaseIT {
+    private static ClassPathXmlApplicationContext context;
+    private static ExpertQuestionService service;
+    private static JdbcTemplate jdbc;
+    private static Object target;
+    private static BizHistoryService history;
+    private static NotifyService notifications;
+    @BeforeClass public static void open()throws Exception{
+        Assume.assumeTrue("YES".equals(System.getenv("M5_QUESTION_IT")));
+        String db=System.getenv("M5_QUESTION_DB");assertNotNull(db);assertTrue(db.matches("senzhi_m5_question_[a-z0-9_]+"));
+        Properties local=new Properties();try(java.io.InputStream in=ExpertQuestionDatabaseIT.class.getResourceAsStream("/jdbc.properties.local")){assertNotNull(in);local.load(in);}
+        assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13365/"+db+"?"));
+        context=new ClassPathXmlApplicationContext("spring/spring-context.xml");jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        assertEquals(Integer.valueOf(13365),jdbc.queryForObject("SELECT @@port",Integer.class));assertEquals(db,jdbc.queryForObject("SELECT DATABASE()",String.class));assertTrue(jdbc.queryForObject("SELECT @@datadir",String.class).contains("Codex"));
+        assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM expert_question",Integer.class));
+        service=context.getBean(ExpertQuestionService.class);assertTrue(service instanceof Advised);target=((Advised)service).getTargetSource().getTarget();history=context.getBean(BizHistoryService.class);notifications=context.getBean(NotifyService.class);
+        ExpertCertificationService cert=context.getBean(ExpertCertificationService.class);login(1);Long profile=cert.apply("测试专家","独立验收");login(2);cert.audit(profile,"APPROVED","资格准备");
+    }
+    private static void login(long id){SysUser u=new SysUser();u.setId(id);u.setStatus("ENABLED");HttpServletRequest r=(HttpServletRequest)Proxy.newProxyInstance(ExpertQuestionDatabaseIT.class.getClassLoader(),new Class[]{HttpServletRequest.class},(p,m,a)->m.getName().equals("getAttribute")?u:null);RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));}
+    private static long create(){login(3);return service.create("数据库测试问题","植物","背景");}
+    private static String state(long id){return jdbc.queryForObject("SELECT status FROM expert_question WHERE id=?",String.class,id);}
+    private static int count(String table,long id){assert Arrays.asList("notification","biz_history").contains(table);return jdbc.queryForObject("notification".equals(table)?"SELECT COUNT(*) FROM notification WHERE biz_id=? AND biz_type='EXPERT_ASSIGN'":"SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_QUESTION' AND obj_id=? AND old_status='UNASSIGNED' AND new_status='ASSIGNED'",Integer.class,id);}
+    private static void field(String name,Object value)throws Exception{Field f=target.getClass().getDeclaredField(name);f.setAccessible(true);f.set(target,value);}
+    @Test public void aRejectReassignAcceptAndPrivacy(){long q=create();login(2);service.assign(q,1L);login(1);service.reject(q,"方向不符");assertNull(jdbc.queryForObject("SELECT expert_id FROM expert_question WHERE id=?",Long.class,q));login(2);service.assign(q,1L);login(1);service.accept(q);assertEquals("IN_PROGRESS",state(q));assertEquals(2,count("notification",q));assertEquals(2,count("biz_history",q));login(3);assertNotNull(service.detail(q));login(2);assertTrue(service.page("manage",null,new PageQuery()).getTotal()>0);}
+    @Test public void bHistoryFailureRollsBackQuestionAndNotification()throws Exception{
+        long q=create();login(2);int before=jdbc.queryForObject("SELECT COUNT(*) FROM biz_history",Integer.class);
+        field("history",Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{BizHistoryService.class},(p,m,a)->{try{m.invoke(history,a);}catch(InvocationTargetException e){throw e.getCause();}throw new IllegalStateException("history failure after real write");}));
+        try{service.assign(q,1L);fail();}catch(IllegalStateException expected){assertTrue(expected.getMessage().contains("history failure"));}finally{field("history",history);}
+        assertEquals("UNASSIGNED",state(q));assertEquals(0,count("notification",q));assertEquals(Integer.valueOf(before),jdbc.queryForObject("SELECT COUNT(*) FROM biz_history",Integer.class));
+    }
+    @Test public void cNotificationFalseAndExceptionDoNotUndoAssignment()throws Exception{
+        for(boolean fail:new boolean[]{false,true}){long q=create();login(2);field("notifications",Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{NotifyService.class},(p,m,a)->{assertEquals("ASSIGNED",state(q));if(fail)throw new IllegalStateException("notification boundary failure");return false;}));try{service.assign(q,1L);}finally{field("notifications",notifications);}assertEquals("ASSIGNED",state(q));assertEquals(1,count("biz_history",q));}
+    }
+    @Test public void dConcurrentAssignmentOnlyCommitsOnce()throws Exception{
+        long q=create();ExecutorService pool=Executors.newFixedThreadPool(2);CountDownLatch start=new CountDownLatch(1);
+        try{List<Future<Integer>> futures=new ArrayList<>();for(int i=0;i<2;i++)futures.add(pool.submit(()->{login(2);try{start.await();service.assign(q,1L);return 200;}catch(BizException e){return e.getCode();}finally{RequestContextHolder.resetRequestAttributes();}}));start.countDown();List<Integer> results=Arrays.asList(futures.get(0).get(15,TimeUnit.SECONDS),futures.get(1).get(15,TimeUnit.SECONDS));Collections.sort(results);assertEquals(Arrays.asList(200,409),results);}finally{pool.shutdownNow();}
+        assertEquals(1,count("notification",q));assertEquals(1,count("biz_history",q));
+    }
+    @Test public void eOuterRollbackDoesNotConsumeAssignmentRound(){
+        long q=create();login(2);TransactionTemplate tx=new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        try{tx.execute(s->{service.assign(q,1L);throw new IllegalStateException("outer rollback");});fail();}catch(IllegalStateException expected){assertEquals("outer rollback",expected.getMessage());}
+        assertEquals("UNASSIGNED",state(q));assertEquals(0,count("notification",q));assertEquals(0,count("biz_history",q));service.assign(q,1L);assertEquals("EXPERT_ASSIGN#"+q+"#A1",jdbc.queryForObject("SELECT dedupe_key FROM notification WHERE biz_type='EXPERT_ASSIGN' AND biz_id=?",String.class,q));
+    }
+    @AfterClass public static void close(){RequestContextHolder.resetRequestAttributes();if(context!=null)context.close();}
+}
