@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.VerificationMapper">
+  <resultMap id="pending" type="com.bjfu.senzhi.dto.identify.PendingVerification">
+    <id column="result_id" property="resultId"/><result column="task_id" property="taskId"/>
+    <result column="species_id" property="speciesId"/><result column="task_no" property="taskNo"/>
+    <result column="task_type" property="taskType"/><result column="media_type" property="mediaType"/>
+    <result column="result_source" property="resultSource"/><result column="score" property="confidence"/>
+    <result column="create_time" property="createTime"/>
+  </resultMap>
+  <resultMap id="result" type="com.bjfu.senzhi.entity.identify.IdentifyResult">
+    <result column="id" property="id"/>
+    <result column="task_id" property="taskId"/>
+    <result column="rank_no" property="rankNo"/>
+    <result column="species_id" property="speciesId"/>
+    <result column="individual_code" property="individualCode"/>
+    <result column="score" property="score"/>
+    <result column="target_count" property="targetCount"/>
+    <result column="boxes_json" property="boxesJson"/>
+    <result column="result_source" property="resultSource"/>
+    <result column="description" property="description"/>
+    <result column="create_by" property="createBy"/>
+    <result column="create_time" property="createTime"/>
+    <result column="update_by" property="updateBy"/>
+    <result column="update_time" property="updateTime"/>
+    <result column="deleted" property="deleted"/>
+  </resultMap>
+  <sql id="pendingFilter">
+    r.deleted=0 AND t.deleted=0 AND t.status='SUCCESS'
+    AND NOT EXISTS(SELECT 1 FROM verification v WHERE v.object_type='IDENTIFY_RESULT' AND v.object_id=r.id AND v.deleted=0)
+  </sql>
+  <select id="countPending" resultType="long">
+    SELECT COUNT(*) FROM identify_result r INNER JOIN identify_task t ON t.id=r.task_id WHERE <include refid="pendingFilter"/>
+  </select>
+  <select id="pagePending" resultMap="pending">
+    SELECT r.id AS result_id,r.task_id,r.species_id,r.score,r.result_source,r.create_time,t.task_no,t.task_type,t.media_type
+    FROM identify_result r INNER JOIN identify_task t ON t.id=r.task_id WHERE <include refid="pendingFilter"/>
+    ORDER BY r.create_time ASC,r.id ASC LIMIT #{offset},#{limit}
+  </select>
+  <select id="lockSuccessfulResult" resultMap="result">
+    SELECT r.* FROM identify_result r INNER JOIN identify_task t ON t.id=r.task_id
+    WHERE r.id=#{resultId} AND r.deleted=0 AND t.deleted=0 AND t.status='SUCCESS' FOR UPDATE
+  </select>
+  <select id="lockActiveVerification" resultType="long">
+    SELECT id FROM verification WHERE object_type='IDENTIFY_RESULT' AND object_id=#{resultId} AND deleted=0 LIMIT 1 FOR UPDATE
+  </select>
+  <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+    INSERT INTO verification(object_type,object_id,expert_id,conclusion,opinion,species_id,before_snapshot,create_by)
+    VALUES(#{objectType},#{objectId},#{expertId},#{conclusion},#{opinion,jdbcType=VARCHAR},#{speciesId,jdbcType=BIGINT},#{beforeSnapshot},#{createBy})
+  </insert>
+</mapper>
