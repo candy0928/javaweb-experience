@@ -4,6 +4,7 @@
 <section class="sz-home-welcome" aria-labelledby="welcome-title">
     <div><p class="sz-eyebrow">欢迎回来</p><h2 id="welcome-title">你好，<c:out value="${user.realName}"/>。</h2><p>从这里，继续你的自然探索。</p></div>
     <span class="sz-badge sz-badge-success"><c:out value="${user.statusLabel}"/></span>
+    <c:if test="${soundEntryAllowed}"><a class="sz-button sz-button-primary" href="${ctx}/audio/task/new">知音 · 声音辨识 <span aria-hidden="true">↗</span></a></c:if>
 </section>
 <div class="sz-home-grid">
     <section class="sz-panel" aria-labelledby="profile-title">
