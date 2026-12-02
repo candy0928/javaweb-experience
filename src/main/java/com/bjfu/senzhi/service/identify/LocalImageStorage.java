@@ -27,9 +27,23 @@ public class LocalImageStorage {
     public static final String SIZE_MESSAGE = "文件不能超过 20MB，请压缩或换一张图片";
     private final Path root;
     private final long maxBytes;
+    /**
+     * 上传根目录：优先取系统属性 {@code senzhi.m2.uploadRoot}，
+     * 否则用"用户目录/senzhi/runtime/upload/identify"（仓库与 webapps 之外，跨平台）。
+     *
+     * <p>原默认值写死了 Windows 盘符路径，在 macOS/Linux 上不是绝对路径，
+     * 会导致构造器抛异常、整个 Spring 容器启动失败。</p>
+     */
+    private static Path defaultRoot() {
+        String configured = System.getProperty("senzhi.m2.uploadRoot");
+        if (configured != null && !configured.trim().isEmpty()) {
+            return Paths.get(configured.trim());
+        }
+        return Paths.get(System.getProperty("user.home"), "senzhi", "runtime", "upload", "identify");
+    }
+
     public LocalImageStorage() {
-        this(Paths.get(System.getProperty("senzhi.m2.uploadRoot", "D:/北林/学习/javaweb/课设/runtime/upload/identify")),
-                MAX_IMAGE_BYTES);
+        this(defaultRoot(), MAX_IMAGE_BYTES);
     }
     public LocalImageStorage(Path root, long maxBytes) {
         if (root == null || !root.isAbsolute() || maxBytes < 1 || maxBytes > MAX_IMAGE_BYTES)
