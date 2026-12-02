@@ -5,6 +5,17 @@
     <div><p class="sz-eyebrow">欢迎回来</p><h2 id="welcome-title">你好，<c:out value="${user.realName}"/>。</h2><p>从这里，继续你的自然探索。</p></div>
     <span class="sz-badge sz-badge-success"><c:out value="${user.statusLabel}"/></span>
 </section>
+<section class="sz-panel sz-business-panel" aria-labelledby="business-title">
+    <header class="sz-panel-heading"><div><p class="sz-eyebrow">继续你的工作</p><h2 id="business-title">业务入口</h2></div><span class="sz-count">按当前账号权限显示</span></header>
+    <nav class="sz-business-entries" aria-label="业务入口">
+        <c:forEach items="${requestScope.workbenchMenus}" var="menu">
+            <c:if test="${menu.allowed}">
+                <c:url var="entryUrl" value="${menu.path}"/>
+                <a class="sz-business-entry" href="<c:out value='${entryUrl}'/>"><strong><c:out value="${menu.label}"/></strong><span aria-hidden="true">↗</span></a>
+            </c:if>
+        </c:forEach>
+    </nav>
+</section>
 <div class="sz-home-grid">
     <section class="sz-panel" aria-labelledby="profile-title">
         <header class="sz-panel-heading"><h2 id="profile-title">个人信息</h2><span class="sz-count">当前登录账号</span></header>

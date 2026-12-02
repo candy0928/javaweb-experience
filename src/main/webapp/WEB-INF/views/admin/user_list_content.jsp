@@ -13,24 +13,12 @@
         <h2 id="account-list-title">全部账号</h2>
         <span class="sz-count">共 <c:out value="${page.total}"/> 个账号</span>
     </header>
-    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 
-    <%-- 关键词查询 + 状态筛选（任务书 8(4)：列表需支持关键词与条件筛选） --%>
-    <form class="sz-list-filters" method="get" action="${ctx}/admin/user/list" role="search">
-        <label class="sz-search-label" for="user-keyword">账号或姓名</label>
-        <input id="user-keyword" class="sz-field" type="text" name="keyword" maxlength="50"
-               value="<c:out value='${keyword}'/>">
-        <label class="sz-search-label" for="user-status">状态</label>
-        <select id="user-status" class="sz-field" name="status">
-            <option value="">全部</option>
-            <c:forEach items="${statusOptions}" var="e">
-                <option value="${e.key}"<c:if test="${status == e.key}"> selected</c:if>><c:out value="${e.value}"/></option>
-            </c:forEach>
-        </select>
-        <input type="hidden" name="pageSize" value="${page.pageSize}">
-        <button type="submit" class="sz-button">查询</button>
-        <a class="sz-button" href="${ctx}/admin/user/list">重置</a>
-    </form>
+    <c:set var="listFilterEnabled" value="${true}" scope="request"/>
+    <c:set var="listKeywordLabel" value="账号或姓名" scope="request"/>
+    <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
+    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="filters"/></jsp:include>
     <%-- 当前同步渲染；状态容器供后续异步列表接入。 --%>
     <div class="sz-state sz-state-loading" role="status" hidden>正在加载账号列表…</div>
     <div class="sz-state sz-state-error" role="alert" hidden>列表加载失败，请刷新页面重试。</div>

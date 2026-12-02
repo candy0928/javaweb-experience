@@ -120,6 +120,7 @@
             var button = event.target.closest('button, a');
             if (!button) return;
             if (button.matches('[data-list-clear]')) { self.reset(); self.tell('已取消本页全部选择。'); }
+            if (button.matches('[data-list-reset]') && !self.busy) { self.reset(); self.remember({message: '已重置筛选并清空选择。'}); }
             if (button.matches('[data-list-delete]')) self.confirmDelete(self.selectedIds, button);
             if (button.matches('[data-list-delete-one]')) self.confirmDelete([button.dataset.listDeleteOne], button);
             if (button.matches('[data-list-cancel]')) self.closeDialog();

@@ -1,6 +1,28 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:choose>
+    <c:when test="${param.part == 'filters'}">
+        <%-- 固定JSP路径只由服务端设置，不能把param直接作为include路径。 --%>
+        <c:choose>
+            <c:when test="${not empty requestScope.listFilterContent}"><jsp:include page="${requestScope.listFilterContent}"/></c:when>
+            <c:when test="${requestScope.listFilterEnabled}">
+                <c:url var="filterAction" value="${requestScope.listBasePath}"/>
+                <form class="sz-list-filters" method="get" action="<c:out value='${filterAction}'/>" data-list-filter role="search" aria-label="列表筛选">
+                    <div class="sz-filter-field"><label class="sz-search-label">${empty requestScope.listKeywordLabel ? '关键词' : ''}<c:if test="${not empty requestScope.listKeywordLabel}"><c:out value="${requestScope.listKeywordLabel}"/></c:if>
+                        <input class="sz-field" type="search" name="keyword" maxlength="50" value="<c:out value='${requestScope.listFilters["keyword"]}'/>">
+                    </label></div>
+                    <c:if test="${not empty requestScope.listStatusOptions}">
+                        <div class="sz-filter-field"><label class="sz-search-label">状态
+                            <select class="sz-field" name="status"><option value="">全部状态</option><c:forEach items="${requestScope.listStatusOptions}" var="option"><option value="<c:out value='${option.key}'/>"<c:if test="${requestScope.listFilters['status'] == option.key}"> selected</c:if>><c:out value="${option.value}"/></option></c:forEach></select>
+                        </label></div>
+                    </c:if>
+                    <c:forEach items="${requestScope.listFilters}" var="filter"><c:if test="${filter.key != 'keyword' and filter.key != 'status' and filter.key != 'pageNum' and filter.key != 'pageSize'}"><input type="hidden" name="<c:out value='${filter.key}'/>" value="<c:out value='${filter.value}'/>"></c:if></c:forEach>
+                    <input type="hidden" name="pageNum" value="1"><input type="hidden" name="pageSize" value="${page.pageSize}">
+                    <div class="sz-filter-actions"><button type="submit" class="sz-button sz-button-primary">查询</button><a class="sz-button" href="<c:out value='${filterAction}'/>" data-list-reset>重置</a></div>
+                </form>
+            </c:when>
+        </c:choose>
+    </c:when>
     <c:when test="${param.part == 'pager'}">
         <nav class="sz-pager" aria-label="列表分页">
             <div class="sz-page-sizes">
