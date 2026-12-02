@@ -56,6 +56,8 @@
                         </c:choose>
                     </td>
                     <td>
+                        <a class="sz-button" href="${ctx}/admin/user/role?id=${u.id}"
+                           title="分配或撤销该账号的角色">授权</a>
                         <c:choose>
                             <c:when test="${u.id == loginUser.id}"><button type="button" class="sz-button" disabled title="不能禁用自己的账号">当前账号</button></c:when>
                             <c:otherwise>
