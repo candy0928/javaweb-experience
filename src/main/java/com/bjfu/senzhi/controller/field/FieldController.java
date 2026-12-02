@@ -22,6 +22,8 @@ import java.io.*;
 @Controller
 public class FieldController {
     @Autowired private FieldTaskService service;
+    @Autowired private com.bjfu.senzhi.service.FieldIntegration references;
+    @Autowired private com.bjfu.senzhi.service.RoleService roles;
     @InitBinder public void dates(WebDataBinder binder){
         SimpleDateFormat format=new SimpleDateFormat("yyyy-MM-dd'T'HH:mm");format.setLenient(false);format.setTimeZone(TimeZone.getTimeZone("Asia/Shanghai"));
         binder.registerCustomEditor(Date.class,new CustomDateEditor(format,true));
@@ -60,12 +62,17 @@ public class FieldController {
         m.addAttribute("stats",service.statistics(f,u));m.addAttribute("statsTime",new Date());m.addAttribute("dependencies",service.dependencies());
         return r.getServletPath().endsWith("mobile")?"field/mobile":"field/list";
     }
-    @GetMapping("/field/task") public String detail(@RequestParam Long id,Model m,HttpServletRequest r){Map<String,Integer> pages=new HashMap<>();for(String key:Arrays.asList("points","lines","observations","checks","flights","acceptances")){String value=r.getParameter(key+"PageNum");if(value!=null)try{pages.put(key,Integer.parseInt(value));}catch(NumberFormatException e){throw new BizException(422,"分页参数须为整数");}}m.addAllAttributes(service.pageDetail(id,pages,actor(r)));return "field/detail";}
+    @GetMapping("/field/task") public String detail(@RequestParam(required=false) Long id,Model m,HttpServletRequest r){if(id==null)return "redirect:/field/tasks";Map<String,Integer> pages=new HashMap<>();for(String key:Arrays.asList("points","lines","observations","checks","flights","acceptances")){String value=r.getParameter(key+"PageNum");if(value!=null)try{pages.put(key,Integer.parseInt(value));}catch(NumberFormatException e){throw new BizException(422,"分页参数须为整数");}}m.addAllAttributes(service.pageDetail(id,pages,actor(r)));
+        FieldTask t=service.get(id,actor(r));
+        boolean manage=roles.hasFunc(actor(r),"TASK_MANAGE")&&(roles.hasRole(actor(r),"SUPER_ADMIN")||references.managedOrganizations(actor(r)).contains(t.getOrgId()));
+        m.addAttribute("canManage",manage);m.addAttribute("canExecute",actor(r).equals(t.getExecutorId())&&references.mayExecute(actor(r),t.getOrgId(),t.getWorkAreaId()));
+        if(manage&&t.getOrgId()!=null)m.addAttribute("workers",references.workers(t.getOrgId()));
+        return "field/detail";}
     @GetMapping("/field/observations") public String observationList(@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="10") int pageSize,Model m,HttpServletRequest r){
         m.addAttribute("page",service.observations(new PageQuery(pageNum,pageSize),actor(r)));return "field/observations";
     }
     @GetMapping("/field/task/edit") public String edit(@RequestParam(required=false) Long id,Model m,HttpServletRequest r){
-        if(id!=null)m.addAttribute("task",service.get(id,actor(r)));else actor(r);return "field/edit";
+        if(id!=null)m.addAttribute("task",service.get(id,actor(r)));else actor(r);m.addAttribute("speciesOptions",references.speciesOptions());return "field/edit";
     }
     @PostMapping("/field/task/revise") public RedirectView revise(@RequestParam Long id,@RequestParam String reason,HttpServletRequest r){return back(service.revise(id,reason,writeActor(r)));}
     @PostMapping("/field/task/save") public RedirectView save(@RequestParam(required=false) Long id,@ModelAttribute FieldTask input,HttpServletRequest r){return back(service.saveDraft(id,input,writeActor(r)));}
@@ -84,7 +91,7 @@ public class FieldController {
     }
     @GetMapping("/field/observation/edit") public String observation(@RequestParam(required=false) Long id,@RequestParam(required=false) Long taskId,Model m,HttpServletRequest r){
         if(id!=null){Observation o=service.getObservation(id,actor(r));m.addAttribute("observation",o);m.addAttribute("media",service.observationMedia(id,actor(r)));taskId=o.getTaskId();}
-        if(taskId!=null)m.addAllAttributes(service.detail(taskId,actor(r)));m.addAttribute("taskId",taskId);return "field/observation";
+        if(taskId!=null)m.addAllAttributes(service.detail(taskId,actor(r)));m.addAttribute("taskId",taskId);m.addAttribute("speciesOptions",references.speciesOptions());return "field/observation";
     }
     @PostMapping("/field/observation/save") public RedirectView saveObservation(@RequestParam(required=false) Long id,@ModelAttribute Observation input,
            @RequestParam(required=false,name="fileIds") List<Long> files,HttpServletRequest r){
@@ -135,7 +142,7 @@ public class FieldController {
         for(TaskFlightLog f:(List<TaskFlightLog>)d.get("flights"))row(out,"架次",f.getId(),t.getTaskNo(),f.getPlanVersion(),f.getFlightNo(),f.getStatusLabel(),"","","WGS84","",f.getNotes()+" / "+f.getExceptionReason(),f.getStartTime()+" ~ "+f.getEndTime());
         for(TaskAcceptance a:(List<TaskAcceptance>)d.get("acceptances"))row(out,"验收",a.getId(),t.getTaskNo(),a.getPlanVersion(),"审核人#"+a.getUserId(),a.getStatusLabel(),"","","","",a.getOpinion(),a.getCreateTime());
         com.bjfu.senzhi.service.FieldIntegration.Media media=(com.bjfu.senzhi.service.FieldIntegration.Media)d.get("media");
-        if(media!=null)for(Map<String,Object> item:media.items)row(out,"媒体样本",item.get("sampleId"),t.getTaskNo(),"", "原始文件#"+item.get("fileId"),item.get("mediaType"),"","","","",item.get("resultSource"),item.get("expertConclusion"));
+        if(media!=null&&media.available)for(Map<String,Object> item:media.items)row(out,"媒体样本",item.get("sampleId"),t.getTaskNo(),"", "原始文件#"+item.get("fileId"),item.get("mediaType"),"","","","",item.get("resultSource"),item.get("expertConclusion"));
         else row(out,"媒体样本","","","","媒体服务尚未接入，不能证明材料完整","","","","","","","");
         row(out,"计划快照",id,t.getTaskNo(),t.getPlanVersion(),t.getPlanSnapshot(),"","","","WGS84","","","所有发布版本");
     }
