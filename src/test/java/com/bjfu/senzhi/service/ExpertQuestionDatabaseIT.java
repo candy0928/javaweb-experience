@@ -92,5 +92,29 @@ public class ExpertQuestionDatabaseIT {
         try{List<Future<Integer>> futures=new ArrayList<>();for(int i=0;i<2;i++)futures.add(pool.submit(()->{login(1);try{start.await();service.answer(q,"并发答复");return 200;}catch(BizException e){return e.getCode();}finally{RequestContextHolder.resetRequestAttributes();}}));start.countDown();List<Integer> results=Arrays.asList(futures.get(0).get(15,TimeUnit.SECONDS),futures.get(1).get(15,TimeUnit.SECONDS));Collections.sort(results);assertEquals(Arrays.asList(200,409),results);}finally{pool.shutdownNow();}
         assertEquals(1,rows("expert_reply",q));assertEquals("ANSWERED",state(q));assertEquals(Integer.valueOf(1),jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE biz_type='REPLY' AND biz_id=?",Integer.class,q));
     }
+    @Test public void iNotificationFailureDoesNotUndoSupplementAnswerOrAdminClose()throws Exception{
+        for(final boolean fail:new boolean[]{false,true}){
+            final long q=create();login(2);service.assign(q,1L);login(1);service.accept(q);
+            final List<String> calls=new ArrayList<>();
+            field("notifications",Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{NotifyService.class},(p,m,a)->{
+                String type=(String)a[1];calls.add(type);
+                String expected=NotifyService.BIZ_SUPPLEMENT.equals(type)?"NEED_SUPPLEMENT":NotifyService.BIZ_SUPPLEMENT_DONE.equals(type)?"IN_PROGRESS":NotifyService.BIZ_REPLY.equals(type)?"ANSWERED":"CLOSED";
+                assertEquals(expected,state(q)); // afterCommit can observe the committed transition
+                if(fail)throw new IllegalStateException("notification boundary failure after content commit");
+                return false;
+            }));
+            try{
+                login(1);service.requestSupplement(q,"请补充叶片特征");assertEquals("NEED_SUPPLEMENT",state(q));
+                login(3);service.supplement(q,"叶缘有细锯齿");assertEquals("IN_PROGRESS",state(q));
+                login(1);service.answer(q,"正式答复已保存");assertEquals("ANSWERED",state(q));
+                login(2);service.close(q,"管理员代关回归");assertEquals("CLOSED",state(q));
+            }finally{field("notifications",notifications);}
+            assertEquals(Arrays.asList(NotifyService.BIZ_SUPPLEMENT,NotifyService.BIZ_SUPPLEMENT_DONE,NotifyService.BIZ_REPLY,NotifyService.BIZ_EXPERT_CLOSE),calls);
+            assertEquals(Integer.valueOf(2),jdbc.queryForObject("SELECT COUNT(*) FROM expert_reply WHERE question_id=?",Integer.class,q));
+            assertEquals(Integer.valueOf(1),jdbc.queryForObject("SELECT COUNT(*) FROM expert_question_supplement WHERE question_id=?",Integer.class,q));
+            assertEquals(Integer.valueOf(7),jdbc.queryForObject("SELECT COUNT(*) FROM biz_history WHERE obj_type='EXPERT_QUESTION' AND obj_id=?",Integer.class,q));
+            assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM notification WHERE biz_id=? AND biz_type IN ('SUPPLEMENT','SUPPLEMENT_DONE','REPLY','EXPERT_CLOSE')",Integer.class,q));
+        }
+    }
     @AfterClass public static void close(){RequestContextHolder.resetRequestAttributes();if(context!=null)context.close();}
 }
