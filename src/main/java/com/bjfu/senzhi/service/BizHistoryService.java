@@ -39,7 +39,8 @@ public interface BizHistoryService {
     String OBJ_USER_ROLE = "USER_ROLE";
     String OBJ_WORK_AREA = "WORK_AREA";       // 成员7 裁定新增
     String OBJ_PROJECT = "PROJECT";           // 成员7 裁定新增
-    String OBJ_SURVEY_SITE = "SURVEY_SITE";   // 成员7 裁定新增
+    String OBJ_SURVEY_SITE = "SURVEY_SITE";
+    String OBJ_REPORT = "REPORT";             // 举报受理/结案，成员6 裁定新增
 
     void record(String objType, Long objId, String oldStatus, String newStatus,
                 String execIdentity, String reason);
