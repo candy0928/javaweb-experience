@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.IndividualMapper">
+ <resultMap id="individual" type="com.bjfu.senzhi.entity.identify.Individual">
+  <id column="id" property="id"/>
+  <result column="species_id" property="speciesId"/>
+  <result column="org_id" property="orgId"/>
+  <result column="area_id" property="areaId"/>
+  <result column="create_by" property="createBy"/>
+  <result column="update_by" property="updateBy"/>
+  <result column="individual_code" property="individualCode"/>
+  <result column="individual_name" property="individualName"/>
+  <result column="feature_description" property="featureDescription"/>
+  <result column="remark" property="remark"/>
+  <result column="create_time" property="createTime"/>
+  <result column="update_time" property="updateTime"/>
+  <result column="deleted" property="deleted"/>
+ </resultMap>
+ <select id="organizationExists" resultType="int">SELECT COUNT(*) FROM sys_org WHERE id=#{org} AND deleted=0 AND status='ACTIVE'</select>
+ <select id="member" resultType="int">
+ SELECT COUNT(*) FROM sys_org_member m JOIN sys_user u ON u.id=m.user_id AND u.deleted=0 AND u.status='ENABLED'
+ JOIN sys_org o ON o.id=m.org_id AND o.deleted=0 AND o.status='ACTIVE'
+ WHERE m.org_id=#{org} AND m.user_id=#{actor} AND m.deleted=0 AND m.status='ACTIVE'
+ </select>
+ <select id="areaExists" resultType="int">SELECT COUNT(*) FROM work_area WHERE id=#{area} AND org_id=#{org} AND deleted=0 AND status='ACTIVE'</select>
+ <sql id="access">i.deleted=0 AND EXISTS (SELECT 1 FROM sys_org_member m
+ JOIN sys_org o ON o.id=m.org_id AND o.deleted=0 AND o.status='ACTIVE'
+ JOIN sys_user u ON u.id=m.user_id AND u.deleted=0 AND u.status='ENABLED'
+ WHERE m.org_id=i.org_id AND m.user_id=#{actor} AND m.deleted=0 AND m.status='ACTIVE')</sql>
+ <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+ INSERT INTO individual(individual_code,individual_name,species_id,org_id,area_id,feature_description,remark,create_by)
+ VALUES(#{individualCode},#{individualName},#{speciesId},#{orgId},#{areaId},#{featureDescription},#{remark},#{createBy})
+ </insert>
+ <select id="findAccessible" resultMap="individual">SELECT i.* FROM individual i WHERE i.id=#{id} AND <include refid="access"/></select>
+ <select id="lockAccessible" resultMap="individual">SELECT i.* FROM individual i WHERE i.id=#{id} AND <include refid="access"/> FOR UPDATE</select>
+ <select id="countBySpecies" resultType="long">SELECT COUNT(*) FROM individual i WHERE i.species_id=#{species} AND <include refid="access"/></select>
+ <select id="listBySpecies" resultMap="individual">SELECT i.* FROM individual i WHERE i.species_id=#{species} AND <include refid="access"/> ORDER BY i.id DESC LIMIT #{offset},#{limit}</select>
+ <update id="updateBasic">UPDATE individual i SET individual_name=#{row.individualName},area_id=#{row.areaId},feature_description=#{row.featureDescription},remark=#{row.remark},update_by=#{actor},update_time=CURRENT_TIMESTAMP
+ WHERE i.id=#{row.id} AND <include refid="access"/></update>
+</mapper>
