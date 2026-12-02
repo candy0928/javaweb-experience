@@ -24,7 +24,7 @@ import java.util.*;
 public class LocalImageStorage {
     private static final Logger log = LoggerFactory.getLogger(LocalImageStorage.class);
     public static final long MAX_IMAGE_BYTES = 20L * 1024 * 1024;
-    public static final String SIZE_MESSAGE = "文件不能超过20MB";
+    public static final String SIZE_MESSAGE = "文件不能超过 20MB，请压缩或换一张图片";
     private final Path root;
     private final long maxBytes;
     public LocalImageStorage() {

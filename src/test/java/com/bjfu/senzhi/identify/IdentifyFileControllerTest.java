@@ -106,21 +106,37 @@ public class IdentifyFileControllerTest {
     @Test public void moduleSizeFailureHasRealHttp413AndExactMessage() {
         ResponseEntity<?> response=(ResponseEntity<?>)controller.business(new BizException(413,LocalImageStorage.SIZE_MESSAGE),request(7L,new byte[0],true));
         assertEquals(413,response.getStatusCodeValue());
-        assertEquals("文件不能超过20MB",((Result<?>)response.getBody()).getMessage());
+        assertEquals(LocalImageStorage.SIZE_MESSAGE,((Result<?>)response.getBody()).getMessage());
     }
-    @Test public void mainResolverCurrentlyRejectsExact20MiBFileBecauseRequestIncludesEnvelope()throws Exception {
-        byte[] png=M2ImageFixtures.image("png",1),content=Arrays.copyOf(png,(int)LocalImageStorage.MAX_IMAGE_BYTES);
+    @Test public void mainResolverAcceptsExact20MiBWithMultipartEnvelope()throws Exception {
+        controller=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES)));
+        byte[] content=Arrays.copyOf(M2ImageFixtures.image("png",1),(int)LocalImageStorage.MAX_IMAGE_BYTES);
         byte[] body=multipart("file","boundary.png","image/png",content);
         assertTrue(body.length>LocalImageStorage.MAX_IMAGE_BYTES);
-        try {MultipartHttpServletRequest parsed=resolver.resolveMultipart(request(7L,body,true));resolver.cleanupMultipart(parsed);fail("Main configuration must be reviewed if this blocker no longer reproduces");}
-        catch(MaxUploadSizeExceededException expected) {assertEquals(LocalImageStorage.MAX_IMAGE_BYTES,expected.getMaxUploadSize());}
-        assertEquals(0,mapper.insertCalls);
+        assertEquals(0,upload(request(7L,body,true)).getCode());
+        assertEquals(Long.valueOf(LocalImageStorage.MAX_IMAGE_BYTES),mapper.rows.get(1L).getFileSize());
     }
-    @Test public void mainGlobalOversizeHandlerCurrentlyDoesNotSetHttp413() {
+    @Test public void mainGlobalOversizeApiHandlerReturnsReal413AndUnifiedJson()throws Exception {
         com.bjfu.senzhi.exception.GlobalExceptionHandler handler=new com.bjfu.senzhi.exception.GlobalExceptionHandler();
-        org.springframework.web.servlet.ModelAndView view=handler.handleUploadTooLarge(new MaxUploadSizeExceededException(LocalImageStorage.MAX_IMAGE_BYTES),request(7L,new byte[0],true));
-        assertEquals(413,view.getModel().get("code"));
-        assertNull("Known main blocker: model code does not set actual HTTP status",view.getStatus());
+        ResponseEntity<?> response=(ResponseEntity<?>)handler.handleUploadTooLarge(new MaxUploadSizeExceededException(26214400),request(7L,new byte[0],true));
+        assertEquals(413,response.getStatusCodeValue());
+        assertEquals(org.springframework.http.MediaType.APPLICATION_JSON,response.getHeaders().getContentType());
+        com.fasterxml.jackson.databind.JsonNode json=new com.fasterxml.jackson.databind.ObjectMapper().readTree((String)response.getBody());
+        assertEquals(413,json.get("code").asInt());assertEquals(LocalImageStorage.SIZE_MESSAGE,json.get("message").asText());
+    }
+    @Test public void mainGlobalOversizePageReturnsErrorJspAndReal413() {
+        HttpServletRequest page=new HttpServletRequestWrapper(request(7L,new byte[0],true)){
+            @Override public String getRequestURI(){return "/senzhi/identify/file/list";}
+        };
+        org.springframework.web.servlet.ModelAndView view=(org.springframework.web.servlet.ModelAndView)new com.bjfu.senzhi.exception.GlobalExceptionHandler().handleUploadTooLarge(new MaxUploadSizeExceededException(26214400),page);
+        assertEquals("error",view.getViewName());assertEquals(org.springframework.http.HttpStatus.PAYLOAD_TOO_LARGE,view.getStatus());
+        assertEquals(413,view.getModel().get("code"));assertEquals(LocalImageStorage.SIZE_MESSAGE,view.getModel().get("message"));
+    }
+    @Test public void mainResolverRejectsRequestOver25MiB()throws Exception {
+        byte[] body=multipart("file","large.png","image/png",new byte[26214401]);
+        try {MultipartHttpServletRequest parsed=resolver.resolveMultipart(request(7L,body,true));resolver.cleanupMultipart(parsed);fail("Expected total request rejection");}
+        catch(MaxUploadSizeExceededException expected){assertEquals(26214400,expected.getMaxUploadSize());}
+        assertEquals(0,mapper.insertCalls);
     }
     @Test public void controllerRejects20MiBPlusOneBeforeOpeningMultipartFile()throws Exception {
         IdentifyFileController full=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES)));
@@ -136,14 +152,15 @@ public class IdentifyFileControllerTest {
         MultipartHttpServletRequest parsed=new DefaultMultipartHttpServletRequest(request(7L,new byte[0],true),parts,Collections.emptyMap(),Collections.emptyMap());
         reject(413,()->full.upload(tooLarge,parsed));assertEquals(0,mapper.insertCalls);
     }
-    @Test public void proposedLimitsAllowExact20MiBOnlyInTestInstanceWithoutChangingXml()throws Exception {
-        // Demonstrates the proposed main fix; production XML is intentionally NOT changed.
-        resolver.setMaxUploadSize(LocalImageStorage.MAX_IMAGE_BYTES+65536);
-        resolver.setMaxUploadSizePerFile(LocalImageStorage.MAX_IMAGE_BYTES);
+    @Test public void mainResolverPasses20MiBPlusOneButBusinessReturnsReal413()throws Exception {
         controller=new IdentifyFileController(new IdentifyFileServiceImpl(mapper,new LocalImageStorage(directory,LocalImageStorage.MAX_IMAGE_BYTES)));
-        byte[] content=Arrays.copyOf(M2ImageFixtures.image("png",1),(int)LocalImageStorage.MAX_IMAGE_BYTES);
-        assertEquals(0,upload(request(7L,multipart("file","boundary.png","image/png",content),true)).getCode());
-        assertEquals(Long.valueOf(LocalImageStorage.MAX_IMAGE_BYTES),mapper.rows.get(1L).getFileSize());
+        byte[] content=Arrays.copyOf(M2ImageFixtures.image("png",1),(int)LocalImageStorage.MAX_IMAGE_BYTES+1);
+        MultipartHttpServletRequest parsed=resolver.resolveMultipart(request(7L,multipart("file","large.png","image/png",content),true));
+        try {
+            try{controller.upload(parsed.getFile("file"),parsed);fail("Expected single-file rejection");}
+            catch(BizException e){ResponseEntity<?> response=(ResponseEntity<?>)controller.business(e,parsed);assertEquals(413,response.getStatusCodeValue());assertEquals(LocalImageStorage.SIZE_MESSAGE,((Result<?>)response.getBody()).getMessage());}
+        } finally {resolver.cleanupMultipart(parsed);}
+        assertEquals(0,mapper.insertCalls);
     }
     private Result<com.bjfu.senzhi.dto.identify.FileView> upload(HttpServletRequest raw)throws Exception {
         MultipartHttpServletRequest parsed=resolver.resolveMultipart(raw);
