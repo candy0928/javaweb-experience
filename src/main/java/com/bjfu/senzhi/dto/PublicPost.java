@@ -14,6 +14,7 @@ public class PublicPost {
     private String content;
     private String authorName;
     private Date publishTime;
+    private PostInteractionCounts interactionCounts;
 
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
@@ -31,4 +32,11 @@ public class PublicPost {
     public void setAuthorName(String authorName) { this.authorName = authorName; }
     public Date getPublishTime() { return publishTime; }
     public void setPublishTime(Date publishTime) { this.publishTime = publishTime; }
+    @JsonIgnore
+    public long getCommentCount() { return interactionCounts == null ? 0 : interactionCounts.getCommentCount(); }
+    @JsonIgnore
+    public long getLikeCount() { return interactionCounts == null ? 0 : interactionCounts.getLikeCount(); }
+    public void setInteractionCounts(PostInteractionCounts interactionCounts) {
+        this.interactionCounts = interactionCounts;
+    }
 }

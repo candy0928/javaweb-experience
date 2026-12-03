@@ -2,7 +2,11 @@ package com.bjfu.senzhi.service.impl;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
+import com.bjfu.senzhi.dto.PostInteractionCounts;
+import com.bjfu.senzhi.dto.PostLikeResult;
 import com.bjfu.senzhi.dto.PublicPost;
+import com.bjfu.senzhi.dto.PublicPostComment;
+import com.bjfu.senzhi.dto.PublicPostDetail;
 import com.bjfu.senzhi.entity.ContentReview;
 import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.exception.BizException;
@@ -15,16 +19,20 @@ import com.bjfu.senzhi.util.StatusDict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.transaction.support.TransactionSynchronizationAdapter;
 import org.springframework.transaction.support.TransactionSynchronizationManager;
 
 import java.nio.charset.CharsetEncoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.function.BiFunction;
+import java.util.function.Function;
+import java.util.stream.Collectors;
 
 @Service
 public class PostServiceImpl implements PostService {
@@ -162,8 +170,10 @@ public class PostServiceImpl implements PostService {
     public PageResult<PublicPost> pagePublished(String category, String keyword, PageQuery query) {
         String filter = optionalValue(StatusDict.POST_CATEGORY, category);
         String term = keyword(keyword);
-        return page(postMapper.countPublished(filter, term), query,
+        PageResult<PublicPost> page = page(postMapper.countPublished(filter, term), query,
                 (offset, limit) -> postMapper.selectPublishedPage(filter, term, offset, limit));
+        fillInteractionCounts(page.getList());
+        return page;
     }
 
     @Override
@@ -174,7 +184,82 @@ public class PostServiceImpl implements PostService {
         if (post == null) {
             throw new BizException(404, "未找到已发布的帖子");
         }
+        fillInteractionCounts(Collections.singletonList(post));
         return post;
+    }
+
+    @Override
+    @Transactional(readOnly = true, isolation = Isolation.REPEATABLE_READ)
+    public PublicPostDetail getPublishedDetail(Long postId, Long viewerId, PageQuery comments) {
+        PublicPost post = getPublished(postId);
+        PageResult<PublicPostComment> page = page(post.getCommentCount(), comments,
+                (offset, limit) -> postMapper.selectPublicComments(postId, offset, limit));
+        boolean liked = viewerId != null && Integer.valueOf(0).equals(postMapper.selectLikeDeleted(postId, viewerId));
+        return new PublicPostDetail(post, page, liked);
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public void comment(Long userId, Long postId, String content) {
+        requireInteractionPermission(userId);
+        String text = content == null ? "" : content.trim();
+        if (isBlank(text) || text.codePointCount(0, text.length()) > 1000) {
+            throw new BizException(422, "评论须填写 1–1000 个字符");
+        }
+        requirePostId(postId);
+        if (postMapper.lockCommentAuthor(userId) == null) {
+            throw new BizException(401, "登录账号不可用");
+        }
+        requirePublishedForInteraction(postId);
+        if (postMapper.hasRecentComment(userId)) {
+            throw new BizException(429, "评论过于频繁，请稍后再试");
+        }
+        if (postMapper.insertComment(postId, userId, text) != 1) {
+            throw new BizException(409, "评论发布失败，请重试");
+        }
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public PostLikeResult setLiked(Long userId, Long postId, boolean liked) {
+        requireInteractionPermission(userId);
+        requirePublishedForInteraction(postId);
+        Integer previous = postMapper.selectLikeDeleted(postId, userId);
+        int target = liked ? 0 : 1;
+        if (previous == null) {
+            if (liked && postMapper.insertLike(postId, userId) != 1) {
+                throw new BizException(409, "点赞失败，请重试");
+            }
+        } else if (previous != target && postMapper.updateLikeDeleted(postId, userId, target) != 1) {
+            throw new BizException(409, "点赞状态已变化，请重试");
+        }
+        return new PostLikeResult(liked, postMapper.countActiveLikes(postId));
+    }
+
+    private void requireInteractionPermission(Long userId) {
+        // POST = 参与社区互动（发帖/评论/点赞），不是 HTTP 请求方法。
+        requirePermission(userId, "POST");
+    }
+
+    private void requirePublishedForInteraction(Long postId) {
+        requirePostId(postId);
+        // 与审核下架及举报处理共用帖子行锁。
+        Post post = postMapper.lockForReview(postId);
+        if (post == null || !"PUBLISHED".equals(post.getStatus())) {
+            throw new BizException(404, "未找到已发布的帖子");
+        }
+    }
+
+    private void fillInteractionCounts(List<PublicPost> posts) {
+        if (posts.isEmpty()) {
+            return;
+        }
+        List<Long> ids = posts.stream().map(PublicPost::getId).collect(Collectors.toList());
+        Map<Long, PostInteractionCounts> counts = postMapper.selectInteractionCounts(ids).stream()
+                .collect(Collectors.toMap(PostInteractionCounts::getPostId, Function.identity()));
+        for (PublicPost post : posts) {
+            post.setInteractionCounts(counts.get(post.getId()));
+        }
     }
 
     @Override

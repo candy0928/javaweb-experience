@@ -9,6 +9,8 @@
 | `POST /api/post/{id}/delete` | 路径 ID | `POST`、本人、未删除且为 `DRAFT`。逻辑删除，保留原有历史，返回成功 Result。 |
 | `GET /api/post/list` | `pageNum/pageSize`，可选 `category/keyword` | 登录可读。仅 `PUBLISHED` 且未软删。返回标题、分类、作者展示名、发布时间的分页。 |
 | `GET /api/post/{id}` | 路径 ID | 与列表相同的可见性，详情另返回正文。未发布或已软删返回 404。 |
+| `POST /api/post/{id}/comment` | 表单参数 `content`，trim 后 1–1000 字符 | 已登录、`POST` 权限及 CSRF。限已发布、未软删帖子。新评论为 `PUBLISHED`；同一账号跨帖共用 10 秒限制，超频返回 429。成功返回 `Result<Void>`。 |
+| `POST /api/post/{id}/like` | 表单参数 `liked=true/false` | 已登录、`POST` 权限及 CSRF。限已发布、未软删帖子。重复设置幂等，取消和恢复复用原行。返回 `Result`，数据为 `liked`、`likeCount`。 |
 | `POST /api/report/submit` | `bizType=POST/bizId/reason`，支持 JSON 或表单 | 复用 `POST`，限已发布、未软删目标。禁止自举报，返回 403「不能举报自己的帖子」。同一用户对同一目标有未删除的 `PENDING` 举报时返回 409，结案后允许再举报。返回 `id/status`。 |
 | `GET /api/admin/post/list` | `status/category/keyword/pageNum/pageSize` | `CONTENT_AUDIT`，默认待审，可筛选其他合法状态。 |
 | `POST /api/admin/post/review` | `postId/result/opinion`，支持 JSON 或表单 | `CONTENT_AUDIT`。待审可通过或驳回，已发布可下架。意见必填。返回 `id/status/reviewId`。 |
@@ -28,12 +30,18 @@
 
 ## 页面
 
-`/community/post/mine` 和 `/community/post/drafts` 共用本人列表查询与正文片段。原 `/community/post/list` 保留供成员 3 接线。公开列表和详情为 `/community/posts`、`/community/posts/{id}`。管理端使用 `/admin/community/post/list`、`/admin/community/post/{id}`、`/admin/community/report/list`、`/admin/community/report/{id}`。
+`/community/post/mine`、`/community/post/drafts` 与兼容入口 `/community/post/list` 使用 L2 布局及共用正文。管理端使用 `/admin/community/post/list`、`/admin/community/post/{id}`、`/admin/community/report/list`、`/admin/community/report/{id}`。
+
+游客可以读取 `GET /community/posts` 和 `GET /community/posts/{id}`。带 `fragment=1` 的成功响应仅渲染 `list_fragment.jsp` 或 `detail_fragment.jsp`。两种渲染方式均按未软删的 `PUBLISHED` 过滤。列表保留 `category`、`keyword`、`pageNum`、`pageSize`，详情链接使用独立 URL，列表筛选历史由公共脚本接入后恢复。科普使用 `/community/posts?category=SCIENCE`。
+
+详情评论独立使用 `commentPageNum`、`commentPageSize`，按创建时间、ID 倒序，以 `PUBLISHED AND deleted=0` 统一过滤展示和总数。留言经 JSP 转义。点赞按钮使用服务端返回的状态和计数，发表评论成功后刷新当前详情页并保留评论分页。
+
+分类由 `category_fragment.jsp` 和 `StatusDict.POST_CATEGORY` 提供。当前 L1 内容区依次展示分类与正文，普通链接可直接访问。已对照主从交互规范预留 `data-md-open`、`data-md-back`，公共侧栏、分页局部切换和列表历史恢复待成员 3 交付 `publicAside`、`master-detail.js`、`.sz-master-detail` 后联调。公开 JSON 读取接口继续要求登录。举报表单仅对有 `POST` 权限的非作者展示，提交仍经过登录态、权限及 CSRF 校验。
 
 ## 联调状态
 
 本人验收确认草稿软删、审核、举报不成立及重复举报、举报成立下架、作者和管理员重新送审均可走通。下架后公开详情返回 404，退回通知真实入库。按本次验收记录，通知页面展示仍待联调。
 
-原本人列表提交表单的 `csrfToken` 参数待成员 3 接入。当前验收入口是 `/community/post/mine` 和草稿箱。完整测试范围见 [验收记录](2026-12-02/帖子审核与个人管理.md)。
+主干 `d4d84da` 已包含本人列表的 L2 布局和 CSRF 接线。兼容入口与我的帖子、草稿箱共用表单，Controller 提供会话令牌。第二轮实测范围见 [验收记录](2026-12-02/帖子审核与个人管理.md)。
 
-批量删除、游客浏览、已发布帖版本编辑、评论、点赞、附件及观察关联留待后续。
+列表按当页帖子批量查询有效评论与点赞数，详情显示同口径计数。有效点赞为 `deleted=0`。公共提交 `bf21dbb` 已统一评论 DDL、种子与字典为 `PUBLISHED/OFFLINE`，社区真实 MySQL 隔离验收通过。成员 6 已完成本机 `3307/senzhi` 评论状态迁移，并在浏览器验证游客读取、普通用户评论及限频、点赞取消恢复与刷新回显。实际覆盖及待复验的异常请求见 [第三轮联调验收](第三轮联调验收.md)。评论删除、隐藏和举报、帖子批量删除、已发布帖版本编辑、附件及观察关联留待后续。
