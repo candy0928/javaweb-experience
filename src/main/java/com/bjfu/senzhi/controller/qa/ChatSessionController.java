@@ -28,6 +28,7 @@ public class ChatSessionController {
     @Autowired
     private ChatSessionService chatSessionService;
     @Autowired private ChatConversationService conversationService;
+    @Autowired private com.bjfu.senzhi.service.ExpertQuestionService expertQuestionService;
 
     private Long loginId(HttpServletRequest request) {
         Object value = request.getAttribute("loginUser");
@@ -92,7 +93,9 @@ public class ChatSessionController {
     }
     @RequestMapping(value="/session/{sessionId}",method=RequestMethod.GET)
     public String detail(@PathVariable("sessionId") Long sessionId, HttpServletRequest request,Model model) {
-        model.addAttribute("detail",conversationService.detail(loginId(request),sessionId));
+        Long userId=loginId(request);
+        model.addAttribute("detail",conversationService.detail(userId,sessionId));
+        model.addAttribute("canAsk",expertQuestionService.canAsk());
         model.addAttribute("csrfToken",csrf(request));
         return "qa/session_detail";
     }

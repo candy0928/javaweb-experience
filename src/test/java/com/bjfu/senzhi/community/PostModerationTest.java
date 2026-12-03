@@ -4,7 +4,11 @@ import com.bjfu.senzhi.controller.community.PostController;
 import com.bjfu.senzhi.controller.community.ReportController;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PostDraftRequest;
+import com.bjfu.senzhi.dto.PostInteractionCounts;
+import com.bjfu.senzhi.dto.PostLikeResult;
 import com.bjfu.senzhi.dto.PublicPost;
+import com.bjfu.senzhi.dto.PublicPostComment;
+import com.bjfu.senzhi.dto.PublicPostDetail;
 import com.bjfu.senzhi.entity.ContentReview;
 import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.entity.ReportRecord;
@@ -19,6 +23,7 @@ import com.bjfu.senzhi.service.ReportService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.impl.PostServiceImpl;
 import com.bjfu.senzhi.service.impl.ReportServiceImpl;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.apache.ibatis.builder.xml.XMLMapperBuilder;
 import org.apache.ibatis.session.Configuration;
 import org.junit.After;
@@ -36,6 +41,7 @@ import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import javax.servlet.http.HttpSession;
 import java.io.InputStream;
 import java.lang.reflect.InvocationHandler;
@@ -66,6 +72,17 @@ public class PostModerationTest {
     private int notificationCount;
     private int commits;
     private int rollbacks;
+    private final List<List<Long>> countedPostIds = new ArrayList<>();
+    private List<PublicPost> publishedPage;
+    private final Map<Long, Integer> likeRows = new HashMap<>();
+    private int likeInserts;
+    private int likeUpdates;
+    private long commentClock = 100;
+    private final Map<Long, Long> lastCommentTimes = new HashMap<>();
+    private String savedComment;
+    private List<Object> commentsPageArgs;
+    private long visibleCommentCount = 1;
+    private boolean secondPublicPost;
 
     @Before
     public void setUp() {
@@ -91,14 +108,44 @@ public class PostModerationTest {
                     state.status = "REVIEW";
                     return 1;
                 case "countPublished":
-                    return "PUBLISHED".equals(state.status) ? 1L : 0L;
+                    return isPublic() ? (publishedPage == null ? 1L : (long) publishedPage.size()) : 0L;
                 case "selectPublishedPage":
-                    return "PUBLISHED".equals(state.status) ? Collections.singletonList(publicPost())
-                            : Collections.emptyList();
+                    if (!isPublic()) return Collections.emptyList();
+                    return publishedPage == null ? Collections.singletonList(publicPost()) : publishedPage;
                 case "selectPublishedById":
-                    return "PUBLISHED".equals(state.status) ? publicPost() : null;
+                    return isPublic() && Long.valueOf(7).equals(args[0]) ? publicPost() : null;
+                case "selectInteractionCounts":
+                    @SuppressWarnings("unchecked")
+                    List<Long> ids = (List<Long>) args[0];
+                    countedPostIds.add(ids);
+                    return Collections.singletonList(new PostInteractionCounts(7L, visibleCommentCount, 2));
+                case "selectPublicComments":
+                    commentsPageArgs = Arrays.asList(args);
+                    return Collections.<PublicPostComment>emptyList();
+                case "lockCommentAuthor":
+                    return args[0];
+                case "hasRecentComment":
+                    Long last = lastCommentTimes.get(args[0]);
+                    return last != null && commentClock - last <= 10;
+                case "insertComment":
+                    savedComment = (String) args[2];
+                    lastCommentTimes.put((Long) args[1], commentClock);
+                    return 1;
+                case "selectLikeDeleted":
+                    return likeRows.get(args[1]);
+                case "insertLike":
+                    if (likeRows.putIfAbsent((Long) args[1], 0) != null) throw new AssertionError("重复插入");
+                    likeInserts++;
+                    return 1;
+                case "updateLikeDeleted":
+                    likeRows.put((Long) args[1], (Integer) args[2]);
+                    likeUpdates++;
+                    return 1;
+                case "countActiveLikes":
+                    return likeRows.values().stream().filter(deleted -> deleted == 0).count();
                 case "lockForReview":
                     lockOrder.add("post");
+                    if (secondPublicPost && Long.valueOf(8).equals(args[0])) return post();
                 case "selectForReview":
                     return !state.deleted && Long.valueOf(7).equals(args[0]) ? post() : null;
                 case "finishReview":
@@ -222,8 +269,172 @@ public class PostModerationTest {
         for (String statement : Arrays.asList("countPublished", "selectPublishedPage", "selectPublishedById")) {
             assertTrue(sql(config, statement, params).contains("p.status = 'PUBLISHED' AND p.deleted = 0"));
         }
+        params.put("postIds", Arrays.asList(7L, 8L));
+        String counts = sql(config, "selectInteractionCounts", params);
+        assertTrue(counts.contains("FROM post_comment c WHERE c.status = 'PUBLISHED' AND c.deleted = 0"));
+        assertTrue(counts.contains("FROM post_like WHERE deleted = 0"));
+        assertTrue(counts.contains("UNION ALL"));
+        assertEquals(4, config.getMappedStatement(PostMapper.class.getName() + ".selectInteractionCounts")
+                .getBoundSql(params).getParameterMappings().size());
+        String commentPage = sql(config, "selectPublicComments", params);
+        assertTrue(commentPage.contains("c.post_id = ? AND c.status = 'PUBLISHED' AND c.deleted = 0"));
+        assertTrue(commentPage.contains("ORDER BY c.create_time DESC, c.id DESC LIMIT ?, ?"));
+        assertTrue(sql(config, "lockCommentAuthor", params).endsWith("FOR UPDATE"));
+        assertFalse(sql(config, "hasRecentComment", params).contains("post_id"));
+        assertTrue(sql(config, "hasRecentComment", params).contains("INTERVAL 10 SECOND"));
+        assertTrue(sql(config, "insertComment", params).contains("'PUBLISHED'"));
+        assertFalse(sql(config, "updateLikeDeleted", params).contains("create_"));
         assertTrue(sql(config, "finishReview", params).contains("status = ? AND deleted = 0"));
         assertTrue(sql(config, "updateDraft", params).contains("author_id = ? AND status = 'DRAFT' AND deleted = 0"));
+    }
+
+    @Test
+    public void publicPageBatchesInteractionCountsWithoutChangingJson() {
+        state.status = "PUBLISHED";
+        PublicPost noInteractions = new PublicPost();
+        noInteractions.setId(8L);
+        publishedPage = Arrays.asList(publicPost(), noInteractions);
+        List<PublicPost> posts = service.pagePublished("SCIENCE", null, new PageQuery()).getList();
+        assertEquals(Collections.singletonList(Arrays.asList(7L, 8L)), countedPostIds);
+        assertEquals(1, posts.get(0).getCommentCount());
+        assertEquals(2, posts.get(0).getLikeCount());
+        assertEquals(0, posts.get(1).getCommentCount());
+        assertEquals(0, posts.get(1).getLikeCount());
+        assertFalse(new ObjectMapper().valueToTree(posts.get(0)).has("commentCount"));
+        assertFalse(new ObjectMapper().valueToTree(posts.get(0)).has("likeCount"));
+
+        countedPostIds.clear();
+        state.deleted = true;
+        assertTrue(service.pagePublished(null, null, new PageQuery()).getList().isEmpty());
+        assertTrue(countedPostIds.isEmpty());
+    }
+
+    @Test
+    public void guestViewsAndFragmentsHideWriteFormAndUnpublishedPosts() {
+        PostController controller = new PostController(service, roles);
+        HttpServletRequest guest = proxy(HttpServletRequest.class, (obj, method, args) -> {
+            if ("getSession".equals(method.getName()) && (args == null || !Boolean.FALSE.equals(args[0]))) {
+                fail("游客公开访问不应创建会话");
+            }
+            return null;
+        });
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(guest));
+        HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
+        state.status = "PUBLISHED";
+        for (String fragment : Arrays.asList(null, "1")) {
+            boolean partial = "1".equals(fragment);
+            ExtendedModelMap list = new ExtendedModelMap();
+            assertEquals(partial ? "community/list_fragment" : "community/public_posts",
+                    controller.publicPage("SCIENCE", "观察", 1, 20, fragment, list));
+            assertEquals(20, list.get("listPageSize"));
+            assertEquals("SCIENCE", ((Map<?, ?>) list.get("listFilters")).get("category"));
+            ExtendedModelMap detail = new ExtendedModelMap();
+            assertEquals(partial ? "community/detail_fragment" : "community/public_post",
+                    controller.publicDetail("7", "SCIENCE", "观察", 2, 20, 1, 10, fragment, guest, response, detail));
+            assertEquals(2, detail.get("listPageNum"));
+            assertEquals(Boolean.FALSE, detail.get("canReport"));
+            assertFalse(detail.containsKey("csrfToken"));
+        }
+        assertError(401, () -> controller.publicApi(null, null, 1, 10));
+        assertError(401, () -> controller.publicDetailApi("7"));
+        assertError(401, () -> controller.comment("7", "评论", guest));
+        assertError(401, () -> controller.like("7", "true", guest));
+        for (String fragment : Arrays.asList(null, "1")) {
+            for (String status : Arrays.asList("DRAFT", "REVIEW", "REJECTED", "OFFLINE", "PUBLISHED")) {
+                state.status = status;
+                state.deleted = "PUBLISHED".equals(status);
+                assertError(404, () -> controller.publicDetail("7", null, null, 1, 10, 1, 10,
+                        fragment, guest, response, new ExtendedModelMap()));
+            }
+        }
+    }
+
+    @Test
+    public void publicDetailUsesPermissionAndOwnershipForReportForm() {
+        state.status = "PUBLISHED";
+        PostController controller = new PostController(service, roles);
+        HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
+        for (Long userId : Arrays.asList(3L, 5L, 6L)) {
+            ExtendedModelMap model = new ExtendedModelMap();
+            controller.publicDetail("7", null, null, 1, 10, 1, 10, "1", request(userId, null), response, model);
+            assertEquals(userId.equals(6L), model.get("canReport"));
+            assertEquals(!userId.equals(5L), model.containsKey("csrfToken"));
+        }
+    }
+
+    @Test
+    public void commentValidatesContentAndThrottlesAcrossPosts() {
+        state.status = "PUBLISHED";
+        secondPublicPost = true;
+        assertError(422, () -> service.comment(6L, 7L, " \t　"));
+        String boundary = String.join("", Collections.nCopies(1000, "🌿"));
+        assertError(422, () -> service.comment(6L, 7L, boundary + "叶"));
+        service.comment(6L, 7L, " " + boundary + " ");
+        assertEquals(boundary, savedComment);
+        commentClock += 9;
+        assertError(429, () -> service.comment(6L, 8L, "跨帖"));
+        service.comment(4L, 8L, "另一个用户");
+        commentClock += 2;
+        service.comment(6L, 8L, "通过");
+        assertEquals("通过", savedComment);
+        state.status = "OFFLINE";
+        assertError(404, () -> service.comment(6L, 7L, "已下架"));
+        assertError(404, () -> service.setLiked(6L, 7L, false));
+        state.status = "PUBLISHED";
+        state.deleted = true;
+        assertError(404, () -> service.comment(6L, 7L, "已删除"));
+        assertError(404, () -> service.setLiked(6L, 7L, true));
+    }
+
+    @Test
+    public void commentPagingUsesEffectiveTotalAndSeparateOffset() {
+        state.status = "PUBLISHED";
+        visibleCommentCount = 21;
+        PublicPostDetail detail = service.getPublishedDetail(7L, null, new PageQuery(9, 10));
+        assertEquals(21, detail.getComments().getTotal());
+        assertEquals(3, detail.getComments().getPageNum());
+        assertEquals(Arrays.asList(7L, 20L, 10), commentsPageArgs);
+    }
+
+    @Test
+    public void likeChangesAreIdempotentAndReuseOriginalRow() {
+        state.status = "PUBLISHED";
+        assertLike(false, 0, service.setLiked(6L, 7L, false));
+        assertEquals(0, likeRows.size());
+        assertLike(true, 1, service.setLiked(6L, 7L, true));
+        assertLike(true, 1, service.setLiked(6L, 7L, true));
+        assertLike(false, 0, service.setLiked(6L, 7L, false));
+        assertLike(false, 0, service.setLiked(6L, 7L, false));
+        assertLike(true, 1, service.setLiked(6L, 7L, true));
+        assertTrue(service.getPublishedDetail(7L, 6L, new PageQuery()).isLiked());
+        assertEquals(1, likeInserts);
+        assertEquals(2, likeUpdates);
+        assertEquals(1, likeRows.size());
+    }
+
+    @Test
+    public void interactionRequiresPermissionAndCsrf() {
+        state.status = "PUBLISHED";
+        PostController controller = new PostController(service, roles);
+        HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
+        HttpServletRequest noToken = request(6L, null);
+        assertError(403, () -> controller.comment("7", "缺少令牌", noToken));
+        assertError(403, () -> controller.like("7", "true", noToken));
+        ExtendedModelMap model = new ExtendedModelMap();
+        controller.publicDetail("7", null, null, 1, 10, 1, 10, null, noToken, response, model);
+        String token = (String) model.get("csrfToken");
+        HttpServletRequest admin = request(5L, token);
+        assertError(403, () -> controller.comment("7", "缺少权限", admin));
+        assertError(403, () -> controller.like("7", "true", admin));
+        HttpServletRequest member = request(6L, token);
+        assertError(422, () -> controller.like("7", "yes", member));
+        assertEquals(0, controller.comment("7", "校验通过", member).getCode());
+        assertLike(true, 1, controller.like("7", "true", member).getData());
+    }
+
+    private void assertLike(boolean liked, long count, PostLikeResult result) {
+        assertEquals(liked, result.isLiked());
+        assertEquals(count, result.getLikeCount());
     }
 
     @Test
@@ -460,7 +671,12 @@ public class PostModerationTest {
     private PublicPost publicPost() {
         PublicPost post = new PublicPost();
         post.setId(7L);
+        post.setAuthorId(3L);
         return post;
+    }
+
+    private boolean isPublic() {
+        return !state.deleted && "PUBLISHED".equals(state.status);
     }
 
     private HttpServletRequest request(Long userId, String token) {

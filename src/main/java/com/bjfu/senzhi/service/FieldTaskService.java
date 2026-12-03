@@ -4,6 +4,7 @@ import com.bjfu.senzhi.dto.*;
 import java.util.*;
 
 public interface FieldTaskService extends ObservationService {
+    void unbindObservationFile(Long id, Long fileId, Long actorId);
     PageResult<FieldTask> page(PageQuery query, Map<String,Object> filter, Long actor);
     List<Map<String,Object>> statistics(Map<String,Object> filter, Long actor);
     List<FieldTask> exportTasks(Map<String,Object> filter, Long actor);

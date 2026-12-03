@@ -174,3 +174,24 @@
     info.textContent=`数据库空间视图：${d.points.length} 个计划点，${d.lines.length} 条样线，${d.checks.length} 条定位核验。`;
   }
 })();
+
+// 个体选项只作交互提示，服务端重新校验物种、单位和执行权限。
+(function(){
+ var mode=document.getElementById('individualMode');if(!mode)return;
+ var form=mode.form, select=document.getElementById('individualId'), page=1;
+ function display(){document.getElementById('existingIndividual').hidden=mode.value!=='EXISTING';document.getElementById('newIndividual').hidden=mode.value!=='NEW';select.disabled=mode.value!=='EXISTING';}
+ mode.addEventListener('change',display);display();
+ var species=form.querySelector('[name="speciesId"]'),msg=document.getElementById('individualMessage'),more=document.getElementById('moreIndividuals');
+ species.addEventListener('change',function(){select.replaceChildren(new Option('请重新加载当前物种个体',''));more.hidden=true;});
+ async function load(reset){
+  if(!species.value){msg.textContent='请先确认观察物种';return;}
+  if(reset){page=1;select.replaceChildren(new Option('请选择',''));}
+  var ctx=document.querySelector('.m8-workbench-content').dataset.context;
+  try{var response=await fetch(ctx+'/field/api/individuals?speciesId='+encodeURIComponent(species.value)+'&pageNum='+page+'&taskId='+encodeURIComponent(form.querySelector('[name="taskId"]').value),{credentials:'same-origin'});var data=await response.json();if(!response.ok||data.code!==0)throw new Error(data.message||'加载失败');
+   var rows=data.data.list||data.data.records||[];rows.forEach(function(row){select.add(new Option(row.individualCode+' '+(row.individualName||'')+'（单位#'+row.orgId+'）',row.id));});
+   if(select.dataset.selected){select.value=select.dataset.selected;select.dataset.selected='';}
+   more.hidden=page*50>=data.data.total;page++;msg.textContent=rows.length?'已加载；保存时校验单位和物种一致性':'该物种暂无可访问个体';
+  }catch(e){msg.textContent=e.message;}
+ }
+ document.getElementById('loadIndividuals').addEventListener('click',function(){load(true);});more.addEventListener('click',function(){load(false);});
+})();

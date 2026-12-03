@@ -37,6 +37,54 @@ public interface AreaMapper {
     /** 新增作业区，主键回填到 {@code area.id} */
     int insert(WorkArea area);
 
+    /**
+     * 修改作业区（第二轮：改名 / 改边界 / 改归属）。
+     *
+     * <p>编码、节点类型、父级<b>不在</b>这里改：编码是业务标识，层级变动属于"建分区"，
+     * 要单独校验父子关系，混进一个 update 里迟早出错。</p>
+     */
+    int update(WorkArea area);
+
+    /** 逻辑删（deleted=1）。物理删有历史关联的数据违反《批量删除规范》第 7 条 */
+    int softDelete(@Param("id") Long id, @Param("operatorId") Long operatorId);
+
+    /** 只改状态（启用 / 停用），删除被拒时的唯一出路 */
+    int updateStatus(@Param("id") Long id, @Param("status") String status,
+                     @Param("operatorId") Long operatorId);
+
+    /**
+     * 有多少野外任务引用了这个作业区（含已逻辑删的任务）。
+     *
+     * <p>已删的任务也照样算：它的 {@code work_area_id} 还在指向本行，
+     * 真删掉区域，历史任务就断链了。</p>
+     */
+    int countFieldTasks(@Param("id") Long id);
+
+    /** 该区域下还有几个未删除的分区 */
+    int countZones(@Param("parentId") Long parentId);
+
+    /** 某区域下的直接分区，按 id 正序（成员8 建任务的下拉数据源） */
+    List<WorkArea> selectZones(@Param("parentId") Long parentId);
+
+    /**
+     * 某个父区下所有分区的编码（<b>含已逻辑删的分区</b>）。
+     *
+     * <p>为什么连已删的也算：{@code uk_area_code} 对逻辑删的行同样生效，
+     * 只看未删的会生成一个已被占用的 {@code WA-001-Z2}，插入时撞唯一键。</p>
+     */
+    List<String> selectChildCodes(@Param("parentId") Long parentId);
+
+    /**
+     * 分区是否完全落在父区边界内。
+     *
+     * <p>交给 MySQL 的 {@code ST_Contains} 做，不用 Java 自己写点在多边形内：
+     * 前后端各写一套几何算法，凹多边形、边界相切的情况迟早对不上。</p>
+     *
+     * @return 1 = 完全包含，0 = 有部分超出（或几何非法时被 IFNULL 兜成 0）
+     */
+    int countZoneInside(@Param("parentGeo") String parentGeo,
+                        @Param("childGeo") String childGeo);
+
     /** 写一条边界版本记录（只增不改，留痕） */
     int insertVersion(WorkArea area);
 }

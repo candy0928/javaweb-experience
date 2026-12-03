@@ -109,6 +109,91 @@
         WHERE p.id = #{id} AND p.status = 'PUBLISHED' AND p.deleted = 0
     </select>
 
+    <resultMap id="interactionCountsMap" type="com.bjfu.senzhi.dto.PostInteractionCounts">
+        <constructor>
+            <idArg column="post_id" javaType="java.lang.Long"/>
+            <arg column="comment_count" javaType="_long"/>
+            <arg column="like_count" javaType="_long"/>
+        </constructor>
+    </resultMap>
+
+    <sql id="interactionPostIds">
+        <foreach collection="postIds" item="postId" open="(" separator="," close=")">
+            #{postId}
+        </foreach>
+    </sql>
+
+    <sql id="publicCommentFilter">c.status = 'PUBLISHED' AND c.deleted = 0</sql>
+
+    <!-- 评论和点赞先分别聚合，避免两张明细表连接后重复计数。 -->
+    <select id="selectInteractionCounts" resultMap="interactionCountsMap">
+        SELECT post_id, SUM(comment_count) AS comment_count, SUM(like_count) AS like_count
+        FROM (
+            SELECT c.post_id, COUNT(*) AS comment_count, 0 AS like_count
+            FROM post_comment c
+            WHERE <include refid="publicCommentFilter"/> AND c.post_id IN <include refid="interactionPostIds"/>
+            GROUP BY c.post_id
+            UNION ALL
+            SELECT post_id, 0 AS comment_count, COUNT(*) AS like_count
+            FROM post_like
+            WHERE deleted = 0 AND post_id IN <include refid="interactionPostIds"/>
+            GROUP BY post_id
+        ) AS counts
+        GROUP BY post_id
+    </select>
+
+    <resultMap id="publicCommentMap" type="com.bjfu.senzhi.dto.PublicPostComment">
+        <id column="id" property="id"/>
+        <result column="author_name" property="authorName"/>
+        <result column="content" property="content"/>
+        <result column="create_time" property="createTime"/>
+    </resultMap>
+
+    <select id="selectPublicComments" resultMap="publicCommentMap">
+        SELECT c.id, u.real_name AS author_name, c.content, c.create_time
+        FROM post_comment c LEFT JOIN sys_user u ON u.id = c.user_id AND u.deleted = 0
+        WHERE c.post_id = #{postId} AND <include refid="publicCommentFilter"/>
+        ORDER BY c.create_time DESC, c.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- 只锁账号主键行，让同一账号跨帖提交也串行执行。 -->
+    <select id="lockCommentAuthor" resultType="long">
+        SELECT id FROM sys_user WHERE id = #{userId} AND status = 'ENABLED' AND deleted = 0 FOR UPDATE
+    </select>
+
+    <select id="hasRecentComment" resultType="boolean">
+        SELECT EXISTS (
+            SELECT 1 FROM post_comment
+            WHERE user_id = #{userId}
+              AND create_time &gt;= CURRENT_TIMESTAMP - INTERVAL 10 SECOND
+        )
+    </select>
+
+    <insert id="insertComment">
+        INSERT INTO post_comment (post_id, user_id, content, status, create_by)
+        VALUES (#{postId}, #{userId}, #{content}, 'PUBLISHED', #{userId})
+    </insert>
+
+    <select id="selectLikeDeleted" resultType="int">
+        SELECT deleted FROM post_like WHERE post_id = #{postId} AND user_id = #{userId}
+    </select>
+
+    <insert id="insertLike">
+        INSERT INTO post_like (post_id, user_id, create_by)
+        VALUES (#{postId}, #{userId}, #{userId})
+    </insert>
+
+    <update id="updateLikeDeleted">
+        UPDATE post_like
+        SET deleted = #{deleted}, update_by = #{userId}, update_time = CURRENT_TIMESTAMP
+        WHERE post_id = #{postId} AND user_id = #{userId} AND deleted != #{deleted}
+    </update>
+
+    <select id="countActiveLikes" resultType="long">
+        SELECT COUNT(*) FROM post_like WHERE post_id = #{postId} AND deleted = 0
+    </select>
+
     <sql id="reviewFilter">
         deleted = 0 AND status = #{status}
         <if test="category != null">AND category = #{category}</if>

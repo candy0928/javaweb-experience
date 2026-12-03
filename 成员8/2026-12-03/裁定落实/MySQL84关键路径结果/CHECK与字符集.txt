@@ -1,0 +1,11 @@
+ERROR 3819 (HY000) at line 1: Check constraint 'ck_post_deleted' is violated.
+@@collation_database	@@character_set_database
+utf8mb4_general_ci	utf8mb4
+incompatible_table_collations
+0
+invalid_post_deleted
+0
+expert_profiles
+1
+COUNT(*)
+0

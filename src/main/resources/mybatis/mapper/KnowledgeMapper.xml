@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.KnowledgeMapper">
+
+    <!-- 三元组两侧名称解析：SPECIES -> species.name_cn，ENTITY -> knowledge_entity.name -->
+    <resultMap id="relationViewMap" type="com.bjfu.senzhi.dto.species.KnowledgeRelationView">
+        <id column="id" property="id"/>
+        <result column="subject_type" property="subjectType"/>
+        <result column="subject_ref_id" property="subjectRefId"/>
+        <result column="subject_name" property="subjectName"/>
+        <result column="relation_type" property="relationType"/>
+        <result column="object_type" property="objectType"/>
+        <result column="object_ref_id" property="objectRefId"/>
+        <result column="object_name" property="objectName"/>
+        <result column="relation_desc" property="relationDesc"/>
+        <result column="source" property="source"/>
+    </resultMap>
+
+    <select id="selectRelationsOf" resultMap="relationViewMap">
+        SELECT kr.id, kr.subject_type, kr.subject_ref_id, kr.relation_type,
+               kr.object_type, kr.object_ref_id, kr.relation_desc, kr.source,
+               CASE kr.subject_type
+                    WHEN 'SPECIES' THEN (SELECT s.name_cn FROM species s
+                                          WHERE s.id = kr.subject_ref_id AND s.deleted = 0)
+                    WHEN 'ENTITY'  THEN (SELECT e.name FROM knowledge_entity e
+                                          WHERE e.id = kr.subject_ref_id AND e.deleted = 0)
+                    ELSE NULL
+               END AS subject_name,
+               CASE kr.object_type
+                    WHEN 'SPECIES' THEN (SELECT s.name_cn FROM species s
+                                          WHERE s.id = kr.object_ref_id AND s.deleted = 0)
+                    WHEN 'ENTITY'  THEN (SELECT e.name FROM knowledge_entity e
+                                          WHERE e.id = kr.object_ref_id AND e.deleted = 0)
+                    ELSE NULL
+               END AS object_name
+        FROM knowledge_relation kr
+        WHERE kr.deleted = 0 AND kr.audit_status = 'APPROVED'
+          AND ((kr.subject_type = #{type} AND kr.subject_ref_id = #{refId})
+            OR (kr.object_type = #{type} AND kr.object_ref_id = #{refId}))
+        ORDER BY kr.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 挂接实体：type=SPECIES 按物种专属，type=TAXON 按分类共通 -->
+    <select id="selectEntitiesOf" resultType="knowledgeEntity">
+        SELECT e.id, e.entity_type, e.name, e.intro, e.species_id, e.taxon_node_id, e.source
+        FROM knowledge_entity e
+        WHERE e.deleted = 0
+        <choose>
+            <when test="type == 'SPECIES'">AND e.species_id = #{refId}</when>
+            <when test="type == 'TAXON'">AND e.taxon_node_id = #{refId}</when>
+            <otherwise>AND 1 = 0</otherwise>
+        </choose>
+        ORDER BY e.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectEntityById" resultType="knowledgeEntity">
+        SELECT e.id, e.entity_type, e.name, e.intro, e.species_id, e.taxon_node_id, e.source
+        FROM knowledge_entity e
+        WHERE e.id = #{id} AND e.deleted = 0
+    </select>
+
+    <!-- 问答检索（成员5 联调）：名称优先匹配，简介次之 -->
+    <select id="searchEntities" resultType="knowledgeEntity">
+        SELECT e.id, e.entity_type, e.name, e.intro, e.species_id, e.taxon_node_id, e.source
+        FROM knowledge_entity e
+        WHERE e.deleted = 0
+        <if test="entityType != null and entityType != ''">AND e.entity_type = #{entityType}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (LOCATE(#{keyword}, e.name) &gt; 0 OR LOCATE(#{keyword}, e.intro) &gt; 0)
+        </if>
+        ORDER BY (LOCATE(#{keyword}, e.name) &gt; 0) DESC, e.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countEntities" resultType="long">
+        SELECT COUNT(*) FROM knowledge_entity WHERE deleted = 0
+    </select>
+
+    <select id="countRelations" resultType="long">
+        SELECT COUNT(*) FROM knowledge_relation WHERE deleted = 0 AND audit_status = 'APPROVED'
+    </select>
+</mapper>

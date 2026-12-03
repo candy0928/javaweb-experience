@@ -10,6 +10,9 @@ import java.util.List;
 
 public interface ExpertQuestionService {
     Long create(String title,String direction,String background);
+    boolean canAsk();
+    com.bjfu.senzhi.dto.ExpertQuestionPrefill prefill(String sourceType,Long sourceId,Long speciesId,Long fileId,String title);
+    Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId);
     PageResult<ExpertQuestion> page(String scope,String status,PageQuery query);
     ExpertQuestion detail(Long id);
     void assign(Long id,Long expertId);

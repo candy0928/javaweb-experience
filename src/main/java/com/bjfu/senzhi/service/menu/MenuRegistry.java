@@ -50,6 +50,8 @@ public class MenuRegistry {
         list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT"));
         list.add(new Def("reports",  "举报处理",  "/admin/community/report/list", "CONTENT_AUDIT"));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN"));
+        // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
+        list.add(new Def("favorites", "我的收藏", "/my/favorites",           null));
         DEFS = Collections.unmodifiableList(list);
     }
 

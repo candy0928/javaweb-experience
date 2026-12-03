@@ -1,14 +1,15 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.FieldReferenceMapper">
- <select id="area" resultType="map">SELECT a.id,a.org_id AS orgId,a.version_no AS versionNo,a.boundary_type AS boundaryType,a.boundary_geojson AS boundaryGeojson,a.center_lng AS longitude,a.center_lat AS latitude,a.radius_m AS radius FROM work_area a JOIN sys_org o ON o.id=a.org_id AND o.deleted=0 AND o.status='ACTIVE' JOIN project_area pa ON pa.area_id=a.id AND pa.project_id=#{project} AND pa.deleted=0 JOIN survey_project p ON p.id=pa.project_id AND p.org_id=a.org_id AND p.deleted=0 AND p.status='ACTIVE' WHERE a.id=#{id} AND a.deleted=0 AND a.status='ACTIVE' AND a.node_type='AREA'</select>
+ <select id="area" resultType="map">SELECT a.id,a.status AS areaStatus,a.org_id AS orgId,a.version_no AS versionNo,a.boundary_type AS boundaryType,a.boundary_geojson AS boundaryGeojson,a.center_lng AS longitude,a.center_lat AS latitude,a.radius_m AS radius FROM work_area a JOIN sys_org o ON o.id=a.org_id AND o.deleted=0 AND o.status='ACTIVE' JOIN project_area pa ON pa.area_id=a.id AND pa.project_id=#{project} AND pa.deleted=0 JOIN survey_project p ON p.id=pa.project_id AND p.org_id=a.org_id AND p.deleted=0 AND p.status='ACTIVE' WHERE a.id=#{id} AND a.deleted=0 AND a.node_type='AREA'</select>
  <select id="site" resultType="int">SELECT COUNT(*) FROM survey_site WHERE id=#{id} AND area_id=#{area} AND deleted=0</select>
  <sql id="membership">FROM sys_org_member m JOIN sys_org o ON o.id=m.org_id AND o.deleted=0 AND o.status='ACTIVE' JOIN sys_user u ON u.id=m.user_id AND u.deleted=0 AND u.status='ENABLED' WHERE m.user_id=#{user} AND m.deleted=0 AND m.status='ACTIVE'</sql>
  <select id="organizations" resultType="long">SELECT DISTINCT m.org_id <include refid="membership"/></select>
- <select id="areas" resultType="long">SELECT a.id FROM work_area a WHERE a.deleted=0 AND a.status='ACTIVE' AND a.node_type='AREA' AND a.org_id IN (SELECT m.org_id <include refid="membership"/>)</select>
- <select id="member" resultType="int">SELECT COUNT(*) <include refid="membership"/> AND m.org_id=#{org} AND EXISTS(SELECT 1 FROM work_area a WHERE a.id=#{area} AND a.org_id=m.org_id AND a.deleted=0 AND a.status='ACTIVE' AND a.node_type='AREA')</select>
+ <select id="areas" resultType="long">SELECT a.id FROM work_area a WHERE a.deleted=0 AND a.node_type='AREA' AND a.org_id IN (SELECT m.org_id <include refid="membership"/>)</select>
+ <select id="member" resultType="int">SELECT COUNT(*) <include refid="membership"/> AND m.org_id=#{org} AND EXISTS(SELECT 1 FROM work_area a WHERE a.id=#{area} AND a.org_id=m.org_id AND a.deleted=0 AND a.node_type='AREA')</select>
  <select id="speciesTable" resultType="int">SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='species'</select>
  <select id="species" resultType="int">SELECT COUNT(*) FROM species WHERE id=#{id} AND deleted=0 AND audit_status='APPROVED'</select>
  <select id="speciesOptions" resultType="map">SELECT id,name_cn AS name FROM species WHERE deleted=0 AND audit_status='APPROVED' ORDER BY name_cn,id LIMIT 500</select>
  <select id="workers" resultType="map">SELECT DISTINCT u.id,u.real_name AS name FROM sys_user u JOIN sys_org_member m ON m.user_id=u.id AND m.org_id=#{org} AND m.deleted=0 AND m.status='ACTIVE' WHERE u.deleted=0 AND u.status='ENABLED' ORDER BY u.id</select>
+ <select id="observationFiles" resultType="map">SELECT DISTINCT f.id AS fileId,f.media_type AS mediaType FROM file_relation r JOIN file_info f ON f.id=r.file_id AND f.deleted=0 WHERE r.biz_type='OBSERVATION' AND r.biz_id=#{id} AND r.deleted=0 ORDER BY f.id</select>
 </mapper>

@@ -22,6 +22,7 @@ import java.io.*;
 @Controller
 public class FieldController {
     @Autowired private FieldTaskService service;
+    @Autowired private com.bjfu.senzhi.service.identify.IndividualService individuals;
     @Autowired private com.bjfu.senzhi.service.FieldIntegration references;
     @Autowired private com.bjfu.senzhi.service.RoleService roles;
     @InitBinder public void dates(WebDataBinder binder){
@@ -90,8 +91,13 @@ public class FieldController {
         service.flight(taskId,flightId,action,flightNo,notes,reason,writeActor(r));return back(taskId);
     }
     @GetMapping("/field/observation/edit") public String observation(@RequestParam(required=false) Long id,@RequestParam(required=false) Long taskId,Model m,HttpServletRequest r){
-        if(id!=null){Observation o=service.getObservation(id,actor(r));m.addAttribute("observation",o);m.addAttribute("media",service.observationMedia(id,actor(r)));taskId=o.getTaskId();}
-        if(taskId!=null)m.addAllAttributes(service.detail(taskId,actor(r)));m.addAttribute("taskId",taskId);m.addAttribute("speciesOptions",references.speciesOptions());return "field/observation";
+        Observation current=id==null?null:service.getObservation(id,actor(r));
+        if(current!=null){m.addAttribute("observation",current);taskId=current.getTaskId();}
+        if(taskId!=null)m.addAllAttributes(service.detail(taskId,actor(r)));m.addAttribute("taskId",taskId);m.addAttribute("speciesOptions",references.speciesOptions());
+        m.addAttribute("media",id==null?new com.bjfu.senzhi.service.FieldIntegration.Media():service.observationMedia(id,actor(r)));
+        FieldTask t=taskId==null?null:service.get(taskId,actor(r));
+        m.addAttribute("canCreateIndividual",(current==null||(actor(r).equals(current.getUserId())&&Arrays.asList("DRAFT","CORRECTING").contains(current.getStatus())))&&t!=null&&actor(r).equals(t.getExecutorId())&&roles.hasFunc(actor(r),"TASK_EXEC")&&references.mayExecute(actor(r),t.getOrgId(),t.getWorkAreaId())&&Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus()));
+        return "field/observation";
     }
     @PostMapping("/field/observation/save") public RedirectView saveObservation(@RequestParam(required=false) Long id,@ModelAttribute Observation input,
            @RequestParam(required=false,name="fileIds") List<Long> files,HttpServletRequest r){
@@ -104,21 +110,24 @@ public class FieldController {
     public Result<Long> upload(@RequestParam Long id,@RequestParam String filename,@RequestParam String mediaType,HttpServletRequest r)throws IOException{
         return Result.ok(service.uploadMedia(id,r.getInputStream(),r.getContentLengthLong(),filename,mediaType,writeActor(r)));
     }
+    @PostMapping("/field/observation/unbind")
+    public RedirectView unbind(@RequestParam Long id,@RequestParam Long fileId,HttpServletRequest r){service.unbindObservationFile(id,fileId,writeActor(r));return redirect("/field/observation/edit?id="+id);}
+    @GetMapping("/field/api/individuals") @ResponseBody
+    public Result<PageResult<com.bjfu.senzhi.dto.identify.IndividualView>> individuals(@RequestParam Long speciesId,@RequestParam(required=false) Long taskId,@RequestParam(defaultValue="1") int pageNum,HttpServletRequest r){
+        Long actor=actor(r);FieldTask task=taskId==null?null:service.get(taskId,actor);
+        return Result.ok(individuals.listForObservation(speciesId,task==null?null:task.getOrgId(),new PageQuery(pageNum,50)));
+    }
     @PostMapping("/api/field/task/batchDelete") @ResponseBody
-    public Result<Map<String,Object>> batch(@RequestParam("ids[]") List<Long> ids,HttpServletRequest r){
-        Long u=writeActor(r);if(ids.isEmpty()||ids.size()>100||ids.contains(null))throw new BizException(422,"每次选择1~100条任务");
-        int count=0;List<Map<String,Object>> fails=new ArrayList<>();
-        // 每项单独调用代理，单对象事务，部分成功不回滚其他项。
-        for(Long id:new LinkedHashSet<>(ids))try{service.deleteOne(id,u);count++;}catch(BizException e){Map<String,Object> f=new LinkedHashMap<>();f.put("id",id);f.put("reason",e.getMessage());fails.add(f);}
-        Map<String,Object> result=new LinkedHashMap<>();result.put("successCount",count);result.put("failList",fails);return new Result<>(0,fails.isEmpty()?"删除完成":"部分成功",result);
+    public Result<DeleteResult> batch(@RequestParam("ids[]") List<Long> ids,HttpServletRequest r){
+        final Long u=writeActor(r);validateBatch(ids);
+        return Result.ok(com.bjfu.senzhi.util.BatchDeleteRunner.run(ids,id->{try{service.deleteOne(id,u);return null;}catch(BizException e){return e.getMessage();}catch(RuntimeException e){return "删除失败，请重试或联系管理员";}}));
     }
     @PostMapping("/api/field/observation/batchDelete") @ResponseBody
-    public Result<Map<String,Object>> batchObservations(@RequestParam("ids[]") List<Long> ids,HttpServletRequest r){
-        Long u=writeActor(r);if(ids.isEmpty()||ids.size()>100||ids.contains(null))throw new BizException(422,"每次选择1~100条观察");
-        int count=0;List<Map<String,Object>> fails=new ArrayList<>();
-        for(Long id:new LinkedHashSet<>(ids))try{service.deleteObservation(id,u);count++;}catch(BizException e){Map<String,Object> f=new LinkedHashMap<>();f.put("id",id);f.put("reason",e.getMessage());fails.add(f);}
-        Map<String,Object> result=new LinkedHashMap<>();result.put("successCount",count);result.put("failList",fails);return new Result<>(0,fails.isEmpty()?"删除完成":"部分成功",result);
+    public Result<DeleteResult> batchObservations(@RequestParam("ids[]") List<Long> ids,HttpServletRequest r){
+        final Long u=writeActor(r);validateBatch(ids);
+        return Result.ok(com.bjfu.senzhi.util.BatchDeleteRunner.run(ids,id->{try{service.deleteObservation(id,u);return null;}catch(BizException e){return e.getMessage();}catch(RuntimeException e){return "删除失败，请重试或联系管理员";}}));
     }
+    private void validateBatch(List<Long> ids){if(ids==null||ids.isEmpty()||ids.size()>100||ids.contains(null))throw new BizException(422,"每次选择1~100条记录");}
     @GetMapping("/field/tasks/export")
     public void exportList(@RequestParam(required=false) String keyword,@RequestParam(required=false) String status,@RequestParam(required=false) Long workAreaId,
                           @RequestParam(required=false) String execType,HttpServletRequest r,HttpServletResponse response)throws IOException{

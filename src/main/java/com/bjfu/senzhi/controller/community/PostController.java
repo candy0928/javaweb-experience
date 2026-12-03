@@ -3,12 +3,15 @@ package com.bjfu.senzhi.controller.community;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.PostDraftRequest;
+import com.bjfu.senzhi.dto.PostLikeResult;
 import com.bjfu.senzhi.dto.PublicPost;
+import com.bjfu.senzhi.dto.PublicPostDetail;
 import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.PostService;
 import com.bjfu.senzhi.service.RoleService;
+import com.bjfu.senzhi.util.CurrentUser;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -19,6 +22,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
@@ -30,6 +34,7 @@ public class PostController {
     private static final String EDIT_VIEW = "community/post_edit";
     private static final String OWNED_REDIRECT = "redirect:/community/post/mine";
     private static final String REVIEW_PATH = "/admin/community/post/list";
+    private static final String PUBLIC_PATH = "/community/posts";
     private final PostService posts;
     private final RoleService roles;
 
@@ -181,30 +186,82 @@ public class PostController {
         return Result.ok(posts.getPublished(parseId(id)));
     }
 
-    @GetMapping("/community/posts")
+    @PostMapping("/api/post/{id}/comment")
+    @ResponseBody
+    public Result<Void> comment(@PathVariable("id") String id,
+                                @RequestParam(value = "content", required = false) String content,
+                                HttpServletRequest request) {
+        verifyCsrf(request);
+        posts.comment(actor(), parseId(id), content);
+        return Result.ok();
+    }
+
+    @PostMapping("/api/post/{id}/like")
+    @ResponseBody
+    public Result<PostLikeResult> like(@PathVariable("id") String id,
+                                       @RequestParam(value = "liked", required = false) String liked,
+                                       HttpServletRequest request) {
+        verifyCsrf(request);
+        if (!"true".equals(liked) && !"false".equals(liked)) {
+            throw new BizException(422, "liked 须为 true 或 false");
+        }
+        return Result.ok(posts.setLiked(actor(), parseId(id), "true".equals(liked)));
+    }
+
+    @GetMapping(PUBLIC_PATH)
     public String publicPage(@RequestParam(value = "category", required = false) String category,
                              @RequestParam(value = "keyword", required = false) String keyword,
                              @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                              @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+                             @RequestParam(value = "fragment", required = false) String fragment,
                              Model model) {
-        actor();
-        pageModel(model, posts.pagePublished(category, keyword, new PageQuery(pageNum, pageSize)),
-                "/community/posts");
+        // 游客可浏览公开帖子（任务书 3(1)）；此处不调用 actor()
+        PageResult<PublicPost> page = posts.pagePublished(category, keyword, new PageQuery(pageNum, pageSize));
+        pageModel(model, page, PUBLIC_PATH);
         filters(model, null, category, keyword);
-        return "community/public_posts";
+        model.addAttribute("activeCategory", category);
+        publicNavigation(model, page.getPageNum(), page.getPageSize());
+        return "1".equals(fragment) ? "community/list_fragment" : "community/public_posts";
     }
 
-    @GetMapping("/community/posts/{id}")
-    public String publicDetail(@PathVariable("id") String id, HttpServletRequest request, Model model) {
-        Long viewer = actor();
-        PublicPost post = posts.getPublished(parseId(id));
+    @GetMapping(PUBLIC_PATH + "/{id}")
+    public String publicDetail(@PathVariable("id") String id,
+                               @RequestParam(value = "category", required = false) String category,
+                               @RequestParam(value = "keyword", required = false) String keyword,
+                               @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+                               @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+                               @RequestParam(value = "commentPageNum", defaultValue = "1") int commentPageNum,
+                               @RequestParam(value = "commentPageSize", defaultValue = "10") int commentPageSize,
+                               @RequestParam(value = "fragment", required = false) String fragment,
+                               HttpServletRequest request, HttpServletResponse response, Model model) {
+        response.setHeader("Cache-Control", "private, no-store");
+        Long viewer = CurrentUser.id();   // 允许为空：游客也能看详情
+        boolean canInteract = viewer != null && viewer > 0 && roles.hasFunc(viewer, "POST");
+        PublicPostDetail detail = posts.getPublishedDetail(parseId(id), canInteract ? viewer : null,
+                new PageQuery(commentPageNum, commentPageSize));
+        PublicPost post = detail.getPost();
+        PageQuery page = new PageQuery(pageNum, pageSize);
+        // 返回列表时保留来源分类，丢弃无效的筛选上下文。
+        String listCategory = StatusDict.isValid(StatusDict.POST_CATEGORY, category) ? category : null;
+        String term = keyword == null ? "" : keyword.trim();
+        filters(model, null, listCategory, term.codePointCount(0, term.length()) <= 200 ? term : null);
+        publicNavigation(model, page.getPageNum(), page.getPageSize());
         model.addAttribute("post", post);
-        boolean canReport = !viewer.equals(post.getAuthorId()) && roles.hasFunc(viewer, "POST");
+        model.addAttribute("activeCategory", post.getCategory());
+        model.addAttribute("comments", detail.getComments());
+        model.addAttribute("liked", detail.isLiked());
+        model.addAttribute("canInteract", canInteract);
+        boolean canReport = canInteract && !viewer.equals(post.getAuthorId());
         model.addAttribute("canReport", canReport);
-        if (canReport) {
+        if (canInteract) {
             model.addAttribute("csrfToken", csrf(request));
         }
-        return "community/public_post";
+        return "1".equals(fragment) ? "community/detail_fragment" : "community/public_post";
+    }
+
+    private void publicNavigation(Model model, int pageNum, int pageSize) {
+        model.addAttribute("listPageNum", pageNum);
+        model.addAttribute("listPageSize", pageSize);
     }
 
     @GetMapping("/api/admin/post/list")

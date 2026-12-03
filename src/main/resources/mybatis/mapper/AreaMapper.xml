@@ -39,6 +39,7 @@
                w.parent_id, w.node_type, w.boundary_type,
                w.center_lng, w.center_lat, w.radius_m, w.area_size,
                w.status, w.version_no, w.remark, w.create_time, w.deleted,
+               w.boundary_geojson,
                p.project_name
         FROM work_area w
         LEFT JOIN survey_project p ON p.id = w.project_id AND p.deleted = 0
@@ -104,5 +105,75 @@
             (#{id}, #{versionNo}, #{boundaryType}, #{boundaryGeojson},
              #{centerLng}, #{centerLat}, #{radiusM}, #{areaSize}, #{changeReason}, #{createBy})
     </insert>
+
+    <!--
+      编辑：只改「业务可改」的字段。
+      area_code 是业务标识、node_type/parent_id 是层级，都不在这里动。
+      WHERE 带 deleted = 0：已删的行不允许被"复活式"更新。
+    -->
+    <update id="update" parameterType="com.bjfu.senzhi.entity.WorkArea">
+        UPDATE work_area
+        SET area_name        = #{areaName},
+            org_id           = #{orgId},
+            project_id       = #{projectId},
+            boundary_type    = #{boundaryType},
+            boundary_geojson = #{boundaryGeojson},
+            center_lng       = #{centerLng},
+            center_lat       = #{centerLat},
+            radius_m         = #{radiusM},
+            area_size        = #{areaSize},
+            remark           = #{remark},
+            version_no       = #{versionNo},
+            update_by        = #{updateBy}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE work_area
+        SET deleted = 1, update_by = #{operatorId}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE work_area
+        SET status = #{status}, update_by = #{operatorId}
+        WHERE id = #{id}
+          AND deleted = 0
+    </update>
+
+    <!-- 引用检查：连已逻辑删的任务一起数，避免历史任务断链 -->
+    <select id="countFieldTasks" resultType="int">
+        SELECT COUNT(*) FROM field_task WHERE work_area_id = #{id}
+    </select>
+
+    <select id="countZones" resultType="int">
+        SELECT COUNT(*) FROM work_area WHERE parent_id = #{parentId} AND deleted = 0
+    </select>
+
+    <!-- 含已逻辑删的分区：uk_area_code 对已删行同样生效，生成编码时必须一起看到 -->
+    <select id="selectChildCodes" resultType="java.lang.String">
+        SELECT area_code FROM work_area WHERE parent_id = #{parentId}
+    </select>
+
+    <!-- 某区域下的直接分区（只取未删除的，给任务下拉用） -->
+    <select id="selectZones" resultMap="areaMap">
+        <include refid="listSelect"/>
+          AND w.parent_id = #{parentId}
+        ORDER BY w.id ASC
+    </select>
+
+    <!--
+      分区边界必须完全落在父区边界内：交给 MySQL 空间函数判断。
+      ST_GeomFromGeoJSON 默认 SRID 4326，两边一致才能比较；
+      几何非法（未闭合、自交）时函数抛错，由 Service 捕获转成 422 的中文提示。
+    -->
+    <select id="countZoneInside" resultType="int">
+        SELECT IFNULL(ST_Contains(
+                   ST_GeomFromGeoJSON(#{parentGeo}),
+                   ST_GeomFromGeoJSON(#{childGeo})
+               ), 0)
+    </select>
 
 </mapper>

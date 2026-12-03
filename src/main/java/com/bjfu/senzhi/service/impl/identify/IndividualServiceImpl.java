@@ -18,6 +18,8 @@ import java.util.*;
 @Service
 public class IndividualServiceImpl implements IndividualService {
     private final IndividualMapper db;
+    @Autowired private com.bjfu.senzhi.mapper.identify.ObservationSelectionMapper selections;
+    @Autowired(required=false) private com.bjfu.senzhi.service.identify.ObservationIndividualCreation observationCreation;
     // 旧分支尚未同步物种适配时拒绝依赖该能力的操作，不伪造有效物种。
     @Autowired(required=false) private FieldIntegration references;
     @Autowired public IndividualServiceImpl(IndividualMapper db) { this.db=db; }
@@ -121,5 +123,33 @@ public class IndividualServiceImpl implements IndividualService {
         if(!species.equals(r.getSpeciesId()) || !org.equals(r.getOrgId())) throw new BizException(422,"观察记录与个体的物种或单位不一致");
         organization(org,user);species(species);
         return view(r);
+    }
+
+    @Override @Transactional(rollbackFor=Exception.class)
+    public IndividualView validateObservationSelection(Long individual,Long species,Long org){
+        Long user=actor();id(individual);species(species);
+        if(org!=null)organization(org,user);
+        Individual row=selections.lock(individual);
+        if(row==null)throw new BizException(404,"个体不存在或已删除");
+        if(org==null ? !(user.equals(row.getCreateBy())||row.getOrgId()==null) : !org.equals(row.getOrgId()))
+            throw new BizException(409,"不能关联其他单位的个体");
+        if(!species.equals(row.getSpeciesId()))throw new BizException(422,"观察记录与个体物种不一致");
+        return view(row);
+    }
+    @Override @Transactional(readOnly=true)
+    public PageResult<IndividualView> listForObservation(Long species,Long org,PageQuery page){
+        Long user=actor();species(species);if(org!=null)organization(org,user);
+        PageQuery q=page==null?new PageQuery():new PageQuery(page.getPageNum(),page.getPageSize());
+        long total=selections.count(species,org,user);
+        q.setPageNum((int)Math.min(q.getPageNum(),Math.max(1,(total+q.getPageSize()-1)/q.getPageSize())));
+        List<IndividualView> result=new ArrayList<>();for(Individual row:selections.page(species,org,user,q.getOffset(),q.getPageSize()))result.add(view(row));
+        return PageResult.of(total,q,result);
+    }
+
+    @Override @Transactional(rollbackFor=Exception.class)
+    public Long createForObservation(String contextKey,ObservationIndividualInput input){
+        actor();
+        if(observationCreation==null)throw new BizException(503,"现场个体创建适配尚未就绪");
+        return observationCreation.create(contextKey,input);
     }
 }

@@ -3,14 +3,25 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="listBasePath" value="/area/list" scope="request"/>
-<section class="sz-panel">
-<header class="sz-panel-heading"><h2>区域与分区</h2><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域 · 地图绘制</a></header>
+<section class="sz-panel sz-list-ui" id="area-list"
+         data-list-ui
+         data-object-label="作业区"
+         data-can-delete="${canManage}"
+         data-delete-reason="${canManage ? '删除前服务端会逐条检查是否还有分区、是否已被野外任务引用。' : '当前账号没有作业区管理权限（AREA），只能查看。'}"
+         data-delete-url="${canManage ? ctx.concat('/area/api/batchDelete') : ''}"
+         data-delete-impact="按《批量删除规范》：有分区或已被野外任务引用的作业区不能删除，只能停用；边界版本记录会保留。"
+         data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
+<header class="sz-panel-heading"><h2>区域与分区</h2>
+    <c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域 · 地图绘制</a></c:if>
+</header>
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="filters"/></jsp:include>
 
 
     <div class="sz-table-scroll" role="region" aria-label="列表，可横向滚动" tabindex="0"><table class="sz-table sz-wide-table">
         <thead>
         <tr>
+            <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
             <th>ID</th>
             <th>编码</th>
             <th>名称</th>
@@ -22,11 +33,13 @@
             <th>状态</th>
             <th>版本</th>
             <th>创建时间</th>
+            <th class="sz-actions-column">操作</th>
         </tr>
         </thead>
         <tbody>
         <c:forEach items="${page.list}" var="a">
             <tr>
+                <td><input type="checkbox" data-list-row value="${a.id}" aria-label="选择作业区编号${a.id}"></td>
                 <td><c:out value="${a.id}"/></td>
                 <td><code><c:out value="${a.areaCode}"/></code></td>
                 <td>
@@ -47,10 +60,31 @@
                 <td><c:out value="${a.statusLabel}"/></td>
                 <td>v<c:out value="${a.versionNo}"/></td>
                 <td><fmt:formatDate value="${a.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
+                <td class="sz-actions-column">
+                    <c:choose>
+                        <c:when test="${canManage}">
+                            <a class="sz-button" href="${ctx}/area/edit?id=${a.id}" title="改名称、重画边界，版本号加一">编辑</a>
+                            <c:if test="${a.nodeType == 'AREA'}">
+                                <a class="sz-button" href="${ctx}/area/zone/new?parentId=${a.id}"
+                                   title="在这个区域里画一个分区；边界必须落在区域内，编码自动生成 ${a.areaCode}-Zn">建分区</a>
+                            </c:if>
+                            <button type="button" class="sz-button" data-area-status="${a.id}"
+                                    data-area-target="${a.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
+                                    title="${a.status == 'ACTIVE' ? '停用后不能再建新任务，历史任务保留' : '重新启用该作业区'}">
+                                ${a.status == 'ACTIVE' ? '停用' : '启用'}
+                            </button>
+                            <button type="button" class="sz-button sz-button-danger" data-list-delete-one="${a.id}"
+                                    title="逻辑删除；有分区或已被任务引用时会拒绝">删除</button>
+                        </c:when>
+                        <c:otherwise>
+                            <span class="sz-count">只读</span>
+                        </c:otherwise>
+                    </c:choose>
+                </td>
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="11" class="sz-state sz-state-empty">暂无作业区，去「新建区域」画一个</td></tr>
+            <tr><td colspan="13" class="sz-state sz-state-empty">暂无作业区，去「新建区域」画一个</td></tr>
         </c:if>
         </tbody>
     </table></div>

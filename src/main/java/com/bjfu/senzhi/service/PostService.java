@@ -2,7 +2,9 @@ package com.bjfu.senzhi.service;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
+import com.bjfu.senzhi.dto.PostLikeResult;
 import com.bjfu.senzhi.dto.PublicPost;
+import com.bjfu.senzhi.dto.PublicPostDetail;
 import com.bjfu.senzhi.entity.Post;
 
 import java.util.Map;
@@ -18,6 +20,9 @@ public interface PostService {
     void sendOfflineToReview(Long operatorId, Long postId);
     PageResult<PublicPost> pagePublished(String category, String keyword, PageQuery query);
     PublicPost getPublished(Long postId);
+    PublicPostDetail getPublishedDetail(Long postId, Long viewerId, PageQuery comments);
+    void comment(Long userId, Long postId, String content);
+    PostLikeResult setLiked(Long userId, Long postId, boolean liked);
     PageResult<Post> pageReviewQueue(Long operatorId, String status, String category, String keyword, PageQuery query);
     Post getForReview(Long operatorId, Long postId);
     Map<String, Object> review(Long operatorId, Long postId, String result, String opinion);

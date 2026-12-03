@@ -45,7 +45,7 @@ CREATE TABLE IF NOT EXISTS knowledge_relation (
   id             BIGINT       NOT NULL AUTO_INCREMENT COMMENT '主键',
   subject_type   VARCHAR(20)  NOT NULL COMMENT '主体类型：SPECIES/ENTITY/OBSERVATION',
   subject_ref_id BIGINT       NOT NULL COMMENT '主体对象真实ID(按subject_type解释)',
-  relation_type  VARCHAR(30)  NOT NULL COMMENT '关系类型：栖息于/取食/分布于/行为/关联观察等(取值见字段字典)',
+  relation_type  VARCHAR(30)  NOT NULL COMMENT '关系类型(状态字典KNOWLEDGE_RELATION域)：HABITAT栖息于/FOOD取食/DISTRIBUTION分布于/BEHAVIOR行为/OBSERVATION关联观察',
   object_type    VARCHAR(20)  NOT NULL COMMENT '客体类型：SPECIES/ENTITY/OBSERVATION',
   object_ref_id  BIGINT       NOT NULL COMMENT '客体对象真实ID(按object_type解释)',
   relation_desc  VARCHAR(300) NULL DEFAULT NULL COMMENT '关系补充说明',

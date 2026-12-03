@@ -22,6 +22,8 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     @Autowired private ObjectProvider<BizHistoryService> histories;
     @Autowired private ObjectProvider<NotifyService> notices;
     @Autowired private ObjectProvider<FieldIntegration> integrations;
+    @Autowired private com.bjfu.senzhi.service.identify.IndividualService individuals;
+    @Autowired(required=false) private com.bjfu.senzhi.service.identify.IdentifyFileService files;
     private final ObjectMapper json=new ObjectMapper();
 
     private static void need(boolean ok,int code,String message){if(!ok)throw new BizException(code,message);}
@@ -45,7 +47,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     private void executor(FieldTask t,Long u){
         login(u);need(u.equals(t.getExecutorId()),403,"仅任务执行人可操作");
-        RoleService r=roles.getIfAvailable();need(r!=null&&r.hasRole(u,"FIELD_WORKER"),403,"需要作业人员角色");
+        RoleService r=roles.getIfAvailable();need(r!=null&&r.hasRole(u,"FIELD_WORKER")&&r.hasFunc(u,"TASK_EXEC"),403,"需要作业执行权限");
         need(integration().mayExecute(u,t.getOrgId(),t.getWorkAreaId()),403,"执行人已不在授权单位或区域");
     }
     private FieldTask task(Long id,boolean lock){FieldTask t=lock?db.lockTask(id):db.getFieldTask(id);need(t!=null,404,"任务不存在或已删除");return t;}
@@ -145,12 +147,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         t.setRequirements(text(in.getRequirements(),2000,"材料要求"));t.setStartTime(in.getStartTime());t.setEndTime(in.getEndTime());
         t.setMaxAccuracy(in.getMaxAccuracy());t.setMinAudio(in.getMinAudio());
         if(in.getBoundaryJson()!=null&&!in.getBoundaryJson().trim().isEmpty()){FieldGeometry.points(in.getBoundaryJson(),true);t.setBoundaryJson(in.getBoundaryJson());}else t.setBoundaryJson(null);
+        requireActiveArea(t,u);
         if(id==null){t.setTaskNo("T-"+UUID.randomUUID().toString());t.setCreateBy(u);t.setStatus("DRAFT");t.setPlanVersion(1);t.setVersion(0);db.insertFieldTask(t);draftRecord("FIELD_TASK",t.getId());}
         else {t.setVersion(t.getVersion()+1);db.updateFieldTask(t);}return t.getId();
     }
     @Transactional
     public void savePoint(Long id,TaskPlanPoint in,Long u){
-        FieldTask t=task(id,true);editable(t,u);FieldGeometry.coordinate(in.getLongitude(),in.getLatitude());
+        FieldTask t=task(id,true);editable(t,u);requireActiveArea(t,u);FieldGeometry.coordinate(in.getLongitude(),in.getLatitude());
         need(StatusDict.isValid(StatusDict.POINT_TYPE,in.getPointType()),422,"点位类型无效");
         need(in.getSortNo()!=null&&in.getSortNo()>0,422,"点位顺序须为正整数");
         need(in.getArrivalRadius()!=null&&Double.isFinite(in.getArrivalRadius())&&in.getArrivalRadius()>=30&&in.getArrivalRadius()<=300,422,"到达半径须为30~300米");
@@ -165,7 +168,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     @Transactional
     public void saveLine(Long id,TaskPlanLine in,Long u){
-        FieldTask t=task(id,true);editable(t,u);FieldGeometry.points(in.getCoordinatesJson(),false);
+        FieldTask t=task(id,true);editable(t,u);requireActiveArea(t,u);FieldGeometry.points(in.getCoordinatesJson(),false);
         TaskPlanLine l=new TaskPlanLine();l.setTaskId(id);l.setPlanVersion(t.getPlanVersion());l.setName(text(in.getName(),120,"样线名称"));l.setCoordinatesJson(in.getCoordinatesJson());db.insertTaskPlanLine(l);
     }
     @Transactional
@@ -174,7 +177,12 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         if(line){TaskPlanLine l=db.getTaskPlanLine(item);need(l!=null&&id.equals(l.getTaskId())&&t.getPlanVersion().equals(l.getPlanVersion()),404,"样线不存在");db.deleteLine(item);}
         else {TaskPlanPoint p=db.getTaskPlanPoint(item);need(p!=null&&id.equals(p.getTaskId())&&t.getPlanVersion().equals(p.getPlanVersion()),404,"点位不存在");db.deletePoint(item);}
     }
+    private void requireActiveArea(FieldTask t,Long u){
+        FieldIntegration.Area area=integration().area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
+        need(area!=null&&area.active,409,"区域已停用，不能新建任务、计划点线或发布任务");
+    }
     private void publish(FieldTask t,Long u){
+        requireActiveArea(t,u);
         FieldIntegration i=integration();FieldIntegration.Area a=i.area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
         need(a!=null&&a.active&&a.orgId!=null&&a.version!=null,422,"区域无效或版本缺失");
         List<double[]> parent=FieldGeometry.points(a.boundaryJson,true);
@@ -318,7 +326,11 @@ public class FieldTaskServiceImpl implements FieldTaskService {
             o.setTaskId(t.getId());o.setOrgId(t.getOrgId());o.setWorkAreaId(t.getWorkAreaId());o.setSurveySiteId(t.getSurveySiteId());o.setPlanVersion(t.getPlanVersion());o.setSourceType("FIELD");
             if(in.getPointId()!=null){TaskPlanPoint p=db.getTaskPlanPoint(in.getPointId());need(p!=null&&t.getId().equals(p.getTaskId())&&t.getPlanVersion().equals(p.getPlanVersion()),422,"观察点位跨任务/版本");o.setPointId(p.getId());}
             if(in.getFlightId()!=null){TaskFlightLog f=db.getTaskFlightLog(in.getFlightId());need(f!=null&&t.getId().equals(f.getTaskId())&&t.getPlanVersion().equals(f.getPlanVersion()),422,"观察架次跨任务/版本");o.setFlightId(f.getId());}
-            // 越界观察保留证据，但不能替代到达核验；必到完成仍由PointCheck+材料计算。
+            if(!FieldGeometry.inside(FieldGeometry.points(t.getBoundaryJson(),true),o.getLongitude(),o.getLatitude())){
+                String reason=text(in.getExceptionReason(),1000,"超范围例外说明（验收时由管理者人工确认）");
+                o.setDescription(text(o.getDescription()+"\n【超范围例外说明】"+reason,4000,"观察说明"));
+            }
+            // 保留发布时边界快照，不因区域停用自动取消或覆盖现场证据。
         }else {
             o.setSourceType("MANUAL");o.setPlanVersion(1);
             if("IDENTIFY".equals(in.getSourceType())){
@@ -334,7 +346,23 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         Observation o=observationInput(in,u,t);
         if("IDENTIFY".equals(o.getSourceType())){Observation existing=db.observationBySource(o.getSourceId(),u);if(existing!=null)return existing.getId();}
         try{db.insertObservation(o);}catch(org.springframework.dao.DuplicateKeyException e){throw new BizException(409,"该识别结果已转存，请查看我的观察");}
-        attach(o,files,u);draftRecord("OBSERVATION",o.getId());return o.getId();
+        linkIndividual(o,in);attach(o,files,u);draftRecord("OBSERVATION",o.getId());return o.getId();
+    }
+    private void linkIndividual(Observation o,Observation input){
+        String mode=input.getIndividualMode();
+        if(mode==null||mode.isEmpty())mode=input.getIndividualId()==null?"NONE":"EXISTING";
+        if("NONE".equals(mode)){o.setIndividualId(null);}
+        else if("EXISTING".equals(mode)){
+            need(input.getIndividualId()!=null&&o.getSpeciesId()!=null,422,"请选择已确认物种和个体");
+            individuals.validateObservationSelection(input.getIndividualId(),o.getSpeciesId(),o.getOrgId());
+            o.setIndividualId(input.getIndividualId());
+        }else if("NEW".equals(mode)){
+            need(o.getOrgId()!=null&&o.getTaskId()!=null,422,"个人观察不能现场新建个体");
+            com.bjfu.senzhi.dto.identify.ObservationIndividualInput cmd=new com.bjfu.senzhi.dto.identify.ObservationIndividualInput();
+            cmd.setName(input.getIndividualName());cmd.setFeatures(input.getIndividualFeatures());cmd.setSpeciesId(o.getSpeciesId());
+            o.setIndividualId(individuals.createForObservation("OBSERVATION:"+o.getId(),cmd));
+        }else throw new BizException(422,"个体关联方式无效");
+        db.updateObservation(o);
     }
     private void attach(Observation o,List<Long> files,Long u){if(files!=null&&!files.isEmpty()){need(files.size()<=100&&!files.contains(null),422,"附件数量/ID无效");integration().attach(o,new ArrayList<>(new LinkedHashSet<>(files)),u);}}
     public Observation getObservation(Long id,Long u){
@@ -346,7 +374,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         Observation old=getObservation(id,u);need(u.equals(old.getUserId()),403,"只能编辑本人观察");
         FieldTask t=old.getTaskId()==null?null:task(old.getTaskId(),true);if(t!=null)executing(t,u);
         old=db.lockObservation(id);need(old!=null,404,"观察已删除");need(Arrays.asList("DRAFT","CORRECTING").contains(old.getStatus()),409,"已提交/通过观察不可直接修改");
-        Observation o=observationInput(in,u,t);o.setId(id);o.setStatus(old.getStatus());o.setSourceType(old.getSourceType());o.setSourceId(old.getSourceId());db.updateObservation(o);attach(o,files,u);
+        Observation o=observationInput(in,u,t);o.setId(id);o.setStatus(old.getStatus());o.setSourceType(old.getSourceType());o.setSourceId(old.getSourceId());db.updateObservation(o);linkIndividual(o,in);attach(o,files,u);
     }
     @Transactional
     public void submitObservation(Long id,Long u){
@@ -370,6 +398,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         o=db.lockObservation(id);need(o!=null&&"DRAFT".equals(o.getStatus()),409,"仅草稿观察可逻辑删除，提交历史须保留");
         FieldIntegration.Media media=integration().media(Collections.singletonList(o));need(media.available&&media.images==0&&media.audio==0,409,"已关联媒体样本，请保留原始观察");
         db.deleteObservation(id);
+    }
+    @Transactional
+    public void unbindObservationFile(Long id,Long fileId,Long u){
+        Observation o=getObservation(id,u);need(u.equals(o.getUserId()),403,"仅记录人可解绑附件");
+        if(o.getTaskId()!=null)executing(task(o.getTaskId(),true),u);
+        o=db.lockObservation(id);need(o!=null&&Arrays.asList("DRAFT","CORRECTING").contains(o.getStatus()),409,"已提交观察不能解绑附件");
+        need(files!=null,503,"文件服务未就绪");files.unbind(fileId,"OBSERVATION",id,u);
     }
     private FieldIntegration.Media displayMedia(List<Observation> observations){
         FieldIntegration.Media result=integration().media(observations);

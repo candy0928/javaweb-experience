@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.ObservationIndividualMapper">
+ <select id="lockOrganizationCode" resultType="string">SELECT org_code FROM sys_org WHERE id=#{org} AND status='ACTIVE' AND deleted=0 FOR UPDATE</select>
+ <!-- 包含逻辑删除，当前读；必须先持有同单位行锁，不用快照MAX+1。 -->
+ <select id="lockCodes" resultType="string">SELECT individual_code FROM individual WHERE org_id=#{org} ORDER BY id FOR UPDATE</select>
+</mapper>

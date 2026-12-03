@@ -8,3 +8,4 @@
 <c:set var="workbenchActive" value="area" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/area/list_content.jsp" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/layout-workbench.jsp"/>
+<script src="${ctx}/static/js/area-list.js" defer></script>

@@ -41,6 +41,9 @@ public class ChatConversationServiceTest {
         public List<ChatSession> selectPageByUser(Long uid,int offset,int limit,String keyword) { return Collections.emptyList(); }
     }
     private static class Messages implements ChatMessageMapper {
+        public ChatMessage findOwnedBot(Long id,Long user){throw new AssertionError("not used by conversation");}
+        public ChatMessage lockOwnedBot(Long id,Long user){throw new AssertionError("not used by conversation");}
+        public String questionBeforeBot(Long id,Long user){throw new AssertionError("not used by conversation");}
         boolean fail;List<ChatMessage> inserted=new ArrayList<>();List<AnswerReference> refs=new ArrayList<>();
         public int insert(ChatMessage m) { if(fail)return 0;m.setId(100L+inserted.size());inserted.add(m);return 1; }
         public int insertReference(AnswerReference ref) { refs.add(ref);return 1; }

@@ -12,6 +12,8 @@ import java.util.*;
 public class FieldReferenceIntegration implements FieldIntegration {
  @Autowired private FieldReferenceMapper db;
  @Autowired private RoleService roles;
+ @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
+ @Autowired @org.springframework.beans.factory.annotation.Qualifier("observationAccessPolicy") private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.BizAccessPolicy> access;
  private final ObjectMapper json=new ObjectMapper();
  public List<Long> managedOrganizations(Long actor){return roles.hasRole(actor,"ORG_MANAGER")?db.organizations(actor):Collections.<Long>emptyList();}
  public List<Long> executableAreas(Long actor){return roles.hasRole(actor,"FIELD_WORKER")?db.areas(actor):Collections.<Long>emptyList();}
@@ -21,7 +23,7 @@ public class FieldReferenceIntegration implements FieldIntegration {
   Long org=((Number)row.get("orgId")).longValue();
   if(!roles.hasRole(actor,"SUPER_ADMIN")&&!db.organizations(actor).contains(org))throw new BizException(403,"不在作业区所属单位内");
   if(site!=null&&db.site(site,id)==0)throw new BizException(422,"样点不属于该作业区");
-  Area a=new Area();a.orgId=org;a.active=true;a.version=String.valueOf(row.get("versionNo"));
+  Area a=new Area();a.orgId=org;a.active="ACTIVE".equals(row.get("areaStatus"));a.version=String.valueOf(row.get("versionNo"));
   try {
    if("CIRCLE".equals(row.get("boundaryType"))) {
     double lon=((Number)row.get("longitude")).doubleValue(),lat=((Number)row.get("latitude")).doubleValue(),radius=((Number)row.get("radius")).doubleValue();
@@ -39,9 +41,28 @@ public class FieldReferenceIntegration implements FieldIntegration {
  public boolean speciesExists(Long id){return id!=null&&db.speciesTable()>0&&db.species(id)>0;}
  public List<Map<String,Object>> speciesOptions(){return db.speciesTable()>0?db.speciesOptions():Collections.<Map<String,Object>>emptyList();}
  public List<Map<String,Object>> workers(Long org){List<Map<String,Object>> result=new ArrayList<>();for(Map<String,Object> w:db.workers(org))if(roles.hasRole(((Number)w.get("id")).longValue(),"FIELD_WORKER"))result.add(w);return result;}
- public Media media(List<Observation> observations){Media m=new Media();m.available=false;return m;}
- public boolean maySaveIdentification(Long id,Long actor){throw unavailable();}
- public void attach(Observation o,List<Long> files,Long actor){throw unavailable();}
- public Long upload(Observation o,java.io.InputStream content,long size,String name,String type,Long actor){throw unavailable();}
- private BizException unavailable(){return new BizException(409,"观察与文件/样本关联契约尚未交付，暂不能上传关联或转存识别结果");}
+ public Media media(List<Observation> observations){
+  Media m=new Media();Set<Long> seen=new HashSet<>();Long actor=com.bjfu.senzhi.util.CurrentUser.id();
+  for(Observation o:observations){
+   if(!access.getObject().canRead(actor,"OBSERVATION",o.getId()))throw new BizException(404,"观察附件不存在或不可访问");
+   for(Map<String,Object> row:db.observationFiles(o.getId())){
+    Long id=((Number)row.get("fileId")).longValue();if(!seen.add(id))continue;
+    Map<String,Object> item=new LinkedHashMap<>(row);item.put("previewPath","/api/file/biz/OBSERVATION/"+o.getId()+"/content?fileId="+id);
+    m.items.add(item);if("IMAGE".equals(row.get("mediaType")))m.images++;else if("AUDIO".equals(row.get("mediaType")))m.audio++;
+   }
+  }return m;
+ }
+ public boolean maySaveIdentification(Long id,Long actor){throw new BizException(409,"识别结果转存接口尚待确认");}
+ public void attach(Observation o,List<Long> ids,Long actor){
+  if(!actor.equals(o.getUserId()))throw new BizException(403,"只能绑定本人观察附件");
+  for(Long id:new TreeSet<Long>(ids))files.bind(id,"OBSERVATION",o.getId(),actor);
+ }
+ public Long upload(Observation o,java.io.InputStream content,long size,String name,String type,Long actor){
+  try{
+   String mime=name.toLowerCase(java.util.Locale.ROOT).endsWith(".png")?"image/png":name.toLowerCase(java.util.Locale.ROOT).endsWith(".wav")?"audio/wav":"AUDIO".equals(type)?"audio/mpeg":"image/jpeg";
+   com.bjfu.senzhi.dto.identify.FileView file=files.upload(actor,name,mime,content,size);
+   if(!type.equals(file.getMediaType()))throw new BizException(422,"文件类型与选择不一致");
+   attach(o,Collections.singletonList(file.getFileId()),actor);return file.getFileId();
+  }catch(java.io.IOException e){throw new BizException(500,"附件写入失败，请重试");}
+ }
 }

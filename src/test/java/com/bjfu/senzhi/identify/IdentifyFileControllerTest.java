@@ -123,7 +123,7 @@ public class IdentifyFileControllerTest {
         com.bjfu.senzhi.exception.GlobalExceptionHandler handler=new com.bjfu.senzhi.exception.GlobalExceptionHandler();
         ResponseEntity<?> response=(ResponseEntity<?>)handler.handleUploadTooLarge(new MaxUploadSizeExceededException(26214400),request(7L,new byte[0],true));
         assertEquals(413,response.getStatusCodeValue());
-        assertTrue(org.springframework.http.MediaType.APPLICATION_JSON.isCompatibleWith(response.getHeaders().getContentType()));
+        assertEquals(org.springframework.http.MediaType.valueOf("application/json;charset=UTF-8"),response.getHeaders().getContentType());
         com.fasterxml.jackson.databind.JsonNode json=new com.fasterxml.jackson.databind.ObjectMapper().readTree((String)response.getBody());
         assertEquals(413,json.get("code").asInt());assertEquals(LocalImageStorage.SIZE_MESSAGE,json.get("message").asText());
     }
