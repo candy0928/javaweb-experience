@@ -187,7 +187,7 @@
   if(!species.value){msg.textContent='请先确认观察物种';return;}
   if(reset){page=1;select.replaceChildren(new Option('请选择',''));}
   var ctx=document.querySelector('.m8-workbench-content').dataset.context;
-  try{var response=await fetch(ctx+'/field/api/individuals?speciesId='+encodeURIComponent(species.value)+'&pageNum='+page,{credentials:'same-origin'});var data=await response.json();if(!response.ok||data.code!==0)throw new Error(data.message||'加载失败');
+  try{var response=await fetch(ctx+'/field/api/individuals?speciesId='+encodeURIComponent(species.value)+'&pageNum='+page+'&taskId='+encodeURIComponent(form.querySelector('[name="taskId"]').value),{credentials:'same-origin'});var data=await response.json();if(!response.ok||data.code!==0)throw new Error(data.message||'加载失败');
    var rows=data.data.list||data.data.records||[];rows.forEach(function(row){select.add(new Option(row.individualCode+' '+(row.individualName||'')+'（单位#'+row.orgId+'）',row.id));});
    if(select.dataset.selected){select.value=select.dataset.selected;select.dataset.selected='';}
    more.hidden=page*50>=data.data.total;page++;msg.textContent=rows.length?'已加载；保存时校验单位和物种一致性':'该物种暂无可访问个体';

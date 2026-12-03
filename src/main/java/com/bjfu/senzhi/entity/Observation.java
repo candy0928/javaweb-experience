@@ -2,6 +2,9 @@ package com.bjfu.senzhi.entity;
 
 /** 成员8：observation。写入时由服务层重建可信字段。 */
 public class Observation {
+    private String exceptionReason;
+    public String getExceptionReason(){return exceptionReason;}
+    public void setExceptionReason(String v){exceptionReason=v;}
     private Long individualId;
     // 表单命令字段，不持久化；可信单位、操作人仍由服务端重建。
     private String individualMode;

@@ -33,7 +33,7 @@ public class ObservationIndividualCreation {
   if(input.getSpeciesId()==null||input.getSpeciesId()<1||!input.getSpeciesId().equals(c.speciesId))throw fail(422,"确认物种与观察物种不一致");
   if(references==null)throw fail(503,"有效物种服务尚未就绪");
   if(!references.speciesExists(c.speciesId))throw fail(422,"物种无效");
-  if(c.areaId!=null&&(c.areaId<1||db.areaExists(c.areaId,c.orgId)!=1))throw fail(422,"观察作业区无效");
+  if(c.areaId!=null&&(c.areaId<1||!references.mayExecute(user,c.orgId,c.areaId)))throw fail(422,"观察作业区无效");
   String name=text(input.getName(),100),features=text(input.getFeatures(),1000);
   if(name.isEmpty())throw fail(422,"请填写个体名称");
   String orgCode=numbers.lockOrganizationCode(c.orgId);

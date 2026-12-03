@@ -147,12 +147,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         t.setRequirements(text(in.getRequirements(),2000,"材料要求"));t.setStartTime(in.getStartTime());t.setEndTime(in.getEndTime());
         t.setMaxAccuracy(in.getMaxAccuracy());t.setMinAudio(in.getMinAudio());
         if(in.getBoundaryJson()!=null&&!in.getBoundaryJson().trim().isEmpty()){FieldGeometry.points(in.getBoundaryJson(),true);t.setBoundaryJson(in.getBoundaryJson());}else t.setBoundaryJson(null);
+        requireActiveArea(t,u);
         if(id==null){t.setTaskNo("T-"+UUID.randomUUID().toString());t.setCreateBy(u);t.setStatus("DRAFT");t.setPlanVersion(1);t.setVersion(0);db.insertFieldTask(t);draftRecord("FIELD_TASK",t.getId());}
         else {t.setVersion(t.getVersion()+1);db.updateFieldTask(t);}return t.getId();
     }
     @Transactional
     public void savePoint(Long id,TaskPlanPoint in,Long u){
-        FieldTask t=task(id,true);editable(t,u);FieldGeometry.coordinate(in.getLongitude(),in.getLatitude());
+        FieldTask t=task(id,true);editable(t,u);requireActiveArea(t,u);FieldGeometry.coordinate(in.getLongitude(),in.getLatitude());
         need(StatusDict.isValid(StatusDict.POINT_TYPE,in.getPointType()),422,"点位类型无效");
         need(in.getSortNo()!=null&&in.getSortNo()>0,422,"点位顺序须为正整数");
         need(in.getArrivalRadius()!=null&&Double.isFinite(in.getArrivalRadius())&&in.getArrivalRadius()>=30&&in.getArrivalRadius()<=300,422,"到达半径须为30~300米");
@@ -167,7 +168,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     @Transactional
     public void saveLine(Long id,TaskPlanLine in,Long u){
-        FieldTask t=task(id,true);editable(t,u);FieldGeometry.points(in.getCoordinatesJson(),false);
+        FieldTask t=task(id,true);editable(t,u);requireActiveArea(t,u);FieldGeometry.points(in.getCoordinatesJson(),false);
         TaskPlanLine l=new TaskPlanLine();l.setTaskId(id);l.setPlanVersion(t.getPlanVersion());l.setName(text(in.getName(),120,"样线名称"));l.setCoordinatesJson(in.getCoordinatesJson());db.insertTaskPlanLine(l);
     }
     @Transactional
@@ -176,7 +177,12 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         if(line){TaskPlanLine l=db.getTaskPlanLine(item);need(l!=null&&id.equals(l.getTaskId())&&t.getPlanVersion().equals(l.getPlanVersion()),404,"样线不存在");db.deleteLine(item);}
         else {TaskPlanPoint p=db.getTaskPlanPoint(item);need(p!=null&&id.equals(p.getTaskId())&&t.getPlanVersion().equals(p.getPlanVersion()),404,"点位不存在");db.deletePoint(item);}
     }
+    private void requireActiveArea(FieldTask t,Long u){
+        FieldIntegration.Area area=integration().area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
+        need(area!=null&&area.active,409,"区域已停用，不能新建任务、计划点线或发布任务");
+    }
     private void publish(FieldTask t,Long u){
+        requireActiveArea(t,u);
         FieldIntegration i=integration();FieldIntegration.Area a=i.area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
         need(a!=null&&a.active&&a.orgId!=null&&a.version!=null,422,"区域无效或版本缺失");
         List<double[]> parent=FieldGeometry.points(a.boundaryJson,true);
@@ -320,7 +326,11 @@ public class FieldTaskServiceImpl implements FieldTaskService {
             o.setTaskId(t.getId());o.setOrgId(t.getOrgId());o.setWorkAreaId(t.getWorkAreaId());o.setSurveySiteId(t.getSurveySiteId());o.setPlanVersion(t.getPlanVersion());o.setSourceType("FIELD");
             if(in.getPointId()!=null){TaskPlanPoint p=db.getTaskPlanPoint(in.getPointId());need(p!=null&&t.getId().equals(p.getTaskId())&&t.getPlanVersion().equals(p.getPlanVersion()),422,"观察点位跨任务/版本");o.setPointId(p.getId());}
             if(in.getFlightId()!=null){TaskFlightLog f=db.getTaskFlightLog(in.getFlightId());need(f!=null&&t.getId().equals(f.getTaskId())&&t.getPlanVersion().equals(f.getPlanVersion()),422,"观察架次跨任务/版本");o.setFlightId(f.getId());}
-            // 越界观察保留证据，但不能替代到达核验；必到完成仍由PointCheck+材料计算。
+            if(!FieldGeometry.inside(FieldGeometry.points(t.getBoundaryJson(),true),o.getLongitude(),o.getLatitude())){
+                String reason=text(in.getExceptionReason(),1000,"超范围例外说明（验收时由管理者人工确认）");
+                o.setDescription(text(o.getDescription()+"\n【超范围例外说明】"+reason,4000,"观察说明"));
+            }
+            // 保留发布时边界快照，不因区域停用自动取消或覆盖现场证据。
         }else {
             o.setSourceType("MANUAL");o.setPlanVersion(1);
             if("IDENTIFY".equals(in.getSourceType())){
@@ -344,9 +354,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         if("NONE".equals(mode)){o.setIndividualId(null);}
         else if("EXISTING".equals(mode)){
             need(input.getIndividualId()!=null&&o.getSpeciesId()!=null,422,"请选择已确认物种和个体");
-            Long org=o.getOrgId();
-            if(org==null)org=individuals.getIndividual(input.getIndividualId()).getOrgId();
-            individuals.validateForObservation(input.getIndividualId(),o.getSpeciesId(),org);
+            individuals.validateObservationSelection(input.getIndividualId(),o.getSpeciesId(),o.getOrgId());
             o.setIndividualId(input.getIndividualId());
         }else if("NEW".equals(mode)){
             need(o.getOrgId()!=null&&o.getTaskId()!=null,422,"个人观察不能现场新建个体");

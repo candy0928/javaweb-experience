@@ -113,8 +113,9 @@ public class FieldController {
     @PostMapping("/field/observation/unbind")
     public RedirectView unbind(@RequestParam Long id,@RequestParam Long fileId,HttpServletRequest r){service.unbindObservationFile(id,fileId,writeActor(r));return redirect("/field/observation/edit?id="+id);}
     @GetMapping("/field/api/individuals") @ResponseBody
-    public Result<PageResult<com.bjfu.senzhi.dto.identify.IndividualView>> individuals(@RequestParam Long speciesId,@RequestParam(defaultValue="1") int pageNum,HttpServletRequest r){
-        actor(r);return Result.ok(individuals.listBySpecies(speciesId,new PageQuery(pageNum,50)));
+    public Result<PageResult<com.bjfu.senzhi.dto.identify.IndividualView>> individuals(@RequestParam Long speciesId,@RequestParam(required=false) Long taskId,@RequestParam(defaultValue="1") int pageNum,HttpServletRequest r){
+        Long actor=actor(r);FieldTask task=taskId==null?null:service.get(taskId,actor);
+        return Result.ok(individuals.listForObservation(speciesId,task==null?null:task.getOrgId(),new PageQuery(pageNum,50)));
     }
     @PostMapping("/api/field/task/batchDelete") @ResponseBody
     public Result<DeleteResult> batch(@RequestParam("ids[]") List<Long> ids,HttpServletRequest r){

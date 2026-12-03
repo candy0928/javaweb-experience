@@ -22,7 +22,7 @@ public class FieldObservationContextResolver implements ObservationContextResolv
   FieldTask t=o.getTaskId()==null?null:db.lockTask(o.getTaskId());
   if(t==null||!actor.equals(t.getExecutorId())||!Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus())||!t.getPlanVersion().equals(o.getPlanVersion())||!roles.hasFunc(actor,"TASK_EXEC")||!references.mayExecute(actor,t.getOrgId(),t.getWorkAreaId()))throw new BizException(403,"仅当前任务执行人可现场建档");
   o=db.lockObservation(id);
-  if(o==null||!actor.equals(o.getUserId())||!t.getOrgId().equals(o.getOrgId()))throw new BizException(409,"观察上下文已变化");
+  if(o==null||!actor.equals(o.getUserId())||!t.getOrgId().equals(o.getOrgId())||!t.getId().equals(o.getTaskId())||!t.getPlanVersion().equals(o.getPlanVersion())||!Arrays.asList("DRAFT","CORRECTING").contains(o.getStatus()))throw new BizException(409,"观察上下文已变化");
   return new Context(actor,t.getOrgId(),o.getSpeciesId(),t.getWorkAreaId());
  }
 }
