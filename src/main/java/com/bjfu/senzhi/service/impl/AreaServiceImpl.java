@@ -147,6 +147,15 @@ public class AreaServiceImpl implements AreaService {
         // ② 归属
         checkOrg(form);
 
+        // ②' 分区编辑必须重跑包含校验：编辑能改边界，不校验就能把分区拖到父区外面去
+        //     （组长评审指出的正确性问题）。区域自己编辑不需要，因为它没有父区。
+        if ("ZONE".equals(old.getNodeType())) {
+            if (old.getParentId() == null) {
+                throw new BizException(409, "该分区没有所属区域，数据异常，请刷新列表核实");
+            }
+            assertInsideParent(requireArea(old.getParentId()), form.getBoundaryGeojson());
+        }
+
         // ③ 版本号 +1：每次边界变更都是一条新版本，旧版本留在 work_area_version 里
         int nextVersion = (old.getVersionNo() == null ? 1 : old.getVersionNo()) + 1;
         form.setVersionNo(nextVersion);
@@ -161,7 +170,8 @@ public class AreaServiceImpl implements AreaService {
 
         // ④ 版本记录（create_by 记本次操作人，不是最初创建人）
         //首版快照：编辑操作生成新版本记录，versionNo使用更新之后的版本号
-        form.setChangeReason("编辑作业区（边界/信息更新至 v" + nextVersion + "）");
+        form.setChangeReason(("ZONE".equals(old.getNodeType()) ? "编辑分区（更新至 v" : "编辑作业区（边界/信息更新至 v")
+                + nextVersion + "）");
         form.setCreateBy(operatorId);
         areaMapper.insertVersion(form);
 
@@ -277,9 +287,6 @@ public class AreaServiceImpl implements AreaService {
             throw new BizException(409,
                     "所属区域「" + parent.getAreaName() + "」已停用，请先启用再建分区");
         }
-        // 圆形区域落库时 boundary_geojson 是空的（只存了圆心+半径），
-        // 这里按 64 边形现算一份几何再参与包含校验，否则圆区永远建不了分区
-        String parentGeo = parentGeometry(parent);
 
         // ② 归属只能继承，不能自己挑：分区跑到别的单位/项目下，后面统计全乱
         if (form.getOrgId() != null && !form.getOrgId().equals(parent.getOrgId())) {
@@ -297,18 +304,7 @@ public class AreaServiceImpl implements AreaService {
         Double areaSize = form.getAreaSize();
 
         // ④ 空间包含校验（服务端兜底）
-        int inside;
-        try {
-            inside = areaMapper.countZoneInside(parentGeo, form.getBoundaryGeojson());
-        } catch (Exception e) {
-            // 几何非法（环没闭合、自交）会在这里抛 SQL 异常，转成用户看得懂的话
-            log.warn("分区包含校验失败 parentId={} : {}", parent.getId(), e.getMessage());
-            throw new BizException(422, "分区边界无法识别，请重新绘制（多边形必须首尾闭合且不自交）");
-        }
-        if (inside <= 0) {
-            throw new BizException(422,
-                    "分区超出所属区域「" + parent.getAreaName() + "」的范围，请把分区画在区域内");
-        }
+        assertInsideParent(parent, form.getBoundaryGeojson());
 
         // ⑤ 编码：父区编码 + -Z + 序号
         form.setAreaCode(nextZoneCode(parent));
@@ -329,6 +325,28 @@ public class AreaServiceImpl implements AreaService {
                 form.getId(), form.getAreaCode(), form.getAreaName(),
                 parent.getAreaCode(), points.size(), areaSize, operatorId);
         return form;
+    }
+
+    /**
+     * 校验「子边界是否完全落在父区范围内」，新建分区与编辑分区共用这一处。
+     *
+     * <p>为什么必须在服务端做：前端地图只是"提示"，用户完全可以用 Postman 直接发一个
+     * 覆盖整个北京市的多边形；所以真值判定要交给数据库的 {@code ST_Contains}。</p>
+     */
+    private void assertInsideParent(WorkArea parent, String childGeo) {
+        String parentGeo = parentGeometry(parent);
+        int inside;
+        try {
+            inside = areaMapper.countZoneInside(parentGeo, childGeo);
+        } catch (Exception e) {
+            // 几何非法（环没闭合、自交）会在这里抛 SQL 异常，转成用户看得懂的话
+            log.warn("分区包含校验失败 parentId={} : {}", parent.getId(), e.getMessage());
+            throw new BizException(422, "分区边界无法识别，请重新绘制（多边形必须首尾闭合且不自交）");
+        }
+        if (inside <= 0) {
+            throw new BizException(422,
+                    "分区超出所属区域「" + parent.getAreaName() + "」的范围，请把分区画在区域内");
+        }
     }
 
     /**
@@ -372,11 +390,9 @@ public class AreaServiceImpl implements AreaService {
     /**
      * 取一份能直接喂给 {@code ST_GeomFromGeoJSON} 的父区几何。
      *
-     * <p>优先用库里存的 {@code boundary_geojson}；圆形区域存库时是空的
-     * （只有 center_lng / center_lat / radius_m），这里按 64 边形现算一份。</p>
-     *
-     * <p>为什么不在建圆时就写进 GeoJSON：圆是"圆心 + 半径"两个参数，写死成多边形后
-     * 改半径还得同步改几何，容易对不上。几何按需生成，只有一个真值。</p>
+     * <p>优先用库里存的 {@code boundary_geojson}。按组长评审要求，圆形在保存时
+     * 已由服务端写入 64 边形快照，所以正常情况直接命中第一分支；只有历史数据
+     * （如种子 {@code WA-003}，当时没存快照）才会走"按圆心+半径现算"的兜底。</p>
      */
     private String parentGeometry(WorkArea parent) {
         String geo = trim(parent.getBoundaryGeojson());
@@ -481,9 +497,15 @@ public class AreaServiceImpl implements AreaService {
                 throw new BizException(422, "圆形区域请填写大于 0 的半径");
             }
             checkLngLat(form.getCenterLng(), form.getCenterLat());
-            points = parsePoints(form.getBoundaryGeojson());
+            // 圆的几何一律由服务端按「圆心 + 半径」现算 64 边形作为快照落库，
+            // 不采信前端传来的环：保存圆形 与 分区包含校验 必须是同一套算法（组长评审要求），
+            // 否则前端算的大一点、服务端算的小一点，会出现"页面能画进去、接口说越界"。
+            // 圆心/半径仍是唯一权威参数，每次保存都重算覆盖，改半径不会和历史几何打架。
+            String circleSnapshot = circleGeoJson(form.getCenterLng(), form.getCenterLat(), form.getRadiusM());
+            form.setBoundaryGeojson(circleSnapshot);
+            points = parsePoints(circleSnapshot);
             if (points.size() < 3) {
-                throw new BizException(422, "圆形区域的边界坐标缺失，请重新绘制");
+                throw new BizException(422, "圆形区域的边界坐标生成失败，请检查圆心与半径");
             }
         } else {
             // 多边形 / 矩形：至少 3 个点才算一个面
