@@ -27,9 +27,11 @@ public class ExpertQuestionTransferDatabaseIT {
         HttpServletRequest r=(HttpServletRequest)Proxy.newProxyInstance(ExpertQuestionTransferDatabaseIT.class.getClassLoader(),new Class[]{HttpServletRequest.class},(p,m,a)->m.getName().equals("getAttribute")?u:null);
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(r));
     }
-    @BeforeClass public static void open(){
+    @BeforeClass public static void open() throws java.io.IOException {
         Assume.assumeTrue("YES".equals(System.getenv("M5_TRANSFER_IT")));
-        context=new ClassPathXmlApplicationContext("spring/spring-context.xml");jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        context=TransferDatabaseTestBootstrap.open();jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        assertEquals(context.getEnvironment().getProperty(TransferDatabaseTestBootstrap.UUID_KEY),
+                jdbc.queryForObject("SELECT @@server_uuid",String.class));
         assertEquals(Integer.valueOf(13366),jdbc.queryForObject("SELECT @@port",Integer.class));
         assertEquals("senzhi_m5_transfer_prefill_20261203",jdbc.queryForObject("SELECT DATABASE()",String.class));
         assertTrue(jdbc.queryForObject("SELECT @@datadir",String.class).contains("m5-cert-permission-final-20261203-01"));
