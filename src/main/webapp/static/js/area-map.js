@@ -216,52 +216,69 @@
         statEl.textContent = txt;
     }
 
+    // 项目内部坐标一律存 [经度, 纬度]（GeoJSON / 数据库 / 算面积都是这个顺序），
+    // 而 Leaflet 的 API 要 [纬度, 经度]，所以往地图上画之前必须转一次，否则 116.35 会被当成纬度。
+    function ll(p) { return [p[1], p[0]]; }
+    function llRing(pts) {
+        var out = [], i;
+        for (i = 0; i < pts.length; i++) { out.push([pts[i][1], pts[i][0]]); }
+        return out;
+    }
+
     function renderLeaflet() {
         layerGroup.clearLayers();
 
         // 分区模式：先把父区轮廓画出来（红色虚线），让用户看得见"边界在哪"
-        if (parentCircle) {
-            // 圆形父区直接画圆：半径是米，视觉上和库里存的 800m 完全一致
-            L.circle(parentCircle.center, {
-                radius: parentCircle.radiusM,
-                color: '#c0392b', weight: 1.5, dashArray: '6 4',
-                fillColor: '#c0392b', fillOpacity: .05, interactive: false
-            }).addTo(layerGroup);
-        } else if (parentOutline.length >= 3) {
-            L.polygon(parentOutline, {
-                color: '#c0392b', weight: 1.5, dashArray: '6 4',
-                fillColor: '#c0392b', fillOpacity: .06, interactive: false
-            }).addTo(layerGroup);
+        // 统一包 try/catch：父区参考框画失败不能拖累后面的"画点/连线"，否则用户会以为画板坏了
+        try {
+            if (parentCircle) {
+                // 圆形父区直接画圆：半径是米，视觉上和库里存的 800m 完全一致
+                // 注意：Leaflet 的 LatLng 顺序是 [纬度, 经度]，而 parentCircle.center / parentOutline
+                // 存的是 [经度, 纬度]，直接传会把 116.35 当成纬度（>90 非法），Leaflet 抛异常。
+                L.circle([parentCircle.center[1], parentCircle.center[0]], {
+                    radius: parentCircle.radiusM,
+                    color: '#c0392b', weight: 1.5, dashArray: '6 4',
+                    fillColor: '#c0392b', fillOpacity: .05, interactive: false
+                }).addTo(layerGroup);
+            } else if (parentOutline.length >= 3) {
+                L.polygon(parentOutline.map(function (p) { return [p[1], p[0]]; }), {
+                    color: '#c0392b', weight: 1.5, dashArray: '6 4',
+                    fillColor: '#c0392b', fillOpacity: .06, interactive: false
+                }).addTo(layerGroup);
+            }
+        } catch (e) {
+            parentMissing = true;
+            if (window.console) { console.error('[分区] 父区参考框绘制失败', e); }
         }
 
         if (state.type === 'CIRCLE') {
             if (state.center) {
                 if (state.radiusM > 0) {
-                    L.circle(state.center, {
+                    L.circle(ll(state.center), {
                         radius: state.radiusM, color: '#2f7d63', weight: 2,
                         fillColor: '#2f7d63', fillOpacity: .18, interactive: false
                     }).addTo(layerGroup);
-                    L.circleMarker(state.center, {
+                    L.circleMarker(ll(state.center), {
                         radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                     }).addTo(layerGroup);
                 } else {
-                    L.circleMarker(state.center, {
+                    L.circleMarker(ll(state.center), {
                         radius: 5, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                     }).addTo(layerGroup);
                 }
             }
         } else {
             if (state.points.length >= 2) {
-                L.polyline(state.points, { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
+                L.polyline(llRing(state.points), { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
             }
             if (state.points.length >= 3) {
-                L.polygon(state.points, {
+                L.polygon(llRing(state.points), {
                     color: '#2f7d63', weight: 2, fillColor: '#2f7d63',
                     fillOpacity: .18, interactive: false
                 }).addTo(layerGroup);
             }
             for (var i = 0; i < state.points.length; i++) {
-                L.circleMarker(state.points[i], {
+                L.circleMarker(ll(state.points[i]), {
                     radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                 }).addTo(layerGroup);
             }
