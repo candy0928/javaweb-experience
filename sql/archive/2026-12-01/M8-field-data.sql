@@ -16,9 +16,9 @@ SET @m8_ready=EXISTS(
  WHERE a.id=@m8_area_id AND a.area_code='WA-001' AND a.node_type='AREA'
  AND a.deleted=0 AND a.status='ACTIVE' AND a.org_id=@m8_org_id AND p.org_id=@m8_org_id
  AND a.boundary_type IN ('POLYGON','RECTANGLE')
- -- WKB往返统一为SRID 0，避免MySQL 8 GeoJSON默认SRID 4326与WKT的0不匹配。
- AND ST_Contains(ST_GeomFromWKB(ST_AsWKB(ST_GeomFromGeoJSON(a.boundary_geojson)),0),
-     ST_GeomFromText('POLYGON((115.494 40.513,115.508 40.513,115.508 40.525,115.494 40.525,115.494 40.513))'))=1)
+ -- MySQL 8：两侧均为SRID 4326，WKT显式使用经度在前；不做WKB往返。
+ AND ST_Contains(ST_GeomFromGeoJSON(a.boundary_geojson),
+     ST_GeomFromText('POLYGON((115.494 40.513,115.508 40.513,115.508 40.525,115.494 40.525,115.494 40.513))', 4326, 'axis-order=long-lat'))=1)
  AND EXISTS(SELECT 1 FROM sys_user WHERE id=@m8_manager_id AND deleted=0 AND status='ENABLED')
  AND EXISTS(SELECT 1 FROM sys_user WHERE id=@m8_worker_id AND deleted=0 AND status='ENABLED');
 -- 已有同编号任务不迁移、不覆盖。旧版坐标或不同账号/区域应另建隔离库验证。
