@@ -1,0 +1,285 @@
+{
+  "date": "2026-12-03",
+  "head": "64590090666fddac96291df777d378154524a134",
+  "screenshots_submitted_to_git": false,
+  "cases": [
+    {
+      "id": "MOB-01-360",
+      "page": "智能问答列表",
+      "width_css_px": 360,
+      "account": "user01",
+      "path": "/qa/session/list",
+      "expected_screenshot": "01-qa-list-360.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "可见顶部背景未铺满可见区域；本轮不修此页，宽度及交互待补证",
+      "issues": [
+        "MOB-QA-VISUAL-OBSERVATION-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/qa/session/list",
+      "http_preflight": 200,
+      "original_screenshot": "01-qa-list-360.png",
+      "archived_screenshot": "before/01-qa-list-360.png",
+      "actual_screenshot_page": "智能问答列表",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "2dd2bce331ce0fc8c20cf7d8b46ec94f064da11fb2258f807f5eeff2784f35a4",
+      "pixel_dimensions": [
+        702,
+        1534
+      ]
+    },
+    {
+      "id": "MOB-01-390",
+      "page": "智能问答列表",
+      "width_css_px": 390,
+      "account": "user01",
+      "path": "/qa/session/list",
+      "expected_screenshot": "01-qa-list-390.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "可见顶部背景未铺满可见区域；本轮不修此页，宽度及交互待补证",
+      "issues": [
+        "MOB-QA-VISUAL-OBSERVATION-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/qa/session/list",
+      "http_preflight": 200,
+      "original_screenshot": "01-qa-list-390.png",
+      "archived_screenshot": "before/01-qa-list-390.png",
+      "actual_screenshot_page": "智能问答列表",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "ce53d4da210d6315b5bdbe0214181639aa2ecbd90872c567dfb69d3bb181b940",
+      "pixel_dimensions": [
+        754,
+        1532
+      ]
+    },
+    {
+      "id": "MOB-02-360",
+      "page": "我的专家问题",
+      "width_css_px": 360,
+      "account": "user01",
+      "path": "/expert/question/list",
+      "expected_screenshot": "02-question-list-360.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "修复前截图确认表单超宽/截断；局部修复已部署，待人工复验",
+      "issues": [
+        "MOB-QL-OVERFLOW-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/expert/question/list",
+      "http_preflight": 200,
+      "original_screenshot": "02-my-expert-questions-360.png",
+      "archived_screenshot": "before/02-my-expert-questions-360.png",
+      "actual_screenshot_page": "我的专家问题",
+      "confirmed_css_width": 360,
+      "width_evidence": "用户本轮确认DevTools宽度且未变比缩放",
+      "source_sha256": "30929e21957432c76b99405032e86b405b5877ec881697e9eeba160a47e87740",
+      "pixel_dimensions": [
+        736,
+        1552
+      ],
+      "retest_result": "待人工复验",
+      "expected_retest_screenshot": "02-my-expert-questions-360-after.png"
+    },
+    {
+      "id": "MOB-02-390",
+      "page": "我的专家问题",
+      "width_css_px": 390,
+      "account": "user01",
+      "path": "/expert/question/list",
+      "expected_screenshot": "02-question-list-390.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "修复前截图确认表单超宽/截断；局部修复已部署，待人工复验",
+      "issues": [
+        "MOB-QL-OVERFLOW-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/expert/question/list",
+      "http_preflight": 200,
+      "original_screenshot": "02-my-expert-questions-390.png",
+      "archived_screenshot": "before/02-my-expert-questions-390.png",
+      "actual_screenshot_page": "我的专家问题",
+      "confirmed_css_width": 390,
+      "width_evidence": "用户本轮确认DevTools宽度且未变比缩放",
+      "source_sha256": "fa97c91d58adba56d9233cc95d0b716b410f17da84f1b06dd5634349ce5e795d",
+      "pixel_dimensions": [
+        850,
+        1572
+      ],
+      "retest_result": "待人工复验",
+      "expected_retest_screenshot": "02-my-expert-questions-390-after.png"
+    },
+    {
+      "id": "MOB-03-360",
+      "page": "专家问题详情",
+      "width_css_px": 360,
+      "account": "user01",
+      "path": "/expert/question/15",
+      "expected_screenshot": "03-question-detail-360.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "首屏详情已核实；下方补充表单/交互未覆盖，不能整页通过",
+      "issues": [],
+      "url": "http://127.0.0.1:18098/senzhi/expert/question/15",
+      "http_preflight": 200,
+      "original_screenshot": "03-expert-question-detail-360.png",
+      "archived_screenshot": "before/03-expert-question-detail-360.png",
+      "actual_screenshot_page": "专家问题详情",
+      "confirmed_css_width": 360,
+      "width_evidence": "图内工具栏明确360 x 800",
+      "source_sha256": "ec10c8761ffea537dd6844fc7a881794f819ed392de379f221f285ccc569ec53",
+      "pixel_dimensions": [
+        766,
+        1674
+      ]
+    },
+    {
+      "id": "MOB-03-390",
+      "page": "专家问题详情",
+      "width_css_px": 390,
+      "account": "user01",
+      "path": "/expert/question/15",
+      "expected_screenshot": "03-question-detail-390.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "首屏详情已核实；下方补充表单/交互未覆盖，不能整页通过",
+      "issues": [],
+      "url": "http://127.0.0.1:18098/senzhi/expert/question/15",
+      "http_preflight": 200,
+      "original_screenshot": "03-expert-question-detail-390.png",
+      "archived_screenshot": "before/03-expert-question-detail-390.png",
+      "actual_screenshot_page": "专家问题详情",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "d8c97ff6e604cc6f7809bd9100bc069d98feea65d7db7420cecc2f74b9bd70b0",
+      "pixel_dimensions": [
+        802,
+        1546
+      ]
+    },
+    {
+      "id": "MOB-04-360",
+      "page": "专家认证申请表",
+      "width_css_px": 360,
+      "account": "user01",
+      "path": "/expert/cert/mine",
+      "expected_screenshot": "04-cert-apply-360.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "申请表区域已核实；交互及CSS宽度待补证，未判通过",
+      "issues": [],
+      "url": "http://127.0.0.1:18098/senzhi/expert/cert/mine",
+      "http_preflight": 200,
+      "original_screenshot": "04-expert-cert-mine-360.png",
+      "archived_screenshot": "before/04-expert-cert-mine-360.png",
+      "actual_screenshot_page": "专家认证申请表",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "e938b7afd6ea04ef3d018f94ae0103fc727c3e518e89b70b5ec559b8b93c2c80",
+      "pixel_dimensions": [
+        764,
+        1544
+      ]
+    },
+    {
+      "id": "MOB-04-390",
+      "page": "专家认证申请表",
+      "width_css_px": 390,
+      "account": "user01",
+      "path": "/expert/cert/mine",
+      "expected_screenshot": "04-cert-apply-390.png",
+      "screenshot_received": true,
+      "human_result": "待人工操作反馈",
+      "analysis_result": "申请表区域已核实；交互及CSS宽度待补证，未判通过",
+      "issues": [],
+      "url": "http://127.0.0.1:18098/senzhi/expert/cert/mine",
+      "http_preflight": 200,
+      "original_screenshot": "04-expert-cert-mine-390.png",
+      "archived_screenshot": "before/04-expert-cert-mine-390.png",
+      "actual_screenshot_page": "专家认证申请表",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "da4607e475fec79bfd67c6e0e276f3c6e6f19ad4998a053ffbfe925bc2994ca2",
+      "pixel_dimensions": [
+        854,
+        1582
+      ]
+    },
+    {
+      "id": "MOB-05-360",
+      "page": "专家认证审核",
+      "width_css_px": 360,
+      "account": "superadmin",
+      "path": "/expert/cert/review",
+      "expected_screenshot": "05-cert-review-360.png",
+      "screenshot_received": true,
+      "human_result": "无法验收：缺审核页面截图",
+      "analysis_result": "图像实际为superadmin认证状态页，不是审核页；缺审核截图，不能判通过",
+      "issues": [
+        "MOB-EVIDENCE-WRONG-PAGE-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/expert/cert/review",
+      "http_preflight": 200,
+      "original_screenshot": "05-expert-cert-review-360.png",
+      "archived_screenshot": "before/05-expert-cert-review-360.png",
+      "actual_screenshot_page": "我的专家认证状态页（superadmin）",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "ae28877f8693f23e6252773fd6f000af61ec9bebb01080d18c4f868b5fdf78d6",
+      "pixel_dimensions": [
+        750,
+        1540
+      ],
+      "valid_page_evidence": false
+    },
+    {
+      "id": "MOB-05-390",
+      "page": "专家认证审核",
+      "width_css_px": 390,
+      "account": "superadmin",
+      "path": "/expert/cert/review",
+      "expected_screenshot": "05-cert-review-390.png",
+      "screenshot_received": true,
+      "human_result": "无法验收：缺审核页面截图",
+      "analysis_result": "图像实际为superadmin认证状态页，不是审核页；缺审核截图，不能判通过",
+      "issues": [
+        "MOB-EVIDENCE-WRONG-PAGE-01"
+      ],
+      "url": "http://127.0.0.1:18098/senzhi/expert/cert/review",
+      "http_preflight": 200,
+      "original_screenshot": "05-expert-cert-review-390.png",
+      "archived_screenshot": "before/05-expert-cert-review-390.png",
+      "actual_screenshot_page": "我的专家认证状态页（superadmin）",
+      "confirmed_css_width": null,
+      "width_evidence": "工具栏未显示数值；PNG像素/DPI不能证明CSS宽度",
+      "source_sha256": "2125d810406ce25fae746cf249d2ef4bf184bfe14dad975eed264753306da334",
+      "pixel_dimensions": [
+        828,
+        1560
+      ],
+      "valid_page_evidence": false
+    }
+  ],
+  "base_url": "http://127.0.0.1:18098/senzhi",
+  "database": "senzhi_m5_question_notify_20261203",
+  "mysql_port": 13365,
+  "environment": "READY_HTTP_ONLY",
+  "human_passed": 0,
+  "screenshots_received": 10,
+  "fixtures": {
+    "question_id": 15,
+    "question_status": "NEED_SUPPLEMENT",
+    "pending_profile_id": 2,
+    "pending_applicant": "admin01",
+    "apply_form_user": "user01"
+  },
+  "evidence": "C:/Users/65770/Documents/Codex/work/m5-mobile-manual-20261203-01/",
+  "valid_target_page_screenshot_count": 8,
+  "wrong_page_screenshot_count": 2,
+  "confirmed_css_width_screenshot_count": 3,
+  "question_list_fix": "DEPLOYED_PENDING_USER_RETEST",
+  "no_browser_used_by_codex": true,
+  "root_cause": "列表720px最小宽表格经未约束的隐式Grid列/卡片自动最小宽度传播，撑宽同列提问卡片"
+}

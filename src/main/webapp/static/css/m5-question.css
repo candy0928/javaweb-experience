@@ -10,3 +10,9 @@
 .m5-question article { padding: var(--space-md) 0; border-bottom: 1px solid var(--color-border); }
 .m5-question .m5-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
 .m5-question .sz-list-toolbar { margin-top: var(--space-md); }
+
+/* 仅问题列表窄屏：表格在自身容器内滚动，不把同列的提问卡片撑宽。 */
+@media (max-width: 600px) {
+    .m5-question-list-page { grid-template-columns: minmax(0, 1fr); }
+    .m5-question-list-page > .sz-panel { min-width: 0; }
+}
