@@ -41,6 +41,12 @@ public class LoginController {
         return "login";
     }
 
+    /** 注册入口：没有独立注册页，直接打开弹窗（/auth/register 是提交接口） */
+    @RequestMapping(value = "/register", method = RequestMethod.GET)
+    public String registerPage() {
+        return "redirect:/login?modal=register";
+    }
+
     /** 登录提交（POST，禁止 GET 写入） */
     @RequestMapping(value = "/login", method = RequestMethod.POST)
     public String doLogin(@RequestParam(value = "account", required = false) String account,
