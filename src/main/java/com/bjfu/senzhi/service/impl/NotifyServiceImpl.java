@@ -76,6 +76,18 @@ public class NotifyServiceImpl implements NotifyService {
     }
 
     @Override
+    @org.springframework.transaction.annotation.Transactional
+    public com.bjfu.senzhi.dto.DeleteResult deleteMine(final Long receiverId, List<Long> ids) {
+        return com.bjfu.senzhi.util.BatchDeleteRunner.run(ids, new com.bjfu.senzhi.util.BatchDeleteRunner.Deleter() {
+            @Override
+            public String deleteOne(Long id) {
+                int rows = notifyMapper.softDeleteBatch(receiverId, java.util.Collections.singletonList(id));
+                return rows == 1 ? null : "通知不存在或已删除";
+            }
+        });
+    }
+
+    @Override
     public int markRead(Long receiverId, List<Long> ids) {
         if (receiverId == null || ids == null || ids.isEmpty()) {
             throw new BizException(422, "请选择要标记的通知");
