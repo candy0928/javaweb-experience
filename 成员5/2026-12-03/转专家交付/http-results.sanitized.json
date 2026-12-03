@@ -1,0 +1,609 @@
+{
+
+  "time": "20261203-152500",
+
+  "base": "http://127.0.0.1:18101/senzhi",
+
+  "database": "senzhi_m5_transfer_prefill_20261203",
+
+  "total": 59,
+
+  "passed": 59,
+
+  "failed": 0,
+
+  "results": [
+
+    {
+
+      "name": "anonymous GET /new redirects to login",
+
+      "pass": true,
+
+      "detail": "(302, '/senzhi/login?redirect=%2Fexpert%2Fquestion%2Fnew')"
+
+    },
+
+    {
+
+      "name": "anonymous GET /new does not render form",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "login user01",
+
+      "pass": true,
+
+      "detail": "http://127.0.0.1:18101/senzhi/home"
+
+    },
+
+    {
+
+      "name": "session list token",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "create session M5HTTP-20261203-152500",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "session id parsed",
+
+      "pass": true,
+
+      "detail": "950500015"
+
+    },
+
+    {
+
+      "name": "send message",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "question echoed in session",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "BOT transfer link present for user01",
+
+      "pass": true,
+
+      "detail": "[('/senzhi/expert/question/new?sourceType=CHAT_MESSAGE&sourceId=26', 26)]"
+
+    },
+
+    {
+
+      "name": "BOT id is newest message",
+
+      "pass": true,
+
+      "detail": "(26, [25, 26])"
+
+    },
+
+    {
+
+      "name": "GET prefill 200",
+
+      "pass": true,
+
+      "detail": "200"
+
+    },
+
+    {
+
+      "name": "prefill tells source is own BOT",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill contains original question",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill contains simulated answer",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill has csrf token",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill has form token",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill title default is original question",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "prefill does not fake answer_reference",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "species card 200",
+
+      "pass": true,
+
+      "detail": "200"
+
+    },
+
+    {
+
+      "name": "species card shows real name",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "species card under construction",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "species card no detail link",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "unknown species does not invent name",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "unsupported sourceType 422",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "sourceId without type 422",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "sourceId non numeric 400",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "negative sourceId 422",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "fileId not owned 404",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "fileId zero 422",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "USER message as source 404",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "empty /new still available",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "login user02",
+
+      "pass": true,
+
+      "detail": "http://127.0.0.1:18101/senzhi/home"
+
+    },
+
+    {
+
+      "name": "other user's BOT 404",
+
+      "pass": true,
+
+      "detail": "404"
+
+    },
+
+    {
+
+      "name": "bad CSRF 403",
+
+      "pass": true,
+
+      "detail": "403"
+
+    },
+
+    {
+
+      "name": "bad formToken 409",
+
+      "pass": true,
+
+      "detail": "409"
+
+    },
+
+    {
+
+      "name": "valid create 302",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "redirect to detail",
+
+      "pass": true,
+
+      "detail": "/senzhi/expert/question/12"
+
+    },
+
+    {
+
+      "name": "detail 200 after create",
+
+      "pass": true,
+
+      "detail": "200"
+
+    },
+
+    {
+
+      "name": "detail shows edited title",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "detail shows edited background",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "db stores from_chat_msg_id",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "duplicate submit redirects same id",
+
+      "pass": true,
+
+      "detail": "/senzhi/expert/question/12"
+
+    },
+
+    {
+
+      "name": "duplicate submit creates one row",
+
+      "pass": true,
+
+      "detail": "1"
+
+    },
+
+    {
+
+      "name": "second conversion of same BOT allowed (F2)",
+
+      "pass": true,
+
+      "detail": "/senzhi/expert/question/13"
+
+    },
+
+    {
+
+      "name": "two questions reference same BOT",
+
+      "pass": true,
+
+      "detail": "2"
+
+    },
+
+    {
+
+      "name": "title escaped",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "legacy create 302",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "legacy question has no source",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "legacy detail 200",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "F1 fixture: user02 has no USER role",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "login user02",
+
+      "pass": true,
+
+      "detail": "http://127.0.0.1:18101/senzhi/home"
+
+    },
+
+    {
+
+      "name": "session list token",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "create session M5HTTP-F1-20261203-152500",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "send message",
+
+      "pass": true,
+
+      "detail": "302"
+
+    },
+
+    {
+
+      "name": "F1 no-ASK user still has BOT page",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "F1 no-ASK user sees no transfer link",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "F1 direct GET /new returns 403",
+
+      "pass": true,
+
+      "detail": "403"
+
+    },
+
+    {
+
+      "name": "user01 still sees link (positive control)",
+
+      "pass": true,
+
+      "detail": ""
+
+    },
+
+    {
+
+      "name": "answer_reference unchanged",
+
+      "pass": true,
+
+      "detail": ""
+
+    }
+
+  ]
+
+}
