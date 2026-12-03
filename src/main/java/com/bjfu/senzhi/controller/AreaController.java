@@ -1,5 +1,6 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.Result;
@@ -8,6 +9,7 @@ import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.AreaService;
 import com.bjfu.senzhi.service.RoleService;
+import com.bjfu.senzhi.util.BatchDeleteRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -20,12 +22,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
-import java.util.ArrayList;
 import java.util.Arrays;
-import java.util.LinkedHashMap;
-import java.util.LinkedHashSet;
 import java.util.List;
-import java.util.Map;
 
 /**
  * 作业区（区域 / 分区）Controller —— 成员7。
@@ -48,9 +46,9 @@ import java.util.Map;
  * <p>路径里带 {@code /api/} 是故意的：登录拦截器见到 {@code /api/} 会返回 401 JSON
  * 而不是 302 跳登录页，否则 ajax 拿到一段 HTML 会解析失败。</p>
  *
- * <p><b>这些接口自己 try/catch 而不把异常抛给 GlobalExceptionHandler</b>：
- * 那个 handler 对 /api/ 只处理 MaxUploadSize / 参数类型错误 / 兜底 Exception，
- * BizException 仍然返回 ModelAndView（HTML 错误页），ajax 解析会失败。</p>
+ * <p><b>接口里的 try/catch 保留</b>：main 上的 {@code GlobalExceptionHandler.handleBiz}
+ * 已经改成对 /api/ 返回 JSON，但本模块的失败是"逐条"语义——单条失败要继续处理下一条，
+ * 所以异常在本地消化成 failList，不交给全局处理器。</p>
  */
 @Controller
 @RequestMapping("/area")
@@ -154,8 +152,8 @@ public class AreaController {
      */
     @RequestMapping(value = "/api/batchDelete", method = RequestMethod.POST)
     @ResponseBody
-    public Result<Map<String, Object>> batchDelete(@RequestParam(value = "ids[]", required = false) List<Long> ids,
-                                                  HttpServletRequest request) {
+    public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) List<Long> ids,
+                                            HttpServletRequest request) {
         if (!canManage(request)) {
             return Result.fail(403, "没有权限删除作业区（缺少 " + PERM_AREA + "）");
         }
@@ -169,32 +167,24 @@ public class AreaController {
             return Result.fail(422, "参数不合法：存在空 id");
         }
 
-        Long operatorId = currentUserId(request);
-        int success = 0;
-        List<Map<String, Object>> failList = new ArrayList<Map<String, Object>>();
-        // LinkedHashSet：重复 id 只处理一次，顺序稳定便于复现
-        for (Long id : new LinkedHashSet<Long>(ids)) {
-            try {
-                areaService.remove(id, operatorId);
-                success++;
-            } catch (BizException e) {
-                Map<String, Object> fail = new LinkedHashMap<String, Object>();
-                fail.put("id", id);
-                fail.put("reason", e.getMessage());
-                failList.add(fail);
-            } catch (Exception e) {
-                log.error("删除作业区失败 id=" + id, e);
-                Map<String, Object> fail = new LinkedHashMap<String, Object>();
-                fail.put("id", id);
-                fail.put("reason", "系统异常，请刷新后核实");
-                failList.add(fail);
+        final Long operatorId = currentUserId(request);
+        // 复用全组公共批删执行器：提交几条就一定有 成功数+失败数 == 条数，
+        // 前端 ListUI 会校验这个等式，自己写循环很容易在去重时把它破坏。
+        DeleteResult result = BatchDeleteRunner.run(ids, new BatchDeleteRunner.Deleter() {
+            @Override
+            public String deleteOne(Long id) {
+                try {
+                    areaService.remove(id, operatorId);
+                    return null;
+                } catch (BizException e) {
+                    return e.getMessage();
+                } catch (Exception e) {
+                    log.error("删除作业区失败 id=" + id, e);
+                    return "系统异常，请刷新后核实";
+                }
             }
-        }
-
-        Map<String, Object> data = new LinkedHashMap<String, Object>();
-        data.put("successCount", success);
-        data.put("failList", failList);
-        return new Result<Map<String, Object>>(0, failList.isEmpty() ? "删除完成" : "部分成功", data);
+        });
+        return new Result<DeleteResult>(0, result.getFailList().isEmpty() ? "删除完成" : "部分成功", result);
     }
 
     /** 启用 / 停用：删除被拒时的替代动作 */
