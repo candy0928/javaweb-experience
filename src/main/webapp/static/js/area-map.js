@@ -16,9 +16,18 @@
     var statEl = document.getElementById('stat');
     var tipEl = document.getElementById('modeTip');
 
-    /* 新建 / 编辑：同一个页面两用，靠 body 上的 data-mode 区分 */
+    /* 新建 / 编辑 / 新建分区：同一个页面三用，靠 body 上的 data-mode 区分 */
     var MODE = document.body.getAttribute('data-mode') || 'new';
     var AREA_ID = document.body.getAttribute('data-area-id') || '';
+    var PARENT_ID = document.body.getAttribute('data-parent-id') || '';
+    var isZone = (MODE === 'zone');
+
+    /** 父区轮廓（分区模式才有），只用来当"参考框"，不参与提交 */
+    var parentOutline = [];
+    /** 父区是圆形时单独记圆心/半径：Leaflet 下直接画真圆，比 64 边形更准也更稳 */
+    var parentCircle = null;
+    /** 父区边界没取到（父区未绘制/数据异常）——页面上要提示，别让用户盲画 */
+    var parentMissing = false;
 
     /* 画布模式的经纬度范围（北京周边），线性映射到像素 */
     var BBOX = { minLng: 115.20, maxLng: 116.80, minLat: 39.60, maxLat: 40.80 };
@@ -207,36 +216,69 @@
         statEl.textContent = txt;
     }
 
+    // 项目内部坐标一律存 [经度, 纬度]（GeoJSON / 数据库 / 算面积都是这个顺序），
+    // 而 Leaflet 的 API 要 [纬度, 经度]，所以往地图上画之前必须转一次，否则 116.35 会被当成纬度。
+    function ll(p) { return [p[1], p[0]]; }
+    function llRing(pts) {
+        var out = [], i;
+        for (i = 0; i < pts.length; i++) { out.push([pts[i][1], pts[i][0]]); }
+        return out;
+    }
+
     function renderLeaflet() {
         layerGroup.clearLayers();
+
+        // 分区模式：先把父区轮廓画出来（红色虚线），让用户看得见"边界在哪"
+        // 统一包 try/catch：父区参考框画失败不能拖累后面的"画点/连线"，否则用户会以为画板坏了
+        try {
+            if (parentCircle) {
+                // 圆形父区直接画圆：半径是米，视觉上和库里存的 800m 完全一致
+                // 注意：Leaflet 的 LatLng 顺序是 [纬度, 经度]，而 parentCircle.center / parentOutline
+                // 存的是 [经度, 纬度]，直接传会把 116.35 当成纬度（>90 非法），Leaflet 抛异常。
+                L.circle([parentCircle.center[1], parentCircle.center[0]], {
+                    radius: parentCircle.radiusM,
+                    color: '#c0392b', weight: 1.5, dashArray: '6 4',
+                    fillColor: '#c0392b', fillOpacity: .05, interactive: false
+                }).addTo(layerGroup);
+            } else if (parentOutline.length >= 3) {
+                L.polygon(parentOutline.map(function (p) { return [p[1], p[0]]; }), {
+                    color: '#c0392b', weight: 1.5, dashArray: '6 4',
+                    fillColor: '#c0392b', fillOpacity: .06, interactive: false
+                }).addTo(layerGroup);
+            }
+        } catch (e) {
+            parentMissing = true;
+            if (window.console) { console.error('[分区] 父区参考框绘制失败', e); }
+        }
+
         if (state.type === 'CIRCLE') {
             if (state.center) {
                 if (state.radiusM > 0) {
-                    L.circle(state.center, {
+                    L.circle(ll(state.center), {
                         radius: state.radiusM, color: '#2f7d63', weight: 2,
                         fillColor: '#2f7d63', fillOpacity: .18, interactive: false
                     }).addTo(layerGroup);
-                    L.circleMarker(state.center, {
+                    L.circleMarker(ll(state.center), {
                         radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                     }).addTo(layerGroup);
                 } else {
-                    L.circleMarker(state.center, {
+                    L.circleMarker(ll(state.center), {
                         radius: 5, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                     }).addTo(layerGroup);
                 }
             }
         } else {
             if (state.points.length >= 2) {
-                L.polyline(state.points, { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
+                L.polyline(llRing(state.points), { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
             }
             if (state.points.length >= 3) {
-                L.polygon(state.points, {
+                L.polygon(llRing(state.points), {
                     color: '#2f7d63', weight: 2, fillColor: '#2f7d63',
                     fillOpacity: .18, interactive: false
                 }).addTo(layerGroup);
             }
             for (var i = 0; i < state.points.length; i++) {
-                L.circleMarker(state.points[i], {
+                L.circleMarker(ll(state.points[i]), {
                     radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
                 }).addTo(layerGroup);
             }
@@ -280,6 +322,25 @@
             var q = toPx(BBOX.minLng, i);
             cctx.beginPath(); cctx.moveTo(0, q[1]); cctx.lineTo(w, q[1]); cctx.stroke();
             cctx.fillText(i.toFixed(1) + '°N', 4, q[1] - 4);
+        }
+
+        // 分区模式：先画父区轮廓（红色虚线），当前正在画的形状压在上面
+        if (parentOutline.length >= 3) {
+            cctx.beginPath();
+            var pp = toPx(parentOutline[0][0], parentOutline[0][1]);
+            cctx.moveTo(pp[0], pp[1]);
+            for (i = 1; i < parentOutline.length; i++) {
+                var pq = toPx(parentOutline[i][0], parentOutline[i][1]);
+                cctx.lineTo(pq[0], pq[1]);
+            }
+            cctx.closePath();
+            cctx.fillStyle = 'rgba(192,57,43,.06)';
+            cctx.fill();
+            cctx.strokeStyle = '#c0392b';
+            cctx.lineWidth = 1.5;
+            if (cctx.setLineDash) { cctx.setLineDash([6, 4]); }
+            cctx.stroke();
+            if (cctx.setLineDash) { cctx.setLineDash([]); }
         }
 
         // 已有的区域（从服务端带过来的）不强求画，这里只画当前正在画的图形
@@ -364,12 +425,16 @@
     }
 
     function updateTip() {
+        var prefix = isZone ? '【分区】必须画在红色虚线范围内，超出会被服务端拒绝。' : '';
+        if (isZone && parentMissing) {
+            prefix = '⚠ 没有取到所属区域的边界，地图上看不到参考范围（可能是父区未绘制边界）。' + prefix;
+        }
         if (state.type === 'POLYGON') {
-            tipEl.textContent = '多边形：在地图上依次点击取点，至少 3 个，点「保存区域」提交。';
+            tipEl.textContent = prefix + '多边形：在地图上依次点击取点，至少 3 个，点「保存' + (isZone ? '分区' : '区域') + '」提交。';
         } else if (state.type === 'RECTANGLE') {
-            tipEl.textContent = '矩形：点两下，第一下确定一个角，第二下确定对角。';
+            tipEl.textContent = prefix + '矩形：点两下，第一下确定一个角，第二下确定对角。';
         } else {
-            tipEl.textContent = '圆形：点一下定圆心，第二下决定半径；半径画好后可以点「撤销」重画。';
+            tipEl.textContent = prefix + '圆形：点一下定圆心，第二下决定半径；半径画好后可以点「撤销」重画。';
         }
     }
 
@@ -434,6 +499,49 @@
         updateTip();
     }
 
+    /* ==================== 分区模式：回填父区轮廓 ==================== */
+
+    /**
+     * 把父区的边界取出来当参考框。
+     *
+     * 圆形父区库里没有 GeoJSON（只存圆心+半径），所以这里按 64 边形现算，
+     * 算法和保存圆形区域时完全一致，画出来的范围才和真值对得上。
+     */
+    function loadParentOutline() {
+        if (!isZone) { return; }
+        var type = attr('parent-type') || 'POLYGON';
+        if (type === 'CIRCLE') {
+            var lng = num(attr('parent-lng')), lat = num(attr('parent-lat')), r = num(attr('parent-radius'));
+            if (lng !== null && lat !== null && r > 0) {
+                parentCircle = { center: [lng, lat], radiusM: r };
+                parentOutline = circleRing([lng, lat], r, 64);
+            } else {
+                parentOutline = pointsFromGeoJson(attr('parent-geojson'));
+            }
+        } else {
+            parentOutline = pointsFromGeoJson(attr('parent-geojson'));
+        }
+
+        if (!parentCircle && parentOutline.length < 3) {
+            parentMissing = true;   // 取不到父区边界：页面上要明确提示，别让用户盲画
+        }
+
+        if (!useLeaflet || !map) { return; }
+        var bounds = null;
+        if (parentCircle) {
+            var c = parentCircle.center;
+            var dLat = parentCircle.radiusM / M_PER_LAT;
+            var dLng = parentCircle.radiusM / metersPerLng(c[1]);
+            bounds = L.latLngBounds([[c[1] - dLat, c[0] - dLng], [c[1] + dLat, c[0] + dLng]]);
+        } else if (parentOutline.length >= 3) {
+            bounds = L.latLngBounds(parentOutline.map(function (p) { return [p[1], p[0]]; }));
+        }
+        if (bounds) {
+            // pad(0.6)：父区只占视野中间一块，四周留出画图空间
+            map.fitBounds(bounds.pad(0.6));
+        }
+    }
+
     /* ==================== 保存 ==================== */
 
     function getVal(id) {
@@ -463,22 +571,28 @@
         var c = (state.type === 'CIRCLE') ? state.center : centerOf(pts);
         var payload = {
             areaName: name,
-            orgId: parseInt(getVal('orgId'), 10) || 1,
-            projectId: getVal('projectId') ? parseInt(getVal('projectId'), 10) : null,
             boundaryType: state.type,
             boundaryGeojson: geojson,
             centerLng: round6(c[0]),
             centerLat: round6(c[1]),
             radiusM: (state.type === 'CIRCLE') ? Math.round(state.radiusM * 100) / 100 : null
         };
+        if (isZone) {
+            // 分区：归属由服务端从父区继承，这里不传 orgId/projectId，免得传错被拦
+            payload.parentId = parseInt(PARENT_ID, 10);
+        } else {
+            payload.orgId = parseInt(getVal('orgId'), 10) || 1;
+            payload.projectId = getVal('projectId') ? parseInt(getVal('projectId'), 10) : null;
+        }
         if (MODE === 'edit') {
             // 只带 id：编码 / 版本号 / 状态都由服务端决定，前端传了也不采信
             payload.id = parseInt(AREA_ID, 10);
         }
 
         var btn = document.getElementById('btnSave');
-        var btnText = (MODE === 'edit') ? '保存修改' : '保存区域';
-        var url = CTX + (MODE === 'edit' ? '/area/api/update' : '/area/api/save');
+        var btnText = (MODE === 'edit') ? '保存修改' : (isZone ? '保存分区' : '保存区域');
+        var url = CTX + (MODE === 'edit' ? '/area/api/update'
+                                      : (isZone ? '/area/api/zone/save' : '/area/api/save'));
         btn.disabled = true;
         btn.textContent = '保存中…';
 
@@ -497,7 +611,9 @@
                 return;
             }
             if (res.code === 0) {
-                alert((MODE === 'edit' ? '修改已保存：' : '保存成功：') + res.data.areaCode + '　' + res.data.areaName +
+                var head = (MODE === 'edit') ? '修改已保存：'
+                         : (isZone ? '分区已创建：' : '保存成功：');
+                alert(head + res.data.areaCode + '　' + res.data.areaName +
                       '\n面积约 ' + fmtArea(res.data.areaSize) + '，当前第 ' + res.data.versionNo + ' 版，即将返回列表');
                 window.location.href = CTX + '/area/list?pageNum=1&pageSize=10';
             } else {
@@ -533,7 +649,8 @@
     } else {
         initCanvas();
     }
-    loadExisting();   // 编辑模式：把库里的边界回填到地图上
+    loadExisting();       // 编辑模式：把库里的边界回填到地图上
+    loadParentOutline();  // 分区模式：把父区轮廓画出来当参考
     updateTip();
     render();
 })();

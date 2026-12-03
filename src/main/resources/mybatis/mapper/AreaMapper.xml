@@ -152,4 +152,28 @@
         SELECT COUNT(*) FROM work_area WHERE parent_id = #{parentId} AND deleted = 0
     </select>
 
+    <!-- 含已逻辑删的分区：uk_area_code 对已删行同样生效，生成编码时必须一起看到 -->
+    <select id="selectChildCodes" resultType="java.lang.String">
+        SELECT area_code FROM work_area WHERE parent_id = #{parentId}
+    </select>
+
+    <!-- 某区域下的直接分区（只取未删除的，给任务下拉用） -->
+    <select id="selectZones" resultMap="areaMap">
+        <include refid="listSelect"/>
+          AND w.parent_id = #{parentId}
+        ORDER BY w.id ASC
+    </select>
+
+    <!--
+      分区边界必须完全落在父区边界内：交给 MySQL 空间函数判断。
+      ST_GeomFromGeoJSON 默认 SRID 4326，两边一致才能比较；
+      几何非法（未闭合、自交）时函数抛错，由 Service 捕获转成 422 的中文提示。
+    -->
+    <select id="countZoneInside" resultType="int">
+        SELECT IFNULL(ST_Contains(
+                   ST_GeomFromGeoJSON(#{parentGeo}),
+                   ST_GeomFromGeoJSON(#{childGeo})
+               ), 0)
+    </select>
+
 </mapper>

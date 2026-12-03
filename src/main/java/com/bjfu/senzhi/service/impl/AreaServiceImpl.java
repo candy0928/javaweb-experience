@@ -147,6 +147,15 @@ public class AreaServiceImpl implements AreaService {
         // ② 归属
         checkOrg(form);
 
+        // ②' 分区编辑必须重跑包含校验：编辑能改边界，不校验就能把分区拖到父区外面去
+        //     （组长评审指出的正确性问题）。区域自己编辑不需要，因为它没有父区。
+        if ("ZONE".equals(old.getNodeType())) {
+            if (old.getParentId() == null) {
+                throw new BizException(409, "该分区没有所属区域，数据异常，请刷新列表核实");
+            }
+            assertInsideParent(requireArea(old.getParentId()), form.getBoundaryGeojson());
+        }
+
         // ③ 版本号 +1：每次边界变更都是一条新版本，旧版本留在 work_area_version 里
         int nextVersion = (old.getVersionNo() == null ? 1 : old.getVersionNo()) + 1;
         form.setVersionNo(nextVersion);
@@ -161,7 +170,8 @@ public class AreaServiceImpl implements AreaService {
 
         // ④ 版本记录（create_by 记本次操作人，不是最初创建人）
         //首版快照：编辑操作生成新版本记录，versionNo使用更新之后的版本号
-        form.setChangeReason("编辑作业区（边界/信息更新至 v" + nextVersion + "）");
+        form.setChangeReason(("ZONE".equals(old.getNodeType()) ? "编辑分区（更新至 v" : "编辑作业区（边界/信息更新至 v")
+                + nextVersion + "）");
         form.setCreateBy(operatorId);
         areaMapper.insertVersion(form);
 
@@ -242,6 +252,199 @@ public class AreaServiceImpl implements AreaService {
         return old;
     }
 
+    /* ==================== 分区（任务包 B） ==================== */
+
+    @Override
+    public List<WorkArea> listZones(Long parentId) {
+        if (parentId == null) {
+            return new ArrayList<WorkArea>();
+        }
+        return areaMapper.selectZones(parentId);
+    }
+
+    /**
+     * 新建分区：父区可用性 → 归属一致 → 边界合法 → 落在父区内 → 生成编码 → 落库 + 版本。
+     *
+     * <p>最容易漏的是第 4 步。前端地图只是"提示"，用户完全可以用 Postman 直接发一个
+     * 覆盖整个北京市的多边形；所以包含校验必须在服务端用 {@code ST_Contains} 再做一次。</p>
+     */
+    @Override
+    @Transactional
+    public WorkArea createZone(WorkArea form, Long operatorId) {
+        if (form == null) {
+            throw new BizException(422, "提交内容为空");
+        }
+        if (form.getParentId() == null) {
+            throw new BizException(422, "请先选择所属区域：分区必须挂在某个区域下面");
+        }
+
+        // ① 父区必须可用：存在、是区域、没停用、有边界可比
+        WorkArea parent = requireArea(form.getParentId());
+        if (!"AREA".equals(parent.getNodeType())) {
+            throw new BizException(422, "只能在「区域」下面建分区，分区不能再嵌分区");
+        }
+        if (!"ACTIVE".equals(parent.getStatus())) {
+            throw new BizException(409,
+                    "所属区域「" + parent.getAreaName() + "」已停用，请先启用再建分区");
+        }
+
+        // ② 归属只能继承，不能自己挑：分区跑到别的单位/项目下，后面统计全乱
+        if (form.getOrgId() != null && !form.getOrgId().equals(parent.getOrgId())) {
+            throw new BizException(422, "分区的所属单位必须与区域一致，不能单独修改");
+        }
+        if (form.getProjectId() != null && parent.getProjectId() != null
+                && !form.getProjectId().equals(parent.getProjectId())) {
+            throw new BizException(422, "分区的所属项目必须与区域一致，不能单独修改");
+        }
+        form.setOrgId(parent.getOrgId());
+        form.setProjectId(parent.getProjectId());
+
+        // ③ 名称 / 边界类型 / 坐标：和新建区域同一套规则
+        List<double[]> points = validateAndMeasure(form);
+        Double areaSize = form.getAreaSize();
+
+        // ④ 空间包含校验（服务端兜底）
+        assertInsideParent(parent, form.getBoundaryGeojson());
+
+        // ⑤ 编码：父区编码 + -Z + 序号
+        form.setAreaCode(nextZoneCode(parent));
+        form.setNodeType("ZONE");
+        form.setStatus("ACTIVE");
+        form.setVersionNo(1);
+        form.setAreaSize(areaSize);
+        form.setCreateBy(operatorId);
+        form.setDeleted(0);
+
+        areaMapper.insert(form);
+
+        // ⑥ 有边界就有版本留痕，和主表同一事务
+        form.setChangeReason("新建分区（所属区域 " + parent.getAreaCode() + "）");
+        areaMapper.insertVersion(form);
+
+        log.info("新建分区 id={} code={} name={} parent={} points={} area={}㎡ operator={}",
+                form.getId(), form.getAreaCode(), form.getAreaName(),
+                parent.getAreaCode(), points.size(), areaSize, operatorId);
+        return form;
+    }
+
+    /**
+     * 校验「子边界是否完全落在父区范围内」，新建分区与编辑分区共用这一处。
+     *
+     * <p>为什么必须在服务端做：前端地图只是"提示"，用户完全可以用 Postman 直接发一个
+     * 覆盖整个北京市的多边形；所以真值判定要交给数据库的 {@code ST_Contains}。</p>
+     */
+    private void assertInsideParent(WorkArea parent, String childGeo) {
+        String parentGeo = parentGeometry(parent);
+        int inside;
+        try {
+            inside = areaMapper.countZoneInside(parentGeo, childGeo);
+        } catch (Exception e) {
+            // 几何非法（环没闭合、自交）会在这里抛 SQL 异常，转成用户看得懂的话
+            log.warn("分区包含校验失败 parentId={} : {}", parent.getId(), e.getMessage());
+            throw new BizException(422, "分区边界无法识别，请重新绘制（多边形必须首尾闭合且不自交）");
+        }
+        if (inside <= 0) {
+            throw new BizException(422,
+                    "分区超出所属区域「" + parent.getAreaName() + "」的范围，请把分区画在区域内");
+        }
+    }
+
+    /**
+     * 生成下一个分区编码：{@code WA-001} → {@code WA-001-Z3}。
+     *
+     * <p>规则和种子数据 {@code WA-001-Z1 / -Z2} 保持一致：不补零。
+     * 所以不能直接用 {@code MAX(area_code)} 字符串比较（Z10 会排到 Z2 前面），
+     * 要把后缀里的数字取出来比大小。</p>
+     */
+    private String nextZoneCode(WorkArea parent) {
+        String parentCode = parent.getAreaCode();
+        Pattern zoneRule = Pattern.compile("^" + Pattern.quote(parentCode) + "-Z(\\d+)$");
+        int max = 0;
+        List<String> codes = areaMapper.selectChildCodes(parent.getId());
+        if (codes != null) {
+            for (String code : codes) {
+                if (code == null) {
+                    continue;
+                }
+                Matcher m = zoneRule.matcher(code.trim());
+                if (m.matches()) {
+                    try {
+                        max = Math.max(max, Integer.parseInt(m.group(1)));
+                    } catch (NumberFormatException ignore) {
+                        // 后缀不是数字就跳过，不影响生成
+                    }
+                }
+            }
+        }
+
+        int seq = max + 1;
+        String candidate = parentCode + "-Z" + seq;
+        // 兜底：编码是全局唯一键，极端情况（别处手工建过同码）继续顺延
+        while (areaMapper.countByCode(candidate) > 0) {
+            seq++;
+            candidate = parentCode + "-Z" + seq;
+        }
+        return candidate;
+    }
+
+    /**
+     * 取一份能直接喂给 {@code ST_GeomFromGeoJSON} 的父区几何。
+     *
+     * <p>优先用库里存的 {@code boundary_geojson}。按组长评审要求，圆形在保存时
+     * 已由服务端写入 64 边形快照，所以正常情况直接命中第一分支；只有历史数据
+     * （如种子 {@code WA-003}，当时没存快照）才会走"按圆心+半径现算"的兜底。</p>
+     */
+    private String parentGeometry(WorkArea parent) {
+        String geo = trim(parent.getBoundaryGeojson());
+        if (!geo.isEmpty()) {
+            return geo;
+        }
+        boolean circle = "CIRCLE".equals(parent.getBoundaryType());
+        if (circle && parent.getCenterLng() != null && parent.getCenterLat() != null
+                && parent.getRadiusM() != null && parent.getRadiusM() > 0) {
+            return circleGeoJson(parent.getCenterLng(), parent.getCenterLat(), parent.getRadiusM());
+        }
+        throw new BizException(409, "所属区域「" + parent.getAreaName()
+                + "」没有可用的边界坐标，无法校验分区范围，请先补绘父区边界");
+    }
+
+    /**
+     * 圆 → 64 边形 GeoJSON（首尾闭合）。
+     *
+     * <p>半径换算成度数时除以"每度多少米"，<b>不要再乘 180/π</b>——前端 area-map.js
+     * 早期就是因为多乘了一次，圆大了 57 倍。</p>
+     */
+    private String circleGeoJson(double lng, double lat, double radiusM) {
+        final int n = 64;
+        double meterPerLat = EARTH_RADIUS_M * Math.PI / 180.0;
+        double meterPerLng = EARTH_RADIUS_M * Math.cos(Math.toRadians(lat)) * Math.PI / 180.0;
+        double dLat = radiusM / meterPerLat;
+        double dLng = radiusM / meterPerLng;
+
+        double[][] pts = new double[n][2];
+        for (int i = 0; i < n; i++) {
+            double t = 2 * Math.PI * i / n;
+            pts[i][0] = lng + dLng * Math.cos(t);
+            pts[i][1] = lat + dLat * Math.sin(t);
+        }
+
+        StringBuilder sb = new StringBuilder(1024);
+        sb.append("{\"type\":\"Polygon\",\"coordinates\":[[");
+        for (int i = 0; i < n; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append('[').append(round6(pts[i][0])).append(',').append(round6(pts[i][1])).append(']');
+        }
+        // GeoJSON 要求环闭合：最后一个点回到起点
+        sb.append(",[").append(round6(pts[0][0])).append(',').append(round6(pts[0][1])).append("]]]}");
+        return sb.toString();
+    }
+
+    private double round6(double v) {
+        return Math.round(v * 1e6) / 1e6;
+    }
+
     /* ==================== 内部工具 ==================== */
 
     /** 取一条未删除的作业区，取不到抛 404 */
@@ -294,9 +497,15 @@ public class AreaServiceImpl implements AreaService {
                 throw new BizException(422, "圆形区域请填写大于 0 的半径");
             }
             checkLngLat(form.getCenterLng(), form.getCenterLat());
-            points = parsePoints(form.getBoundaryGeojson());
+            // 圆的几何一律由服务端按「圆心 + 半径」现算 64 边形作为快照落库，
+            // 不采信前端传来的环：保存圆形 与 分区包含校验 必须是同一套算法（组长评审要求），
+            // 否则前端算的大一点、服务端算的小一点，会出现"页面能画进去、接口说越界"。
+            // 圆心/半径仍是唯一权威参数，每次保存都重算覆盖，改半径不会和历史几何打架。
+            String circleSnapshot = circleGeoJson(form.getCenterLng(), form.getCenterLat(), form.getRadiusM());
+            form.setBoundaryGeojson(circleSnapshot);
+            points = parsePoints(circleSnapshot);
             if (points.size() < 3) {
-                throw new BizException(422, "圆形区域的边界坐标缺失，请重新绘制");
+                throw new BizException(422, "圆形区域的边界坐标生成失败，请检查圆心与半径");
             }
         } else {
             // 多边形 / 矩形：至少 3 个点才算一个面

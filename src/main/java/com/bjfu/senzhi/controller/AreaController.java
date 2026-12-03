@@ -205,6 +205,77 @@ public class AreaController {
         }
     }
 
+    /**
+     * 新建分区：地图页（{@code GET /area/zone/new?parentId=1}）。
+     *
+     * <p>复用 {@code area/map.jsp}，靠 {@code mode=zone} 切换文案、隐藏"所属单位/项目"
+     * 两个下拉（分区只能继承父区归属，不给改），并通过 {@code parent} 把父区轮廓传到前端。</p>
+     */
+    @RequestMapping(value = "/zone/new", method = RequestMethod.GET)
+    public String newZone(@RequestParam(value = "parentId", required = false) Long parentId,
+                          Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_AREA);
+        if (parentId == null) {
+            return "redirect:/area/list";
+        }
+        WorkArea parent = areaService.detail(parentId);
+        if (!"AREA".equals(parent.getNodeType())) {
+            // 分区下面不能再建分区，直接回列表
+            return "redirect:/area/list";
+        }
+        if (!"ACTIVE".equals(parent.getStatus())) {
+            // 停用的区域不给建分区（新建分区接口里也会再拦一次）
+            return "redirect:/area/list";
+        }
+        model.addAttribute("parent", parent);
+        model.addAttribute("mode", "zone");
+        model.addAttribute("projects", areaService.projectOptions());
+        return "area/map";
+    }
+
+    /* ==================== 分区（任务包 B） ==================== */
+
+    /**
+     * 新建分区：{@code POST /area/api/zone/save}，JSON 体同新建区域，但必须带 {@code parentId}。
+     *
+     * <p>和 {@code /api/save} 分开而不是加个 nodeType 参数：分区多了一道"必须落在父区内"
+     * 的空间校验，混在同一个方法里，判断分支会越加越乱。</p>
+     */
+    @RequestMapping(value = "/api/zone/save", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<WorkArea> saveZone(@RequestBody WorkArea form, HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_AREA);
+            return Result.ok(areaService.createZone(form, currentUserId(request)));
+        } catch (BizException e) {
+            log.info("新建分区失败（业务）：{}", e.getMessage());
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("新建分区失败（系统）", e);
+            return Result.fail(500, "保存失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /**
+     * 某区域下的分区列表：{@code GET /area/api/zones?parentId=1}
+     *
+     * <p>成员8 建野外任务时挑分区用。parentId 为空返回空数组，不报错。</p>
+     */
+    @RequestMapping(value = "/api/zones", method = RequestMethod.GET)
+    @ResponseBody
+    public Result<List<WorkArea>> zones(@RequestParam(value = "parentId", required = false) Long parentId,
+                                        HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_AREA);
+            return Result.ok(areaService.listZones(parentId));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("查询分区列表失败", e);
+            return Result.fail(500, "查询失败：系统异常");
+        }
+    }
+
     /* ==================== 内部工具 ==================== */
 
     /** 是否有作业区管理权限（超级管理员的 * 也算） */

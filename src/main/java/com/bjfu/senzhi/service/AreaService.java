@@ -61,4 +61,30 @@ public interface AreaService {
 
     /** 启用 / 停用（删除被拒时的替代动作），会写 biz_history */
     WorkArea changeStatus(Long id, String status, Long operatorId);
+
+    /**
+     * 某个区域下的直接分区（按 id 正序）。
+     *
+     * <p>成员8 建野外任务时挑分区用的下拉数据源；parentId 为空返回空列表而不是报错，
+     * 页面首屏还没选区域时不该弹出红字。</p>
+     */
+    List<WorkArea> listZones(Long parentId);
+
+    /**
+     * 新建分区：分区必须挂在「区域」下，且边界要完全落在父区边界内。
+     *
+     * <p>校验顺序（有意安排）：</p>
+     * <ol>
+     *   <li>父区存在、是 AREA、未停用、有边界坐标——父区本身不可用就没必要往下走</li>
+     *   <li>归属必须与父区一致（单位 / 项目），不允许把分区挂到别的项目下</li>
+     *   <li>名称 / 边界 / 面积，与新建区域共用同一套 {@code validateAndMeasure}</li>
+     *   <li>{@code ST_Contains} 空间包含校验——<b>服务端兜底，不能只靠前端地图提示</b></li>
+     *   <li>编码自动生成 {@code 父区编码-Z序号}，如 WA-001-Z3</li>
+     * </ol>
+     *
+     * @param form       页面提交的表单，必须带 parentId
+     * @param operatorId 当前登录用户，写成 create_by
+     * @return 落库后的分区实体（含 id、areaCode、areaSize）
+     */
+    WorkArea createZone(WorkArea form, Long operatorId);
 }

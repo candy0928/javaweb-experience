@@ -64,6 +64,10 @@
                     <c:choose>
                         <c:when test="${canManage}">
                             <a class="sz-button" href="${ctx}/area/edit?id=${a.id}" title="改名称、重画边界，版本号加一">编辑</a>
+                            <c:if test="${a.nodeType == 'AREA'}">
+                                <a class="sz-button" href="${ctx}/area/zone/new?parentId=${a.id}"
+                                   title="在这个区域里画一个分区；边界必须落在区域内，编码自动生成 ${a.areaCode}-Zn">建分区</a>
+                            </c:if>
                             <button type="button" class="sz-button" data-area-status="${a.id}"
                                     data-area-target="${a.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
                                     title="${a.status == 'ACTIVE' ? '停用后不能再建新任务，历史任务保留' : '重新启用该作业区'}">

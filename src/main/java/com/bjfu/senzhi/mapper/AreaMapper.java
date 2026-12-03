@@ -63,6 +63,28 @@ public interface AreaMapper {
     /** 该区域下还有几个未删除的分区 */
     int countZones(@Param("parentId") Long parentId);
 
+    /** 某区域下的直接分区，按 id 正序（成员8 建任务的下拉数据源） */
+    List<WorkArea> selectZones(@Param("parentId") Long parentId);
+
+    /**
+     * 某个父区下所有分区的编码（<b>含已逻辑删的分区</b>）。
+     *
+     * <p>为什么连已删的也算：{@code uk_area_code} 对逻辑删的行同样生效，
+     * 只看未删的会生成一个已被占用的 {@code WA-001-Z2}，插入时撞唯一键。</p>
+     */
+    List<String> selectChildCodes(@Param("parentId") Long parentId);
+
+    /**
+     * 分区是否完全落在父区边界内。
+     *
+     * <p>交给 MySQL 的 {@code ST_Contains} 做，不用 Java 自己写点在多边形内：
+     * 前后端各写一套几何算法，凹多边形、边界相切的情况迟早对不上。</p>
+     *
+     * @return 1 = 完全包含，0 = 有部分超出（或几何非法时被 IFNULL 兜成 0）
+     */
+    int countZoneInside(@Param("parentGeo") String parentGeo,
+                        @Param("childGeo") String childGeo);
+
     /** 写一条边界版本记录（只增不改，留痕） */
     int insertVersion(WorkArea area);
 }
