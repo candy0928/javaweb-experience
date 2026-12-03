@@ -18,6 +18,7 @@ import java.util.*;
 @Service
 public class IndividualServiceImpl implements IndividualService {
     private final IndividualMapper db;
+    @Autowired(required=false) private com.bjfu.senzhi.service.identify.ObservationIndividualCreation observationCreation;
     // 旧分支尚未同步物种适配时拒绝依赖该能力的操作，不伪造有效物种。
     @Autowired(required=false) private FieldIntegration references;
     @Autowired public IndividualServiceImpl(IndividualMapper db) { this.db=db; }
@@ -121,5 +122,12 @@ public class IndividualServiceImpl implements IndividualService {
         if(!species.equals(r.getSpeciesId()) || !org.equals(r.getOrgId())) throw new BizException(422,"观察记录与个体的物种或单位不一致");
         organization(org,user);species(species);
         return view(r);
+    }
+
+    @Override @Transactional(rollbackFor=Exception.class)
+    public Long createForObservation(String contextKey,ObservationIndividualInput input){
+        actor();
+        if(observationCreation==null)throw new BizException(503,"现场个体创建适配尚未就绪");
+        return observationCreation.create(contextKey,input);
     }
 }

@@ -6,7 +6,7 @@
 <script defer src="${ctx}/static/js/identify/file_upload.js"></script></head><body>
 <header class="topbar"><strong>森知平台</strong><span class="badge">文件上传</span><span class="spacer"></span>
 <span><c:out value="${loginUser.realName}"/></span><a href="${ctx}/home">首页</a><a href="${ctx}/logout">退出</a></header>
-<main class="container"><h1>我的文件</h1><p class="hint">支持 JPG、JPEG、PNG。单文件最大20MB（<c:out value="${maxImageBytes}"/>字节）。音频支持 MP3、WAV，单文件最大10MB（10485760字节）。文件仅本人可访问，上传不进行识别。</p>
+<main class="container" id="m2-file-list" data-list-ui data-can-delete="false" data-delete-url="" data-object-label="文件" data-delete-reason="文件第一轮仅允许解绑，不开放删除本体"><h1>我的文件</h1><p class="hint">支持 JPG、JPEG、PNG。单文件最大20MB（<c:out value="${maxImageBytes}"/>字节）。音频支持 MP3、WAV，单文件最大10MB（10485760字节）。文件仅本人可访问，上传不进行识别。</p>
 <form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list" data-limit="${maxImageBytes}">
 <input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>">
 <label for="m2Image">选择文件</label><input id="m2Image" name="file" type="file" accept=".jpg,.jpeg,.png,.mp3,.wav,image/jpeg,image/png,audio/mpeg,audio/wav,audio/x-wav" required>
