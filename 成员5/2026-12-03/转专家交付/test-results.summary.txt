@@ -1,0 +1,42 @@
+Source: unit-after-f1.log
+SHA256: 1415ed1ef13852dabeba21a77f1db09678a697448c4c6103178916b1f295d2bc
+[INFO] Tests run: 15, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.507 s -- in com.bjfu.senzhi.audio.SoundRecognitionTest
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.769 s -- in com.bjfu.senzhi.community.PostModerationTest
+[WARNING] Tests run: 1, Failures: 0, Errors: 0, Skipped: 1, Time elapsed: 0.001 s -- in com.bjfu.senzhi.field.FieldDatabaseTest
+[INFO] Tests run: 10, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.164 s -- in com.bjfu.senzhi.field.FieldRulesTest
+[INFO] Tests run: 24, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.717 s -- in com.bjfu.senzhi.identify.AudioUploadTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.034 s -- in com.bjfu.senzhi.identify.FileRelationMapperTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.524 s -- in com.bjfu.senzhi.identify.FileRelationRetryTest
+[INFO] Tests run: 21, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.047 s -- in com.bjfu.senzhi.identify.FileRelationServiceTest
+[INFO] Tests run: 19, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 2.137 s -- in com.bjfu.senzhi.identify.IdentifyFileControllerTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.035 s -- in com.bjfu.senzhi.identify.IdentifyFileIdentityTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.020 s -- in com.bjfu.senzhi.identify.IdentifyFileMapperTest
+[INFO] Tests run: 22, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 1.654 s -- in com.bjfu.senzhi.identify.IdentifyFileServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.bjfu.senzhi.identify.IdentifyTaskMapperTest
+[INFO] Tests run: 26, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.033 s -- in com.bjfu.senzhi.identify.IdentifyTaskServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.007 s -- in com.bjfu.senzhi.identify.IndividualMapperTest
+[INFO] Tests run: 29, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.046 s -- in com.bjfu.senzhi.identify.IndividualServiceTest
+[INFO] Tests run: 1, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.bjfu.senzhi.identify.VerificationMapperTest
+[INFO] Tests run: 16, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.165 s -- in com.bjfu.senzhi.identify.VerificationServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.135 s -- in com.bjfu.senzhi.service.ChatConversationServiceTest
+[INFO] Tests run: 9, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.006 s -- in com.bjfu.senzhi.service.ChatSessionServiceTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.031 s -- in com.bjfu.senzhi.service.ExpertCertificationServiceTest
+[INFO] Tests run: 3, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.bjfu.senzhi.service.ExpertQuestionControllerTest
+[INFO] Tests run: 13, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.026 s -- in com.bjfu.senzhi.service.ExpertQuestionPrefillTest
+[INFO] Tests run: 14, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.019 s -- in com.bjfu.senzhi.service.ExpertQuestionServiceTest
+[INFO] Tests run: 2, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0 s -- in com.bjfu.senzhi.service.MockAnswerEngineTest
+[WARNING] Tests run: 294, Failures: 0, Errors: 0, Skipped: 1
+[INFO] BUILD SUCCESS
+
+Source: it-final.log
+SHA256: 5cdbcf03c0ede7078b44750bc95dfcde2c7d86a2391c24b2ce4d11209e324797
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 4.030 s -- in com.bjfu.senzhi.service.ExpertQuestionTransferDatabaseIT
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
+
+Source: guard-and-database-it.log
+SHA256: eb160ea41e0eb5c61dbf6c31054152411939da01d4d1f64073901e6fdf2cf0a6
+[INFO] Tests run: 5, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 6.630 s -- in com.bjfu.senzhi.service.ExpertQuestionTransferDatabaseIT
+[INFO] Tests run: 12, Failures: 0, Errors: 0, Skipped: 0, Time elapsed: 0.001 s -- in com.bjfu.senzhi.service.TransferDatabaseTestBootstrapTest
+[INFO] Tests run: 17, Failures: 0, Errors: 0, Skipped: 0
+[INFO] BUILD SUCCESS
