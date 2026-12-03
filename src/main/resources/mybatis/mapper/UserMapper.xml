@@ -170,4 +170,23 @@
                 #{status}, #{createBy})
     </insert>
 
+    <insert id="insertUser" parameterType="com.bjfu.senzhi.entity.SysUser"
+            useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_user (account, password_hash, real_name, email, status,
+                              security_question, security_answer_hash,
+                              login_fail_cnt, create_by, create_time, deleted)
+        VALUES (#{account}, #{passwordHash}, #{realName}, #{email}, 'ENABLED',
+                #{securityQuestion}, #{securityAnswerHash},
+                0, NULL, NOW(), 0)
+    </insert>
+
+    <insert id="insertUserRole">
+        INSERT INTO sys_user_role (user_id, role_id, status, grant_by, grant_time)
+        VALUES (#{userId}, #{roleId}, 'ACTIVE', NULL, NOW())
+    </insert>
+
+    <select id="countByAccount" resultType="int">
+        SELECT COUNT(*) FROM sys_user WHERE account = #{account}
+    </select>
+
 </mapper>
