@@ -54,6 +54,11 @@
             <mvc:exclude-mapping path="/health"/>
             <mvc:exclude-mapping path="/static/**"/>
             <mvc:exclude-mapping path="/index.jsp"/>
+            <!-- 公开区：游客可浏览（任务书 3(1)「游客可浏览公开信息」） -->
+            <mvc:exclude-mapping path="/species/**"/>          <!-- 图鉴列表 + 物种详情（写操作走 /api/species/**，仍受保护） -->
+            <mvc:exclude-mapping path="/community/posts"/>      <!-- 公开帖子列表 -->
+            <mvc:exclude-mapping path="/community/posts/*"/>    <!-- 公开帖子详情（不含 /posts/*/report 写操作） -->
+            <mvc:exclude-mapping path="/register"/>             <!-- 注册（弹窗提交） -->
             <!-- 只放行移动端入口；移动端业务页一律要求登录 -->
             <mvc:exclude-mapping path="/mobile"/>
             <mvc:exclude-mapping path="/mobile/index"/>
