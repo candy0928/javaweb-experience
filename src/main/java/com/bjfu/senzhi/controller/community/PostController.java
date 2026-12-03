@@ -23,6 +23,7 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
+import com.bjfu.senzhi.util.CurrentUser;
 import static com.bjfu.senzhi.controller.community.CommunityRequest.*;
 
 @Controller
@@ -187,7 +188,7 @@ public class PostController {
                              @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                              @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                              Model model) {
-        actor();
+        // 游客可浏览公开帖子（任务书 3(1)）；此处不调用 actor()
         pageModel(model, posts.pagePublished(category, keyword, new PageQuery(pageNum, pageSize)),
                 "/community/posts");
         filters(model, null, category, keyword);
@@ -196,10 +197,10 @@ public class PostController {
 
     @GetMapping("/community/posts/{id}")
     public String publicDetail(@PathVariable("id") String id, HttpServletRequest request, Model model) {
-        Long viewer = actor();
+        Long viewer = CurrentUser.id();   // 允许为空：游客也能看详情
         PublicPost post = posts.getPublished(parseId(id));
         model.addAttribute("post", post);
-        boolean canReport = !viewer.equals(post.getAuthorId()) && roles.hasFunc(viewer, "POST");
+        boolean canReport = viewer != null && !viewer.equals(post.getAuthorId()) && roles.hasFunc(viewer, "POST");
         model.addAttribute("canReport", canReport);
         if (canReport) {
             model.addAttribute("csrfToken", csrf(request));
