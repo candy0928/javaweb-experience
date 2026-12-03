@@ -35,7 +35,13 @@
     <p class="demo-tip">
         演示账号：<code>superadmin / 123456</code>、<code>admin01 / 123456</code>、<code>user01 / 123456</code>
     </p>
+        <p class="demo-tip"><a href="${ctx}/login?modal=register">没有账号？去注册（弹窗）</a></p>
     <p class="demo-tip"><a href="${ctx}/hello">返回骨架自检页</a></p>
 </div>
+
+<%-- 临时入口：/login?modal=login|register 时在页面上弹出登录/注册弹窗。
+     正式接入由成员3 在 layout-public.jsp 里 include 本片段 + 脚本。 --%>
+<jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
+<script src="${ctx}/static/js/auth-dialog.js" defer></script>
 </body>
 </html>

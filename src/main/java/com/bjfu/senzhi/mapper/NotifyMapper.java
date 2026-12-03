@@ -28,4 +28,12 @@ public interface NotifyMapper {
 
     int markRead(@Param("receiverId") Long receiverId,
                  @Param("ids") List<Long> ids);
+
+    /** 批量软删除（只能删自己的、未删除的） */
+    int softDeleteBatch(@Param("receiverId") Long receiverId,
+                        @Param("ids") List<Long> ids);
+
+    /** 批量标记已读（只能改自己的） */
+    int markReadBatch(@Param("receiverId") Long receiverId,
+                      @Param("ids") List<Long> ids);
 }

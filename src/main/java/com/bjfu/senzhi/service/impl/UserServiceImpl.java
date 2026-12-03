@@ -174,4 +174,48 @@ public class UserServiceImpl implements UserService {
         String names = userMapper.selectRoleNames(userId);
         return (names == null) ? "" : names;
     }
+
+    @Override
+    @org.springframework.transaction.annotation.Transactional
+    public SysUser register(String account, String realName, String email,
+                            String rawPassword, String confirmPassword,
+                            String securityQuestion, String securityAnswer) {
+        if (account == null || !account.trim().matches("^[A-Za-z0-9_]{4,20}$")) {
+            throw new BizException(422, "账号需 4–20 位字母、数字或下划线");
+        }
+        if (realName == null || realName.trim().isEmpty() || realName.trim().length() > 50) {
+            throw new BizException(422, "请填写姓名（不超过 50 字）");
+        }
+        if (email == null || !email.trim().matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new BizException(422, "邮箱格式不正确");
+        }
+        if (rawPassword == null || rawPassword.length() < 8
+                || !rawPassword.matches(".*[A-Za-z].*") || !rawPassword.matches(".*\\d.*")) {
+            throw new BizException(422, "密码至少 8 位，且包含字母和数字");
+        }
+        if (!rawPassword.equals(confirmPassword)) {
+            throw new BizException(422, "两次输入的密码不一致");
+        }
+        if (securityQuestion == null || securityQuestion.trim().isEmpty()
+                || securityAnswer == null || securityAnswer.trim().isEmpty()) {
+            throw new BizException(422, "请填写密保问题与答案");
+        }
+        String acc = account.trim();
+        if (userMapper.countByAccount(acc) > 0) {
+            throw new BizException(409, "该账号已被注册");
+        }
+
+        SysUser user = new SysUser();
+        user.setAccount(acc);
+        user.setRealName(realName.trim());
+        user.setEmail(email.trim());
+        user.setPasswordHash(PasswordUtil.encode(rawPassword));
+        user.setSecurityQuestion(securityQuestion.trim());
+        user.setSecurityAnswerHash(PasswordUtil.encode(securityAnswer.trim().toLowerCase()));
+        user.setStatus("ENABLED");
+        userMapper.insertUser(user);
+        userMapper.insertUserRole(user.getId(), 1L);   // 1 = USER
+        log.info("新用户注册 account={} id={}", acc, user.getId());
+        return user;
+    }
 }

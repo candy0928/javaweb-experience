@@ -46,6 +46,15 @@ public interface UserMapper {
     /** 登录成功后清零失败计数 */
     int resetFailCnt(@Param("id") Long id);
 
+    /** 注册：写入新账号（useGeneratedKeys 回填 id） */
+    int insertUser(com.bjfu.senzhi.entity.SysUser user);
+
+    /** 注册：绑定角色 */
+    int insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
+
+    /** 注册：账号是否已存在（含已逻辑删除，避免重名） */
+    int countByAccount(@Param("account") String account);
+
     /** 更新账号状态（ENABLED / DISABLED） */
     int updateStatus(@Param("id") Long id, @Param("status") String status);
 

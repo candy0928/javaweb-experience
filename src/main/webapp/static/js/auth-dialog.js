@@ -1,0 +1,122 @@
+/* 成员1：登录 / 注册居中弹窗。
+ * 用法：在布局里引入本脚本 + auth-dialog.jsp 片段。
+ * 打开：点任意 a[href$="/login"] 或 [data-auth-open]；URL 带 ?modal=login|register 自动打开。
+ * 提交：登录走表单整页提交（保持现有会话逻辑）；注册走 fetch POST /auth/register。
+ */
+(function (global) {
+  'use strict';
+  var root, lastFocus;
+  var TITLES = {
+    login: ['登录', '登录后可上传识别、记录观察、参与社区'],
+    register: ['注册', '注册后可保存识别结果、收藏与观察记录']
+  };
+
+  function q(sel, el) { return (el || document).querySelector(sel); }
+  function qa(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
+
+  function open(mode) {
+    if (!root) return;
+    switchTo(mode === 'register' ? 'register' : 'login');
+    lastFocus = document.activeElement;
+    root.hidden = false;
+    root.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    var first = q('[data-auth-form="' + mode + '"] input', root);
+    if (first) first.focus();
+  }
+
+  function close() {
+    if (!root || root.hidden) return;
+    root.hidden = true;
+    root.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  function switchTo(mode) {
+    qa('[data-auth-form]', root).forEach(function (f) {
+      f.hidden = f.getAttribute('data-auth-form') !== mode;
+    });
+    var t = TITLES[mode] || TITLES.login;
+    var title = q('[data-auth-title]', root), sub = q('[data-auth-sub]', root);
+    if (title) title.textContent = t[0];
+    if (sub) sub.textContent = t[1];
+    showError('');
+  }
+
+  function showError(msg) {
+    var box = q('[data-auth-error]', root);
+    if (!box) return;
+    box.textContent = msg || '';
+    box.setAttribute('data-show', msg ? '1' : '0');
+  }
+
+  function submitRegister(form) {
+    var btn = q('button[type=submit]', form);
+    var data = new URLSearchParams(new FormData(form));
+    if (btn) btn.disabled = true;
+    showError('');
+    return fetch(form.action, {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      body: data.toString()
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error('服务器返回异常，请稍后重试'); });
+    }).then(function (res) {
+      if (res.code !== 0) throw new Error(res.message || '注册失败');
+      // 注册成功后跳登录（口令刚设置，直接引导登录最稳）
+      switchTo('login');
+      var acc = q('#sz-acc', root);
+      if (acc) acc.value = res.data && res.data.account ? res.data.account : '';
+      showError('注册成功，请使用新账号登录。');
+      var pwd = q('#sz-pwd', root);
+      if (pwd) pwd.focus();
+    }).catch(function (e) {
+      showError(e.message || '注册失败，请稍后重试');
+    }).then(function () {
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function bind() {
+    root = q('#sz-auth');
+    if (!root) return;
+
+    document.addEventListener('click', function (e) {
+      var trigger = e.target.closest('a[href$="/login"], a[href*="/login?"], [data-auth-open]');
+      if (trigger && !trigger.hasAttribute('data-auth-close')) {
+        e.preventDefault();
+        open(trigger.getAttribute('data-auth-open') || 'login');
+        return;
+      }
+      if (e.target.closest('[data-auth-close]')) { e.preventDefault(); close(); return; }
+      var sw = e.target.closest('[data-auth-switch]');
+      if (sw) { e.preventDefault(); switchTo(sw.getAttribute('data-auth-switch')); }
+    });
+
+    root.addEventListener('submit', function (e) {
+      var form = e.target;
+      if (form.getAttribute('data-auth-form') !== 'register') return;
+      e.preventDefault();
+      submitRegister(form);
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+
+    // 登录表单：带上当前地址作为 redirect，登录后回到原页面
+    var redir = q('[data-auth-redirect]', root);
+    if (redir) redir.value = location.pathname + location.search;
+
+    // URL 参数自动打开
+    var m = new URLSearchParams(location.search).get('modal');
+    if (m === 'login' || m === 'register') open(m);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);
+  else bind();
+
+  global.AuthDialog = { open: open, close: close };
+}(window));

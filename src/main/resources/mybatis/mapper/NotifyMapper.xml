@@ -22,7 +22,7 @@
     </insert>
 
     <sql id="wherePage">
-        WHERE receiver_id = #{receiverId}
+        WHERE receiver_id = #{receiverId} AND deleted = 0
         <if test="readFlag != null and readFlag != ''">
             AND read_flag = #{readFlag}
         </if>
@@ -42,14 +42,33 @@
     </select>
 
     <select id="countUnread" resultType="int">
-        SELECT COUNT(*) FROM notification WHERE receiver_id = #{receiverId} AND read_flag = 0
+        SELECT COUNT(*) FROM notification WHERE receiver_id = #{receiverId} AND read_flag = 0 AND deleted = 0
     </select>
+
+    <update id="softDeleteBatch">
+        UPDATE notification
+        SET deleted = 1
+        WHERE receiver_id = #{receiverId}
+          AND deleted = 0
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
+
+    <update id="markReadBatch">
+        UPDATE notification
+        SET read_flag = 1
+        WHERE receiver_id = #{receiverId}
+          AND read_flag = 0
+          AND id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
+    </update>
 
     <update id="markRead">
         UPDATE notification
         SET read_flag = 1
         WHERE receiver_id = #{receiverId}
           AND read_flag = 0
+          AND deleted = 0
           AND id IN
         <foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach>
     </update>
