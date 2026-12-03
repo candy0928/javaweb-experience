@@ -11,27 +11,48 @@ import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.servlet.http.HttpServletResponse;
+import com.bjfu.senzhi.service.SpeciesService;
+import com.bjfu.senzhi.service.PostService;
+import com.bjfu.senzhi.entity.Species;
+import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.dto.PublicPost;
+import java.util.ArrayList;
+import java.util.List;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /** 成员3布局预览。保留现有登录拦截，不注册正式业务接口、不依赖其他模块Service。 */
 @Controller
 @RequestMapping("/frontend/preview")
 public class LayoutPreviewController {
+    private static final Logger log = LoggerFactory.getLogger(LayoutPreviewController.class);
+    @Autowired private SpeciesService speciesService;
+    @Autowired private PostService postService;
     @RequestMapping(value = "/public", method = RequestMethod.GET)
     public String publicLayout(Model model) {
         configurePublic(model);
+        try {
+            List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
+            for (Species species : speciesService.findTop(6)) {
+                Map<String, Object> card = menu("species-" + species.getId(), species.getNameCn(), "/species/" + species.getId());
+                card.put("kind", species.getCategoryLabel()); card.put("summary", species.getNameLatin()); cards.add(card);
+            }
+            model.addAttribute("publicSpeciesCards", cards);
+        } catch (RuntimeException failure) { log.warn("首页物种服务暂不可用", failure); model.addAttribute("homeDataError", true); }
+        try {
+            List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
+            for (PublicPost post : postService.pagePublished(null, null, new PageQuery(1, 5)).getList()) {
+                Map<String, Object> card = menu("post-" + post.getId(), post.getTitle(), "/community/posts/" + post.getId());
+                card.put("summary", post.getCategoryLabel() + " · " + (post.getAuthorName() == null ? "社区用户" : post.getAuthorName())); cards.add(card);
+            }
+            model.addAttribute("publicCommunityCards", cards);
+        } catch (RuntimeException failure) { log.warn("首页社区服务暂不可用", failure); model.addAttribute("homeDataError", true); }
         return "frontend/public_preview";
     }
 
     private void configurePublic(Model model) {
-        model.addAttribute("publicMenus", Arrays.asList(
-                menu("home", "首页", "/frontend/preview/public"),
-                menu("atlas", "物种图鉴", "/frontend/preview/master-detail?mode=atlas"),
-                menu("identify", "识图", "/identify/file/list"),
-                menu("audio", "知音", "/audio/task/new"),
-                menu("qa", "知道", "/qa/session/list"),
-                menu("community", "自然社区", "/frontend/preview/master-detail?mode=community"),
-                menu("science", "科普", "/frontend/preview/public#science"),
-                menu("about", "关于森知", "/frontend/preview/public#about")));
+        model.addAttribute("publicMenus", PublicNavigationAdvice.items());
     }
 
     /** 固定界面夹具，只验证公共交互；不占用成员4/6的正式业务路由。 */

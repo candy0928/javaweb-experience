@@ -12,6 +12,8 @@
     <script src="${ctx}/static/js/list-ui.js" defer></script>
     <script src="${ctx}/static/js/master-detail.js" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js" defer></script>
+    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
+    <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
@@ -38,11 +40,13 @@
     <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
     <c:if test="${not empty requestScope.publicAside}">
         <div class="sz-master-detail" data-master-detail>
-            <aside class="sz-master-aside" aria-label="分类目录"><jsp:include page="${requestScope.publicAside}"/></aside>
+            <button class="sz-button sz-master-drawer-open" type="button" data-master-drawer-open aria-controls="public-master-aside" aria-expanded="false" hidden>浏览分类 ☰</button>
+            <button class="sz-master-drawer-mask" type="button" data-master-drawer-mask aria-label="关闭分类" hidden></button>
+            <aside class="sz-master-aside sz-md-side" id="public-master-aside" aria-label="分类目录"><button class="sz-button" type="button" data-master-drawer-close hidden>关闭分类 ×</button><jsp:include page="${requestScope.publicAside}"/></aside>
             <section class="sz-master-content" aria-label="浏览内容">
                 <p class="sz-master-loading" data-master-loading role="status" hidden>正在加载内容…</p>
                 <div class="sz-alert sz-alert-error" data-master-error role="alert" hidden><p data-master-message></p><button class="sz-button" type="button" data-master-retry>重试</button> <a data-master-fallback href="">打开完整页面</a></div>
-                <div data-master-panel tabindex="-1"><c:if test="${not empty requestScope.publicContent}"><jsp:include page="${requestScope.publicContent}"/></c:if></div>
+                <div id="main-panel" class="sz-md-main" data-master-panel tabindex="-1"><c:if test="${not empty requestScope.publicContent}"><jsp:include page="${requestScope.publicContent}"/></c:if></div>
             </section>
         </div>
     </c:if>
