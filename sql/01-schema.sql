@@ -56,6 +56,7 @@ DROP TABLE IF EXISTS species_sample;
 DROP TABLE IF EXISTS species_favorite;
 DROP TABLE IF EXISTS knowledge_relation;
 DROP TABLE IF EXISTS knowledge_entity;
+DROP TABLE IF EXISTS individual;
 DROP TABLE IF EXISTS operation_log;
 DROP TABLE IF EXISTS biz_history;
 DROP TABLE IF EXISTS notification;
@@ -792,6 +793,7 @@ CREATE TABLE IF NOT EXISTS observation (
   flight_id BIGINT NULL,
   plan_version INT NOT NULL DEFAULT 1,
   species_id BIGINT NULL,
+  individual_id BIGINT NULL COMMENT '关联个体库individual.id；历史记录/待鉴定/群体计数可为空',
   tentative_name VARCHAR(120) NOT NULL,
   observed_at DATETIME NOT NULL,
   quantity INT NOT NULL,
@@ -812,6 +814,7 @@ CREATE TABLE IF NOT EXISTS observation (
   KEY idx_m8_obs_task (task_id,plan_version,deleted,status),
   KEY idx_m8_obs_user (user_id,deleted),
   KEY idx_m8_obs_species (species_id,deleted,status),
+  KEY idx_m8_obs_individual (individual_id,deleted),
   UNIQUE KEY uk_m8_obs_source (source_type,source_id,user_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
@@ -1144,3 +1147,35 @@ CREATE TABLE IF NOT EXISTS sample_observation (
   KEY idx_m4_so_user (user_id),
   KEY idx_m4_so_obs (observation_id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='样本观察记录(同一样本多次观察留痕)';
+
+-- =====================================================================
+-- 来自 sql/pending/M2-individual.sql（成员2 个体库，组长已合并）
+-- =====================================================================
+
+-- 成员2 individual 个体库 DDL 审查草案，交付批次2026-12-03。
+-- 本轮只生成文件，未执行DDL/DML。正式schema不改，由组长评审后安排迁移。
+-- 基于origin/main ce3c4eb核对；无物理外键，不创建/修改observation。
+-- 单位内管理：org_id NOT NULL，不接受NULL/0代替真实单位；个人无单位个体暂不支持。
+-- UNIQUE(org_id,individual_code)不含deleted，逻辑删除后编号仍保留。
+-- IF NOT EXISTS只防止重复建表，不自动升级或修复已存在表。
+
+CREATE TABLE IF NOT EXISTS individual (
+  id BIGINT NOT NULL AUTO_INCREMENT COMMENT '个体主键',
+  individual_code VARCHAR(50) NOT NULL COMMENT '单位内个体编号；与org_id组合唯一，逻辑删除后保留编号',
+  individual_name VARCHAR(100) NULL DEFAULT NULL COMMENT '个体名称或展示别名，可空',
+  species_id BIGINT NOT NULL COMMENT '物种逻辑引用species.id，由成员4维护真值',
+  org_id BIGINT NOT NULL COMMENT '所属单位逻辑引用sys_org.id，不允许NULL或虚构单位',
+  area_id BIGINT NULL DEFAULT NULL COMMENT '所在区域逻辑引用work_area.id；未知区域为空，同单位校验由Service执行',
+  feature_description VARCHAR(1000) NULL DEFAULT NULL COMMENT '人工记录的个体辨识特征，不表示真实AI特征模型',
+  remark VARCHAR(500) NULL DEFAULT NULL COMMENT '个体档案补充说明',
+  create_by BIGINT NULL DEFAULT NULL COMMENT '创建人逻辑引用sys_user.id，由登录态取得',
+  create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '数据库生成创建时间',
+  update_by BIGINT NULL DEFAULT NULL COMMENT '更新人逻辑引用sys_user.id，由登录态取得',
+  update_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP COMMENT '数据库生成更新时间',
+  deleted TINYINT NOT NULL DEFAULT 0 COMMENT '0正常1逻辑删除；不提供物理删除，保留历史编号',
+  PRIMARY KEY (id),
+  UNIQUE KEY uk_m2_individual_org_code (org_id, individual_code),
+  KEY idx_m2_individual_species (species_id, deleted),
+  KEY idx_m2_individual_area (area_id, deleted),
+  KEY idx_m2_individual_org_list (org_id, deleted, create_time, id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='成员2单位内动物个体库（设计草案）';
