@@ -1,0 +1,13 @@
+server_version	database_name
+8.4.13	senzhi
+srid	inside_expected_1	outside_expected_0	boundary_expected_0
+4326	1	0	0
+area_id	site_id	srid	contained
+1	1	4326	1
+4	2	4326	1
+IS_NULLABLE	COLUMN_TYPE
+YES	bigint
+id	nullable_insert_expected_1
+38	1
+after_rollback_expected_0
+0

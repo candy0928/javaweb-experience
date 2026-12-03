@@ -21,7 +21,7 @@ import static org.junit.Assert.*;
 /** 仅对显式指定的隔离测试库运行。测试替身绝不放入生产Spring扫描路径。 */
 public class FieldDatabaseTest {
     static AnnotationConfigApplicationContext context;
-    static FieldTaskService service;static FieldMapper db;static boolean historyFails;
+    static FieldTaskService service;static FieldMapper db;static boolean historyFails;static boolean areaActive=true;
     @Configuration @EnableTransactionManagement
     public static class Config {
         @Bean public DataSource dataSource(){return new DriverManagerDataSource(System.getProperty("m8.test.jdbcUrl"),"root",System.getProperty("m8.test.password"));}
@@ -49,7 +49,7 @@ public class FieldDatabaseTest {
             public void record(String type,Long id,String from,String to){record(type,id,from,to,null,null);}
         };}
         @Bean public FieldIntegration integration(){return new FieldIntegration(){
-            public Area area(Long area,Long site,Long project,Long actor){Area a=new Area();a.orgId=1L;a.version="test-v1";a.active=true;a.boundaryJson="[[116,40],[116.1,40],[116.1,40.1],[116,40.1],[116,40]]";return a;}
+            public Area area(Long area,Long site,Long project,Long actor){Area a=new Area();a.orgId=1L;a.version="test-v1";a.active=areaActive;a.boundaryJson="[[116,40],[116.1,40],[116.1,40.1],[116,40.1],[116,40]]";return a;}
             public List<Long> managedOrganizations(Long u){return u==101?Arrays.asList(1L):Collections.<Long>emptyList();}
             public List<Long> executableAreas(Long u){return u==102?Arrays.asList(1L):Collections.<Long>emptyList();}
             public boolean mayExecute(Long u,Long org,Long area){return u==102&&org==1&&area==1;}
@@ -65,7 +65,7 @@ public class FieldDatabaseTest {
         context=new AnnotationConfigApplicationContext(Config.class);service=context.getBean(FieldTaskService.class);db=context.getBean(FieldMapper.class);
     }
     @AfterClass public static void close(){if(context!=null)context.close();}
-    @Before public void resetFlag(){historyFails=false;}
+    @Before public void resetFlag(){historyFails=false;areaActive=true;}
     private Long draft(){
         FieldTask t=new FieldTask();t.setName("集成测试"+UUID.randomUUID());t.setProjectId(1L);t.setWorkAreaId(1L);t.setExecType("GROUND");t.setPriority("NORMAL");
         t.setObjective("调查");t.setRequirements("照片1张");t.setStartTime(new Date());t.setEndTime(new Date(System.currentTimeMillis()+86400000));t.setMaxAccuracy(50d);t.setMinAudio(0);
@@ -143,6 +143,21 @@ public class FieldDatabaseTest {
         expect(422,()->service.uploadMedia(id,new java.io.ByteArrayInputStream(new byte[]{1}),1,"../a.jpg","IMAGE",102L));
         assertEquals(Long.valueOf(123),service.uploadMedia(id,new java.io.ByteArrayInputStream(new byte[]{1}),1,"a.jpg","IMAGE",102L));
         service.submitObservation(id,102L);expect(409,()->service.uploadMedia(id,new java.io.ByteArrayInputStream(new byte[]{1}),1,"a.jpg","IMAGE",102L));
+    }
+    @Test public void inactiveAreaBlocksNewPlanAndPublishButPreservesInFlight(){
+        Long id=draft();point(id);Long pending=draft();point(pending);
+        action(id,"publish",101L);action(id,"assign",101L);areaActive=false;
+        expect(409,()->draft());expect(409,()->point(pending));expect(409,()->action(pending,"publish",101L));
+        TaskPlanLine line=new TaskPlanLine();line.setName("停用样线");line.setCoordinatesJson("[[116.05,40.05],[116.06,40.06]]");expect(409,()->service.saveLine(pending,line,101L));
+        action(id,"accept",102L);action(id,"start",102L);
+        Long observation=service.createObservation(obs(id,null),Collections.emptyList(),102L);
+        assertEquals("EXECUTING",service.get(id,102L).getStatus());assertNotNull(service.getObservation(observation,102L));
+        assertFalse(service.exportTasks(Collections.emptyMap(),101L).isEmpty());assertFalse(service.statistics(Collections.emptyMap(),101L).isEmpty());
+    }
+    @Test public void outsideObservationRequiresExplicitException(){
+        Long id=draft();point(id);start(id);Observation o=obs(id,null);o.setLongitude(117d);
+        expect(422,()->service.createObservation(o,Collections.emptyList(),102L));o.setExceptionReason("现场绕行，提交验收人确认");
+        Long saved=service.createObservation(o,Collections.emptyList(),102L);assertTrue(db.getObservation(saved).getDescription().contains("超范围例外说明"));
     }
 }
 

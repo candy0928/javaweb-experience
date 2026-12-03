@@ -1,0 +1,13 @@
+VERSION()	@@port	@@character_set_server	@@collation_server
+8.4.13	3307	utf8mb4	utf8mb4_general_ci
+tables_count
+47
+item	n
+species	30
+taxon	118
+relations	20
+task	4
+points	12
+observation	20
+user	8
+members	3
