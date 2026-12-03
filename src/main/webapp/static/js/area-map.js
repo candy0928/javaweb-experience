@@ -16,6 +16,10 @@
     var statEl = document.getElementById('stat');
     var tipEl = document.getElementById('modeTip');
 
+    /* 新建 / 编辑：同一个页面两用，靠 body 上的 data-mode 区分 */
+    var MODE = document.body.getAttribute('data-mode') || 'new';
+    var AREA_ID = document.body.getAttribute('data-area-id') || '';
+
     /* 画布模式的经纬度范围（北京周边），线性映射到像素 */
     var BBOX = { minLng: 115.20, maxLng: 116.80, minLat: 39.60, maxLat: 40.80 };
 
@@ -369,6 +373,67 @@
         }
     }
 
+    /* ==================== 编辑模式：回填已有区域 ==================== */
+
+    /** 读 body 上的 data-* （JSP 用 c:out 转义过，浏览器取出来已是原文） */
+    function attr(name) {
+        return document.body.getAttribute('data-' + name);
+    }
+
+    function num(v) {
+        var n = parseFloat(v);
+        return isNaN(n) ? null : n;
+    }
+
+    /** 把 GeoJSON 的 coordinates[0] 还原成 [[lng,lat], ...]，去掉末尾闭合点 */
+    function pointsFromGeoJson(text) {
+        if (!text) { return []; }
+        var obj;
+        try { obj = JSON.parse(text); } catch (ignored) { return []; }
+        var ring = obj && obj.coordinates && obj.coordinates[0];
+        if (!ring || !ring.length) { return []; }
+        var pts = [];
+        for (var i = 0; i < ring.length; i++) {
+            if (ring[i] && ring[i].length >= 2) { pts.push([ring[i][0], ring[i][1]]); }
+        }
+        // GeoJSON 首尾闭合：第一个点等于最后一个点时去掉尾巴，否则撤销会先"删掉"重复点
+        if (pts.length > 1) {
+            var a = pts[0], b = pts[pts.length - 1];
+            if (a[0] === b[0] && a[1] === b[1]) { pts.pop(); }
+        }
+        return pts;
+    }
+
+    function loadExisting() {
+        if (MODE !== 'edit') { return; }
+
+        var nameEl = document.getElementById('areaName');
+        if (nameEl) { nameEl.value = attr('area-name') || ''; }
+
+        var type = attr('area-type') || 'POLYGON';
+        state.type = type;
+        var radios = document.getElementsByName('boundaryType');
+        for (var i = 0; i < radios.length; i++) {
+            radios[i].checked = (radios[i].value === type);
+        }
+
+        if (type === 'CIRCLE') {
+            var lng = num(attr('area-lng')), lat = num(attr('area-lat'));
+            state.center = (lng !== null && lat !== null) ? [lng, lat] : null;
+            state.radiusM = num(attr('area-radius')) || 0;
+            // 圆形半径依赖圆心，圆心缺失时退回用 GeoJSON 顶点估算
+            if (!state.center) {
+                var pts = pointsFromGeoJson(attr('area-geojson'));
+                state.center = centerOf(pts);
+            }
+        } else {
+            state.points = pointsFromGeoJson(attr('area-geojson'));
+        }
+
+        render();
+        updateTip();
+    }
+
     /* ==================== 保存 ==================== */
 
     function getVal(id) {
@@ -406,19 +471,25 @@
             centerLat: round6(c[1]),
             radiusM: (state.type === 'CIRCLE') ? Math.round(state.radiusM * 100) / 100 : null
         };
+        if (MODE === 'edit') {
+            // 只带 id：编码 / 版本号 / 状态都由服务端决定，前端传了也不采信
+            payload.id = parseInt(AREA_ID, 10);
+        }
 
         var btn = document.getElementById('btnSave');
+        var btnText = (MODE === 'edit') ? '保存修改' : '保存区域';
+        var url = CTX + (MODE === 'edit' ? '/area/api/update' : '/area/api/save');
         btn.disabled = true;
         btn.textContent = '保存中…';
 
         var xhr = new XMLHttpRequest();
-        xhr.open('POST', CTX + '/area/api/save', true);
+        xhr.open('POST', url, true);
         xhr.setRequestHeader('Content-Type', 'application/json;charset=UTF-8');
         xhr.setRequestHeader('X-Requested-With', 'XMLHttpRequest');
         xhr.onreadystatechange = function () {
             if (xhr.readyState !== 4) { return; }
             btn.disabled = false;
-            btn.textContent = '保存区域';
+            btn.textContent = btnText;
             var res = null;
             try { res = JSON.parse(xhr.responseText); } catch (ignore) { }
             if (!res) {
@@ -426,8 +497,8 @@
                 return;
             }
             if (res.code === 0) {
-                alert('保存成功：' + res.data.areaCode + '　' + res.data.areaName +
-                      '\n面积约 ' + fmtArea(res.data.areaSize) + '，即将返回列表');
+                alert((MODE === 'edit' ? '修改已保存：' : '保存成功：') + res.data.areaCode + '　' + res.data.areaName +
+                      '\n面积约 ' + fmtArea(res.data.areaSize) + '，当前第 ' + res.data.versionNo + ' 版，即将返回列表');
                 window.location.href = CTX + '/area/list?pageNum=1&pageSize=10';
             } else {
                 alert('保存失败：' + res.message);
@@ -462,6 +533,7 @@
     } else {
         initCanvas();
     }
+    loadExisting();   // 编辑模式：把库里的边界回填到地图上
     updateTip();
     render();
 })();

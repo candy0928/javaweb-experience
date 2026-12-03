@@ -36,4 +36,29 @@ public interface AreaService {
      * @return 落库后的实体（含 id、areaCode、areaSize）
      */
     WorkArea create(WorkArea form, Long operatorId);
+
+    /** 按 id 查一条（编辑页回显用）；不存在或已删抛 404 */
+    WorkArea detail(Long id);
+
+    /**
+     * 编辑作业区：改名称 / 边界 / 归属 → 版本号 +1 → 再写一条版本记录。
+     *
+     * <p>不允许改：编码、节点类型、父级、创建人、状态。改状态走 {@link #changeStatus}。</p>
+     *
+     * @param form       页面提交的表单，必须带 id
+     * @param operatorId 当前登录用户，写成 update_by / 版本记录的 create_by
+     */
+    WorkArea update(WorkArea form, Long operatorId);
+
+    /**
+     * 删除作业区（逻辑删）。
+     *
+     * <p>按《批量删除规范》登记表：{@code work_area} 不允许物理删；
+     * 有分区或有野外任务引用时不给删，提示改「停用」。所以这里两种异常要能区分：
+     * 参数/状态错误 422、与现存数据冲突 409。</p>
+     */
+    void remove(Long id, Long operatorId);
+
+    /** 启用 / 停用（删除被拒时的替代动作），会写 biz_history */
+    WorkArea changeStatus(Long id, String status, Long operatorId);
 }
