@@ -408,7 +408,7 @@ CREATE TABLE post_comment (
   post_id          BIGINT       NOT NULL COMMENT '所属帖子 ID',
   user_id          BIGINT       NOT NULL COMMENT '评论人用户 ID',
   content          VARCHAR(1000) NOT NULL COMMENT '评论正文',
-  status           VARCHAR(20)  NOT NULL DEFAULT 'VISIBLE' COMMENT '评论状态',
+  status           VARCHAR(20)  NOT NULL DEFAULT 'PUBLISHED' COMMENT '评论状态：PUBLISHED已发布 OFFLINE已隐藏',
   create_by        BIGINT       DEFAULT NULL COMMENT '创建人 ID',
   create_time      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '创建时间',
   update_by        BIGINT       DEFAULT NULL COMMENT '最后修改人 ID',
@@ -416,7 +416,7 @@ CREATE TABLE post_comment (
   deleted          TINYINT      NOT NULL DEFAULT 0 COMMENT '逻辑删除标记，0 正常、1 删除',
   PRIMARY KEY (id),
   KEY idx_comment_post (post_id, deleted, status, id),
-  CONSTRAINT ck_post_comment_status CHECK (status IN ('VISIBLE', 'HIDDEN')),
+  CONSTRAINT ck_post_comment_status CHECK (status IN ('PUBLISHED', 'OFFLINE')),
   CONSTRAINT ck_post_comment_deleted CHECK (deleted IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存帖子评论及可见状态';
 

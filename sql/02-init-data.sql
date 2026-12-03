@@ -128,11 +128,11 @@ FROM (
 CREATE TEMPORARY TABLE m6_seed_post_comment ENGINE=InnoDB AS
 SELECT ROW_NUMBER() OVER () AS seed_no, seed.*
 FROM (
-  SELECT 'member6-community-demo-01' AS demo_key, @seed_super AS user_id, '记录格式便于复核。' AS content, 'VISIBLE' AS status, '2026-01-11 10:00:00' AS create_time
-  UNION ALL SELECT 'member6-community-demo-02', @seed_user, '能否加一份叶形记录表？', 'VISIBLE', '2026-01-12 10:00:00'
-  UNION ALL SELECT 'member6-community-demo-03', @seed_admin, '请补充叶片背面特征。', 'VISIBLE', '2026-01-13 10:00:00'
-  UNION ALL SELECT 'member6-community-demo-04', @seed_user, '课程演示用的隐藏评论。', 'HIDDEN', '2026-01-14 10:00:00'
-  UNION ALL SELECT 'member6-community-demo-09', @seed_super, '课程演示：下架前已有的评论。', 'VISIBLE', '2026-01-15 10:00:00'
+  SELECT 'member6-community-demo-01' AS demo_key, @seed_super AS user_id, '记录格式便于复核。' AS content, 'PUBLISHED' AS status, '2026-01-11 10:00:00' AS create_time
+  UNION ALL SELECT 'member6-community-demo-02', @seed_user, '能否加一份叶形记录表？', 'PUBLISHED', '2026-01-12 10:00:00'
+  UNION ALL SELECT 'member6-community-demo-03', @seed_admin, '请补充叶片背面特征。', 'PUBLISHED', '2026-01-13 10:00:00'
+  UNION ALL SELECT 'member6-community-demo-04', @seed_user, '课程演示用的隐藏评论。', 'OFFLINE', '2026-01-14 10:00:00'
+  UNION ALL SELECT 'member6-community-demo-09', @seed_super, '课程演示：下架前已有的评论。', 'PUBLISHED', '2026-01-15 10:00:00'
 ) AS seed;
 
 CREATE TEMPORARY TABLE m6_seed_post_like ENGINE=InnoDB AS
