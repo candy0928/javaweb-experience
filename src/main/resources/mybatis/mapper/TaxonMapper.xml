@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.TaxonMapper">
+
+    <select id="selectAll" resultType="taxonNode">
+        SELECT id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id
+        FROM taxon_node
+        WHERE deleted = 0
+        ORDER BY root_type ASC, sort_no ASC, id ASC
+    </select>
+
+    <select id="selectChildren" resultType="taxonNode">
+        SELECT id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id
+        FROM taxon_node
+        WHERE parent_id = #{parentId} AND deleted = 0
+        ORDER BY sort_no ASC, id ASC
+    </select>
+
+    <select id="selectById" resultType="taxonNode">
+        SELECT id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id
+        FROM taxon_node
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="selectByNamePage" resultType="taxonNode">
+        SELECT id, parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id
+        FROM taxon_node
+        WHERE deleted = 0
+          AND (LOCATE(#{keyword}, name_cn) &gt; 0 OR LOCATE(#{keyword}, name_latin) &gt; 0)
+        ORDER BY root_type ASC, sort_no ASC, id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM taxon_node WHERE deleted = 0
+    </select>
+</mapper>

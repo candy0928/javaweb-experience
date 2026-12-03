@@ -1,0 +1,118 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%-- 片段3：物种详情（成员4 交付；URL：/species/{id}?fragment=1；物种详情 = 图鉴右栏状态B） --%>
+<section class="sz-panel" data-atlas-species-view>
+    <header class="sz-species-heading">
+        <div>
+            <p class="sz-eyebrow"><c:out value="${species.classPath}" default=""/></p>
+            <h1><c:out value="${species.nameCn}"/></h1>
+            <p class="sz-latin-name"><c:out value="${species.nameLatin}" default=""/></p>
+        </div>
+        <span>
+            <span class="sz-badge"><c:out value="${species.categoryLabel}"/></span>
+            <c:if test="${not empty species.protectionLevel}">
+                <span class="sz-badge sz-badge-success"><c:out value="${species.protectionLevelLabel}"/></span>
+            </c:if>
+        </span>
+    </header>
+
+    <div class="sz-species-facts">
+        <div><span>中文名</span><strong><c:out value="${species.nameCn}"/></strong></div>
+        <div><span>学名</span><em><c:out value="${species.nameLatin}" default="-"/></em></div>
+        <div><span>生境</span><strong><c:out value="${species.habitat}" default="-"/></strong></div>
+    </div>
+
+    <article class="sz-species-article">
+        <p class="sz-eyebrow">物种介绍</p>
+        <p><c:out value="${species.intro}" default="暂无简介"/></p>
+        <h3>形态特征</h3>
+        <p><c:out value="${species.morphology}" default="暂无形态特征描述"/></p>
+        <p class="sz-source-note">资料来源：<c:out value="${species.source}" default="课程设计构造数据"/></p>
+    </article>
+
+    <%-- 样本计数：没有样本也要显示 0，不能省略（验收要求） --%>
+    <section class="sz-species-samples" aria-label="样本统计">
+        <h2>样本资料</h2>
+        <p class="sz-species-sample-count">
+            图像 <strong><c:out value="${empty imageCount ? 0 : imageCount}"/></strong> 份 /
+            音频 <strong><c:out value="${empty audioCount ? 0 : audioCount}"/></strong> 份
+        </p>
+        <p class="sz-source-note">样本由识别与观察模块提供，本页仅统计已关联样本。</p>
+    </section>
+
+    <%-- 知识关系：点击客体（物种）可跳转对应物种详情 --%>
+    <section class="sz-species-relations" aria-label="知识关系">
+        <h2>知识关系</h2>
+        <c:choose>
+            <c:when test="${empty relations}">
+                <p class="sz-state sz-state-empty">暂无知识关系数据</p>
+            </c:when>
+            <c:otherwise>
+                <ul class="sz-relation-list">
+                    <c:forEach items="${relations}" var="rel">
+                        <li>
+                            <span class="sz-relation-subject"><c:out value="${empty rel.subjectName ? '本条记录主体' : rel.subjectName}"/></span>
+                            <span class="sz-relation-type"><c:out value="${rel.relationTypeLabel}"/></span>
+                            <c:choose>
+                                <c:when test="${rel.objectType == 'SPECIES'}">
+                                    <a class="sz-relation-object" href="${pageContext.request.contextPath}/species/${rel.objectRefId}"
+                                       data-fragment-url="${pageContext.request.contextPath}/species/${rel.objectRefId}?fragment=1">
+                                        <c:out value="${empty rel.objectName ? '相关物种' : rel.objectName}"/> <span aria-hidden="true">→</span>
+                                    </a>
+                                </c:when>
+                                <c:otherwise>
+                                    <span class="sz-relation-object"><c:out value="${empty rel.objectName ? '相关知识' : rel.objectName}"/></span>
+                                </c:otherwise>
+                            </c:choose>
+                            <c:if test="${not empty rel.relationDesc}">
+                                <small class="sz-relation-desc"><c:out value="${rel.relationDesc}"/></small>
+                            </c:if>
+                        </li>
+                    </c:forEach>
+                </ul>
+            </c:otherwise>
+        </c:choose>
+    </section>
+
+    <%-- 挂接知识实体（物种专属知识） --%>
+    <c:if test="${not empty entities}">
+        <section class="sz-species-entities" aria-label="相关知识">
+            <h2>相关知识</h2>
+            <ul class="sz-entity-list">
+                <c:forEach items="${entities}" var="ent">
+                    <li>
+                        <span class="sz-badge"><c:out value="${ent.entityTypeLabel}"/></span>
+                        <strong><c:out value="${ent.name}"/></strong>
+                        <c:if test="${not empty ent.intro}"><small><c:out value="${ent.intro}"/></small></c:if>
+                    </li>
+                </c:forEach>
+            </ul>
+        </section>
+    </c:if>
+
+    <%-- 收藏操作：登录显示按钮，游客提示登录（写操作 /api/species/** 受登录保护） --%>
+    <section class="sz-species-favorite" aria-label="收藏">
+        <c:choose>
+            <c:when test="${loggedIn}">
+                <c:url var="favUrl" value="/species/${species.id}/favorite"/>
+                <form method="post" action="<c:out value='${favUrl}'/>" class="sz-favorite-form">
+                    <input type="hidden" name="csrfToken" value="${requestScope.csrfToken}">
+                    <c:choose>
+                        <c:when test="${favorited}">
+                            <button class="sz-button" type="submit" data-favorited="true">取消收藏</button>
+                        </c:when>
+                        <c:otherwise>
+                            <button class="sz-button sz-button-primary" type="submit" data-favorited="false">加入收藏</button>
+                        </c:otherwise>
+                    </c:choose>
+                </form>
+                <c:url var="mineUrl" value="/my/favorites"/>
+                <a href="<c:out value='${mineUrl}'/>">我的收藏</a>
+            </c:when>
+            <c:otherwise>
+                <c:url var="loginUrl" value="/login"/>
+                <p class="sz-source-note"><a href="<c:out value='${loginUrl}'/>">登录</a>后可收藏该物种</p>
+            </c:otherwise>
+        </c:choose>
+    </section>
+</section>

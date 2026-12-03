@@ -9,7 +9,10 @@
 --      1-6 HABITAT 生境、7-10 FOOD 食物、11-14 BEHAVIOR 行为、15 REGION 地区
 --      其中 12(候鸟迁徙)挂 taxon_node_id=115(鸟纲)、13(悬停定翼捕食)挂
 --      species_id=10(红隼)——演示两种挂接方式，其余通用实体两个挂接列均为 NULL
---   4) 三元组 relation_type 取值：栖息于/取食/行为/分布于（登记进字段字典）
+--   4) 2026-12-03 组长裁定：relation_type 与状态字典 KNOWLEDGE_RELATION 域对齐
+--      改存英文码（HABITAT=栖息于 / FOOD=取食 / DISTRIBUTION=分布于 /
+--      BEHAVIOR=行为 / OBSERVATION=关联观察），页面用 StatusDict.label() 转中文；
+--      已灌中文旧值的库执行 M4-code-align.sql 一次性迁移
 --   5) 样本表（species_sample / sample_observation）本轮只交结构不灌种子：
 --      样本文件 file_id 属成员2 的 file_info 真实上传（一份媒体一条样本），
 --      60 条样本数据待成员2/3 提供真实 file_id 清单后由成员4 汇总灌入，不伪造
@@ -43,26 +46,26 @@ INSERT INTO knowledge_entity (id, entity_type, name, intro, species_id, taxon_no
 
 -- ---------- 2. 知识关系三元组（20 条，主体-关系-客体均可回溯真实ID） ----------
 INSERT INTO knowledge_relation (id, subject_type, subject_ref_id, relation_type, object_type, object_ref_id, relation_desc, source) VALUES
-(1,  'SPECIES', 1,  '栖息于', 'ENTITY', 1, '银杏常见于温带落叶阔叶林与城市绿化', '课程设计构造数据'),
-(2,  'SPECIES', 4,  '栖息于', 'ENTITY', 1, '国槐为城市行道与落叶阔叶林常见种', '课程设计构造数据'),
-(3,  'SPECIES', 3,  '栖息于', 'ENTITY', 2, '油松是华北山地针叶林的建群种', '课程设计构造数据'),
-(4,  'SPECIES', 2,  '栖息于', 'ENTITY', 2, '侧柏多见于干旱阳坡与石灰岩山地', '课程设计构造数据'),
-(5,  'SPECIES', 15, '栖息于', 'ENTITY', 4, '荆条是林缘灌丛的优势种', '课程设计构造数据'),
-(6,  'SPECIES', 16, '栖息于', 'ENTITY', 4, '酸枣常与荆条组成灌丛', '课程设计构造数据'),
-(7,  'SPECIES', 9,  '栖息于', 'ENTITY', 3, '鸿雁迁徙季见于城市湿地', '课程设计构造数据'),
-(8,  'SPECIES', 30, '栖息于', 'ENTITY', 4, '环颈雉偏好草灌丛边缘', '课程设计构造数据'),
-(9,  'SPECIES', 6,  '取食',   'ENTITY', 7, '猕猴取食植物种子与果实', '课程设计构造数据'),
-(10, 'SPECIES', 7,  '取食',   'ENTITY', 7, '赤腹松鼠以种子为主食', '课程设计构造数据'),
-(11, 'SPECIES', 7,  '取食',   'ENTITY', 8, '赤腹松鼠秋冬季大量取食浆果', '课程设计构造数据'),
-(12, 'SPECIES', 24, '取食',   'ENTITY', 9, '灰喜鹊繁殖季捕食大量昆虫', '课程设计构造数据'),
-(13, 'SPECIES', 26, '取食',   'ENTITY', 8, '白头鹎秋冬以浆果为主食', '课程设计构造数据'),
-(14, 'SPECIES', 10, '取食',   'ENTITY', 9, '红隼捕食昆虫、鼠类等', '课程设计构造数据'),
-(15, 'SPECIES', 9,  '取食',   'ENTITY', 10, '鸿雁在浅水区取食水生植物', '课程设计构造数据'),
-(16, 'SPECIES', 8,  '行为',   'ENTITY', 11, '狗獾夜间外出觅食', '课程设计构造数据'),
-(17, 'SPECIES', 22, '行为',   'ENTITY', 11, '猪獾与狗獾同为夜行性', '课程设计构造数据'),
-(18, 'SPECIES', 29, '行为',   'ENTITY', 14, '东北刺猬冬季蛰伏越冬', '课程设计构造数据'),
-(19, 'SPECIES', 9,  '行为',   'ENTITY', 12, '鸿雁春秋两季沿湿地迁徙', '课程设计构造数据'),
-(20, 'SPECIES', 10, '行为',   'ENTITY', 13, '红隼典型捕食行为为悬停定翼', '课程设计构造数据');
+(1,  'SPECIES', 1,  'HABITAT', 'ENTITY', 1, '银杏常见于温带落叶阔叶林与城市绿化', '课程设计构造数据'),
+(2,  'SPECIES', 4,  'HABITAT', 'ENTITY', 1, '国槐为城市行道与落叶阔叶林常见种', '课程设计构造数据'),
+(3,  'SPECIES', 3,  'HABITAT', 'ENTITY', 2, '油松是华北山地针叶林的建群种', '课程设计构造数据'),
+(4,  'SPECIES', 2,  'HABITAT', 'ENTITY', 2, '侧柏多见于干旱阳坡与石灰岩山地', '课程设计构造数据'),
+(5,  'SPECIES', 15, 'HABITAT', 'ENTITY', 4, '荆条是林缘灌丛的优势种', '课程设计构造数据'),
+(6,  'SPECIES', 16, 'HABITAT', 'ENTITY', 4, '酸枣常与荆条组成灌丛', '课程设计构造数据'),
+(7,  'SPECIES', 9,  'HABITAT', 'ENTITY', 3, '鸿雁迁徙季见于城市湿地', '课程设计构造数据'),
+(8,  'SPECIES', 30, 'HABITAT', 'ENTITY', 4, '环颈雉偏好草灌丛边缘', '课程设计构造数据'),
+(9,  'SPECIES', 6,  'FOOD',   'ENTITY', 7, '猕猴取食植物种子与果实', '课程设计构造数据'),
+(10, 'SPECIES', 7,  'FOOD',   'ENTITY', 7, '赤腹松鼠以种子为主食', '课程设计构造数据'),
+(11, 'SPECIES', 7,  'FOOD',   'ENTITY', 8, '赤腹松鼠秋冬季大量取食浆果', '课程设计构造数据'),
+(12, 'SPECIES', 24, 'FOOD',   'ENTITY', 9, '灰喜鹊繁殖季捕食大量昆虫', '课程设计构造数据'),
+(13, 'SPECIES', 26, 'FOOD',   'ENTITY', 8, '白头鹎秋冬以浆果为主食', '课程设计构造数据'),
+(14, 'SPECIES', 10, 'FOOD',   'ENTITY', 9, '红隼捕食昆虫、鼠类等', '课程设计构造数据'),
+(15, 'SPECIES', 9,  'FOOD',   'ENTITY', 10, '鸿雁在浅水区取食水生植物', '课程设计构造数据'),
+(16, 'SPECIES', 8,  'BEHAVIOR', 'ENTITY', 11, '狗獾夜间外出觅食', '课程设计构造数据'),
+(17, 'SPECIES', 22, 'BEHAVIOR', 'ENTITY', 11, '猪獾与狗獾同为夜行性', '课程设计构造数据'),
+(18, 'SPECIES', 29, 'BEHAVIOR', 'ENTITY', 14, '东北刺猬冬季蛰伏越冬', '课程设计构造数据'),
+(19, 'SPECIES', 9,  'BEHAVIOR', 'ENTITY', 12, '鸿雁春秋两季沿湿地迁徙', '课程设计构造数据'),
+(20, 'SPECIES', 10, 'BEHAVIOR', 'ENTITY', 13, '红隼典型捕食行为为悬停定翼', '课程设计构造数据');
 
 -- ---------- 3. 物种收藏种子（5 条；user01=3、admin01=2 为公共演示账号） ----------
 INSERT INTO species_favorite (id, user_id, species_id) VALUES
