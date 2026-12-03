@@ -27,6 +27,7 @@ public class IdentifyFileController {
     public static final String SESSION_CSRF="m2FileUploadCsrf";
     private static final Logger log=LoggerFactory.getLogger(IdentifyFileController.class);
     private final IdentifyFileService files;
+    @Autowired private com.bjfu.senzhi.service.identify.FileAccessService access;
     @Autowired public IdentifyFileController(IdentifyFileService files){this.files=files;}
     private Long actor(HttpServletRequest r){
         Object value=r.getAttribute(LoginInterceptor.SESSION_USER);
@@ -77,6 +78,22 @@ public class IdentifyFileController {
             response.setHeader("X-Content-Type-Options","nosniff");response.setHeader("Cache-Control","private, no-store");
             response.setHeader("Content-Disposition","inline");
             byte[] b=new byte[8192];int n;while((n=in.read(b))!=-1)response.getOutputStream().write(b,0,n);
+        }
+    }
+    @GetMapping("/api/file/biz/{bizType}/{bizId}/content")
+    public void relatedContent(@PathVariable("bizType")String type,@PathVariable("bizId")Long bizId,
+            @RequestParam("fileId")Long fileId,HttpServletRequest request,HttpServletResponse response)throws IOException{
+        HttpSession session=request.getSession(false);
+        Object value=session==null?null:session.getAttribute(LoginInterceptor.SESSION_USER);
+        Long id=value instanceof SysUser?((SysUser)value).getId():null;
+        if(id==null)throw new BizException(401,"请先登录");
+        try(com.bjfu.senzhi.dto.identify.FileContent content=access.readRelated(id,type,bizId,fileId)){
+            FileInfo metadata=content.getMetadata();
+            response.setContentType(metadata.getFileType());response.setContentLengthLong(metadata.getFileSize());
+            response.setHeader("X-Content-Type-Options","nosniff");response.setHeader("Cache-Control","private, no-store");
+            response.setHeader("Content-Disposition","inline");
+            byte[] buffer=new byte[8192];int n;
+            while((n=content.getContent().read(buffer))!=-1)response.getOutputStream().write(buffer,0,n);
         }
     }
     @ExceptionHandler(BizException.class)
