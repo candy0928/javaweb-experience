@@ -23,6 +23,9 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     @Autowired private RoleService roles;
     @Autowired private BizHistoryService history;
     @Autowired private NotifyService notifications;
+    @Autowired private com.bjfu.senzhi.mapper.ChatMessageMapper sourceMessages;
+    @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
+    @Autowired private com.bjfu.senzhi.service.qa.StaticSpeciesCards speciesCards;
 
     private Long actor() {
         SysUser user=CurrentUser.get();
@@ -55,13 +58,50 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
             @Override public void afterCommit(){try{if(!notifications.push(receiver,type,id,key,title,"请进入专家问题详情查看最新进度。"))log.warn("专家问题通知未新增，id={} key={}",id,key);}catch(RuntimeException error){log.warn("专家问题已提交，通知失败，id="+id,error);}}
         });
     }
+    @Transactional(readOnly=true)
+    public ExpertQuestionPrefill prefill(String sourceType,Long sourceId,Long speciesId,Long fileId,String title){
+        Long user=actor();
+        if(!roles.hasFunc(user,"ASK"))throw new BizException(403,"没有提问权限");
+        return validatedSource(user,sourceType,sourceId,speciesId,fileId,title,false);
+    }
+    private ExpertQuestionPrefill validatedSource(Long user,String type,Long sourceId,Long speciesId,Long fileId,String title,boolean lock){
+        String sourceType=type==null?"":type.trim();
+        if(!sourceType.isEmpty() && !"CHAT_MESSAGE".equals(sourceType))throw new BizException(422,"暂不支持该来源类型");
+        if(sourceType.isEmpty() != (sourceId==null))throw new BizException(422,"来源类型与来源编号必须同时提供");
+        if(sourceId!=null && sourceId<=0)throw new BizException(422,"来源编号无效");
+        if(speciesId!=null && speciesId<=0)throw new BizException(422,"物种编号无效");
+        if(fileId!=null && fileId<=0)throw new BizException(422,"文件编号无效");
+        String original="",background="";
+        if(sourceId!=null){
+            ChatMessage message=lock?sourceMessages.lockOwnedBot(sourceId,user):sourceMessages.findOwnedBot(sourceId,user);
+            if(message==null)throw new BizException(404,"来源不存在或不可访问");
+            original=sourceMessages.questionBeforeBot(sourceId,user);
+            if(original==null)throw new BizException(404,"来源不存在或不可访问");
+            background="原问题：\n"+original+"\n\n模拟回答（非专家结论）：\n"+message.getContent();
+            if(background.length()>4000)background=background.substring(0,3970)+"\n（内容已截取，可修改）";
+        }
+        if(fileId!=null)files.metadataMine(user,fileId); // Owner check belongs to member 2; no bind/readRelated.
+        String value=text(title,200,false);
+        if(value.isEmpty())value=original.length()>200?original.substring(0,200):original;
+        String name=speciesId==null?null:speciesCards.name(speciesId);
+        return new ExpertQuestionPrefill(sourceType,sourceId,speciesId,fileId,value,background,name);
+    }
+    @Transactional(readOnly=true) public boolean canAsk(){return roles.hasFunc(actor(),"ASK");}
     @Transactional public Long create(String title,String direction,String background){
+        return saveQuestion(title,direction,background,null,null,null,null);
+    }
+    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId){
+        return saveQuestion(title,direction,background,sourceType,sourceId,speciesId,fileId);
+    }
+    private Long saveQuestion(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId){
         Long id=actor();if(!roles.hasFunc(id,"ASK"))throw new BizException(403,"没有提问权限");
         String t=text(title,200,true),d=text(direction,50,false),b=text(background,4000,false);
         if(mapper.lockUser(id)==null)throw new BizException(403,"账号不可用");
-        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);
+        // Source is checked under the creation transaction, even when GET was bypassed.
+        validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
+        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId(sourceId);
         if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
-        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),"文字提问");return q.getId();
+        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),sourceId==null?"文字提问":"本人BOT消息转专家，消息ID="+sourceId);return q.getId();
     }
     @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,PageQuery query){
         Long id=actor();String s=scope==null?"mine":scope;

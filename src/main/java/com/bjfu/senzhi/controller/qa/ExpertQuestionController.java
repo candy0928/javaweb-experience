@@ -47,6 +47,49 @@ public class ExpertQuestionController {
         }
         throw new BizException(503,"问题编号生成冲突，请重试");
     }
+    @RequestMapping(value="/new",method=RequestMethod.GET)
+    public String newQuestion(@RequestParam(value="sourceType",required=false) String sourceType,
+            @RequestParam(value="sourceId",required=false) Long sourceId,
+            @RequestParam(value="speciesId",required=false) Long speciesId,
+            @RequestParam(value="fileId",required=false) Long fileId,
+            @RequestParam(value="title",required=false) String title,HttpServletRequest request,Model model){
+        model.addAttribute("prefill",service.prefill(sourceType,sourceId,speciesId,fileId,title));
+        view(request,model);
+        HttpSession session=request.getSession();
+        synchronized(session){
+            Map<String,Long> pending=forms(session);String nonce=UUID.randomUUID().toString();
+            pending.put(CurrentUser.id()+":"+nonce,null);
+            while(pending.size()>100)pending.remove(pending.keySet().iterator().next());
+            model.addAttribute("formToken",nonce);
+        }
+        return "qa/question_new";
+    }
+    @RequestMapping(value="/create-from-source",method=RequestMethod.POST)
+    public String createFromSource(@RequestParam(value="title",required=false) String title,
+            @RequestParam(value="direction",required=false) String direction,
+            @RequestParam(value="background",required=false) String background,
+            @RequestParam(value="sourceType",required=false) String sourceType,
+            @RequestParam(value="sourceId",required=false) Long sourceId,
+            @RequestParam(value="speciesId",required=false) Long speciesId,
+            @RequestParam(value="fileId",required=false) Long fileId,
+            @RequestParam(value="csrfToken",required=false) String csrf,
+            @RequestParam(value="formToken",required=false) String nonce,HttpServletRequest request){
+        verify(request,csrf);HttpSession session=request.getSession();Long id;
+        synchronized(session){
+            Map<String,Long> pending=forms(session);String key=CurrentUser.id()+":"+nonce;
+            if(nonce==null || !pending.containsKey(key))throw new BizException(409,"提问表单已失效，请刷新");
+            id=pending.get(key);
+            if(id==null){
+                for(int attempt=0;attempt<3;attempt++){
+                    try{id=service.createFromSource(title,direction,background,sourceType,sourceId,speciesId,fileId);break;}
+                    catch(DuplicateKeyException error){if(error.getMessage()==null || !error.getMessage().contains("uk_eq_no"))throw error;}
+                }
+                if(id==null)throw new BizException(503,"问题编号生成冲突，请重试");
+                pending.put(key,id);
+            }
+        }
+        return "redirect:/expert/question/"+id;
+    }
     @RequestMapping(value="/{id}",method=RequestMethod.GET) public String detail(@PathVariable("id") Long id,HttpServletRequest request,Model model){ExpertQuestion q=service.detail(id);model.addAttribute("question",q);model.addAttribute("replies",service.replies(id));model.addAttribute("supplements",service.supplements(id));view(request,model);if(service.canDispatch() && "UNASSIGNED".equals(q.getStatus()))model.addAttribute("experts",service.eligibleExperts());return "qa/question_detail";}
     @RequestMapping(value="/{id}/assign",method=RequestMethod.POST) public String assign(@PathVariable("id") Long id,@RequestParam(value="expertId",required=false) Long expertId,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.execute(id,"ASSIGN",expertId,null,version);flash.addFlashAttribute("successMessage","已分派专家");return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/accept",method=RequestMethod.POST) public String accept(@PathVariable("id") Long id,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.execute(id,"ACCEPT",null,null,version);flash.addFlashAttribute("successMessage","已接收问题");return "redirect:/expert/question/"+id;}

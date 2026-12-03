@@ -14,7 +14,9 @@
 <p style="white-space:pre-wrap"><c:out value="${message.content}"/></p><time><fmt:formatDate value="${message.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/></time>
 <c:if test="${message.msgType == 'BOT'}"><ul>
 <c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:out value="${ref.refDesc}"/></li></c:forEach>
-<c:if test="${empty message.references}"><li>暂无可用引用</li></c:if></ul></c:if>
+<c:if test="${empty message.references}"><li>暂无可用引用</li></c:if></ul>
+<c:if test="${canAsk}"><c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url><a href="<c:out value='${transfer}'/>">转专家</a></c:if>
+</c:if>
 </article></c:forEach></section>
 <c:url var="sendUrl" value="/qa/session/${detail.session.id}/message"/>
 <form id="question-form" method="post" action="${sendUrl}">

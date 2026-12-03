@@ -38,4 +38,19 @@
         WHERE s.id=#{sessionId} AND s.user_id=#{userId} AND s.deleted=0 AND m.msg_type='BOT'
         ORDER BY r.create_time ASC,r.id ASC
     </select>
+    <sql id="ownedBot">
+        SELECT m.id,m.session_id,m.msg_type,m.content,m.answer_mode,m.create_time
+        FROM chat_message m JOIN chat_session s ON s.id=m.session_id
+        WHERE m.id=#{messageId} AND m.msg_type='BOT' AND s.user_id=#{userId} AND s.deleted=0
+    </sql>
+    <select id="findOwnedBot" resultMap="messageMap"><include refid="ownedBot"/></select>
+    <!-- Lock both the effective parent session and source message until creation commits. -->
+    <select id="lockOwnedBot" resultMap="messageMap"><include refid="ownedBot"/> FOR UPDATE</select>
+    <select id="questionBeforeBot" resultType="string">
+        SELECT q.content FROM chat_message q JOIN chat_message b ON b.session_id=q.session_id
+        JOIN chat_session s ON s.id=b.session_id
+        WHERE b.id=#{messageId} AND b.msg_type='BOT' AND s.user_id=#{userId} AND s.deleted=0
+          AND q.msg_type='USER' AND q.id &lt; b.id
+        ORDER BY q.id DESC LIMIT 1
+    </select>
 </mapper>
