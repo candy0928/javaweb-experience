@@ -81,6 +81,12 @@ public class IdentifyFileController {
     }
     @ExceptionHandler(BizException.class)
     public Object business(BizException e,HttpServletRequest r){return error(e.getCode(),e.getMessage(),r);}
+    @ExceptionHandler({org.springframework.beans.TypeMismatchException.class,
+            org.springframework.web.bind.MissingServletRequestParameterException.class,
+            org.springframework.http.converter.HttpMessageNotReadableException.class})
+    public Object badRequest(Exception e,HttpServletRequest r){
+        return error(400,"请求参数格式不正确，请检查输入",r);
+    }
     @ExceptionHandler(Exception.class)
     public Object failure(Exception e,HttpServletRequest r){
         log.error("成员2文件请求失败",e);return error(500,"文件服务暂不可用，请稍后重试",r);
