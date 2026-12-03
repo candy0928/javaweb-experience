@@ -1,14 +1,20 @@
 # 成员6 · 社区交流与内容审核
 
+## 第三轮本机实际验收
+
+成员 6 已完成 `3307/senzhi` 评论表原地迁移，状态为 4 条 `PUBLISHED`、1 条 `OFFLINE`，`unexpected_changes=0`，下一自增值保持 6。Eclipse Tomcat 部署成功。浏览器实测通过游客访问、科普分类、公开详情与片段、非公开帖访问限制，以及普通用户评论、10 秒防刷、点赞取消恢复和刷新回显。
+
+前序社区自动化专项 21 项、独立 MySQL 专项 6 项均通过。浏览器异常写请求、成员 3 公共主从组件接线仍待联调。测试范围及复验步骤见 [第三轮联调验收](第三轮联调验收.md)。
+
 ## 第二轮实际验收
 
 成员 6 已在 Eclipse、Tomcat 和 MySQL 完成本人列表与草稿软删、帖子审核、举报结案与下架，以及两种重新送审路径的实际验收。退回通知已确认入库，通知页面展示待联调。实测记录和自动化测试边界见 [本轮交付与验收](2026-12-02/帖子审核与个人管理.md)。
 
-原本人列表待成员 3 接入 CSRF 字段，当前可从 `/community/post/mine` 或草稿箱提审。
+第三轮复核确认原本人列表已共用带 CSRF 字段的提审表单。
 
 第二轮完整闭环的接口、成员 3 接线和验收见 [帖子审核与个人管理](2026-12-02/帖子审核与个人管理.md)。
 
-阶段一数据库和接口评审材料已就绪。成员6本人已通过数据库基础测试和新版初始化脚本验证，并在 Eclipse、Tomcat 与 MySQL 上跑通第一轮草稿提审竖切。第一轮 SSM 竖切分支为 `feature/M6-community-draft-submit`，拟用 PR 标题为「【成员6】社区交流 第一轮竖切」。`sql/pending` 中的成员6 SQL 为最终待合并评审版本，由组长评审并决定合并。
+成员6本人在第一轮通过数据库基础测试和新版初始化脚本验证，并在 Eclipse、Tomcat 与 MySQL 上跑通草稿提审竖切。第一轮 SSM 竖切分支为 `feature/M6-community-draft-submit`，当时的 PR 标题为「【成员6】社区交流 第一轮竖切」，两份 SQL 经 `sql/pending` 提交组长评审。
 
 | 文件 | 用途 |
 | --- | --- |
@@ -16,11 +22,11 @@
 | [community_init_data.sql](community_init_data.sql) | 10 条虚构演示帖子及配套互动、举报和审核记录 |
 | [community_data_dictionary.md](community_data_dictionary.md) | 字段、约束、状态、逻辑引用与删除登记 |
 | [2026-12-01/字段字典.md](2026-12-01/字段字典.md) | 按交付日期提交的同版完整副本，原版保留 |
-| [community_api.md](community_api.md) | 11 条指定接口及个人管理等补充提案 |
+| [community_api.md](community_api.md) | 社区接口、个人管理及公开互动约定 |
 | [community_design_review.md](community_design_review.md) | 阶段性检查、实测结果与待组长裁定事项 |
 | [Test-CommunityInitialization.ps1](Test-CommunityInitialization.ps1) | Windows PowerShell 5.1 隔离库初始化、数据保护与回滚参考脚本 |
 
-组长合并时使用 [M6-community.sql](../sql/pending/M6-community.sql) 和 [M6-community-data.sql](../sql/pending/M6-community-data.sql)。前者与已实测的原始 DDL 逐字节一致。成员6已确定新版采用完整重置，在同一事务内按依赖顺序删除可精确识别的五表演示记录，再根据本次实际生成的 ID 重建。预检发现非演示关联、记录被修改、标识冲突或待核实的跨模块引用风险时阻止整批重置。成员6目录内的原始 SQL 作为历史验证版本保留，部署时只选组长批准的合并版本，避免重复部署。
+第一轮提交的待合并脚本为 `M6-community.sql` 和 `M6-community-data.sql`，社区五表及种子现已进入公共 `sql/01-schema.sql`、`sql/02-init-data.sql`。社区演示数据初始化在同一事务内按依赖顺序删除可精确识别的五表演示记录，再根据本次实际生成的 ID 重建。预检发现非演示关联、记录被修改、标识冲突或待核实的跨模块引用风险时阻止整批重置。成员6目录内的原始 SQL 作为历史验证版本保留。
 
 新版初始化脚本仅用于初始化部署和课程演示测试。执行时需在应用停写窗口使用新的 `mysql --batch` 连接，禁用 `--force` 和自动重连，成功以客户端正常结束并输出 `COMMITTED` 为准。删除范围、风险及待组长确认事项见 [阶段性评审记录](community_design_review.md#待合并-sql-适配)。
 

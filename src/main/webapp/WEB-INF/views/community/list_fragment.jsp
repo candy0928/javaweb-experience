@@ -1,22 +1,24 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:if test="${requestScope.showCommunityCategories}">
+    <c:url var="interactionsJs" value="/static/js/community-interactions.js"/>
+    <script src="<c:out value='${interactionsJs}'/>" defer></script>
+    <jsp:include page="category_fragment.jsp"/>
+</c:if>
 <section class="sz-panel">
     <h1>社区帖子</h1>
-    <c:url var="mine" value="/community/post/mine"/>
-    <a href="<c:out value='${mine}'/>">我的帖子</a>
+    <c:if test="${not empty loginUser}">
+        <c:url var="mine" value="/community/post/mine"/>
+        <a href="<c:out value='${mine}'/>">我的帖子</a>
+    </c:if>
 
     <c:url var="listUrl" value="${listBasePath}"/>
-    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter" data-list-filter>
+    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter" role="search">
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
-        <label>分类
-            <select name="category">
-                <option value="">全部分类</option>
-                <c:forEach items="${categories}" var="option">
-                    <option value="<c:out value='${option.key}'/>"<c:if test="${option.key eq listFilters.category}"> selected</c:if>><c:out value="${option.value}"/></option>
-                </c:forEach>
-            </select>
-        </label>
+        <c:if test="${not empty listFilters.category}">
+            <input type="hidden" name="category" value="<c:out value='${listFilters.category}'/>">
+        </c:if>
         <label>标题关键词 <input name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
         <button class="sz-button" type="submit">筛选</button>
     </form>
@@ -24,9 +26,10 @@
     <ul>
         <c:forEach items="${page.list}" var="item">
             <c:url var="detail" value="/community/posts/${item.id}"/>
-            <li><a href="<c:out value='${detail}'/>"><c:out value="${item.title}"/></a>
+            <li><a data-md-open href="<c:out value='${detail}'/>"><c:out value="${item.title}"/></a>
                 · <c:out value="${item.categoryLabel}"/> · <c:out value="${item.authorName}" default="社区用户"/>
                 · <fmt:formatDate value="${item.publishTime}" pattern="yyyy-MM-dd HH:mm"/>
+                · 评论 <c:out value="${item.commentCount}"/> · 点赞 <c:out value="${item.likeCount}"/>
             </li>
         </c:forEach>
     </ul>
