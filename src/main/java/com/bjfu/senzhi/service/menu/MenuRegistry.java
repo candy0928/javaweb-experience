@@ -45,7 +45,7 @@ public class MenuRegistry {
         list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null));
         list.add(new Def("area",    "作业区",     "/area/list",              "AREA"));
         list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC"));
-        list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "VERIFY"));
+        list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT"));
         list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT"));
         list.add(new Def("reports",  "举报处理",  "/admin/community/report/list", "CONTENT_AUDIT"));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN"));
