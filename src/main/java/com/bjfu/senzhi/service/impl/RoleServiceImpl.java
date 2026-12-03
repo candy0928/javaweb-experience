@@ -58,6 +58,17 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    @Transactional
+    public boolean hasFuncForUpdate(Long userId, String permCode) {
+        if (userId == null) {
+            return false;
+        }
+        // 锁用户行：与 grant / revoke 互斥，保证判定到提交之间权限不变
+        roleMapper.lockUserRow(userId);
+        return hasFunc(userId, permCode);
+    }
+
+    @Override
     public boolean hasFunc(Long userId, String permCode) {
         if (userId == null || permCode == null || permCode.isEmpty()) {
             return false;
@@ -142,6 +153,9 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional
     public void grant(Long userId, String roleCode, Long operatorId) {
+        if (userId != null) {
+            roleMapper.lockUserRow(userId);   // 与 hasFuncForUpdate 争同一把锁
+        }
         if (userId == null) {
             throw new BizException(422, "缺少用户ID");
         }
@@ -186,6 +200,9 @@ public class RoleServiceImpl implements RoleService {
     @Override
     @Transactional
     public void revoke(Long userId, String roleCode, Long operatorId, String reason) {
+        if (userId != null) {
+            roleMapper.lockUserRow(userId);   // 与 hasFuncForUpdate 争同一把锁
+        }
         if (userId == null || roleCode == null) {
             throw new BizException(422, "缺少用户ID或角色码");
         }

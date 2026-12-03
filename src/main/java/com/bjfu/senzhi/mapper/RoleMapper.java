@@ -17,6 +17,14 @@ public interface RoleMapper {
     /** 用户的有效功能权限串（多个角色用逗号拼接；超管为 *） */
     List<String> selectPermFlags(@Param("userId") Long userId);
 
+    /**
+     * 锁定用户行（SELECT ... FOR UPDATE）。
+     *
+     * <p>用于权限判定的并发保护：授权/撤销与业务写事务争同一把行锁，
+     * 保证"判定通过"到"写入提交"之间权限不会被悄悄改掉。</p>
+     */
+    Long lockUserRow(@Param("userId") Long userId);
+
     /** 某用户是否拥有指定角色（>0 表示有） */
     int countUserRole(@Param("userId") Long userId, @Param("roleCode") String roleCode);
 

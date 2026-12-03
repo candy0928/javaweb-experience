@@ -31,6 +31,19 @@ public interface RoleService {
      */
     boolean hasFunc(Long userId, String permCode);
 
+    /**
+     * 在"写事务内"判定权限，并对用户行加锁。
+     *
+     * <p>与 {@link #hasFunc} 判定规则完全相同，区别是：
+     * 执行时会 {@code SELECT ... FOR UPDATE} 锁住该用户行，
+     * 因此并发的 grant / revoke 会等待本事务结束后才生效。
+     * 用于"权限判定 + 业务写入"必须在同一事务内一致的场景
+     * （例如专家答复：撤销 EXPERT 的瞬间不应还能写入答复）。</p>
+     *
+     * <p><b>必须在已有事务中调用</b>；无事务时锁随语句立即释放，起不到保护作用。</p>
+     */
+    boolean hasFuncForUpdate(Long userId, String permCode);
+
     /** 用户当前生效的角色码集合（只含 status='ACTIVE'） */
     Set<String> rolesOf(Long userId);
 

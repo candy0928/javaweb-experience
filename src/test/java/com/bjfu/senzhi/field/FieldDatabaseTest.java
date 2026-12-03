@@ -38,6 +38,7 @@ public class FieldDatabaseTest {
             public boolean hasRole(Long u,String r){return (u==101&&"ORG_MANAGER".equals(r))||(u==102&&"FIELD_WORKER".equals(r))||(u==100&&"SUPER_ADMIN".equals(r));}
             public boolean hasAnyRole(Long u,String... rs){for(String r:rs)if(hasRole(u,r))return true;return false;}
             public boolean hasFunc(Long u,String p){return u==101||u==100||(u==102&&"TASK_EXEC".equals(p));}
+            @Override public boolean hasFuncForUpdate(Long u,String c){return hasFunc(u,c);}
             public Set<String> rolesOf(Long u){return Collections.emptySet();}
             public Set<String> allFuncs(Long u){return Collections.emptySet();}
             public List<RoleOption> allRoles(){return Collections.emptyList();}

@@ -25,6 +25,10 @@
           AND ur.status = 'ACTIVE'
     </select>
 
+    <select id="lockUserRow" resultType="java.lang.Long">
+        SELECT id FROM sys_user WHERE id = #{userId} FOR UPDATE
+    </select>
+
     <select id="selectPermFlags" resultType="java.lang.String">
         SELECT r.perm_flags
         FROM sys_user_role ur
