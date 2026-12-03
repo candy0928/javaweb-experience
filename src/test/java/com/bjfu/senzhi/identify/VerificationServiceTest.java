@@ -33,7 +33,21 @@ public class VerificationServiceTest {
     void login(Long id){RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(new IdentifyFileControllerTest().request(id,new byte[0],true)));}
     void reject(int code,Runnable c){try{c.run();fail("Expected rejection");}catch(BizException e){assertEquals(code,e.getCode());}}
     @Test public void verifyPermissionCanSeeAllSuccessfulUnreviewedResults(){assertEquals(1,service.listPending(null).getTotal());assertEquals(Long.valueOf(101),service.listPending(null).getList().get(0).resultId);}
-    @Test public void deniedListMapsToReal403(){permission=false;try{service.listPending(null);fail();}catch(BizException e){assertEquals(403,e.getCode());assertEquals(403,new GlobalExceptionHandler().handleBiz(e,new IdentifyFileControllerTest().request(7L,new byte[0],true)).getStatus().value());}assertEquals(0,db.reads);}
+    @Test public void deniedListMapsToReal403()throws Exception{
+        permission=false;
+        try{service.listPending(null);fail();}
+        catch(BizException e){
+            assertEquals(403,e.getCode());
+            Object handled=new GlobalExceptionHandler().handleBiz(e,new IdentifyFileControllerTest().request(7L,new byte[0],true));
+            assertTrue(handled instanceof org.springframework.http.ResponseEntity);
+            org.springframework.http.ResponseEntity<?> response=(org.springframework.http.ResponseEntity<?>)handled;
+            assertEquals(403,response.getStatusCodeValue());
+            com.fasterxml.jackson.databind.JsonNode body=new com.fasterxml.jackson.databind.ObjectMapper().readTree((String)response.getBody());
+            assertEquals(403,body.path("code").asInt());
+            assertEquals(e.getMessage(),body.path("message").asText());
+        }
+        assertEquals(0,db.reads);
+    }
     @Test public void loginRequiredForBothOperations(){RequestContextHolder.resetRequestAttributes();reject(401,()->service.listPending(null));reject(401,()->service.submit(101L,"CONFIRMED",null,null));}
     @Test public void activeReviewIsExcludedAndDeletedReviewIsNot(){service.submit(101L,"CONFIRMED",null,null);assertEquals(0,service.listPending(null).getTotal());db.records.get(1L).deleted=1;assertEquals(1,service.listPending(null).getTotal());}
     @Test public void nonSuccessTasksExcludedAndCannotSubmit(){for(String s:Arrays.asList("PENDING","PROCESSING","FAILED")){db.states.put(11L,s);assertEquals(0,service.listPending(null).getTotal());reject(404,()->service.submit(101L,"CONFIRMED",null,null));}}
