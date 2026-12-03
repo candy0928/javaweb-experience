@@ -10,6 +10,7 @@ import com.bjfu.senzhi.exception.BizException;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
 import java.util.Map;
+import javax.servlet.http.HttpServletResponse;
 
 /** 成员3布局预览。保留现有登录拦截，不注册正式业务接口、不依赖其他模块Service。 */
 @Controller
@@ -17,12 +18,43 @@ import java.util.Map;
 public class LayoutPreviewController {
     @RequestMapping(value = "/public", method = RequestMethod.GET)
     public String publicLayout(Model model) {
-        model.addAttribute("publicMenus", Arrays.asList(
-                menu("explore", "探索自然", "#explore"),
-                menu("atlas", "物种图鉴", "#atlas"),
-                menu("community", "自然社区", "#community"),
-                menu("about", "关于森知", "#about")));
+        configurePublic(model);
         return "frontend/public_preview";
+    }
+
+    private void configurePublic(Model model) {
+        model.addAttribute("publicMenus", Arrays.asList(
+                menu("home", "首页", "/frontend/preview/public"),
+                menu("atlas", "物种图鉴", "/frontend/preview/master-detail?mode=atlas"),
+                menu("identify", "识图", "/identify/file/list"),
+                menu("audio", "知音", "/audio/task/new"),
+                menu("qa", "知道", "/qa/session/list"),
+                menu("community", "自然社区", "/frontend/preview/master-detail?mode=community"),
+                menu("science", "科普", "/frontend/preview/public#science"),
+                menu("about", "关于森知", "/frontend/preview/public#about")));
+    }
+
+    /** 固定界面夹具，只验证公共交互；不占用成员4/6的正式业务路由。 */
+    @RequestMapping(value = "/master-detail", method = RequestMethod.GET)
+    public String masterDetail(@RequestParam(value = "mode", defaultValue = "atlas") String mode,
+            @RequestParam(value = "category", defaultValue = "all") String category,
+            @RequestParam(value = "item", required = false) String item,
+            @RequestParam(value = "fragment", defaultValue = "0") String fragment,
+            Model model, HttpServletResponse response) {
+        if (!Arrays.asList("atlas", "community").contains(mode)
+                || !Arrays.asList("all", "plant", "animal", "NOTE", "SCIENCE", "IDENTIFY_HELP").contains(category)
+                || (item != null && !Arrays.asList("leaf", "bird", "note").contains(item)))
+            throw new BizException(400, "未知的布局演示选项");
+        configurePublic(model);
+        model.addAttribute("demoMode", mode);
+        model.addAttribute("demoCategory", category);
+        model.addAttribute("demoItem", item);
+        model.addAttribute("publicActive", mode);
+        if ("1".equals(fragment)) {
+            response.setHeader("Cache-Control", "no-store");
+            return item == null ? "frontend/master_list_demo" : "frontend/master_detail_demo";
+        }
+        return "frontend/master_demo";
     }
 
     @RequestMapping(value = "/atlas", method = RequestMethod.GET)
