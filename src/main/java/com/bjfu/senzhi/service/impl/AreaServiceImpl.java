@@ -242,6 +242,134 @@ public class AreaServiceImpl implements AreaService {
         return old;
     }
 
+    /* ==================== 分区（任务包 B） ==================== */
+
+    @Override
+    public List<WorkArea> listZones(Long parentId) {
+        if (parentId == null) {
+            return new ArrayList<WorkArea>();
+        }
+        return areaMapper.selectZones(parentId);
+    }
+
+    /**
+     * 新建分区：父区可用性 → 归属一致 → 边界合法 → 落在父区内 → 生成编码 → 落库 + 版本。
+     *
+     * <p>最容易漏的是第 4 步。前端地图只是"提示"，用户完全可以用 Postman 直接发一个
+     * 覆盖整个北京市的多边形；所以包含校验必须在服务端用 {@code ST_Contains} 再做一次。</p>
+     */
+    @Override
+    @Transactional
+    public WorkArea createZone(WorkArea form, Long operatorId) {
+        if (form == null) {
+            throw new BizException(422, "提交内容为空");
+        }
+        if (form.getParentId() == null) {
+            throw new BizException(422, "请先选择所属区域：分区必须挂在某个区域下面");
+        }
+
+        // ① 父区必须可用：存在、是区域、没停用、有边界可比
+        WorkArea parent = requireArea(form.getParentId());
+        if (!"AREA".equals(parent.getNodeType())) {
+            throw new BizException(422, "只能在「区域」下面建分区，分区不能再嵌分区");
+        }
+        if (!"ACTIVE".equals(parent.getStatus())) {
+            throw new BizException(409,
+                    "所属区域「" + parent.getAreaName() + "」已停用，请先启用再建分区");
+        }
+        if (trim(parent.getBoundaryGeojson()).isEmpty()) {
+            throw new BizException(409,
+                    "所属区域「" + parent.getAreaName() + "」没有边界坐标，无法校验分区范围，请先补绘父区边界");
+        }
+
+        // ② 归属只能继承，不能自己挑：分区跑到别的单位/项目下，后面统计全乱
+        if (form.getOrgId() != null && !form.getOrgId().equals(parent.getOrgId())) {
+            throw new BizException(422, "分区的所属单位必须与区域一致，不能单独修改");
+        }
+        if (form.getProjectId() != null && parent.getProjectId() != null
+                && !form.getProjectId().equals(parent.getProjectId())) {
+            throw new BizException(422, "分区的所属项目必须与区域一致，不能单独修改");
+        }
+        form.setOrgId(parent.getOrgId());
+        form.setProjectId(parent.getProjectId());
+
+        // ③ 名称 / 边界类型 / 坐标：和新建区域同一套规则
+        List<double[]> points = validateAndMeasure(form);
+        Double areaSize = form.getAreaSize();
+
+        // ④ 空间包含校验（服务端兜底）
+        int inside;
+        try {
+            inside = areaMapper.countZoneInside(parent.getBoundaryGeojson(), form.getBoundaryGeojson());
+        } catch (Exception e) {
+            // 几何非法（环没闭合、自交）会在这里抛 SQL 异常，转成用户看得懂的话
+            log.warn("分区包含校验失败 parentId={} : {}", parent.getId(), e.getMessage());
+            throw new BizException(422, "分区边界无法识别，请重新绘制（多边形必须首尾闭合且不自交）");
+        }
+        if (inside <= 0) {
+            throw new BizException(422,
+                    "分区超出所属区域「" + parent.getAreaName() + "」的范围，请把分区画在区域内");
+        }
+
+        // ⑤ 编码：父区编码 + -Z + 序号
+        form.setAreaCode(nextZoneCode(parent));
+        form.setNodeType("ZONE");
+        form.setStatus("ACTIVE");
+        form.setVersionNo(1);
+        form.setAreaSize(areaSize);
+        form.setCreateBy(operatorId);
+        form.setDeleted(0);
+
+        areaMapper.insert(form);
+
+        // ⑥ 有边界就有版本留痕，和主表同一事务
+        form.setChangeReason("新建分区（所属区域 " + parent.getAreaCode() + "）");
+        areaMapper.insertVersion(form);
+
+        log.info("新建分区 id={} code={} name={} parent={} points={} area={}㎡ operator={}",
+                form.getId(), form.getAreaCode(), form.getAreaName(),
+                parent.getAreaCode(), points.size(), areaSize, operatorId);
+        return form;
+    }
+
+    /**
+     * 生成下一个分区编码：{@code WA-001} → {@code WA-001-Z3}。
+     *
+     * <p>规则和种子数据 {@code WA-001-Z1 / -Z2} 保持一致：不补零。
+     * 所以不能直接用 {@code MAX(area_code)} 字符串比较（Z10 会排到 Z2 前面），
+     * 要把后缀里的数字取出来比大小。</p>
+     */
+    private String nextZoneCode(WorkArea parent) {
+        String parentCode = parent.getAreaCode();
+        Pattern zoneRule = Pattern.compile("^" + Pattern.quote(parentCode) + "-Z(\\d+)$");
+        int max = 0;
+        List<String> codes = areaMapper.selectChildCodes(parent.getId());
+        if (codes != null) {
+            for (String code : codes) {
+                if (code == null) {
+                    continue;
+                }
+                Matcher m = zoneRule.matcher(code.trim());
+                if (m.matches()) {
+                    try {
+                        max = Math.max(max, Integer.parseInt(m.group(1)));
+                    } catch (NumberFormatException ignore) {
+                        // 后缀不是数字就跳过，不影响生成
+                    }
+                }
+            }
+        }
+
+        int seq = max + 1;
+        String candidate = parentCode + "-Z" + seq;
+        // 兜底：编码是全局唯一键，极端情况（别处手工建过同码）继续顺延
+        while (areaMapper.countByCode(candidate) > 0) {
+            seq++;
+            candidate = parentCode + "-Z" + seq;
+        }
+        return candidate;
+    }
+
     /* ==================== 内部工具 ==================== */
 
     /** 取一条未删除的作业区，取不到抛 404 */
