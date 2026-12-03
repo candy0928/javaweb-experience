@@ -184,7 +184,7 @@ public class AreaController {
                 }
             }
         });
-        return new Result<DeleteResult>(0, result.getFailList().isEmpty() ? "删除完成" : "部分成功", result);
+        return Result.ok(result);
     }
 
     /** 启用 / 停用：删除被拒时的替代动作 */

@@ -160,6 +160,7 @@ public class AreaServiceImpl implements AreaService {
         }
 
         // ④ 版本记录（create_by 记本次操作人，不是最初创建人）
+        //首版快照：编辑操作生成新版本记录，versionNo使用更新之后的版本号
         form.setChangeReason("编辑作业区（边界/信息更新至 v" + nextVersion + "）");
         form.setCreateBy(operatorId);
         areaMapper.insertVersion(form);
