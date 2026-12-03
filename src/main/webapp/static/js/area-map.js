@@ -24,6 +24,10 @@
 
     /** 父区轮廓（分区模式才有），只用来当"参考框"，不参与提交 */
     var parentOutline = [];
+    /** 父区是圆形时单独记圆心/半径：Leaflet 下直接画真圆，比 64 边形更准也更稳 */
+    var parentCircle = null;
+    /** 父区边界没取到（父区未绘制/数据异常）——页面上要提示，别让用户盲画 */
+    var parentMissing = false;
 
     /* 画布模式的经纬度范围（北京周边），线性映射到像素 */
     var BBOX = { minLng: 115.20, maxLng: 116.80, minLat: 39.60, maxLat: 40.80 };
@@ -216,7 +220,14 @@
         layerGroup.clearLayers();
 
         // 分区模式：先把父区轮廓画出来（红色虚线），让用户看得见"边界在哪"
-        if (parentOutline.length >= 3) {
+        if (parentCircle) {
+            // 圆形父区直接画圆：半径是米，视觉上和库里存的 800m 完全一致
+            L.circle(parentCircle.center, {
+                radius: parentCircle.radiusM,
+                color: '#c0392b', weight: 1.5, dashArray: '6 4',
+                fillColor: '#c0392b', fillOpacity: .05, interactive: false
+            }).addTo(layerGroup);
+        } else if (parentOutline.length >= 3) {
             L.polygon(parentOutline, {
                 color: '#c0392b', weight: 1.5, dashArray: '6 4',
                 fillColor: '#c0392b', fillOpacity: .06, interactive: false
@@ -398,6 +409,9 @@
 
     function updateTip() {
         var prefix = isZone ? '【分区】必须画在红色虚线范围内，超出会被服务端拒绝。' : '';
+        if (isZone && parentMissing) {
+            prefix = '⚠ 没有取到所属区域的边界，地图上看不到参考范围（可能是父区未绘制边界）。' + prefix;
+        }
         if (state.type === 'POLYGON') {
             tipEl.textContent = prefix + '多边形：在地图上依次点击取点，至少 3 个，点「保存' + (isZone ? '分区' : '区域') + '」提交。';
         } else if (state.type === 'RECTANGLE') {
@@ -481,16 +495,33 @@
         var type = attr('parent-type') || 'POLYGON';
         if (type === 'CIRCLE') {
             var lng = num(attr('parent-lng')), lat = num(attr('parent-lat')), r = num(attr('parent-radius'));
-            parentOutline = (lng !== null && lat !== null && r > 0)
-                ? circleRing([lng, lat], r, 64)
-                : pointsFromGeoJson(attr('parent-geojson'));
+            if (lng !== null && lat !== null && r > 0) {
+                parentCircle = { center: [lng, lat], radiusM: r };
+                parentOutline = circleRing([lng, lat], r, 64);
+            } else {
+                parentOutline = pointsFromGeoJson(attr('parent-geojson'));
+            }
         } else {
             parentOutline = pointsFromGeoJson(attr('parent-geojson'));
         }
-        // 有底图就把视野对准父区，否则用户得自己拖着找范围
-        if (useLeaflet && map && parentOutline.length >= 3) {
-            var bounds = L.latLngBounds(parentOutline.map(function (p) { return [p[1], p[0]]; }));
-            map.fitBounds(bounds.pad(0.2));
+
+        if (!parentCircle && parentOutline.length < 3) {
+            parentMissing = true;   // 取不到父区边界：页面上要明确提示，别让用户盲画
+        }
+
+        if (!useLeaflet || !map) { return; }
+        var bounds = null;
+        if (parentCircle) {
+            var c = parentCircle.center;
+            var dLat = parentCircle.radiusM / M_PER_LAT;
+            var dLng = parentCircle.radiusM / metersPerLng(c[1]);
+            bounds = L.latLngBounds([[c[1] - dLat, c[0] - dLng], [c[1] + dLat, c[0] + dLng]]);
+        } else if (parentOutline.length >= 3) {
+            bounds = L.latLngBounds(parentOutline.map(function (p) { return [p[1], p[0]]; }));
+        }
+        if (bounds) {
+            // pad(0.6)：父区只占视野中间一块，四周留出画图空间
+            map.fitBounds(bounds.pad(0.6));
         }
     }
 
