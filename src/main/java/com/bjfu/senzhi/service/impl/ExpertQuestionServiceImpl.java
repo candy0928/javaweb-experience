@@ -36,13 +36,14 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     private boolean admin(Long id,String permission) {return roles.hasAnyRole(id,"ADMIN","SUPER_ADMIN") && roles.hasFunc(id,permission);}
     public boolean canDispatch(){return admin(actor(),"EXPERT_DISPATCH");}
     public boolean canClose(){return admin(actor(),"EXPERT_CLOSE");}
-    public boolean isExpert(){Long id=actor();return roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
+    private boolean validExpert(Long id){return roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
+    public boolean isExpert(){return validExpert(actor());}
     private String identity(Long id){return roles.hasRole(id,"SUPER_ADMIN") ? "SUPER_ADMIN" : roles.hasRole(id,"ADMIN") ? "ADMIN" : roles.hasRole(id,"EXPERT") ? "EXPERT" : "USER";}
     private String text(String value,int max,boolean required){String s=value==null?"":value.trim();if((required&&s.isEmpty()) || s.length()>max)throw new BizException(422,"正文或字段长度不符合要求");return s;}
     private ExpertQuestion locked(Long id){actor();if(id==null || id<=0)throw new BizException(404,"问题不存在");ExpertQuestion q=mapper.lock(id);if(q==null)throw new BizException(404,"问题不存在");return q;}
     private void state(ExpertQuestion q,String expected){if(!expected.equals(q.getStatus()))throw new BizException(409,"问题状态已变化，请刷新");}
     private void assigned(ExpertQuestion q,Long id){
-        if(!id.equals(q.getExpertId()) || mapper.lockExpert(id)==null || !roles.hasRole(id,"EXPERT") || !roles.hasFunc(id,"EXPERT_REPLY"))throw new BizException(403,"仅当前有效受理专家可操作");
+        if(!id.equals(q.getExpertId()) || mapper.lockExpert(id)==null || !validExpert(id))throw new BizException(403,"仅当前有效受理专家可操作");
     }
     private void change(ExpertQuestion q,String next,Long expert,String reason){
         String before=q.getStatus();
@@ -116,7 +117,7 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     }
     @Transactional(readOnly=true) public ExpertQuestion detail(Long id){
         Long user=actor();ExpertQuestion q=id==null?null:mapper.find(id);if(q==null)throw new BizException(404,"问题不存在");
-        if(!user.equals(q.getAskerId()) && !user.equals(q.getExpertId()) && !canDispatch() && !canClose())throw new BizException(403,"无权查看该问题");return q;
+        boolean owner=user.equals(q.getAskerId());if(!owner && !canDispatch() && !canClose() && !(user.equals(q.getExpertId()) && validExpert(user)))throw new BizException(403,"无权查看该问题");return q;
     }
     @Transactional(readOnly=true) public List<SysUser> eligibleExperts(){
         if(!canDispatch())throw new BizException(403,"没有分派权限");List<SysUser> result=new ArrayList<>();
