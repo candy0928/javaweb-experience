@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/m5-question.css">
-<div class="m5-question">
+<div class="m5-question m5-question-list-page">
 <c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
 <section class="sz-panel"><h2>提出问题</h2><p>提交后，管理员会为你安排专家。请勿填写无关的个人信息。</p>
 <c:url var="create" value="/expert/question/create"/>
