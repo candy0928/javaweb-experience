@@ -32,11 +32,12 @@ public class FieldDatabaseTest {
             f.setMapperLocations(new org.springframework.core.io.Resource[]{new ClassPathResource("mybatis/mapper/FieldMapper.xml")});return f.getObject();
         }
         @Bean public FieldMapper mapper()throws Exception{return new SqlSessionTemplate(factory()).getMapper(FieldMapper.class);}
+        @Bean public com.bjfu.senzhi.service.identify.IndividualService individuals(){return (com.bjfu.senzhi.service.identify.IndividualService)java.lang.reflect.Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{com.bjfu.senzhi.service.identify.IndividualService.class},(proxy,method,args)->{throw new UnsupportedOperationException("Individual not used by legacy field tests");});}
         @Bean public FieldTaskService service(){return new FieldTaskServiceImpl();}
         @Bean public RoleService roles(){return new RoleService(){
             public boolean hasRole(Long u,String r){return (u==101&&"ORG_MANAGER".equals(r))||(u==102&&"FIELD_WORKER".equals(r))||(u==100&&"SUPER_ADMIN".equals(r));}
             public boolean hasAnyRole(Long u,String... rs){for(String r:rs)if(hasRole(u,r))return true;return false;}
-            public boolean hasFunc(Long u,String p){return u==101||u==100;}
+            public boolean hasFunc(Long u,String p){return u==101||u==100||(u==102&&"TASK_EXEC".equals(p));}
             public Set<String> rolesOf(Long u){return Collections.emptySet();}
             public Set<String> allFuncs(Long u){return Collections.emptySet();}
             public List<RoleOption> allRoles(){return Collections.emptyList();}

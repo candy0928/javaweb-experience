@@ -8,6 +8,7 @@ public interface FieldReferenceMapper {
  List<Long> organizations(@Param("user") Long user);
  List<Long> areas(@Param("user") Long user);
  int member(@Param("user") Long user,@Param("org") Long org,@Param("area") Long area);
+ List<Map<String,Object>> observationFiles(@Param("id") Long id);
  int speciesTable();
  int species(@Param("id") Long id);
  List<Map<String,Object>> speciesOptions();
