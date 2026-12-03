@@ -22,6 +22,14 @@ public interface UserService {
      */
     SysUser login(String account, String rawPassword);
 
+    /**
+     * 注册新账号（弹窗表单）。成功后自动绑定 USER 角色，返回新用户。
+     * 校验：账号格式与唯一、密码强度、两次密码一致、密保非空。
+     */
+    SysUser register(String account, String realName, String email,
+                     String rawPassword, String confirmPassword,
+                     String securityQuestion, String securityAnswer);
+
     /** 当前登录人最新信息（每次从库读，保证禁用/改角色即时生效） */
     SysUser getById(Long id);
 

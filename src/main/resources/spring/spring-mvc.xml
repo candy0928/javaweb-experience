@@ -58,7 +58,8 @@
             <mvc:exclude-mapping path="/species/**"/>          <!-- 图鉴列表 + 物种详情（写操作走 /api/species/**，仍受保护） -->
             <mvc:exclude-mapping path="/community/posts"/>      <!-- 公开帖子列表 -->
             <mvc:exclude-mapping path="/community/posts/*"/>    <!-- 公开帖子详情（不含 /posts/*/report 写操作） -->
-            <mvc:exclude-mapping path="/register"/>             <!-- 注册（弹窗提交） -->
+            <mvc:exclude-mapping path="/register"/>             <!-- 注册页（兼容旧链接） -->
+            <mvc:exclude-mapping path="/auth/**"/>              <!-- 注册/账号可用性检查（弹窗 AJAX） -->
             <!-- 只放行移动端入口；移动端业务页一律要求登录 -->
             <mvc:exclude-mapping path="/mobile"/>
             <mvc:exclude-mapping path="/mobile/index"/>

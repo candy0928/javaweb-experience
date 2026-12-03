@@ -26,13 +26,24 @@ public class GlobalExceptionHandler {
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(BizException.class)
-    public ModelAndView handleBiz(BizException e, HttpServletRequest request) {
+    public Object handleBiz(BizException e, HttpServletRequest request) {
         log.info("业务异常 uri={} code={} msg={}", request.getRequestURI(), e.getCode(), e.getMessage());
-        ModelAndView mv = errorView(e.getCode(), e.getMessage());
-        if (e.getCode() >= 400 && e.getCode() < 600) {
-            mv.setStatus(HttpStatus.valueOf(e.getCode()));
+        int code = (e.getCode() >= 400 && e.getCode() < 600) ? e.getCode() : 400;
+        if (isApiRequest(request)) {
+            // 接口 / fetch 提交：统一 JSON，保留真实状态码
+            return json(HttpStatus.valueOf(code), e.getMessage());
         }
+        ModelAndView mv = errorView(e.getCode(), e.getMessage());
+        mv.setStatus(HttpStatus.valueOf(code));
         return mv;
+    }
+
+    /** 简单转义：JSON 错误体里的双引号与反斜杠 */
+    private String jsonSafe(String text) {
+        if (text == null) {
+            return "操作未完成";
+        }
+        return text.replace("\\", "\\\\").replace("\"", "\\\"");
     }
 
     /**
@@ -45,9 +56,7 @@ public class GlobalExceptionHandler {
         log.info("上传超限 uri={} msg={}", uri, e.getMessage());
         String message = "文件不能超过 20MB，请压缩或换一张图片";
         if (uri != null && uri.contains("/api/")) {
-            return ResponseEntity.status(HttpStatus.PAYLOAD_TOO_LARGE)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"code\":413,\"message\":\"" + message + "\"}");
+            return json(HttpStatus.PAYLOAD_TOO_LARGE, message);
         }
         ModelAndView mv = errorView(413, message);
         mv.setStatus(HttpStatus.PAYLOAD_TOO_LARGE);
@@ -67,9 +76,7 @@ public class GlobalExceptionHandler {
                 request.getRequestURI(), e.getClass().getSimpleName(), e.getMessage());
         String message = "请求参数格式不正确，请检查输入";
         if (isApiRequest(request)) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"code\":400,\"message\":\"" + message + "\"}");
+            return json(HttpStatus.BAD_REQUEST, message);
         }
         ModelAndView mv = errorView(400, message);
         mv.setStatus(HttpStatus.BAD_REQUEST);
@@ -81,9 +88,7 @@ public class GlobalExceptionHandler {
         log.error("系统异常 uri=" + request.getRequestURI(), e);
         String message = "系统忙，请稍后重试";
         if (isApiRequest(request)) {
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)
-                    .contentType(MediaType.APPLICATION_JSON)
-                    .body("{\"code\":500,\"message\":\"" + message + "\"}");
+            return json(HttpStatus.INTERNAL_SERVER_ERROR, message);
         }
         ModelAndView mv = errorView(500, message);
         mv.setStatus(HttpStatus.INTERNAL_SERVER_ERROR);
@@ -91,9 +96,22 @@ public class GlobalExceptionHandler {
     }
 
     /** 接口请求返回 JSON，页面请求返回错误页 */
+    /** 统一 JSON 错误体：必须带 UTF-8，否则中文变成问号 */
+    private ResponseEntity<String> json(HttpStatus status, String message) {
+        String body = "{\"code\":" + status.value()
+                + ",\"message\":\"" + jsonSafe(message) + "\"}";
+        return ResponseEntity.status(status)
+                .contentType(MediaType.valueOf("application/json;charset=UTF-8"))
+                .body(body);
+    }
+
     private boolean isApiRequest(HttpServletRequest request) {
         String uri = request.getRequestURI();
-        return uri != null && (uri.contains("/api/") || uri.contains("/api"));
+        if (uri != null && (uri.contains("/api/") || uri.endsWith("/api"))) {
+            return true;
+        }
+        // 弹窗/列表组件用 fetch 提交时带这个头，同样应返回 JSON 而不是错误页
+        return "XMLHttpRequest".equalsIgnoreCase(request.getHeader("X-Requested-With"));
     }
 
     private ModelAndView errorView(int code, String message) {

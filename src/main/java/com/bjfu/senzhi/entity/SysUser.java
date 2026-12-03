@@ -21,6 +21,7 @@ public class SysUser {
     private String phone;
     private String status;
     private String securityQuestion;
+    private String securityAnswerHash;
     private Integer loginFailCnt;
     private Date lastLoginTime;
     private Date createTime;
@@ -139,5 +140,13 @@ public class SysUser {
         // 注意：不输出 passwordHash，避免日志泄漏
         return "SysUser{id=" + id + ", account='" + account + "', realName='" + realName
                 + "', status='" + status + "'}";
+    }
+
+    public String getSecurityAnswerHash() {
+        return securityAnswerHash;
+    }
+
+    public void setSecurityAnswerHash(String securityAnswerHash) {
+        this.securityAnswerHash = securityAnswerHash;
     }
 }
