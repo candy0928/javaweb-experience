@@ -277,10 +277,9 @@ public class AreaServiceImpl implements AreaService {
             throw new BizException(409,
                     "所属区域「" + parent.getAreaName() + "」已停用，请先启用再建分区");
         }
-        if (trim(parent.getBoundaryGeojson()).isEmpty()) {
-            throw new BizException(409,
-                    "所属区域「" + parent.getAreaName() + "」没有边界坐标，无法校验分区范围，请先补绘父区边界");
-        }
+        // 圆形区域落库时 boundary_geojson 是空的（只存了圆心+半径），
+        // 这里按 64 边形现算一份几何再参与包含校验，否则圆区永远建不了分区
+        String parentGeo = parentGeometry(parent);
 
         // ② 归属只能继承，不能自己挑：分区跑到别的单位/项目下，后面统计全乱
         if (form.getOrgId() != null && !form.getOrgId().equals(parent.getOrgId())) {
@@ -300,7 +299,7 @@ public class AreaServiceImpl implements AreaService {
         // ④ 空间包含校验（服务端兜底）
         int inside;
         try {
-            inside = areaMapper.countZoneInside(parent.getBoundaryGeojson(), form.getBoundaryGeojson());
+            inside = areaMapper.countZoneInside(parentGeo, form.getBoundaryGeojson());
         } catch (Exception e) {
             // 几何非法（环没闭合、自交）会在这里抛 SQL 异常，转成用户看得懂的话
             log.warn("分区包含校验失败 parentId={} : {}", parent.getId(), e.getMessage());
@@ -368,6 +367,66 @@ public class AreaServiceImpl implements AreaService {
             candidate = parentCode + "-Z" + seq;
         }
         return candidate;
+    }
+
+    /**
+     * 取一份能直接喂给 {@code ST_GeomFromGeoJSON} 的父区几何。
+     *
+     * <p>优先用库里存的 {@code boundary_geojson}；圆形区域存库时是空的
+     * （只有 center_lng / center_lat / radius_m），这里按 64 边形现算一份。</p>
+     *
+     * <p>为什么不在建圆时就写进 GeoJSON：圆是"圆心 + 半径"两个参数，写死成多边形后
+     * 改半径还得同步改几何，容易对不上。几何按需生成，只有一个真值。</p>
+     */
+    private String parentGeometry(WorkArea parent) {
+        String geo = trim(parent.getBoundaryGeojson());
+        if (!geo.isEmpty()) {
+            return geo;
+        }
+        boolean circle = "CIRCLE".equals(parent.getBoundaryType());
+        if (circle && parent.getCenterLng() != null && parent.getCenterLat() != null
+                && parent.getRadiusM() != null && parent.getRadiusM() > 0) {
+            return circleGeoJson(parent.getCenterLng(), parent.getCenterLat(), parent.getRadiusM());
+        }
+        throw new BizException(409, "所属区域「" + parent.getAreaName()
+                + "」没有可用的边界坐标，无法校验分区范围，请先补绘父区边界");
+    }
+
+    /**
+     * 圆 → 64 边形 GeoJSON（首尾闭合）。
+     *
+     * <p>半径换算成度数时除以"每度多少米"，<b>不要再乘 180/π</b>——前端 area-map.js
+     * 早期就是因为多乘了一次，圆大了 57 倍。</p>
+     */
+    private String circleGeoJson(double lng, double lat, double radiusM) {
+        final int n = 64;
+        double meterPerLat = EARTH_RADIUS_M * Math.PI / 180.0;
+        double meterPerLng = EARTH_RADIUS_M * Math.cos(Math.toRadians(lat)) * Math.PI / 180.0;
+        double dLat = radiusM / meterPerLat;
+        double dLng = radiusM / meterPerLng;
+
+        double[][] pts = new double[n][2];
+        for (int i = 0; i < n; i++) {
+            double t = 2 * Math.PI * i / n;
+            pts[i][0] = lng + dLng * Math.cos(t);
+            pts[i][1] = lat + dLat * Math.sin(t);
+        }
+
+        StringBuilder sb = new StringBuilder(1024);
+        sb.append("{\"type\":\"Polygon\",\"coordinates\":[[");
+        for (int i = 0; i < n; i++) {
+            if (i > 0) {
+                sb.append(',');
+            }
+            sb.append('[').append(round6(pts[i][0])).append(',').append(round6(pts[i][1])).append(']');
+        }
+        // GeoJSON 要求环闭合：最后一个点回到起点
+        sb.append(",[").append(round6(pts[0][0])).append(',').append(round6(pts[0][1])).append("]]]}");
+        return sb.toString();
+    }
+
+    private double round6(double v) {
+        return Math.round(v * 1e6) / 1e6;
     }
 
     /* ==================== 内部工具 ==================== */

@@ -205,6 +205,34 @@ public class AreaController {
         }
     }
 
+    /**
+     * 新建分区：地图页（{@code GET /area/zone/new?parentId=1}）。
+     *
+     * <p>复用 {@code area/map.jsp}，靠 {@code mode=zone} 切换文案、隐藏"所属单位/项目"
+     * 两个下拉（分区只能继承父区归属，不给改），并通过 {@code parent} 把父区轮廓传到前端。</p>
+     */
+    @RequestMapping(value = "/zone/new", method = RequestMethod.GET)
+    public String newZone(@RequestParam(value = "parentId", required = false) Long parentId,
+                          Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_AREA);
+        if (parentId == null) {
+            return "redirect:/area/list";
+        }
+        WorkArea parent = areaService.detail(parentId);
+        if (!"AREA".equals(parent.getNodeType())) {
+            // 分区下面不能再建分区，直接回列表
+            return "redirect:/area/list";
+        }
+        if (!"ACTIVE".equals(parent.getStatus())) {
+            // 停用的区域不给建分区（新建分区接口里也会再拦一次）
+            return "redirect:/area/list";
+        }
+        model.addAttribute("parent", parent);
+        model.addAttribute("mode", "zone");
+        model.addAttribute("projects", areaService.projectOptions());
+        return "area/map";
+    }
+
     /* ==================== 分区（任务包 B） ==================== */
 
     /**
