@@ -1,0 +1,14 @@
+item	actual	expected
+individual_association	1	1
+item	actual	expected
+failed_individual_rolled_back	0	0
+item	actual	expected
+failed_observation_rolled_back	1	1
+item	actual	expected
+personal_org_remains_null	1	1
+item	actual	expected
+audio_relation_soft_deleted	1	1
+item	actual	expected
+audio_original_retained	1	1
+item	actual	expected
+successful_reads_audited	4	4

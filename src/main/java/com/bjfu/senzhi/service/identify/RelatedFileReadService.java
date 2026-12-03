@@ -70,7 +70,7 @@ public class RelatedFileReadService implements FileAccessService {
  public com.bjfu.senzhi.dto.identify.FileContent readRelated(Long actorId,String type,Long bizId,Long fileId)throws IOException{
   Long current=CurrentUser.id();if(current==null||current<1)throw new BizException(401,"请先登录");
   if(!current.equals(actorId))throw new BizException(404,"附件不存在或不可访问");
-  if(!Arrays.asList("QUESTION","EXPERT_PROOF","IDENTIFY_TASK","POST").contains(type)||bizId==null||bizId<1||fileId==null||fileId<1)
+  if(!Arrays.asList("QUESTION","EXPERT_PROOF","IDENTIFY_TASK","POST","OBSERVATION").contains(type)||bizId==null||bizId<1||fileId==null||fileId<1)
    throw new BizException(422,"附件业务参数无效");
   BizAccessPolicy selected=null;
   for(BizAccessPolicy policy:businessPolicies)if(policy.supports(type)){

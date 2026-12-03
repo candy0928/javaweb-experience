@@ -2,6 +2,19 @@ package com.bjfu.senzhi.entity;
 
 /** 成员8：observation。写入时由服务层重建可信字段。 */
 public class Observation {
+    private Long individualId;
+    // 表单命令字段，不持久化；可信单位、操作人仍由服务端重建。
+    private String individualMode;
+    private String individualName;
+    private String individualFeatures;
+    public Long getIndividualId(){return individualId;}
+    public void setIndividualId(Long v){individualId=v;}
+    public String getIndividualMode(){return individualMode;}
+    public void setIndividualMode(String v){individualMode=v;}
+    public String getIndividualName(){return individualName;}
+    public void setIndividualName(String v){individualName=v;}
+    public String getIndividualFeatures(){return individualFeatures;}
+    public void setIndividualFeatures(String v){individualFeatures=v;}
     private Long id;
     private Long userId;
     private Long orgId;
