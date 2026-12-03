@@ -1,0 +1,336 @@
+/* =====================================================================
+ * 物种图鉴模块样式（成员4）
+ * 左树 + 右栏布局与片段视觉；公共类（sz-button/sz-badge/sz-field 等）见 base.css
+ * 响应式：≤768px 时左树折叠到顶部可横向滚动；≤400px 列表卡片堆叠
+ * （360/390 宽度的抽屉化由成员3 master-detail.js + 基座处理，此处只保证不破版）
+ * ===================================================================== */
+
+.sz-atlas {
+    display: flex;
+    gap: 24px;
+    align-items: flex-start;
+    max-width: 1280px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+.sz-atlas-aside {
+    flex: 0 0 300px;
+    max-width: 300px;
+    position: sticky;
+    top: 16px;
+    max-height: calc(100vh - 32px);
+    overflow-y: auto;
+    background: rgba(255, 255, 255, 0.06);
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 12px;
+    padding: 16px;
+}
+
+.sz-atlas-main {
+    flex: 1 1 auto;
+    min-width: 0; /* 防止内容把左树挤爆 */
+}
+
+/* ---------- 分类树 ---------- */
+
+.sz-taxonomy-heading h2 {
+    margin: 0 0 4px;
+}
+
+.sz-taxonomy-heading .sz-count {
+    margin: 0 0 12px;
+    color: rgba(255, 255, 255, 0.6);
+}
+
+.sz-taxonomy-tree details {
+    margin: 4px 0 4px 12px;
+}
+
+.sz-taxonomy-tree > details {
+    margin-left: 0;
+}
+
+.sz-taxonomy-tree summary {
+    cursor: pointer;
+    list-style: none;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 4px 8px;
+    border-radius: 6px;
+}
+
+.sz-taxonomy-tree summary::-webkit-details-marker {
+    display: none;
+}
+
+.sz-taxonomy-tree summary::before {
+    content: "+";
+    width: 14px;
+    text-align: center;
+    color: rgba(255, 255, 255, 0.45);
+}
+
+.sz-taxonomy-tree details[open] > summary::before {
+    content: "−";
+}
+
+.sz-taxonomy-tree summary:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sz-taxon-link,
+.sz-taxon-leaf {
+    color: inherit;
+    text-decoration: none;
+    padding: 4px 8px;
+    border-radius: 6px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.sz-taxon-link:hover,
+.sz-taxon-leaf:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sz-taxon-leaf.is-active,
+.sz-taxon-link.is-active {
+    background: rgba(46, 204, 113, 0.18);
+    font-weight: 600;
+}
+
+.sz-taxonomy-rank {
+    font-size: 12px;
+    color: rgba(255, 255, 255, 0.45);
+    border: 1px solid rgba(255, 255, 255, 0.2);
+    border-radius: 4px;
+    padding: 0 4px;
+    flex: none;
+}
+
+.sz-taxonomy-count {
+    font-size: 12px;
+    color: rgba(46, 204, 113, 0.9);
+}
+
+/* ---------- 列表 / 卡片 ---------- */
+
+.sz-species-result-list {
+    list-style: none;
+    margin: 12px 0;
+    padding: 0;
+    display: grid;
+    gap: 8px;
+}
+
+.sz-species-result-list li {
+    display: flex;
+    gap: 8px;
+    align-items: stretch;
+}
+
+.sz-species-result {
+    flex: 1 1 auto;
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    text-decoration: none;
+    color: inherit;
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 12px 16px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.sz-species-result:hover {
+    background: rgba(255, 255, 255, 0.08);
+}
+
+.sz-species-result strong {
+    display: block;
+}
+
+.sz-species-result em {
+    display: block;
+    font-style: italic;
+    opacity: 0.7;
+    font-size: 13px;
+}
+
+.sz-species-result small {
+    display: block;
+    opacity: 0.55;
+    font-size: 12px;
+    margin-top: 2px;
+}
+
+.sz-species-result-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+    font-size: 13px;
+    text-align: right;
+    flex: none;
+}
+
+.sz-favorite-cancel {
+    display: flex;
+    align-items: center;
+}
+
+/* ---------- 详情 ---------- */
+
+.sz-species-heading {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.sz-species-heading h1 {
+    margin: 0;
+}
+
+.sz-latin-name {
+    font-style: italic;
+    opacity: 0.7;
+    margin: 2px 0 0;
+}
+
+.sz-eyebrow {
+    text-transform: none;
+    letter-spacing: 0.08em;
+    font-size: 12px;
+    opacity: 0.6;
+    margin: 0 0 4px;
+}
+
+.sz-species-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 12px;
+    margin: 16px 0;
+}
+
+.sz-species-facts > div {
+    border: 1px solid rgba(255, 255, 255, 0.12);
+    border-radius: 10px;
+    padding: 10px 14px;
+    background: rgba(255, 255, 255, 0.04);
+}
+
+.sz-species-facts span {
+    display: block;
+    font-size: 12px;
+    opacity: 0.55;
+}
+
+.sz-species-article h2,
+.sz-species-article h3 {
+    margin: 12px 0 4px;
+}
+
+.sz-source-note {
+    font-size: 12px;
+    opacity: 0.55;
+}
+
+.sz-species-samples,
+.sz-species-relations,
+.sz-species-entities {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 20px;
+    padding-top: 12px;
+}
+
+.sz-species-sample-count strong {
+    font-size: 18px;
+}
+
+.sz-relation-list,
+.sz-entity-list {
+    list-style: none;
+    padding: 0;
+    margin: 8px 0;
+    display: grid;
+    gap: 8px;
+}
+
+.sz-relation-list li {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    border-radius: 8px;
+    padding: 8px 12px;
+    background: rgba(255, 255, 255, 0.03);
+}
+
+.sz-relation-type {
+    border: 1px solid rgba(46, 204, 113, 0.5);
+    color: rgba(46, 204, 113, 1);
+    font-size: 12px;
+    border-radius: 4px;
+    padding: 0 6px;
+    flex: none;
+}
+
+.sz-relation-object {
+    color: inherit;
+    font-weight: 600;
+}
+
+.sz-relation-object[href] {
+    text-decoration: underline dotted;
+}
+
+.sz-relation-desc {
+    flex-basis: 100%;
+    opacity: 0.6;
+    font-size: 12px;
+}
+
+.sz-entity-list li {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: baseline;
+}
+
+/* ---------- 响应式 ---------- */
+
+@media (max-width: 768px) {
+    .sz-atlas {
+        flex-direction: column;
+    }
+
+    .sz-atlas-aside {
+        position: static;
+        flex: none;
+        max-width: none;
+        width: 100%;
+        max-height: 240px;
+    }
+}
+
+@media (max-width: 400px) {
+    .sz-atlas {
+        padding: 8px;
+    }
+
+    .sz-species-result {
+        flex-direction: column;
+    }
+
+    .sz-species-result-meta {
+        flex-direction: row;
+        align-items: center;
+        text-align: left;
+    }
+}

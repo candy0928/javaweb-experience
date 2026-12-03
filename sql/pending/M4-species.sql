@@ -57,7 +57,7 @@ CREATE TABLE IF NOT EXISTS species (
   habitat          VARCHAR(500) NULL DEFAULT NULL COMMENT '生境',
   morphology       TEXT         NULL COMMENT '形态特征',
   intro            TEXT         NULL COMMENT '简介',
-  protection_level VARCHAR(50)  NULL DEFAULT NULL COMMENT '保护等级；仅有明确来源时录入(国家一级/国家二级/三有名录)，否则为空',
+  protection_level VARCHAR(50)  NULL DEFAULT NULL COMMENT '保护等级(状态字典PROTECTION_LEVEL域)：NATIONAL_1国家一级/NATIONAL_2国家二级/THREE_BENEFICIAL三有名录；无来源不录入',
   source           VARCHAR(300) NULL DEFAULT NULL COMMENT '资料来源',
   maintainer_id    BIGINT       NULL DEFAULT NULL COMMENT '维护专家(sys_user.id，逻辑引用)；NULL 表示暂无指定维护人',
   audit_status     VARCHAR(20)  NOT NULL DEFAULT 'APPROVED' COMMENT '审核状态：PENDING/APPROVED/REJECTED/OFFLINE(状态字典§2)',

@@ -1,0 +1,125 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.SpeciesMapper">
+
+    <!-- 公开口径：已发布且未删除（图鉴/详情/推荐一律走这个） -->
+    <sql id="publicFilter">
+        s.deleted = 0 AND s.audit_status = 'APPROVED'
+    </sql>
+
+    <sql id="pageFilter">
+        <include refid="publicFilter"/>
+        <if test="category != null and category != ''">AND s.category = #{category}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (LOCATE(#{keyword}, s.name_cn) &gt; 0
+                 OR LOCATE(#{keyword}, s.name_latin) &gt; 0
+                 OR LOCATE(#{keyword}, s.class_path) &gt; 0)
+        </if>
+        <if test="taxonLeafIds != null">
+            <choose>
+                <when test="taxonLeafIds.size() > 0">
+                    AND s.taxon_node_id IN
+                    <foreach collection="taxonLeafIds" item="leafId" open="(" separator="," close=")">#{leafId}</foreach>
+                </when>
+                <otherwise>AND 1 = 0</otherwise>
+            </choose>
+        </if>
+    </sql>
+
+    <select id="countPage" resultType="long">
+        SELECT COUNT(*) FROM species s WHERE <include refid="pageFilter"/>
+    </select>
+
+    <select id="selectPage" resultType="species">
+        SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.maintainer_id, s.audit_status, s.create_time, s.update_time
+        FROM species s
+        WHERE <include refid="pageFilter"/>
+        ORDER BY s.id ASC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectPublicById" resultType="species">
+        SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.maintainer_id, s.audit_status, s.create_time, s.update_time
+        FROM species s
+        WHERE s.id = #{id} AND <include refid="publicFilter"/>
+    </select>
+
+    <!-- 首页推荐物种：有保护等级的排前面（保护物种更值得展示），同级按 id -->
+    <select id="selectTop" resultType="species">
+        SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
+               s.habitat, s.intro, s.protection_level, s.source
+        FROM species s
+        WHERE <include refid="publicFilter"/>
+        ORDER BY (s.protection_level IS NULL) ASC, (s.protection_level = 'NATIONAL_1') DESC, s.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="countByCategory" resultType="long">
+        SELECT COUNT(*) FROM species s WHERE <include refid="publicFilter"/> AND s.category = #{category}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM species s WHERE <include refid="publicFilter"/>
+    </select>
+
+    <!-- 图鉴树计数：种级叶节点 -> 直接挂接的已发布物种数 -->
+    <select id="selectLeafSpeciesCounts" resultType="map">
+        SELECT s.taxon_node_id AS taxonNodeId, COUNT(*) AS cnt
+        FROM species s
+        WHERE <include refid="publicFilter"/> AND s.taxon_node_id IS NOT NULL
+        GROUP BY s.taxon_node_id
+    </select>
+
+    <!-- ==================== 收藏 ==================== -->
+
+    <insert id="insertFavorite">
+        INSERT INTO species_favorite (user_id, species_id) VALUES (#{userId}, #{speciesId})
+    </insert>
+
+    <!-- 重新收藏：恢复原行，不新插（配合唯一键防重） -->
+    <update id="restoreFavorite">
+        UPDATE species_favorite SET deleted = 0
+        WHERE user_id = #{userId} AND species_id = #{speciesId} AND deleted = 1
+    </update>
+
+    <update id="cancelFavorite">
+        UPDATE species_favorite SET deleted = 1
+        WHERE user_id = #{userId} AND species_id = #{speciesId} AND deleted = 0
+    </update>
+
+    <select id="selectFavorite" resultType="com.bjfu.senzhi.entity.SpeciesFavorite">
+        SELECT id, user_id, species_id, create_time, deleted
+        FROM species_favorite
+        WHERE user_id = #{userId} AND species_id = #{speciesId}
+    </select>
+
+    <select id="countFavorites" resultType="long">
+        SELECT COUNT(*) FROM species_favorite WHERE user_id = #{userId} AND deleted = 0
+    </select>
+
+    <resultMap id="favoriteRowMap" type="com.bjfu.senzhi.dto.species.FavoriteRow">
+        <id column="id" property="favoriteId"/>
+        <result column="species_id" property="speciesId"/>
+        <result column="name_cn" property="nameCn"/>
+        <result column="name_latin" property="nameLatin"/>
+        <result column="category" property="category"/>
+        <result column="class_path" property="classPath"/>
+        <result column="protection_level" property="protectionLevel"/>
+        <result column="create_time" property="favoriteTime"/>
+    </resultMap>
+
+    <select id="selectFavoritesPage" resultMap="favoriteRowMap">
+        SELECT f.id, f.species_id, f.create_time, s.name_cn, s.name_latin, s.category,
+               s.class_path, s.protection_level
+        FROM species_favorite f
+        JOIN species s ON s.id = f.species_id AND s.deleted = 0 AND s.audit_status = 'APPROVED'
+        WHERE f.user_id = #{userId} AND f.deleted = 0
+        ORDER BY f.create_time DESC, f.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+</mapper>
