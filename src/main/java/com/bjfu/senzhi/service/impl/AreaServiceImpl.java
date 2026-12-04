@@ -213,6 +213,12 @@ public class AreaServiceImpl implements AreaService {
             throw new BizException(409, "该区域下还有 " + zones + " 个分区，请先删除分区再删区域");
         }
 
+        int sites = areaMapper.countSites(id);
+        if (sites > 0) {
+            throw new BizException(409, "该区域下还有 " + sites + " 个样点，请先删除样点；"
+                    + "如果要停止使用，请改成「停用」");
+        }
+
         int tasks = areaMapper.countFieldTasks(id);
         if (tasks > 0) {
             throw new BizException(409, "已有 " + tasks + " 个野外任务引用该作业区，按规范只能停用，不能删除");

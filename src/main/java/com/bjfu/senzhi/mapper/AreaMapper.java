@@ -65,6 +65,14 @@ public interface AreaMapper {
      */
     int countFieldTasks(@Param("id") Long id);
 
+    /**
+     * 该作业区下的样点数量（未删）。
+     *
+     * <p>删区域前必须查这一项：《批量删除规范》里 {@code work_area} 是"有引用只能停用"，
+     * 样点是区域的下游数据，删了区域会让样点的 {@code area_id} 悬空。</p>
+     */
+    int countSites(@Param("id") Long id);
+
     /** 该区域下还有几个未删除的分区 */
     int countZones(@Param("parentId") Long parentId);
 
