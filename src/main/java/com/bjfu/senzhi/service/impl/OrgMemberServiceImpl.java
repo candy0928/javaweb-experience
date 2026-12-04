@@ -72,6 +72,11 @@ public class OrgMemberServiceImpl implements OrgMemberService {
         if (memberMapper.countUsableUser(userId) == 0) {
             throw new BizException(422, "该用户不存在、已删除或账号已被禁用，不能加入单位");
         }
+        // 一个人在岗只能属于一个单位：下拉已过滤，这里再拦一次，防止直接 POST 绕过
+        if (memberMapper.countActiveInOtherOrg(userId, orgId) > 0) {
+            throw new BizException(409,
+                    "该用户已在其他单位在岗，请先在原单位把他移出，再加入本单位");
+        }
         String d = normalizeDuty(duty);
 
         SysOrgMember exist = memberMapper.selectByOrgAndUser(orgId, userId);
