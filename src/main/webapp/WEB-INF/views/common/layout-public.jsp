@@ -32,7 +32,7 @@
         </nav>
         <c:choose>
             <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
-            <c:otherwise><div class="sz-public-auth"><a class="sz-button" href="${ctx}/register" data-auth-open="register">注册</a><a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
+            <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>
 </header>
