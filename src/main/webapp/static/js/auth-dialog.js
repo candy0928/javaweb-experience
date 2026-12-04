@@ -19,6 +19,7 @@
 
   function open(mode) {
     if (!root) return;
+    updateRedirect();
     switchTo(mode === 'register' ? 'register' : 'login');
     lastFocus = document.activeElement;
     root.hidden = false;
@@ -126,10 +127,25 @@
     });
 
     document.addEventListener('keydown', function (e) {
+      if (!root || root.hidden) return;
       if (e.key === 'Escape') close();
+      if (e.key === 'Tab') {
+        var focusable = qa('button:not([disabled]), input:not([type="hidden"]), a[href]', root).filter(function (el) { return el.getClientRects().length; });
+        var first = focusable[0], last = focusable[focusable.length - 1];
+        if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+        else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+      }
     });
 
     // 登录表单：带上当前地址作为 redirect，登录后回到原页面
+    updateRedirect();
+
+    // URL 参数自动打开
+    var m = new URLSearchParams(location.search).get('modal');
+    if (m === 'login' || m === 'register') open(m);
+  }
+
+  function updateRedirect() {
     var redir = q('[data-auth-redirect]', root);
     if (redir) {
       // Spring的redirect会自动带contextPath；这里传应用内路径，避免/senzhi/senzhi。
@@ -137,19 +153,15 @@
       var path = location.pathname;
       if (ctx && (path === ctx || path.indexOf(ctx + '/') === 0)) path = path.slice(ctx.length) || '/';
       var search = new URLSearchParams(location.search);
-      var wanted = search.get('redirect');   // 拦截器带来的原始目标
-      if (wanted && wanted.charAt(0) === '/' && wanted.charAt(1) !== '/') {
-        redir.value = wanted;
-      } else {
-        search.delete('modal');  // 登录成功后不再自动打开弹窗
-        search.delete('redirect');
-        redir.value = path + (search.toString() ? '?' + search.toString() : '');
+      search.delete('modal'); // 登录成功后不再自动打开注册/登录弹窗。
+      var requested = search.get('redirect');
+      if (path === '/login' && requested && requested.charAt(0) === '/' && requested.slice(0, 2) !== '//') {
+        redir.value = requested;
+        return;
       }
+      redir.value = path + (search.toString() ? '?' + search.toString() : '');
     }
 
-    // URL 参数自动打开
-    var m = new URLSearchParams(location.search).get('modal');
-    if (m === 'login' || m === 'register') open(m);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', bind);

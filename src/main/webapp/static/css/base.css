@@ -484,6 +484,21 @@ body.sz-drawer-open { overflow: hidden; }
 .sz-file-name { min-width: 180px; max-width: 280px; overflow-wrap: anywhere; }
 .sz-file-name small { display: block; color: var(--color-muted); }
 .sz-nowrap { white-space: nowrap; }
+.sz-form-editor form { width: 100%; }
+.sz-workbench .sz-form-editor form > :is(label,input:not([type=hidden]),select,textarea) { width: 100%; }
+.sz-workbench .sz-form-editor form > table { width: 100%; }
+.sz-workbench .sz-form-editor form > .sz-table-scroll { width: 100%; }
+.sz-editor-text { width: 100%; resize: vertical; }
+.sz-login-page { min-height: 100vh; display: grid; place-items: center; padding: var(--space-lg); background: linear-gradient(var(--color-hero-shade), var(--color-hero-shade)), url('../img/forest-hero-generated.jpg') center / cover fixed; }
+.sz-login-card { width: min(100%, 440px); padding: var(--space-xl); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); }
+.sz-login-card h1 { margin: var(--space-lg) 0 var(--space-sm); }
+.sz-login-card form { display: grid; gap: var(--space-md); margin: var(--space-lg) 0; }
+.sz-login-card input { width: 100%; min-width: 0; padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.sz-login-card button { padding: var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-card); cursor: pointer; }
+.sz-login-note { margin-top: var(--space-md); overflow-wrap: anywhere; }
+.sz-status-page { min-height: 100vh; display: grid; place-items: center; padding: var(--space-lg); }
+.sz-status-card { width: min(100%, 600px); }
+.sz-status-card > :not(:last-child) { margin-bottom: var(--space-lg); }
 .sz-qa-content :is(input[type=text], input:not([type])) { min-width: min(240px, 100%); }
 .sz-qa-content article[data-message-id] { padding: var(--space-lg); margin: var(--space-lg) 0; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: var(--radius); }
 .sz-qa-content article[data-message-id] h2 { font-size: 16px; }

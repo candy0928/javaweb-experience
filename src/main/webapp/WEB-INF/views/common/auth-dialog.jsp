@@ -65,7 +65,7 @@
           <input id="sz-r-q" name="securityQuestion" required maxlength="100" placeholder="例如：你的学校简称"></div>
         <div class="sz-auth__field"><label for="sz-r-a">密保答案</label>
           <input id="sz-r-a" name="securityAnswer" required maxlength="100" placeholder="找回密码时使用"></div>
-        <button type="submit" class="sz-auth__submit">注册并登录</button>
+        <button type="submit" class="sz-auth__submit">注册账号</button>
         <p class="sz-auth__switch">已有账号？<button type="button" data-auth-switch="login">直接登录</button></p>
         <p class="sz-auth__hint">注册即表示同意《用户协议》与《隐私说明》。</p>
       </form>

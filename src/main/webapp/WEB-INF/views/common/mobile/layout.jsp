@@ -1,6 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:url var="mobileHomeUrl" value="${empty mobileHomePath ? '/frontend/preview/mobile' : mobileHomePath}"/>
+<c:url var="mobileAtlasUrl" value="${empty mobileAtlasPath ? '/frontend/preview/mobile?section=atlas' : mobileAtlasPath}"/>
 <!DOCTYPE html>
 <html lang="zh-CN">
 <head>
@@ -16,18 +18,18 @@
 <body class="sz-mobile-body">
 <div class="sz-mobile-shell" data-mobile-shell data-atlas-ui
      data-mobile-section="<c:out value='${mobileSection}'/>"
-     data-mobile-atlas-url="${ctx}/frontend/preview/mobile?section=atlas"
+     data-mobile-atlas-url="<c:out value='${mobileAtlasUrl}'/>"
      data-auto-drawer="<c:out value='${mobileAutoDrawer}'/>">
     <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
     <header class="sz-mobile-header" data-mobile-background>
         <c:choose>
-            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="${ctx}/frontend/preview/mobile"><span class="sz-mobile-mark" aria-hidden="true">森</span><strong>森知</strong></a></c:when>
-            <c:otherwise><a class="sz-mobile-back" href="${ctx}/frontend/preview/mobile" aria-label="返回移动首页">‹</a><h1><c:out value="${mobileTitle}"/></h1></c:otherwise>
+            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><span class="sz-mobile-mark" aria-hidden="true">森</span><strong>森知</strong></a></c:when>
+            <c:otherwise><a class="sz-mobile-back" href="<c:out value='${mobileHomeUrl}'/>" aria-label="返回移动首页">‹</a><h1><c:out value="${mobileTitle}"/></h1></c:otherwise>
         </c:choose>
         <button type="button" class="sz-button sz-mobile-menu-button" data-drawer-open="menu" aria-controls="mobile-drawer" aria-expanded="false" aria-label="打开功能菜单">菜单 <span aria-hidden="true">☰</span></button>
     </header>
     <main id="main-content" class="sz-mobile-main" data-mobile-background tabindex="-1">
-        <div class="sz-mobile-preview"><span class="sz-badge sz-badge-success">M1 移动布局预览</span><p>示例页面，业务数据与接口待接入。</p></div>
+        <c:if test="${not mobileProduction}"><div class="sz-mobile-preview"><span class="sz-badge sz-badge-success">M1 移动布局预览</span><p>示例页面，业务数据与接口待接入。</p></div></c:if>
         <div class="sz-state sz-state-loading" role="status" hidden>正在加载页面内容…</div>
         <div class="sz-state sz-state-error" role="alert" hidden>页面内容加载失败，请刷新重试。</div>
         <c:choose>

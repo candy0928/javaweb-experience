@@ -37,7 +37,7 @@
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
     });
-    function isDetail(url) { var parsed = new URL(url, location.href); return /\/(?:species|community\/posts)\/\d+$/.test(parsed.pathname) || parsed.searchParams.has('item'); }
+    function isDetail(url) { var parsed = new URL(url, location.href); var path = parsed.pathname.replace(/;jsessionid=[^/;]*/gi, ''); return /\/(?:species|community\/posts)\/\d+$/.test(path) || parsed.searchParams.has('item'); }
 
     function cleanUrl(value) {
         var url = new URL(value, location.href);
@@ -96,7 +96,11 @@
             }
             if (!detail) lastListUrl = url.href;
             markCategory(url.href); panel.focus({preventScroll: true});
-            if (push) panel.scrollIntoView({block: 'start', behavior: 'auto'});
+            if (push) {
+                var anchor = null;
+                try { anchor = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch (ignored) { /* 非法锚点仍回内容顶部 */ }
+                (anchor && panel.contains(anchor) ? anchor : panel).scrollIntoView({block: 'start', behavior: 'auto'});
+            }
         } catch (failure) {
             if (ticket !== serial) return;
             error.querySelector('[data-master-message]').textContent = failure.name === 'AbortError' ? '加载超时，请重试或打开完整页面。' : failure.message;
