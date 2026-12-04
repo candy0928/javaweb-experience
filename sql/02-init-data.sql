@@ -1262,3 +1262,9 @@ SELECT '账号总数' AS 项, COUNT(*) AS 值 FROM sys_user
 UNION ALL SELECT '角色绑定', COUNT(*) FROM sys_user_role
 UNION ALL SELECT '专家档案', COUNT(*) FROM expert_profile
 UNION ALL SELECT '单位成员', COUNT(*) FROM sys_org_member;
+
+-- 外部接口配置（课程演示默认走模拟结果；接入真实接口时把 call_mode 改为 REMOTE_API 并填 base_url/secret_key）
+INSERT INTO api_config (api_code, api_name, base_url, secret_key, call_mode, status, remark) VALUES
+('SPECIES_IDENTIFY','物种图像识别','https://api.example.com/v1/identify',NULL,'SIMULATED','ACTIVE','课程演示使用模拟结果，接入真实接口时切换为远程'),
+('SPECIES_AUDIO','物种声音识别','https://api.example.com/v1/audio',NULL,'SIMULATED','ACTIVE','课程演示使用模拟结果'),
+('EXPORT_SERVICE','导出服务','https://api.example.com/v1/export',NULL,'SIMULATED','INACTIVE','作业区与任务导出，停用时不对外提供');

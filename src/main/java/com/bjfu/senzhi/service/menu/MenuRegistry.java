@@ -52,6 +52,7 @@ public class MenuRegistry {
         list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER"));
         // 成员7：调查项目（承担单位 + 负责人 + 作业区绑定），权限码沿用 ORG_MANAGER 授权里的 PROJECT
         list.add(new Def("log",     "操作日志",   "/admin/log",              "LOG"));
+        list.add(new Def("config",  "接口配置",   "/admin/config",           "CONFIG"));
         list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT"));
         list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC"));
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT"));
