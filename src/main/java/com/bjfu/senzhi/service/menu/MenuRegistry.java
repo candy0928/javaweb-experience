@@ -68,8 +68,7 @@ public class MenuRegistry {
         list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT", G_SURVEY));
         list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC", G_SURVEY));
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT", G_EXPERT));
-        list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT", G_COMMUNITY));
-        list.add(new Def("reports",  "举报处理",  "/admin/community/report/list", "CONTENT_AUDIT", G_COMMUNITY));
+        list.add(new Def("postAudit","内容审核与举报", "/admin/community/post/list", "CONTENT_AUDIT", G_COMMUNITY));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
         // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
         list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
@@ -91,6 +90,10 @@ public class MenuRegistry {
         List<MenuItem> result = new ArrayList<MenuItem>(DEFS.size());
         for (Def def : DEFS) {
             boolean allowed = (def.perm == null) || all || owned.contains(def.perm);
+            // 「专家认证」是本人申请入口：管理员与超管走「认证审核」，不显示这条
+            if (allowed && "attr".equals(def.key) && (all || owned.contains("ROLE_GRANT"))) {
+                allowed = false;
+            }
             result.add(new MenuItem(def.key, def.label, def.path, allowed, def.group));
         }
         return result;
