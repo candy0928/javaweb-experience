@@ -93,7 +93,7 @@
               <if test="orgId != null">AND id = #{orgId}</if>)                                                       AS orgs,
             (SELECT COUNT(*) FROM survey_site st WHERE st.deleted = 0
               <if test="orgId != null">AND st.org_id = #{orgId}</if>
-              <if test="areaId != null">AND st.work_area_id = #{areaId}</if>)                                        AS sites,
+              <if test="areaId != null">AND st.area_id = #{areaId}</if>)                                        AS sites,
             (SELECT COUNT(*) FROM field_task t WHERE t.deleted = 0
               <if test="orgId != null">AND t.org_id = #{orgId}</if>
               <if test="areaId != null">AND t.work_area_id = #{areaId}</if>
