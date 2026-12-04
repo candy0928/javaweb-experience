@@ -871,3 +871,15 @@ body.sz-public-home { padding-top: 0; }
 @media (max-width: 1100px) {
     .sz-atlas-copy { justify-content: flex-start; }
 }
+
+/* ==========================================================================
+   首页改版 v8（2026-12-04）：科普标题与入口间距 30px；图鉴右栏文字块垂直居中
+   ========================================================================== */
+
+/* 科普：标题与「查看全部科普」之间 30px */
+.sz-science .sz-ways-head { margin-bottom: 30px; }
+
+/* 图鉴右栏：小字贴顶、文字块居中、统计按钮贴底 */
+.sz-atlas-copy { justify-content: space-between; }
+.sz-atlas-copy .sz-eyebrow { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-copy-top { margin-top: auto; margin-bottom: auto; }
