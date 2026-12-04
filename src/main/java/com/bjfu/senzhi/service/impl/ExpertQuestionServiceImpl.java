@@ -1,6 +1,7 @@
 package com.bjfu.senzhi.service.impl;
 
 import com.bjfu.senzhi.dto.*;
+import com.bjfu.senzhi.dto.qa.IdentifySourceView;
 import com.bjfu.senzhi.entity.*;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.ExpertQuestionMapper;
@@ -26,6 +27,7 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     @Autowired private BizHistoryService history;
     @Autowired private NotifyService notifications;
     @Autowired private com.bjfu.senzhi.mapper.ChatMessageMapper sourceMessages;
+    @Autowired private com.bjfu.senzhi.mapper.qa.ExpertQuestionSourceMapper identifySources;
     @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
     @Autowired private com.bjfu.senzhi.service.qa.StaticSpeciesCards speciesCards;
 
@@ -80,25 +82,53 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     }
     private ExpertQuestionPrefill validatedSource(Long user,String type,Long sourceId,Long speciesId,Long fileId,String title,boolean lock){
         String sourceType=type==null?"":type.trim();
-        if(!sourceType.isEmpty() && !"CHAT_MESSAGE".equals(sourceType))throw new BizException(422,"暂不支持该来源类型");
+        if(!sourceType.isEmpty() && !"CHAT_MESSAGE".equals(sourceType) && !"IDENTIFY".equals(sourceType))throw new BizException(422,"暂不支持该来源类型");
         if(sourceType.isEmpty() != (sourceId==null))throw new BizException(422,"来源类型与来源编号必须同时提供");
         if(sourceId!=null && sourceId<=0)throw new BizException(422,"来源编号无效");
         if(speciesId!=null && speciesId<=0)throw new BizException(422,"物种编号无效");
         if(fileId!=null && fileId<=0)throw new BizException(422,"文件编号无效");
         String original="",background="";
         if(sourceId!=null){
-            ChatMessage message=lock?sourceMessages.lockOwnedBot(sourceId,user):sourceMessages.findOwnedBot(sourceId,user);
-            if(message==null)throw new BizException(404,"来源不存在或不可访问");
-            original=sourceMessages.questionBeforeBot(sourceId,user);
-            if(original==null)throw new BizException(404,"来源不存在或不可访问");
-            background="原问题：\n"+original+"\n\n模拟回答（非专家结论）：\n"+message.getContent();
-            if(background.length()>4000)background=background.substring(0,3970)+"\n（内容已截取，可修改）";
+            if("CHAT_MESSAGE".equals(sourceType)){
+                ChatMessage message=lock?sourceMessages.lockOwnedBot(sourceId,user):sourceMessages.findOwnedBot(sourceId,user);
+                if(message==null)throw new BizException(404,"来源不存在或不可访问");
+                original=sourceMessages.questionBeforeBot(sourceId,user);
+                if(original==null)throw new BizException(404,"来源不存在或不可访问");
+                background="原问题：\n"+original+"\n\n模拟回答（非专家结论）：\n"+message.getContent();
+                if(background.length()>4000)background=background.substring(0,3970)+"\n（内容已截取，可修改）";
+            }else{
+                // IDENTIFY：只按“结果ID + 当前用户”取真实结果，任务归属、删除标记与成功状态都在SQL内过滤。
+                IdentifySourceView result=identifySources.findOwnedIdentifyResult(sourceId,user);
+                if(result==null)throw new BizException(404,"识别结果不存在或无权访问");
+                // 物种/文件以结果和任务真实记录为准：显式传入只做一致性校验，不能借参数改写来源或绕过归属。
+                if(speciesId!=null && !speciesId.equals(result.getSpeciesId()))throw new BizException(422,"物种编号与识别结果不一致");
+                if(fileId!=null && !fileId.equals(result.getFileId()))throw new BizException(422,"文件编号与识别任务不一致");
+                speciesId=result.getSpeciesId();fileId=result.getFileId();
+                String name=speciesCards.name(speciesId);
+                original=name!=null?"请专家确认识别结果："+name
+                        :speciesId!=null?"请专家确认物种 "+speciesId+" 的识别结果":"请专家确认识别结果";
+                background=identifyBackground(result,name);
+            }
         }
         if(fileId!=null)files.metadataMine(user,fileId); // Owner check belongs to member 2; no bind/readRelated.
         String value=text(title,200,false);
         if(value.isEmpty())value=original.length()>200?original.substring(0,200):original;
         String name=speciesId==null?null:speciesCards.name(speciesId);
         return new ExpertQuestionPrefill(sourceType,sourceId,speciesId,fileId,value,background,name);
+    }
+    /** 只汇总来源记录中的真实字段；机器识别结果明确标注为非专家结论。 */
+    private String identifyBackground(IdentifySourceView result,String speciesName){
+        StringBuilder value=new StringBuilder("本人识别结果（机器识别，非专家结论）：\n");
+        value.append("任务编号：").append(result.getTaskNo()==null?"未知":result.getTaskNo()).append("\n");
+        value.append("物种：").append(speciesName!=null?speciesName:result.getSpeciesId()==null?"未识别":"物种ID "+result.getSpeciesId()).append("\n");
+        if(result.getConfidence()!=null)value.append("置信度：").append(result.getConfidence().stripTrailingZeros().toPlainString()).append("\n");
+        if(result.getResultSource()!=null)value.append("结果来源：").append(result.getResultSource()).append("\n");
+        value.append("文件编号：").append(result.getFileId()).append("\n");
+        String description=result.getDescription()==null?"":result.getDescription().trim();
+        if(!description.isEmpty())value.append("结论说明：").append(description).append("\n");
+        value.append("请专家结合原图确认物种与个体信息。");
+        String text=value.toString();
+        return text.length()>4000?text.substring(0,3970)+"\n（内容已截取，可修改）":text;
     }
     @Transactional(readOnly=true) public boolean canAsk(){return roles.hasFunc(actor(),"ASK");}
     @Transactional public Long create(String title,String direction,String background){
@@ -112,10 +142,16 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         String t=text(title,200,true),d=text(direction,50,false),b=text(background,4000,false);
         if(mapper.lockUser(id)==null)throw new BizException(403,"账号不可用");
         // Source is checked under the creation transaction, even when GET was bypassed.
-        validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
-        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId(sourceId);
+        ExpertQuestionPrefill source=validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
+        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId("CHAT_MESSAGE".equals(source.getSourceType())?source.getSourceId():null);
         if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
-        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),sourceId==null?"文字提问":"本人BOT消息转专家，消息ID="+sourceId);return q.getId();
+        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),provenance(source));return q.getId();
+    }
+    /** from_chat_msg_id 只承载BOT消息；IDENTIFY来源改由历史原因保留结果/物种/文件编号，不新增表列。 */
+    private String provenance(ExpertQuestionPrefill source){
+        if(source.getSourceId()==null)return "文字提问";
+        if("CHAT_MESSAGE".equals(source.getSourceType()))return "本人BOT消息转专家，消息ID="+source.getSourceId();
+        return "本人识别结果转专家，结果ID="+source.getSourceId()+"，物种ID="+source.getSpeciesId()+"，文件ID="+source.getFileId();
     }
     @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,PageQuery query){
         Long id=actor();String s=scope==null?"mine":scope;

@@ -4,10 +4,12 @@
 <link rel="stylesheet" href="${ctx}/static/css/m5-question.css">
 <section class="sz-panel m5-question">
 <h2>向专家提问</h2>
-<c:if test="${not empty prefill.sourceId}"><p>已从本人的模拟问答预填，可修改标题和背景；模拟回答不代表专家结论。</p></c:if>
+<c:if test="${not empty prefill.sourceId and prefill.sourceType == 'IDENTIFY'}"><p>已从本人的识别结果预填，可修改标题和背景；机器识别结果不代表专家结论。</p></c:if>
+<c:if test="${not empty prefill.sourceId and prefill.sourceType == 'CHAT_MESSAGE'}"><p>已从本人的模拟问答预填，可修改标题和背景；模拟回答不代表专家结论。</p></c:if>
 <c:if test="${not empty prefill.speciesName}"><aside aria-label="物种引用" data-species-id="<c:out value='${prefill.speciesId}'/>"><h3><c:out value="${prefill.speciesName}"/></h3><p>档案建设中</p><p>名称来自已批准的物种种子，暂不提供详情跳转。</p></aside></c:if>
 <c:if test="${not empty prefill.speciesId and empty prefill.speciesName}"><p>暂无可靠的物种名称映射。</p></c:if>
-<c:if test="${not empty prefill.fileId}"><p>文件编号 <c:out value="${prefill.fileId}"/> 已验证本人访问权限；本次不绑定附件。</p></c:if>
+<c:if test="${not empty prefill.fileId and prefill.sourceType == 'IDENTIFY'}"><p>文件编号 <c:out value="${prefill.fileId}"/> 来自本人的识别任务；本次不绑定附件。</p></c:if>
+<c:if test="${not empty prefill.fileId and prefill.sourceType != 'IDENTIFY'}"><p>文件编号 <c:out value="${prefill.fileId}"/> 已验证本人访问权限；本次不绑定附件。</p></c:if>
 <c:url var="submit" value="/expert/question/create-from-source"/>
 <form method="post" action="${submit}" data-question-submit>
 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
