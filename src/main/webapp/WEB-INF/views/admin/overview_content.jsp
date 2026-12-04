@@ -3,10 +3,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-ov">
     <header class="sz-ov-head">
-        <div>
-            <p class="sz-eyebrow">全系统数据</p>
-            <h1>概览</h1>
-        </div>
+
         <div class="sz-ov-meta">
             <p class="sz-ov-time">统计时间：<c:out value="${statTime}"/></p>
             <p class="sz-ov-note">口径：物种/样本/观察按 ID 去重，逻辑删不计入，无样本物种显示 0。</p>

@@ -101,3 +101,32 @@ h2 { font-size: 17px; margin: 24px 0 10px; }
     text-transform: none;
 }
 .sz-nav-group-title:first-of-type { margin-top: 12px; }
+
+/* 侧边栏可折叠分组（2026-12-04） */
+.sz-nav-group { margin: 2px 0; }
+.sz-nav-group > summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+    list-style: none;
+    padding: 9px 12px;
+    border-radius: var(--radius-sm, 8px);
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: var(--color-muted);
+    user-select: none;
+}
+.sz-nav-group > summary::-webkit-details-marker { display: none; }
+.sz-nav-group > summary:hover { background: var(--color-soft); color: var(--color-primary-dark); }
+.sz-nav-caret {
+    width: 0; height: 0;
+    border-left: 4px solid transparent;
+    border-right: 4px solid transparent;
+    border-top: 5px solid currentColor;
+    transition: transform .2s ease;
+    opacity: .7;
+}
+.sz-nav-group[open] > summary .sz-nav-caret { transform: rotate(180deg); }
+.sz-nav-group > .sz-nav-item { margin-left: 8px; }

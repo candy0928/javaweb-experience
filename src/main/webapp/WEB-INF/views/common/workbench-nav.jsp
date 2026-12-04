@@ -1,31 +1,70 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<%-- 菜单分组顺序固定；没有 group 的历史菜单项归入"我的"，不丢入口。 --%>
+<%-- 菜单按能力分组，组标题可折叠；当前页所在的组默认展开，展开状态记在浏览器里。 --%>
 <aside class="sz-sidebar" aria-label="工作台导航">
     <p class="sz-sidebar-caption">工作空间</p>
-    <nav aria-label="功能菜单">
+    <nav aria-label="功能菜单" data-nav-root>
         <a class="sz-nav-item ${requestScope.workbenchActive == 'home' ? 'is-active' : ''}" href="${ctx}/home"
            <c:if test="${requestScope.workbenchActive == 'home'}">aria-current="page"</c:if>>我的工作台</a>
-        <c:forEach items="${groupOrder}" var="g">
-            <c:set var="hasItem" value="false"/>
-            <c:forEach items="${requestScope.workbenchMenus}" var="m">
-                <c:if test="${m.allowed and (m.group == g or (g == '我的' and empty m.group))}">
-                    <c:set var="hasItem" value="true"/>
-                </c:if>
-            </c:forEach>
-            <c:if test="${hasItem and g != '我的'}">
-                <p class="sz-nav-group-title"><c:out value="${g}"/></p>
+
+        <%-- 概览置顶单列：超管的入口，不藏在分组里 --%>
+        <c:forEach items="${requestScope.workbenchMenus}" var="m">
+            <c:if test="${m.key eq 'overview' and m.allowed}">
+                <c:url var="overviewUrl" value="${m.path}"/>
+                <a class="sz-nav-item ${workbenchActive eq 'overview' ? 'is-active' : ''}"
+                   href="<c:out value='${overviewUrl}'/>"
+                   <c:if test="${workbenchActive eq 'overview'}">aria-current="page"</c:if>><c:out value="${m.label}"/></a>
             </c:if>
-            <c:forEach items="${requestScope.workbenchMenus}" var="menu">
-                <c:if test="${menu.allowed and (menu.group == g or (g == '我的' and empty menu.group))}">
-                    <c:url var="menuUrl" value="${menu.path}"/>
-                    <a class="sz-nav-item ${menu.key == requestScope.workbenchActive ? 'is-active' : ''}"
-                       href="<c:out value='${menuUrl}'/>"
-                       <c:if test="${menu.key == requestScope.workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
+        </c:forEach>
+
+        <c:forEach items="${groupOrder}" var="g">
+            <c:set var="groupHasItem" value="false"/>
+            <c:set var="groupActive" value="false"/>
+            <c:forEach items="${requestScope.workbenchMenus}" var="m">
+                <c:if test="${m.allowed and m.group eq g and m.key ne 'overview'}">
+                    <c:set var="groupHasItem" value="true"/>
+                    <c:if test="${m.key eq workbenchActive}"><c:set var="groupActive" value="true"/></c:if>
                 </c:if>
             </c:forEach>
+            <c:if test="${groupHasItem}">
+                <details class="sz-nav-group" data-nav-group="<c:out value='${g}'/>"
+                         <c:if test="${groupActive}">open</c:if>>
+                    <summary class="sz-nav-group-title">
+                        <span><c:out value="${g}"/></span>
+                        <span class="sz-nav-caret" aria-hidden="true"></span>
+                    </summary>
+                    <c:forEach items="${requestScope.workbenchMenus}" var="menu">
+                        <c:if test="${menu.allowed and menu.group eq g and menu.key ne 'overview'}">
+                            <c:url var="menuUrl" value="${menu.path}"/>
+                            <a class="sz-nav-item ${menu.key == workbenchActive ? 'is-active' : ''}"
+                               href="<c:out value='${menuUrl}'/>"
+                               <c:if test="${menu.key == workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
+                        </c:if>
+                    </c:forEach>
+                </details>
+            </c:if>
         </c:forEach>
     </nav>
     <p class="sz-sidebar-footer">观察自然 · 记录发现</p>
 </aside>
+<script>
+    /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */
+    (function () {
+        var KEY = 'sz.nav.groups';
+        var saved = {};
+        try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+        var groups = document.querySelectorAll('[data-nav-group]');
+        for (var i = 0; i < groups.length; i++) {
+            var el = groups[i];
+            var name = el.getAttribute('data-nav-group');
+            if (Object.prototype.hasOwnProperty.call(saved, name)) {
+                el.open = !!saved[name];      // 有记录时按记录；无记录时保留服务端给的默认（当前页所在组展开）
+            }
+            el.addEventListener('toggle', function () {
+                saved[this.getAttribute('data-nav-group')] = this.open;
+                try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 隐私模式忽略 */ }
+            });
+        }
+    })();
+</script>
