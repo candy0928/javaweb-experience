@@ -1,0 +1,203 @@
+{
+  "taskId": 75,
+  "observationId": 63,
+  "personalObservationId": 66,
+  "individualId": 6,
+  "fileId": 3,
+  "unboundAudioId": 4,
+  "httpChecks": 48,
+  "checks": [
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/login",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/edit",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/edit",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/edit",
+      "status": 200
+    },
+    {
+      "path": "/field/task/save",
+      "status": 200
+    },
+    {
+      "path": "/field/point/save",
+      "status": 200
+    },
+    {
+      "path": "/field/api/task",
+      "status": 200
+    },
+    {
+      "path": "/field/task/action",
+      "status": 200
+    },
+    {
+      "path": "/field/api/task",
+      "status": 200
+    },
+    {
+      "path": "/field/task/action",
+      "status": 200
+    },
+    {
+      "path": "/field/api/task",
+      "status": 200
+    },
+    {
+      "path": "/field/task/action",
+      "status": 200
+    },
+    {
+      "path": "/field/api/task",
+      "status": 200
+    },
+    {
+      "path": "/field/task/action",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 200
+    },
+    {
+      "path": "/field/api/individuals",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 404
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 422
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 422
+    },
+    {
+      "path": "/field/observation/save",
+      "status": 409
+    },
+    {
+      "path": "/field/api/observation/media",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/edit",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 404
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 404
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 401
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/66/content",
+      "status": 404
+    },
+    {
+      "path": "/api/field/observation/batchDelete",
+      "status": 403
+    },
+    {
+      "path": "/api/field/observation/batchDelete",
+      "status": 200
+    },
+    {
+      "path": "/field/api/observation/media",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/unbind",
+      "status": 403
+    },
+    {
+      "path": "/field/observation/unbind",
+      "status": 200
+    },
+    {
+      "path": "/api/file/biz/OBSERVATION/63/content",
+      "status": 404
+    },
+    {
+      "path": "/api/file/4/content",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/submit",
+      "status": 200
+    },
+    {
+      "path": "/field/observation/unbind",
+      "status": 409
+    },
+    {
+      "path": "/field/observations",
+      "status": 200
+    },
+    {
+      "path": "/field/tasks",
+      "status": 200
+    }
+  ]
+}

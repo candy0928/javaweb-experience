@@ -1,0 +1,16 @@
+VERSION()	@@collation_database
+8.4.13	utf8mb4_general_ci
+tables	COUNT(*)
+tables	47
+users	8
+roles	12
+experts	1
+members	3
+orgs	2
+species	30
+taxons	118
+relations	20
+areas	5
+posts	10
+Field	Type	Null	Key	Default	Extra
+deleted	tinyint	NO		0

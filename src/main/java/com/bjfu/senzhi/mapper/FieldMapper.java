@@ -17,8 +17,8 @@ public interface FieldMapper {
     List<TaskPlanPoint> pageTaskPlanPoint(@Param("taskId") Long taskId,@Param("planVersion") Integer planVersion,@Param("offset") int offset,@Param("limit") int limit);
     Observation lockObservation(@Param("id") Long id);
     Observation observationBySource(@Param("sourceId") Long sourceId,@Param("userId") Long userId);
-    List<Observation> pageObservations(@Param("userId") Long userId,@Param("offset") int offset,@Param("limit") int limit);
-    long countObservations(@Param("userId") Long userId);
+    List<Observation> pageObservations(@Param("userId") Long userId,@Param("keyword") String keyword,@Param("offset") int offset,@Param("limit") int limit);
+    long countObservations(@Param("userId") Long userId,@Param("keyword") String keyword);
     int deleteObservation(@Param("id") Long id);
     int insertFieldTask(FieldTask row);
     FieldTask getFieldTask(@Param("id") Long id);

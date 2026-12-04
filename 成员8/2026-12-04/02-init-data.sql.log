@@ -1,0 +1,45 @@
+item	cnt
+roles	6
+users	3
+user_roles	3
+community_seed_preflight
+READY
+community_seed_result
+COMMITTED
+对象	条数
+项目	2
+作业区-区域	3
+作业区-分区	2
+项目区域关联	3
+边界版本	5
+样点	2
+t	c
+taxon_node	49
+species	10
+species_plant	5
+species_animal	5
+species_full_path	10
+t	c
+taxon_node	118
+species	30
+species_plant	15
+species_animal	15
+species_full_path	30
+t	c
+knowledge_entity	15
+knowledge_relation	20
+entity_species_linked	1
+entity_taxon_linked	1
+relation_species_subject	20
+species_favorite	5
+result
+M8演示数据初始化完成；分派仍须真实作业人员角色及单位成员关系，验收仍需媒体契约
+item	total
+tasks	4
+points	12
+observations	20
+项	值
+账号总数	8
+角色绑定	12
+专家档案	1
+单位成员	3

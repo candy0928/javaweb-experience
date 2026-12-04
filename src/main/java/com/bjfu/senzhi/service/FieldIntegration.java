@@ -22,6 +22,7 @@ public interface FieldIntegration {
     Media media(List<Observation> observations);
     /** 校验识别结果属于该用户且允许转存；不能仅相信前端传sourceId。 */
     boolean maySaveIdentification(Long sourceId, Long actorId);
+    default Long identificationFile(Long sourceId,Long actorId){throw new com.bjfu.senzhi.exception.BizException(503,"识别结果转存服务未就绪");}
     /** 验证文件归属后关联观察附件；须参与调用方事务，重复关联幂等。 */
     void attach(Observation observation, List<Long> fileIds, Long actorId);
     /** 成员2文件服务验证真实格式并保存原件及观察关系；样本建档等待成员4写入契约，不能虚构sampleId。 */

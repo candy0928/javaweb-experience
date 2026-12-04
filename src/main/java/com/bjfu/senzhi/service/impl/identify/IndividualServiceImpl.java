@@ -131,7 +131,7 @@ public class IndividualServiceImpl implements IndividualService {
         if(org!=null)organization(org,user);
         Individual row=selections.lock(individual);
         if(row==null)throw new BizException(404,"个体不存在或已删除");
-        if(org==null ? !(user.equals(row.getCreateBy())||row.getOrgId()==null) : !org.equals(row.getOrgId()))
+        if(org==null ? !user.equals(row.getCreateBy()) : !org.equals(row.getOrgId()))
             throw new BizException(409,"不能关联其他单位的个体");
         if(!species.equals(row.getSpeciesId()))throw new BizException(422,"观察记录与个体物种不一致");
         return view(row);
