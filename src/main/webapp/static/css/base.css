@@ -834,3 +834,16 @@ body.sz-public-home { padding-top: 0; }
     .sz-public-home #ways { padding-top: 36px; }
     .sz-science .sz-science-source { text-align: left; padding: 0 18px; }
 }
+
+/* ==========================================================================
+   首页改版 v6（2026-12-04）：科普头部间距微调 / 图鉴右栏与左侧卡片顶部对齐
+   ========================================================================== */
+
+/* 科普：标题与下方入口之间 10px */
+.sz-science .sz-ways-head { margin-bottom: 10px; }
+
+/* 图鉴：两栏顶部对齐（左卡片顶边 = 右侧「图鉴 · 物种档案」顶边），不额外增加与上一栏的间距 */
+.sz-atlas-section { padding-top: var(--space-xl); }
+.sz-atlas-split { align-items: start; }
+.sz-atlas-copy { padding-top: 0; }
+.sz-atlas-copy .sz-eyebrow { margin-top: 2px; }
