@@ -27,6 +27,7 @@ public class IdentifyFileController {
     public static final String SESSION_CSRF="m2FileUploadCsrf";
     private static final Logger log=LoggerFactory.getLogger(IdentifyFileController.class);
     @Autowired private com.bjfu.senzhi.service.RoleService roles;
+    @Autowired private com.bjfu.senzhi.service.identify.IdentifySearchService search;
     private final IdentifyFileService files;
     @Autowired private com.bjfu.senzhi.service.identify.FileAccessService access;
     @Autowired public IdentifyFileController(IdentifyFileService files){this.files=files;}
@@ -56,8 +57,8 @@ public class IdentifyFileController {
     }
     @GetMapping("/identify/file/list")
     public String page(@RequestParam(value="pageNum",defaultValue="1")int pageNum,
-                       @RequestParam(value="pageSize",defaultValue="10")int pageSize,HttpServletRequest r,Model model){
-        Long actor=actor(r);model(model,r);model.addAttribute("page",files.pageMine(actor,new PageQuery(pageNum,pageSize)));
+                       @RequestParam(value="pageSize",defaultValue="10")int pageSize,@RequestParam(value="keyword",required=false)String keyword,HttpServletRequest r,Model model){
+        Long actor=actor(r);model(model,r);model.addAttribute("listFilters",Collections.singletonMap("keyword",keyword==null?"":keyword));model.addAttribute("page",search.files(new PageQuery(pageNum,pageSize),keyword));
         return "identify/file_list";
     }
     @GetMapping("/api/file/list") @ResponseBody
