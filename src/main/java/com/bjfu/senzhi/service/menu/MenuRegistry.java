@@ -43,6 +43,7 @@ public class MenuRegistry {
     private static final String G_COMMUNITY = "自然社区";
     private static final String G_EXPERT = "专家协作";
     private static final String G_SURVEY = "调查作业";
+    private static final String G_KNOWLEDGE = "物种与知识";
     private static final String G_SYS = "系统维护";
 
     /** 系统管理员（ADMIN）专用分组：他只治理，不做普通用户的业务操作 */
@@ -76,6 +77,12 @@ public class MenuRegistry {
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT", G_EXPERT));
         list.add(new Def("postAudit","内容审核与举报", "/admin/community/post/list", "CONTENT_AUDIT", G_COMMUNITY));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
+        // 任务书 8(1)：分类、物种资料、知识关系、科普内容、公告（框架已建，内容待接入）
+        list.add(new Def("speciesMgr",  "物种资料", "/admin/species/manage",     "SPECIES_MANAGE",  G_KNOWLEDGE));
+        list.add(new Def("taxonMgr",    "分类目录", "/admin/taxon/manage",       "SPECIES_MANAGE",  G_KNOWLEDGE));
+        list.add(new Def("knowledgeMgr", "知识关系", "/admin/knowledge/manage",   "SPECIES_MANAGE",  G_KNOWLEDGE));
+        list.add(new Def("scienceMgr",  "科普内容", "/admin/science/manage",     "CONTENT_PUBLISH", G_KNOWLEDGE));
+        list.add(new Def("announceMgr", "公告",     "/admin/announcement/manage","CONTENT_PUBLISH", G_KNOWLEDGE));
         // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
         list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
         DEFS = Collections.unmodifiableList(list);
@@ -83,7 +90,7 @@ public class MenuRegistry {
 
     /** 侧边栏分组显示顺序（"我的"放最后） */
     public static java.util.List<String> groupOrder() {
-        return java.util.Arrays.asList(G_MINE, G_DISCOVER, G_COMMUNITY, G_EXPERT, G_SURVEY, G_SYS);
+        return java.util.Arrays.asList(G_MINE, G_DISCOVER, G_COMMUNITY, G_EXPERT, G_SURVEY, G_KNOWLEDGE, G_SYS);
     }
 
     /** 按角色给出分组顺序：系统管理员用另一套分组名 */
