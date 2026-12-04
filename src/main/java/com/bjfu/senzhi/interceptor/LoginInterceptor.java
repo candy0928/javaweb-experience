@@ -58,6 +58,10 @@ public class LoginInterceptor implements HandlerInterceptor {
         } else {
             String ctx = request.getContextPath();
             String target = request.getRequestURI().substring(ctx.length());
+            String query = request.getQueryString();
+            if (query != null && !query.isEmpty()) {
+                target = target + "?" + query;   // 保留筛选/分页参数，登录后回到原样
+            }
             response.sendRedirect(ctx + "/login?redirect=" + URLEncoder.encode(target, "UTF-8"));
         }
         return false;

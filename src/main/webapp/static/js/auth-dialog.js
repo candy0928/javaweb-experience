@@ -155,7 +155,7 @@
       var search = new URLSearchParams(location.search);
       search.delete('modal'); // 登录成功后不再自动打开注册/登录弹窗。
       var requested = search.get('redirect');
-      if (path === '/login' && requested && requested.charAt(0) === '/' && requested.slice(0, 2) !== '//') {
+      if (requested && requested.charAt(0) === '/' && requested.slice(0, 2) !== '//') {
         redir.value = requested;
         return;
       }
