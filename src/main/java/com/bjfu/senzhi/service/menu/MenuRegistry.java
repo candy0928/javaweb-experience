@@ -51,6 +51,9 @@ public class MenuRegistry {
     private static final String A_CONTENT = "内容与审核";
     private static final String A_ORG = "单位维护";
     private static final String A_KNOWLEDGE = "基础资料";
+    private static final String E_WORK = "专家工作";
+    private static final String E_BUILD = "物种共建";
+    private static final String O_ORG = "本单位";
     private static final String A_PERSONAL = "个人";
 
     private static final List<Def> DEFS;
@@ -86,6 +89,13 @@ public class MenuRegistry {
         list.add(new Def("announceMgr", "公告",     "/admin/announcement/manage","CONTENT_PUBLISH", G_KNOWLEDGE));
         // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
         list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
+        // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
+        list.add(new Def("verifyTodo",    "待我鉴定",   "/todo/verify",          "VERIFY",         E_WORK));
+        list.add(new Def("speciesSuggest","物种知识建议","/todo/species-suggest", "SPECIES_SUGGEST", E_BUILD));
+        list.add(new Def("myObservations","我的观察记录","/todo/observations",    "OBSERVE_FIELD",  G_SURVEY));
+        list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));
+        list.add(new Def("exportStats",   "成果统计与导出","/todo/export",        "EXPORT",         G_SURVEY));
+        list.add(new Def("members",       "成员管理",   "/todo/members",          "ORG_MEMBER",     O_ORG));
         DEFS = Collections.unmodifiableList(list);
     }
 
@@ -104,6 +114,14 @@ public class MenuRegistry {
         if (!superAdmin && owned.contains("USER_ADMIN")) {
             return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_KNOWLEDGE, A_ORG, G_SYS, A_PERSONAL);
         }
+        boolean expert = owned.contains("VERIFY") || owned.contains("EXPERT_REPLY");
+        if (expert) {
+            return java.util.Arrays.asList(G_MINE, E_WORK, E_BUILD, G_COMMUNITY, G_DISCOVER);
+        }
+        boolean orgManager = !expert && owned.contains("TASK_MANAGE");
+        if (orgManager) {
+            return java.util.Arrays.asList(G_MINE, O_ORG, G_SURVEY, G_COMMUNITY);
+        }
         return groupOrder();
     }
 
@@ -117,6 +135,11 @@ public class MenuRegistry {
         boolean superAdmin = all || owned.contains("SUPER_ADMIN");
         // 系统管理员（有 USER_ADMIN 但不是超管）：只看治理类入口
         boolean adminOnly = !superAdmin && owned.contains("USER_ADMIN");
+        boolean expert = !superAdmin && !adminOnly
+                && (owned.contains("VERIFY") || owned.contains("EXPERT_REPLY"));
+        boolean orgManager = !superAdmin && !adminOnly && !expert && owned.contains("TASK_MANAGE");
+        boolean fieldWorker = !superAdmin && !adminOnly && !expert && !orgManager
+                && owned.contains("TASK_EXEC");
         List<MenuItem> result = new ArrayList<MenuItem>(DEFS.size());
         for (Def def : DEFS) {
             boolean allowed = (def.perm == null) || all || owned.contains(def.perm);
@@ -127,7 +150,18 @@ public class MenuRegistry {
             if (allowed && adminOnly && isBusinessEntry(def.key)) {
                 allowed = false;      // 识图/知音/问答/社区/收藏是业务入口，管理员不需要
             }
-            String group = adminOnly ? adminGroupOf(def) : def.group;
+            // 「专家认证」只给还没当专家的普通用户：专家/作业人员/管理员都不需要申请
+            if (allowed && "attr".equals(def.key)
+                    && (all || expert || orgManager || fieldWorker || owned.contains("ROLE_GRANT"))) {
+                allowed = false;
+            }
+            if (allowed && orgManager && isNonBusinessForOrgMgr(def.key)) {
+                allowed = false;      // 单位管理者只看本单位业务，不逛识图/收藏
+            }
+            String group = adminOnly ? adminGroupOf(def)
+                    : expert ? expertGroupOf(def)
+                    : orgManager ? orgManagerGroupOf(def)
+                    : def.group;
             result.add(new MenuItem(def.key, def.label, def.path, allowed, group));
         }
         return result;
@@ -137,6 +171,25 @@ public class MenuRegistry {
     private static boolean isBusinessEntry(String key) {
         return "identify".equals(key) || "audio".equals(key) || "qa".equals(key)
                 || "community".equals(key) || "favorites".equals(key);
+    }
+
+    /** 单位管理者不需要的普通用户入口 */
+    private static boolean isNonBusinessForOrgMgr(String key) {
+        return "favorites".equals(key) || "identify".equals(key)
+                || "audio".equals(key) || "qa".equals(key);
+    }
+
+    /** 专家的归组：专家工作 / 物种共建 / 自然社区 / 发现与识别 / 我的 */
+    private static String expertGroupOf(Def def) {
+        if ("expertQ".equals(def.key) || "verifyTodo".equals(def.key)) return E_WORK;
+        if ("speciesSuggest".equals(def.key)) return E_BUILD;
+        return def.group;
+    }
+
+    /** 单位管理者的归组：本单位 / 调查作业 / 自然社区 / 我的 */
+    private static String orgManagerGroupOf(Def def) {
+        if ("org".equals(def.key) || "members".equals(def.key)) return O_ORG;
+        return def.group;
     }
 
     /** 系统管理员的归组：账号与权限 / 内容与审核 / 单位维护 / 系统维护 / 个人 */
