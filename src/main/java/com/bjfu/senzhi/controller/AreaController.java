@@ -81,6 +81,9 @@ public class AreaController {
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
                        Model model, HttpServletRequest request) {
+        // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp）。漏了这一道的话，
+        // 普通用户手输 URL 就能看到全部作业区，菜单隐藏挡不住。
+        requireFunc(request, PERM_AREA);
         PageQuery query = new PageQuery(pageNum, pageSize);
         PageResult<WorkArea> page = areaService.page(query);
         model.addAttribute("page", page);
