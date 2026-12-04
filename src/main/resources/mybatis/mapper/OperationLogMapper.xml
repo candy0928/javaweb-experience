@@ -11,4 +11,40 @@
              #{result}, #{failReason}, #{ip})
     </insert>
 
+
+    <sql id="logWhere">
+        <where>
+            <if test="operator != null and operator != ''">
+                AND (u.account LIKE CONCAT('%', #{operator}, '%') OR u.real_name LIKE CONCAT('%', #{operator}, '%'))
+            </if>
+            <if test="bizType != null and bizType != ''">AND l.biz_type = #{bizType}</if>
+            <if test="result != null and result != ''">AND l.result = #{result}</if>
+            <if test="from != null and from != ''">AND l.operate_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+            <if test="to != null and to != ''">AND l.operate_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+        </where>
+    </sql>
+
+    <select id="selectPage" resultType="java.util.LinkedHashMap">
+        SELECT l.id, l.operator_id AS operatorId, l.exec_identity AS execIdentity,
+               l.biz_type AS bizType, l.action, l.target_desc AS targetDesc,
+               l.result, l.fail_reason AS failReason, l.ip,
+               DATE_FORMAT(l.operate_time, '%Y-%m-%d %H:%i:%s') AS operateTime,
+               u.account AS operatorAccount, u.real_name AS operatorName
+        FROM operation_log l
+        LEFT JOIN sys_user u ON u.id = l.operator_id
+        <include refid="logWhere"/>
+        ORDER BY l.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM operation_log l
+        LEFT JOIN sys_user u ON u.id = l.operator_id
+        <include refid="logWhere"/>
+    </select>
+
+    <select id="distinctBizTypes" resultType="string">
+        SELECT DISTINCT biz_type FROM operation_log WHERE biz_type IS NOT NULL ORDER BY biz_type
+    </select>
+
 </mapper>

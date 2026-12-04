@@ -96,16 +96,17 @@ public class OrgController {
         model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.ORG));
         model.addAttribute("canManage", true);
         // 新建按钮只给超管（组长裁定第 3 条）
-        model.addAttribute("canCreate", dataScopeService.isSuperAdmin(userId));
+        model.addAttribute("canCreate", dataScopeService.isSuperAdmin(userId)
+                || roleService.hasRole(userId, "ADMIN"));
         model.addAttribute("scopeOrgId", scopeOrgId);
         return "org/list";
     }
 
-    /** 新建单位表单：只有超级管理员能进 */
+    /** 新建单位表单：超级管理员与系统管理员（单位管理者只维护本单位，不能新建） */
     @RequestMapping(value = "/admin/org/new", method = RequestMethod.GET)
     public String create(Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
-        requireSuperAdmin(request);
+        requireAdminOrSuper(request);
         model.addAttribute("mode", "new");
         model.addAttribute("org", new SysOrg());
         return "org/form";
@@ -148,13 +149,13 @@ public class OrgController {
         }
     }
 
-    /** 新建：仅超级管理员 */
+    /** 新建：超级管理员与系统管理员（任务书 8(1)「维护单位」含新建） */
     @RequestMapping(value = "/api/org/save", method = RequestMethod.POST)
     @ResponseBody
     public Result<SysOrg> save(@RequestBody SysOrg form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
-            requireSuperAdmin(request);
+            requireAdminOrSuper(request);
             return Result.ok(orgService.create(form, currentUserId(request)));
         } catch (BizException e) {
             // 401/403 交给 GlobalExceptionHandler：/api/ 返回真正的 403 JSON，页面返回错误页
@@ -223,6 +224,17 @@ public class OrgController {
         }
         if (!roleService.hasFunc(userId, permCode)) {
             throw new BizException(403, "没有权限执行该操作（缺少 " + permCode + "）");
+        }
+    }
+
+    /** 超级管理员或系统管理员 */
+    private void requireAdminOrSuper(HttpServletRequest request) {
+        Long userId = currentUserId(request);
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        if (!dataScopeService.isSuperAdmin(userId) && !roleService.hasRole(userId, "ADMIN")) {
+            throw new BizException(403, "只有超级管理员或系统管理员可以新建单位");
         }
     }
 
