@@ -31,14 +31,29 @@ public class LoginController {
     private UserService userService;
 
     /** 登录页 */
+    /**
+     * 登录入口不再有独立页面：统一回到公开首页并在页面上弹出登录框。
+     *
+     * <p>保留 /login 这个地址是为了兼容拦截器的 {@code ?redirect=} 跳转：
+     * 未登录访问受限页时会 302 到 {@code /login?redirect=/xxx}，
+     * 这里再转到首页并带上同样的 redirect，登录成功后仍能回到原页面。</p>
+     */
     @RequestMapping(value = "/login", method = RequestMethod.GET)
-    public String loginPage(HttpServletRequest request, Model model) {
+    public String loginPage(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute(LoginInterceptor.SESSION_USER) != null) {
             return "redirect:/home";
         }
-        model.addAttribute("loggedOut", request.getParameter("logout") != null);
-        return "login";
+        String redirect = request.getParameter("redirect");
+        StringBuilder target = new StringBuilder("redirect:/?modal=login");
+        if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+            try {
+                target.append("&redirect=").append(java.net.URLEncoder.encode(redirect, "UTF-8"));
+            } catch (java.io.UnsupportedEncodingException ignored) {
+                // UTF-8 一定存在，这里不会发生
+            }
+        }
+        return target.toString();
     }
 
     /** 注册入口：没有独立注册页，直接打开弹窗（/auth/register 是提交接口） */
@@ -102,6 +117,7 @@ public class LoginController {
         if (session != null) {
             session.invalidate();
         }
-        return "redirect:/login?logout=1";
+        // 退出后回公开首页（游客视角），不再弹登录页
+        return "redirect:/?logout=1";
     }
 }

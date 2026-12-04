@@ -11,15 +11,16 @@
 (function () {
     'use strict';
 
-    var CTX = document.body.getAttribute('data-ctx') || '';
+    var contextEl = document.getElementById('area-editor-context') || document.body;
+    var CTX = contextEl.getAttribute('data-ctx') || '';
     var mapEl = document.getElementById('map');
     var statEl = document.getElementById('stat');
     var tipEl = document.getElementById('modeTip');
 
     /* 新建 / 编辑 / 新建分区：同一个页面三用，靠 body 上的 data-mode 区分 */
-    var MODE = document.body.getAttribute('data-mode') || 'new';
-    var AREA_ID = document.body.getAttribute('data-area-id') || '';
-    var PARENT_ID = document.body.getAttribute('data-parent-id') || '';
+    var MODE = contextEl.getAttribute('data-mode') || 'new';
+    var AREA_ID = contextEl.getAttribute('data-area-id') || '';
+    var PARENT_ID = contextEl.getAttribute('data-parent-id') || '';
     var isZone = (MODE === 'zone');
 
     /** 父区轮廓（分区模式才有），只用来当"参考框"，不参与提交 */
@@ -442,7 +443,7 @@
 
     /** 读 body 上的 data-* （JSP 用 c:out 转义过，浏览器取出来已是原文） */
     function attr(name) {
-        return document.body.getAttribute('data-' + name);
+        return contextEl.getAttribute('data-' + name);
     }
 
     function num(v) {

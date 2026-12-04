@@ -484,6 +484,21 @@ body.sz-drawer-open { overflow: hidden; }
 .sz-file-name { min-width: 180px; max-width: 280px; overflow-wrap: anywhere; }
 .sz-file-name small { display: block; color: var(--color-muted); }
 .sz-nowrap { white-space: nowrap; }
+.sz-form-editor form { width: 100%; }
+.sz-workbench .sz-form-editor form > :is(label,input:not([type=hidden]),select,textarea) { width: 100%; }
+.sz-workbench .sz-form-editor form > table { width: 100%; }
+.sz-workbench .sz-form-editor form > .sz-table-scroll { width: 100%; }
+.sz-editor-text { width: 100%; resize: vertical; }
+.sz-login-page { min-height: 100vh; display: grid; place-items: center; padding: var(--space-lg); background: linear-gradient(var(--color-hero-shade), var(--color-hero-shade)), url('../img/forest-hero-generated.jpg') center / cover fixed; }
+.sz-login-card { width: min(100%, 440px); padding: var(--space-xl); border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); }
+.sz-login-card h1 { margin: var(--space-lg) 0 var(--space-sm); }
+.sz-login-card form { display: grid; gap: var(--space-md); margin: var(--space-lg) 0; }
+.sz-login-card input { width: 100%; min-width: 0; padding: var(--space-md); border: 1px solid var(--color-border); border-radius: var(--radius-sm); }
+.sz-login-card button { padding: var(--space-md); border: 0; border-radius: var(--radius-sm); background: var(--color-primary); color: var(--color-card); cursor: pointer; }
+.sz-login-note { margin-top: var(--space-md); overflow-wrap: anywhere; }
+.sz-status-page { min-height: 100vh; display: grid; place-items: center; padding: var(--space-lg); }
+.sz-status-card { width: min(100%, 600px); }
+.sz-status-card > :not(:last-child) { margin-bottom: var(--space-lg); }
 .sz-qa-content :is(input[type=text], input:not([type])) { min-width: min(240px, 100%); }
 .sz-qa-content article[data-message-id] { padding: var(--space-lg); margin: var(--space-lg) 0; background: var(--color-soft); border: 1px solid var(--color-border); border-radius: var(--radius); }
 .sz-qa-content article[data-message-id] h2 { font-size: 16px; }
@@ -499,3 +514,453 @@ body.sz-drawer-open { overflow: hidden; }
 @media (max-width: 600px) { .sz-workbench :is(.sz-module-content, .m8-workbench-content) form { align-items: stretch; flex-direction: column; } .sz-module-content .sz-panel-heading { align-items: start; } }
 @media (max-width: 1000px) { .sz-sound-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .sz-sound-times { grid-template-columns: minmax(0, 1fr); } .sz-sound-upload { padding: var(--space-md); } }
+
+/* ==========================================================================
+   公开首页改版（2026-12-04）：悬浮导航 / 图鉴左右布局 / 科普图标列 / 多栏页脚
+   ========================================================================== */
+
+/* 1. 悬浮胶囊导航：滚动时一直固定在顶部 */
+.sz-public-header {
+    position: sticky;
+    top: 10px;
+    z-index: 60;
+    padding: 0 var(--space-lg);
+    border: 0;
+    background: transparent;
+}
+.sz-public-header-inner {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    min-height: 64px;
+    padding: 8px 10px 8px 20px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: saturate(1.1) blur(10px);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(20, 48, 38, .10);
+    gap: var(--space-xl);
+}
+.sz-public-nav { gap: 30px; }
+.sz-public-nav a { padding: 8px 2px; font-size: 15px; }
+.sz-public-nav a:hover, .sz-public-nav [aria-current] { color: var(--color-primary-dark); }
+.sz-public-auth { display: flex; align-items: center; gap: 10px; }
+.sz-button-quiet { background: transparent; border-color: transparent; color: var(--color-muted); }
+.sz-button-quiet:hover { color: var(--color-primary-dark); background: var(--color-soft); }
+
+/* 2. 图鉴区：左图右文 */
+.sz-atlas-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: var(--space-xl);
+    align-items: center;
+    margin-top: var(--space-lg);
+}
+.sz-atlas-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+.sz-atlas-media {
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color .2s ease, transform .2s ease;
+}
+.sz-atlas-media:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+.sz-atlas-media-art {
+    display: grid; place-items: center;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(140deg, var(--color-soft), var(--color-note));
+    color: var(--color-primary);
+    font-family: serif; font-size: 44px;
+}
+.sz-atlas-media-body { padding: 12px 14px 14px; }
+.sz-atlas-media-body strong { display: block; font-size: 16px; }
+.sz-atlas-media-body small { color: var(--color-muted); font-style: italic; }
+.sz-atlas-media-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--color-soft); color: var(--color-primary-dark); font-size: var(--font-small); }
+.sz-atlas-copy h2 { margin: var(--space-md) 0; }
+.sz-atlas-copy p { color: var(--color-muted); line-height: 1.95; }
+.sz-atlas-copy .sz-atlas-facts { display: flex; gap: var(--space-lg); margin: var(--space-lg) 0; padding: 0; list-style: none; }
+.sz-atlas-copy .sz-atlas-facts strong { display: block; font-size: 24px; color: var(--color-primary-dark); }
+.sz-atlas-copy .sz-atlas-facts span { font-size: var(--font-small); color: var(--color-muted); }
+
+/* 3. 科普区：五列图标卡（参考自然保护类站点） */
+.sz-science-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-xl);
+    text-align: center;
+}
+.sz-science-item { padding: var(--space-md) var(--space-sm); }
+.sz-science-icon {
+    display: grid; place-items: center;
+    width: 56px; height: 56px; margin: 0 auto var(--space-md);
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    color: var(--color-primary);
+    background: var(--color-card);
+}
+.sz-science-icon svg { width: 26px; height: 26px; }
+.sz-science-item h3 { font-size: 17px; margin: 0 0 10px; }
+.sz-science-item p { color: var(--color-muted); font-size: var(--font-small); line-height: 1.8; margin: 0; }
+
+/* 4. 多栏页脚 */
+.sz-public-footer { background: #123b2e; border-top: 0; color: #e6efe9; }
+.sz-public-footer-inner {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    padding: 56px var(--space-lg) 32px;
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+    align-items: start;
+}
+.sz-footer-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.sz-footer-logo .sz-brand-mark { background: #1f5c47; color: #fff; }
+.sz-footer-brand p { margin: var(--space-md) 0 0; color: #a9c2b7; line-height: 1.9; font-size: var(--font-small); }
+.sz-footer-col h4 { margin: 0 0 var(--space-md); font-size: 14px; color: #cfe0d7; letter-spacing: .04em; }
+.sz-footer-col a { display: block; padding: 6px 0; color: #a9c2b7; text-decoration: none; font-size: var(--font-small); }
+.sz-footer-col a:hover { color: #fff; }
+.sz-public-footer-bottom {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    padding: 18px var(--space-lg) 28px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex; flex-wrap: wrap; gap: var(--space-md);
+    justify-content: space-between;
+    color: #8fab9f; font-size: 13px;
+}
+.sz-public-footer-bottom p { margin: 0; }
+
+/* 5. 响应式 */
+@media (max-width: 1100px) {
+    .sz-public-header-inner { flex-wrap: wrap; border-radius: 22px; gap: var(--space-md); }
+    .sz-public-nav { order: 3; width: 100%; gap: 18px; overflow-x: auto; }
+    .sz-atlas-split { grid-template-columns: minmax(0, 1fr); }
+    .sz-science-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sz-public-footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .sz-public-header { top: 6px; padding: 0 10px; }
+    .sz-atlas-media-grid { grid-template-columns: 1fr 1fr; }
+    .sz-science-row { grid-template-columns: minmax(0, 1fr); }
+    .sz-public-footer-inner { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+}
+
+/* ==========================================================================
+   首页改版 v2（2026-12-04）：导航加大 + 内容变宽 + 首图贴顶全宽铺满
+   ========================================================================== */
+
+/* 容器变宽：左右留白减少 */
+:root { --public-width: 1320px; }
+
+/* 顶栏固定悬浮，浮在首图之上 */
+.sz-public-header {
+    position: fixed;
+    top: 12px;
+    left: 0;
+    right: 0;
+    padding: 0 clamp(16px, 3vw, 40px);
+    background: transparent;
+    z-index: 70;
+}
+.sz-public-header-inner {
+    max-width: var(--public-width);
+    min-height: 76px;
+    padding: 10px 14px 10px 24px;
+    border-radius: 999px;
+    background: rgba(255, 255, 255, .95);
+    border: 1px solid var(--color-border);
+    box-shadow: 0 14px 34px rgba(16, 44, 34, .14);
+    gap: 28px;
+}
+.sz-brand { font-size: 20px; }
+.sz-brand-mark { width: 40px; height: 40px; font-size: 22px; }
+.sz-public-nav { gap: 36px; }
+.sz-public-nav a { font-size: 17px; padding: 10px 2px; letter-spacing: .01em; }
+.sz-public-auth .sz-button { padding: 12px 22px; font-size: 16px; }
+
+/* 非首页：给固定顶栏留出空间 */
+body.sz-public { padding-top: 100px; }
+
+/* 首页：主体全宽，首图从页面最顶部开始铺满 */
+body.sz-public-home { padding-top: 0; }
+.sz-public-home .sz-public-main { max-width: none; margin: 0; padding: 0; }
+.sz-public-home .sz-public-main > :not(.sz-hero-landscape) {
+    max-width: var(--public-width);
+    margin-left: auto;
+    margin-right: auto;
+    padding-left: clamp(16px, 3vw, 40px);
+    padding-right: clamp(16px, 3vw, 40px);
+}
+.sz-public-home .sz-hero-landscape {
+    display: flex;
+    align-items: center;
+    position: relative;
+    width: 100%;
+    min-height: max(640px, 88vh);
+    padding: 170px max(clamp(16px, 3vw, 40px), calc((100% - var(--public-width)) / 2 + 40px)) 110px;
+    background: linear-gradient(90deg, var(--color-hero-shade) 0%, rgba(18, 47, 38, .55) 48%, rgba(18, 47, 38, .18) 100%),
+                url('../img/forest-hero-generated.jpg') center / cover no-repeat;
+    background-color: var(--color-forest-deep);
+}
+.sz-public-home .sz-hero-landscape h1 { font-size: clamp(42px, 5vw, 76px); line-height: 1.32; }
+.sz-public-home .sz-hero-landscape .sz-hero-copy { max-width: 760px; }
+.sz-public-home .sz-hero-description { font-size: 19px; line-height: 1.95; max-width: 620px; }
+.sz-public-home .sz-hero-actions { margin-top: calc(var(--space-xl) * 1.2); gap: 22px; }
+.sz-public-home .sz-hero-actions .sz-button { padding: 16px 30px; font-size: 17px; }
+
+/* 首屏下第一个 section 收紧一点，避免和首图之间空隙过大 */
+.sz-public-home .sz-hero-landscape + .sz-public-section { padding-top: calc(var(--space-xl) * 1.4); }
+
+@media (max-width: 1100px) {
+    .sz-public-header-inner { border-radius: 24px; min-height: 68px; }
+    .sz-public-nav { gap: 20px; }
+    .sz-public-nav a { font-size: 15px; }
+    .sz-public-home .sz-hero-landscape { min-height: 72vh; padding-top: 140px; }
+}
+@media (max-width: 600px) {
+    body.sz-public { padding-top: 88px; }
+    body.sz-public-home { padding-top: 0; }
+    .sz-public-header { top: 6px; padding: 0 10px; }
+    .sz-public-header-inner { padding: 8px 10px 8px 16px; }
+    .sz-public-nav { gap: 14px; }
+    .sz-public-nav a { font-size: 14px; }
+    .sz-public-home .sz-hero-landscape { min-height: 78vh; padding: 120px 18px 72px; }
+    .sz-public-home .sz-hero-landscape h1 { font-size: clamp(32px, 8vw, 42px); }
+}
+
+/* ==========================================================================
+   首页改版 v3（2026-12-04）：宋体标题 / 四入口居中 / 卡片留白 / 图鉴文案 / 科普三模块
+   ========================================================================== */
+
+/* 宋体（衬线）标题：中文优先宋体，西文回退到衬线 */
+.sz-serif {
+    font-family: "Songti SC", "STSong", "Source Han Serif SC", "Noto Serif SC", "SimSun", Georgia, serif;
+    font-weight: 600;
+    letter-spacing: .01em;
+}
+
+/* 四个入口：标题居中，eyebrow 放到标题下面 */
+.sz-ways-head { text-align: center; margin-bottom: calc(var(--space-xl) * 1.15); }
+.sz-ways-head h2 { font-size: clamp(34px, 3.4vw, 48px); line-height: 1.3; margin: 0 0 14px; }
+.sz-ways-head .sz-eyebrow { margin: 0; color: var(--color-muted); letter-spacing: .12em; }
+
+/* 入口卡片：间距加大 + 内容上下分布（避免"上短下长"） */
+.sz-ways .sz-feature-grid { gap: 34px; }
+.sz-ways .sz-feature {
+    display: flex;
+    flex-direction: column;
+    min-height: 300px;
+    padding: 30px 30px 26px;
+}
+.sz-ways .sz-feature h3 { margin: 22px 0 14px; font-size: 27px; }
+.sz-ways .sz-feature p { margin: 0; line-height: 1.9; }
+.sz-ways .sz-feature-more { margin-top: auto; padding-top: 26px; }
+
+/* 图鉴区：无区块大标题，左右两栏更宽裕 */
+.sz-atlas-section { padding-top: calc(var(--space-xl) * 1.1); }
+.sz-atlas-split { gap: calc(var(--space-xl) * 1.2); }
+.sz-atlas-media-body { padding: 16px 18px 18px; }
+.sz-atlas-media-body strong { font-size: 23px; line-height: 1.3; }
+.sz-atlas-media-body small { font-size: 13px; }
+.sz-atlas-media-tag { font-size: 13px; padding: 3px 10px; margin-top: 8px; }
+.sz-atlas-copy h2 { font-size: clamp(30px, 2.8vw, 40px); line-height: 1.4; margin: 14px 0 22px; }
+.sz-atlas-copy p { font-size: 17px; line-height: 2.05; }
+.sz-atlas-copy .sz-atlas-note { font-size: 15px; color: var(--color-muted); padding-left: 14px; border-left: 3px solid var(--color-soft); }
+.sz-atlas-copy .sz-atlas-facts { margin: 26px 0; gap: 44px; }
+.sz-atlas-copy .sz-atlas-facts strong { font-size: 30px; }
+.sz-atlas-copy .sz-atlas-facts span { font-size: 13px; }
+.sz-atlas-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+.sz-atlas-actions .sz-button { padding: 14px 26px; font-size: 16px; }
+
+/* 科普区：三列大图标（参考世界森林组织的议题排布） */
+.sz-science .sz-science-row {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: calc(var(--space-xl) * 1.1);
+    text-align: center;
+    margin-top: calc(var(--space-xl) * 0.6);
+}
+.sz-science .sz-science-item { padding: 8px 12px; }
+.sz-science .sz-science-icon {
+    width: 92px; height: 92px;
+    margin: 0 auto 22px;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: #3d5c4e;
+}
+.sz-science .sz-science-icon svg { width: 62px; height: 62px; }
+.sz-science .sz-science-item h3 { font-size: 23px; margin: 0 0 14px; font-weight: 600; }
+.sz-science .sz-science-item p { font-size: 15px; line-height: 1.95; color: var(--color-muted); }
+.sz-science-source { margin-top: var(--space-xl); text-align: center; font-size: 12px; color: var(--color-muted); opacity: .8; }
+
+@media (max-width: 1100px) {
+    .sz-ways .sz-feature { min-height: 0; }
+    .sz-science .sz-science-row { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-xl); }
+}
+@media (max-width: 600px) {
+    .sz-ways-head h2 { font-size: 28px; }
+    .sz-ways .sz-feature-grid { gap: 20px; }
+    .sz-science .sz-science-row { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* ==========================================================================
+   首页改版 v4（2026-12-04）：图鉴小字、标题加大、科普 hover 交互与入口
+   ========================================================================== */
+
+.sz-atlas-copy .sz-eyebrow { letter-spacing: .14em; }
+.sz-atlas-copy h2 { font-size: clamp(34px, 3.4vw, 50px); line-height: 1.38; margin: 16px 0 24px; }
+
+/* 科普三模块：hover 变色（标题 + 图标） */
+.sz-science .sz-science-item { transition: transform .22s ease; }
+.sz-science .sz-science-item:hover { transform: translateY(-3px); }
+.sz-science .sz-science-item:hover .sz-science-icon { color: var(--color-primary); }
+.sz-science .sz-science-item:hover h3 { color: var(--color-primary-dark); }
+.sz-science .sz-science-item:hover p { color: var(--color-text); }
+.sz-science .sz-science-icon { transition: color .22s ease, transform .22s ease; }
+.sz-science .sz-science-item:hover .sz-science-icon { transform: scale(1.06); }
+.sz-science .sz-science-item h3 { transition: color .22s ease; }
+.sz-science .sz-science-item p { transition: color .22s ease; }
+/* 整卡可点：标题区的链接不改变排版 */
+.sz-science .sz-science-item a { color: inherit; text-decoration: none; }
+
+/* 科普入口：居中，弱化为文字按钮 */
+.sz-science .sz-science-source { margin: 0 0 var(--space-lg); text-align: right; }
+.sz-science .sz-science-source .sz-button { padding: 10px 18px; font-size: 15px; }
+@media (max-width: 600px) { .sz-science .sz-science-source { text-align: center; } }
+
+/* ==========================================================================
+   首页改版 v5（2026-12-04）：四入口区上移 / 科普区头部收紧
+   ========================================================================== */
+
+/* 四个入口区整体上移（首图之后不要留太多空白） */
+.sz-public-home #ways { padding-top: 52px; }
+.sz-public-home #ways .sz-ways-head { margin-bottom: 40px; }
+
+/* 科普区：标题与"查看全部科普"之间收紧 */
+.sz-science .sz-ways-head { margin-bottom: 4px; }
+.sz-science .sz-science-source { margin: 0 0 4px; padding: 0 clamp(16px, 3vw, 40px); text-align: right; }
+.sz-science .sz-science-source .sz-text-link { font-size: 15px; }
+.sz-science .sz-science-row { margin-top: 18px; }
+
+@media (max-width: 600px) {
+    .sz-public-home #ways { padding-top: 36px; }
+    .sz-science .sz-science-source { text-align: left; padding: 0 18px; }
+}
+
+/* ==========================================================================
+   首页改版 v6（2026-12-04）：科普头部间距微调 / 图鉴右栏与左侧卡片顶部对齐
+   ========================================================================== */
+
+/* 科普：标题与下方入口之间 10px */
+.sz-science .sz-ways-head { margin-bottom: 10px; }
+
+/* 图鉴：两栏顶部对齐（左卡片顶边 = 右侧「图鉴 · 物种档案」顶边），不额外增加与上一栏的间距 */
+.sz-atlas-section { padding-top: var(--space-xl); }
+.sz-atlas-split { align-items: start; }
+.sz-atlas-copy { padding-top: 0; }
+.sz-atlas-copy .sz-eyebrow { margin-top: 2px; }
+
+/* ==========================================================================
+   首页改版 v7（2026-12-04）：科普区上移 / 图鉴右栏纵向分布（标题贴顶、按钮贴底）
+   ========================================================================== */
+
+/* 科普区离上方分隔线更近 */
+.sz-public-home #science { padding-top: 48px; }
+
+/* 图鉴右栏：整栏铺满左栏高度，内容上下分布 */
+.sz-atlas-split { align-items: stretch; }
+.sz-atlas-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 100%;
+}
+.sz-atlas-copy .sz-atlas-copy-top { display: block; }
+.sz-atlas-copy .sz-atlas-actions { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-facts { margin: 22px 0 18px; }
+
+@media (max-width: 1100px) {
+    .sz-atlas-copy { justify-content: flex-start; }
+}
+
+/* ==========================================================================
+   首页改版 v8（2026-12-04）：科普标题与入口间距 30px；图鉴右栏文字块垂直居中
+   ========================================================================== */
+
+/* 科普：标题与「查看全部科普」之间 30px */
+.sz-science .sz-ways-head { margin-bottom: 30px; }
+
+/* 图鉴右栏：小字贴顶、文字块居中、统计按钮贴底 */
+.sz-atlas-copy { justify-content: space-between; }
+.sz-atlas-copy .sz-eyebrow { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-copy-top { margin-top: auto; margin-bottom: auto; }
+
+/* ==========================================================================
+   首页改版 v9（2026-12-04）：图鉴右栏——标题上移、正文下移（拉开标题与正文间距）
+   ========================================================================== */
+.sz-atlas-copy h2 { margin-bottom: 46px; }
+.sz-atlas-copy .sz-atlas-copy-top > p { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-copy-top > p + p { margin-top: 16px; }
+.sz-atlas-copy .sz-atlas-note { margin-top: 22px; }
+
+/* ==========================================================================
+   首页改版 v10（2026-12-04）：自然社区改为两张并列卡片
+   ========================================================================== */
+.sz-community-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 28px;
+    margin-top: var(--space-lg);
+}
+.sz-community-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    padding: 30px 30px 24px;
+}
+.sz-community-card-title {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-weight: 600;
+}
+.sz-community-card-desc { margin: 0 0 8px; color: var(--color-muted); font-size: 15px; line-height: 1.9; }
+.sz-community-card .sz-portal-row { padding: 16px 0; }
+.sz-community-card .sz-portal-row strong { font-size: 16px; }
+.sz-community-card .sz-text-link { display: inline-block; margin-top: 18px; }
+@media (max-width: 900px) { .sz-community-cards { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+
+/* 自然社区：左右两张卡片（显式兜底，避免被旧样式覆盖） */
+#community .sz-community-cards {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 28px;
+    align-items: start;
+}
+#community .sz-community-card { min-width: 0; }
+
+/* 顶栏登录按钮：只留一个，缩小并收窄 */
+.sz-public-auth .sz-auth-login {
+    padding: 9px 20px;
+    font-size: 14px;
+    border-radius: 999px;
+    line-height: 1.2;
+    box-shadow: none;
+}
+@media (max-width: 600px) {
+    .sz-public-auth .sz-auth-login { padding: 7px 16px; font-size: 13px; }
+}
+
+/* 顶栏登录按钮：更圆的胶囊 + 稍大一点，视觉更柔和 */
+.sz-public-auth .sz-auth-login {
+    border-radius: 20px !important;
+    padding: 10px 24px;
+    font-size: 15px;
+}
+@media (max-width: 600px) {
+    .sz-public-auth .sz-auth-login { border-radius: 18px !important; padding: 8px 20px; }
+}

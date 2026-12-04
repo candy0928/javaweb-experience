@@ -8,14 +8,14 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css">
-    <script src="${ctx}/static/js/list-ui.js" defer></script>
-    <script src="${ctx}/static/js/master-detail.js" defer></script>
-    <script src="${ctx}/static/js/auth-dialog.js" defer></script>
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261204c">
+    <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
+    <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261204c" defer></script>
     <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
-<body class="sz-public <c:out value='${requestScope.publicPageClass}'/>">
+<body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <header class="sz-public-header">
     <div class="sz-public-header-inner">
@@ -31,8 +31,8 @@
             </c:forEach>
         </nav>
         <c:choose>
-            <c:when test="${not empty loginUser}"><a class="sz-button" href="${ctx}/home">我的工作台</a></c:when>
-            <c:otherwise><div class="sz-public-auth"><a class="sz-button" href="${ctx}/register" data-auth-open="register">注册</a><a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
+            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
+            <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>
 </header>
@@ -61,7 +61,32 @@
 </main>
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
-        <div><strong>森知</strong><p>让每一次发现，都成为认识自然的开始。</p></div>
+        <div class="sz-footer-brand">
+            <div class="sz-footer-logo"><span class="sz-brand-mark" aria-hidden="true">森</span><strong>森知</strong></div>
+            <p>野生动植物识别与知识服务平台。<br>让每一次发现，都成为认识自然的开始。</p>
+        </div>
+        <nav class="sz-footer-col" aria-label="探索">
+            <h4>探索</h4>
+            <a href="${ctx}/species/list">物种图鉴</a>
+            <a href="${ctx}/identify/file/list">识图</a>
+            <a href="${ctx}/audio/task/new">知音</a>
+            <a href="${ctx}/qa/session/list">知道</a>
+        </nav>
+        <nav class="sz-footer-col" aria-label="参与">
+            <h4>参与</h4>
+            <a href="${ctx}/community/posts">社区交流</a>
+            <a href="${ctx}/expert/question/list">专家问答</a>
+            <a href="${ctx}/field/task">野外作业</a>
+        </nav>
+        <nav class="sz-footer-col" aria-label="关于">
+            <h4>关于</h4>
+            <a href="#about">平台简介</a>
+            <a href="#science">科普内容</a>
+            <a href="${ctx}/hello">系统状态</a>
+        </nav>
+    </div>
+    <div class="sz-public-footer-bottom">
+        <p>© 2026 森知 · 北京林业大学 JavaWeb 课程设计</p>
         <p>尊重自然 · 保护隐私 · 注明来源</p>
     </div>
 </footer>

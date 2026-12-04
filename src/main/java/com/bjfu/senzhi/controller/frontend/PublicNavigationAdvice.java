@@ -15,13 +15,13 @@ import com.bjfu.senzhi.util.CurrentUser;
 @ControllerAdvice
 public class PublicNavigationAdvice {
     public static List<Map<String, String>> items() {
-        return Arrays.asList(menu("home","首页","/frontend/preview/public"),menu("identify","识图","/identify/file/list"),
+        return Arrays.asList(menu("home","首页","/"),menu("identify","识图","/identify/file/list"),
             menu("audio","知音","/audio/task/new"),menu("atlas","知识","/species/list"),menu("qa","知道","/qa/session/list"),
             menu("community","自然社区","/community/posts"),menu("expertQ","专家问答","/expert/question/list"),menu("field","野外作业","/field/task"));
     }
     @ModelAttribute
     public void expose(HttpServletRequest request) {
-        request.setAttribute("publicMenus", items()); request.setAttribute("publicHomePath", "/frontend/preview/public");
+        request.setAttribute("publicMenus", items()); request.setAttribute("publicHomePath", "/");
         if (CurrentUser.get() != null) request.setAttribute("loginUser", CurrentUser.get());
     }
     private static Map<String,String> menu(String key,String label,String path) {

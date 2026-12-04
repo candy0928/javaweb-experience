@@ -9,7 +9,7 @@
     var controller, serial = 0, retryUrl = null, retryPush = false;
     if (!panel || !loading || !error || !fallback || !window.fetch || !window.AbortController) return;
     var backLink = panel.querySelector('[data-md-back]');
-    var lastListUrl = history.state && history.state.from || (backLink ? backLink.href : location.href);
+    var lastListUrl = (history.state && (history.state.listUrl || history.state.from)) || (backLink ? backLink.href : location.href);
     var side = root.querySelector('.sz-master-aside'), openDrawer = root.querySelector('[data-master-drawer-open]');
     var closeDrawer = root.querySelector('[data-master-drawer-close]'), mask = root.querySelector('[data-master-drawer-mask]');
     var mobile = window.matchMedia('(max-width: 600px)'), previousFocus, previousOverflow;
@@ -37,7 +37,7 @@
             else if (!event.shiftKey && document.activeElement === last) { event.preventDefault(); first.focus(); }
         }
     });
-    function isDetail(url) { var parsed = new URL(url, location.href); return /\/(?:species|community\/posts)\/\d+$/.test(parsed.pathname) || parsed.searchParams.has('item'); }
+    function isDetail(url) { var parsed = new URL(url, location.href); var path = parsed.pathname.replace(/;jsessionid=[^/;]*/gi, ''); return /\/(?:species|community\/posts)\/\d+$/.test(path) || parsed.searchParams.has('item'); }
 
     function cleanUrl(value) {
         var url = new URL(value, location.href);
@@ -87,12 +87,20 @@
                 });
             });
             panel.replaceChildren(content);
-            if (isDetail(url.href)) {
-                if (push) history.replaceState(Object.assign({}, history.state, {listUrl: lastListUrl}), '', location.href);
-            } else lastListUrl = url.href;
-            if (push) history.pushState({szMaster: true, from: lastListUrl}, '', url.href);
+            var detail = isDetail(url.href);
+            if (push) {
+                // 每条记录都保留"上一页"与"列表页"两个锚点：
+                // 详情内翻页时 from 指向上一页详情（后退回到上一页），listUrl 始终指向主列表。
+                history.pushState({szMaster: true, from: location.href,
+                    listUrl: detail ? lastListUrl : url.href}, '', url.href);
+            }
+            if (!detail) lastListUrl = url.href;
             markCategory(url.href); panel.focus({preventScroll: true});
-            if (push) panel.scrollIntoView({block: 'start', behavior: 'auto'});
+            if (push) {
+                var anchor = null;
+                try { anchor = url.hash && document.getElementById(decodeURIComponent(url.hash.slice(1))); } catch (ignored) { /* 非法锚点仍回内容顶部 */ }
+                (anchor && panel.contains(anchor) ? anchor : panel).scrollIntoView({block: 'start', behavior: 'auto'});
+            }
         } catch (failure) {
             if (ticket !== serial) return;
             error.querySelector('[data-master-message]').textContent = failure.name === 'AbortError' ? '加载超时，请重试或打开完整页面。' : failure.message;
@@ -107,7 +115,10 @@
         if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey || link.hasAttribute('download') || link.target && link.target !== '_self') return;
         if (new URL(link.href).origin !== location.origin) return;
         event.preventDefault();
-        var target = link.hasAttribute('data-md-back') ? history.state && history.state.from || lastListUrl || link.href : link.href;
+        var state = history.state || {};
+        var target = link.hasAttribute('data-md-back')
+                ? (state.listUrl || state.from || lastListUrl || link.href)
+                : link.href;
         var isTreeSelection = link.hasAttribute('data-atlas-category');
         if (mobile.matches && side.contains(link)) drawer(false);
         load(target, !isTreeSelection);
@@ -121,7 +132,7 @@
         event.preventDefault(); load(url.href, true);
     });
     root.querySelector('[data-master-retry]').addEventListener('click', function () { if (retryUrl) load(retryUrl, retryPush); });
-    window.addEventListener('popstate', function (event) { load(event.state && event.state.listUrl || location.href, false); });
+    window.addEventListener('popstate', function () { load(location.href, false); });
     window.addEventListener('pagehide', function () { if (controller) controller.abort(); });
     markCategory(location.href);
 }());

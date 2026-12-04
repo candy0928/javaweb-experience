@@ -14,8 +14,13 @@ import com.bjfu.senzhi.entity.SysOrg;
  */
 public interface OrgService {
 
-    /** 单位列表（分页，带成员数 / 作业区数） */
-    PageResult<SysOrg> page(PageQuery query);
+    /**
+     * 单位列表（分页，带成员数 / 作业区数）。
+     *
+     * @param scopeOrgId 数据范围：{@code null} = 全部（超级管理员），
+     *                   非 null = 只查该单位（单位管理者，组长 2026-12-04 裁定第 2 条）
+     */
+    PageResult<SysOrg> page(PageQuery query, Long scopeOrgId);
 
     /** 按 id 查一条；不存在或已删抛 404 */
     SysOrg detail(Long id);

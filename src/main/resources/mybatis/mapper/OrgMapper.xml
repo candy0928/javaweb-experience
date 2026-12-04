@@ -26,15 +26,21 @@
       列表查询：成员数、作业区数用关联子查询带出来。
       这两个字段只用于展示与停用前检查，不参与写入，所以放在 SQL 里算比每次再发两条 SQL 省事。
     -->
-    <sql id="listSelect">
+    <!-- 列表与详情共用的字段（含两个展示用子查询） -->
+    <sql id="listColumns">
         SELECT o.id, o.org_name, o.org_code, o.intro, o.contact, o.status,
                o.create_by, o.create_time, o.update_time, o.deleted,
                (SELECT COUNT(*) FROM sys_org_member m
                  WHERE m.org_id = o.id AND m.deleted = 0 AND m.status = 'ACTIVE') AS member_count,
                (SELECT COUNT(*) FROM work_area a
                  WHERE a.org_id = o.id AND a.deleted = 0 AND a.node_type = 'AREA') AS area_count
+    </sql>
+
+    <sql id="listSelect">
+        <include refid="listColumns"/>
         FROM sys_org o
         WHERE o.deleted = 0
+        <if test="orgId != null">AND o.id = #{orgId}</if>
     </sql>
 
     <select id="selectPage" resultMap="orgMap">
@@ -45,11 +51,22 @@
 
     <select id="countAll" resultType="int">
         SELECT COUNT(*) FROM sys_org WHERE deleted = 0
+        <if test="orgId != null">AND id = #{orgId}</if>
     </select>
 
+    <!-- 数据范围：登录用户当前在岗的单位（一个用户可能挂多个，先取一条） -->
+    <select id="selectActiveOrgId" resultType="java.lang.Long">
+        SELECT org_id FROM sys_org_member
+        WHERE user_id = #{userId} AND status = 'ACTIVE' AND deleted = 0
+        ORDER BY id
+        LIMIT 1
+    </select>
+
+    <!-- 详情不复用 listSelect：那里带了数据范围条件，按 id 查时用不上 -->
     <select id="selectById" resultMap="orgMap">
-        <include refid="listSelect"/>
-        AND o.id = #{id}
+        <include refid="listColumns"/>
+        FROM sys_org o
+        WHERE o.deleted = 0 AND o.id = #{id}
     </select>
 
     <!-- 唯一键 uk_org_name 对逻辑删的行同样生效，所以这里不过滤 deleted -->
