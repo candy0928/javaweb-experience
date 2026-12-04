@@ -39,6 +39,7 @@ public class MenuRegistry {
         List<Def> list = new ArrayList<Def>();
         list.add(new Def("overview","系统概览",   "/admin/overview",         "SUPER_ADMIN"));
         list.add(new Def("notice",  "站内通知",   "/notice/list",            null));
+        list.add(new Def("profile", "个人中心",   "/profile",                null));
         list.add(new Def("qa",      "智能问答",   "/qa/session/list",        null));
         list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null));
         list.add(new Def("identify","识图",       "/identify/file/list",     null));

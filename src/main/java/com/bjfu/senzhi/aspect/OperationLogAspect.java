@@ -38,7 +38,8 @@ public class OperationLogAspect {
             "save", "insert", "update", "delete", "create", "remove", "grant", "revoke",
             "audit", "submit", "approve", "reject", "assign", "accept", "close", "upload",
             "register", "batch", "action", "status", "toggle", "handle", "resubmit",
-            "request", "supplement", "answer", "publish", "verify", "bind", "unbind"
+            "request", "supplement", "answer", "publish", "verify", "bind", "unbind",
+            "change", "reset", "lock", "unlock", "restore", "transfer"
     };
 
     /** 查询方法名前缀：即使被上面命中也不落库（防御性） */

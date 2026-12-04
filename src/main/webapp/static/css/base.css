@@ -963,3 +963,13 @@ body.sz-public-home { padding-top: 0; }
 @media (max-width: 600px) {
     .sz-public-auth .sz-auth-login { border-radius: 18px !important; padding: 8px 20px; }
 }
+
+/* 个人中心（2026-12-04） */
+.sz-profile-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 20px; align-items: start; }
+.sz-profile-card { border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); padding: 22px 24px; }
+.sz-profile-card h2 { margin: 0 0 16px; font-size: 18px; }
+.sz-profile-list { display: grid; grid-template-columns: 80px minmax(0, 1fr); gap: 10px 14px; margin: 0; font-size: 15px; }
+.sz-profile-list dt { color: var(--color-muted); }
+.sz-profile-list dd { margin: 0; }
+.sz-form-narrow { max-width: 420px; }
+@media (max-width: 900px) { .sz-profile-grid { grid-template-columns: minmax(0, 1fr); } }

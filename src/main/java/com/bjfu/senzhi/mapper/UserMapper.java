@@ -52,6 +52,9 @@ public interface UserMapper {
     /** 注册：绑定角色 */
     int insertUserRole(@Param("userId") Long userId, @Param("roleId") Long roleId);
 
+    /** 修改密码：只更新摘要，返回影响行数 */
+    int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
+
     /** 注册：账号是否已存在（含已逻辑删除，避免重名） */
     int countByAccount(@Param("account") String account);
 

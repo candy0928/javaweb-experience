@@ -189,4 +189,9 @@
         SELECT COUNT(*) FROM sys_user WHERE account = #{account}
     </select>
 
+    <update id="updatePassword">
+        UPDATE sys_user SET password_hash = #{passwordHash}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
 </mapper>

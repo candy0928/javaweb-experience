@@ -218,4 +218,33 @@ public class UserServiceImpl implements UserService {
         log.info("新用户注册 account={} id={}", acc, user.getId());
         return user;
     }
+
+    @Override
+    @Transactional
+    public void changePassword(Long userId, String rawOld, String rawNew) {
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        if (rawOld == null || rawOld.isEmpty()) {
+            throw new BizException(422, "请输入原密码");
+        }
+        if (rawNew == null || rawNew.length() < 6 || rawNew.length() > 32) {
+            throw new BizException(422, "新密码长度需为 6-32 位");
+        }
+        if (!rawNew.matches(".*[A-Za-z].*") || !rawNew.matches(".*\\d.*")) {
+            throw new BizException(422, "新密码需同时包含字母和数字");
+        }
+        if (rawNew.equals(rawOld)) {
+            throw new BizException(422, "新密码不能与原密码相同");
+        }
+        SysUser user = userMapper.selectById(userId);
+        if (user == null) {
+            throw new BizException(404, "账号不存在");
+        }
+        if (!PasswordUtil.matches(rawOld, user.getPasswordHash())) {
+            throw new BizException(422, "原密码不正确");
+        }
+        userMapper.updatePassword(userId, PasswordUtil.encode(rawNew));
+        log.info("用户修改密码 userId={}", userId);
+    }
 }

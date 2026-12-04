@@ -68,4 +68,11 @@ public interface UserService {
      * @throws com.bjfu.senzhi.exception.BizException 404 用户不存在 / 409 违反上面 2、3 条 / 422 参数非法
      */
     void updateStatus(Long userId, String status, Long operatorId);
+
+    /**
+     * 本人修改密码：校验原密码 → 新密码强度 → 写回摘要。
+     *
+     * @throws com.bjfu.senzhi.exception.BizException 原密码错误(422) / 新密码不合规(422) / 新旧相同(422)
+     */
+    void changePassword(Long userId, String rawOld, String rawNew);
 }
