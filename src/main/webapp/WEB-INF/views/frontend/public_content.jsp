@@ -51,9 +51,9 @@
             </c:choose>
         </div>
         <div class="sz-atlas-copy">
-            <p class="sz-eyebrow">动物与植物</p>
+            <p class="sz-eyebrow">图鉴 · 物种档案</p>
             <h2 id="atlas-title" class="sz-serif">认识一个物种，<br>从它的名字开始。</h2>
-            <p>一个中文名，一个学名，一条从界到种的完整路径。<br>再往下是它的生境与形态、图像与声音，以及它与这片土地的关系。</p>
+            <p>一个学名，一条从界到种的完整路径。<br>再往下是它的生境与形态、图像与声音，以及它与这片土地的关系。</p>
             <p class="sz-atlas-note">查不到、拿不准的时候，可以留一条待鉴定的观察，请专家一起看。</p>
             <ul class="sz-atlas-facts">
                 <li><strong>30</strong><span>物种档案</span></li>
@@ -76,6 +76,7 @@
         <h2 id="science-title" class="sz-serif">森林，是这一切的起点。</h2>
         <p class="sz-eyebrow">为什么值得被认真记录</p>
     </div>
+    <p class="sz-science-source"><a class="sz-button sz-button-quiet" href="${ctx}/science">查看全部科普 →</a></p>
     <div class="sz-science-row">
         <article class="sz-science-item">
             <span class="sz-science-icon" aria-hidden="true">
@@ -99,6 +100,5 @@
             <p>气候变化影响着地球上的所有物种。植物、人类、真菌、昆虫和动物都无一幸免。</p>
         </article>
     </div>
-    <p class="sz-science-source">内容参考 Verdens Skove（世界森林组织）相关议题介绍。</p>
 </section>
 <section class="sz-about-section" id="about"><div><p class="sz-eyebrow">关于森知</p><h2>好奇有方向，发现有记录。</h2></div><p>森知连接物种知识、公众观察与野外调查协作。<br>让知识有所依据，让观察留下线索，让自然得到尊重。</p></section>
