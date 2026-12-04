@@ -32,11 +32,7 @@ public class HelloController {
     @Autowired
     private UserService userService;
 
-    /** 根路径重定向到自检页（DispatcherServlet 映射 "/"，welcome-file 不再生效） */
-    @RequestMapping(value = "/", method = RequestMethod.GET)
-    public String index() {
-        return "redirect:/hello";
-    }
+    /** 根路径由 HomeController 提供公开首页；自检页固定在 /hello。 */
 
     @RequestMapping(value = "/hello", method = RequestMethod.GET)
     public String hello(Model model, HttpServletRequest request) {        SysUser dbUser = userService.getById(1L);
