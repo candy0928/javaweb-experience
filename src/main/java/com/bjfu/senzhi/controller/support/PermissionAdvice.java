@@ -60,9 +60,14 @@ public class PermissionAdvice {
         return menuRegistry.menusFor(CurrentUser.get());
     }
 
-    /** 侧边栏分组顺序（由 MenuRegistry 决定，JSP 不写业务常量） */
-    @ModelAttribute("groupOrder")
-    public java.util.List<String> groupOrder() {
-        return MenuRegistry.groupOrder();
+    /**
+     * 侧边栏分组顺序。
+     *
+     * <p>用 request 属性而不是 ModelAttribute：ModelAttribute 会把集合拼进
+     * 重定向 URL（变成 /home?groupOrder=野外业务&amp;groupOrder=…），污染地址栏。</p>
+     */
+    @ModelAttribute
+    public void groupOrder(javax.servlet.http.HttpServletRequest request) {
+        request.setAttribute("groupOrder", MenuRegistry.groupOrder());
     }
 }
