@@ -39,8 +39,13 @@
         LEFT JOIN sys_org   o ON o.id = s.org_id
     </sql>
 
+    <!--
+      scopeOrgId：数据范围，由 DataScopeService.readScope 在服务端算，null=全量
+      orgId：列表上"按单位筛选"的参数，两者叠加（单位管理者两者相同，等于不筛选）
+    -->
     <sql id="whereFilter">
         WHERE s.deleted = 0
+        <if test="scopeOrgId != null">AND s.org_id = #{scopeOrgId}</if>
         <if test="orgId != null">AND s.org_id = #{orgId}</if>
         <if test="areaId != null">AND s.area_id = #{areaId}</if>
         <if test="keyword != null and keyword != ''">

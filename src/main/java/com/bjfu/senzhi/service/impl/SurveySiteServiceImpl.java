@@ -38,10 +38,10 @@ public class SurveySiteServiceImpl implements SurveySiteService {
     private SurveySiteMapper siteMapper;
 
     @Override
-    public PageResult<SurveySite> page(PageQuery query, Long orgId, Long areaId, String keyword) {
+    public PageResult<SurveySite> page(PageQuery query, Long scopeOrgId, Long orgId, Long areaId, String keyword) {
         String kw = trim(keyword);
-        int total = siteMapper.countAll(orgId, areaId, kw);
-        List<SurveySite> list = siteMapper.selectPage(orgId, areaId, kw, query.getOffset(), query.getPageSize());
+        int total = siteMapper.countAll(scopeOrgId, orgId, areaId, kw);
+        List<SurveySite> list = siteMapper.selectPage(scopeOrgId, orgId, areaId, kw, query.getOffset(), query.getPageSize());
         return PageResult.of(total, query, list);
     }
 

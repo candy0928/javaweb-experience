@@ -46,15 +46,26 @@
         WHERE w.deleted = 0
     </sql>
 
+    <!--
+      数据范围条件：orgId 为空表示全量（超管/系统管理员），非空只查该单位。
+      orgId 由 DataScopeService.readScope 在服务端算出，不接受前端传值。
+      单独抽出来而不是塞进 listSelect：listSelect 被 selectById 复用，那条要能按 id 查任意单位。
+    -->
+    <sql id="orgFilter">
+        <if test="orgId != null">AND w.org_id = #{orgId}</if>
+    </sql>
+
     <!-- 排序：区域在前、分区在后（parent_id 为 NULL 的在前面），同层新的在上 -->
     <select id="selectPage" resultMap="areaMap">
         <include refid="listSelect"/>
+        <include refid="orgFilter"/>
         ORDER BY (w.parent_id IS NULL) DESC, w.id DESC
         LIMIT #{offset}, #{limit}
     </select>
 
     <select id="countAll" resultType="int">
-        SELECT COUNT(*) FROM work_area WHERE deleted = 0
+        SELECT COUNT(*) FROM work_area w WHERE w.deleted = 0
+        <include refid="orgFilter"/>
     </select>
 
     <select id="selectAll" resultMap="areaMap">
@@ -76,6 +87,7 @@
         SELECT id, project_name
         FROM survey_project
         WHERE deleted = 0
+        <if test="orgId != null">AND org_id = #{orgId}</if>
         ORDER BY id ASC
     </select>
 

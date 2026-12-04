@@ -65,11 +65,30 @@
                 </c:when>
                 <c:otherwise>
                     <label>所属单位 <span style="color:#c0392b">*</span></label>
-                    <%-- sys_org 属成员1；这里先用约定值 1/2，等他的单位管理页合并后换成真实下拉 --%>
-                    <select id="orgId">
-                        <option value="1" <c:if test="${area.orgId == 1}">selected</c:if>>单位 1（甲单位）</option>
-                        <option value="2" <c:if test="${area.orgId == 2}">selected</c:if>>单位 2（乙单位）</option>
-                    </select>
+                    <%--
+                      单位下拉由后端按数据范围下发（orgOptions）：
+                        单位管理者只会拿到本单位一条 → 渲染成只读，避免"能选、选了又被服务端拒"；
+                        超管/系统管理员拿到全部启用单位 → 正常下拉。
+                      服务端仍会用 requireSubmitOrg / requireSameOrg 再判一次，前端只负责不误导。
+                    --%>
+                    <c:choose>
+                        <c:when test="${empty orgOptions[1]}">
+                            <div class="stat" style="margin-top:4px">
+                                <c:choose>
+                                    <c:when test="${not empty orgOptions[0]}"><c:out value="${orgOptions[0].orgName}"/></c:when>
+                                    <c:otherwise>未分配单位</c:otherwise>
+                                </c:choose>
+                            </div>
+                            <input type="hidden" id="orgId" value="${orgOptions[0].id}"/>
+                        </c:when>
+                        <c:otherwise>
+                            <select id="orgId">
+                                <c:forEach items="${orgOptions}" var="o">
+                                    <option value="${o.id}" <c:if test="${o.id == area.orgId}">selected</c:if>><c:out value="${o.orgName}"/></option>
+                                </c:forEach>
+                            </select>
+                        </c:otherwise>
+                    </c:choose>
 
                     <label>所属项目（可空）</label>
                     <select id="projectId">

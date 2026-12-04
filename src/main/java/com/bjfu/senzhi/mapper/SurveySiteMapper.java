@@ -22,13 +22,15 @@ public interface SurveySiteMapper {
      * @param areaId  可空，按作业区过滤
      * @param keyword 可空，按编号 / 名称模糊匹配
      */
-    List<SurveySite> selectPage(@Param("orgId") Long orgId,
+    List<SurveySite> selectPage(@Param("scopeOrgId") Long scopeOrgId,
+                                @Param("orgId") Long orgId,
                                 @Param("areaId") Long areaId,
                                 @Param("keyword") String keyword,
                                 @Param("offset") int offset,
                                 @Param("limit") int limit);
 
-    int countAll(@Param("orgId") Long orgId,
+    int countAll(@Param("scopeOrgId") Long scopeOrgId,
+                 @Param("orgId") Long orgId,
                  @Param("areaId") Long areaId,
                  @Param("keyword") String keyword);
 

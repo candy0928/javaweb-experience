@@ -48,10 +48,10 @@ public class AreaServiceImpl implements AreaService {
     private BizHistoryService bizHistoryService;
 
     @Override
-    public PageResult<WorkArea> page(PageQuery query) {
+    public PageResult<WorkArea> page(PageQuery query, Long orgId) {
         PageQuery q = (query == null) ? new PageQuery() : query;
-        int total = areaMapper.countAll();
-        List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize());
+        int total = areaMapper.countAll(orgId);
+        List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize(), orgId);
         return PageResult.of(total, q, list);
     }
 
@@ -61,8 +61,8 @@ public class AreaServiceImpl implements AreaService {
     }
 
     @Override
-    public List<WorkArea> projectOptions() {
-        return areaMapper.selectProjectOptions();
+    public List<WorkArea> projectOptions(Long orgId) {
+        return areaMapper.selectProjectOptions(orgId);
     }
 
     /**

@@ -7,6 +7,8 @@ import com.bjfu.senzhi.entity.SurveySite;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.AreaService;
+import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.SurveySiteService;
 import org.slf4j.Logger;
@@ -49,6 +51,14 @@ public class SurveySiteController {
     @Autowired
     private RoleService roleService;
 
+    /** 数据范围：单位管理者只能看/改本单位（任务书 91 行） */
+    @Autowired
+    private DataScopeService dataScopeService;
+
+    /** 建/改样点时查目标区域的归属，用来判范围 */
+    @Autowired
+    private AreaService areaService;
+
     /* ==================== 页面 ==================== */
 
     @RequestMapping(value = "/admin/site/list", method = RequestMethod.GET)
@@ -60,14 +70,17 @@ public class SurveySiteController {
                        Model model, HttpServletRequest request) {
         // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp），同作业区列表
         requireFunc(request, PERM_SITE);
-        PageResult<SurveySite> page = siteService.page(new PageQuery(pageNum, pageSize), orgId, areaId, keyword);
+        // 第二道：范围（null=全量）
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+        PageResult<SurveySite> page = siteService.page(new PageQuery(pageNum, pageSize), scopeOrgId, orgId, areaId, keyword);
         model.addAttribute("page", page);
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
-        model.addAttribute("areas", siteService.areaOptions(orgId));
+        model.addAttribute("areas", siteService.areaOptions(scopeOrgId));
         model.addAttribute("filterOrgId", orgId);
         model.addAttribute("filterAreaId", areaId);
         model.addAttribute("filterKeyword", keyword);
         model.addAttribute("canManage", canManage(request));
+        model.addAttribute("scopeOrgId", scopeOrgId);
         return "site/list";
     }
 
@@ -75,10 +88,15 @@ public class SurveySiteController {
     public String create(@RequestParam(value = "areaId", required = false) Long areaId,
                          Model model, HttpServletRequest request) {
         requireFunc(request, PERM_SITE);
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+        if (areaId != null) {
+            // 从"某区域下加点"跳过来时，先确认这个区域在本单位范围
+            dataScopeService.requireSameOrg(currentUserId(request), areaService.detail(areaId).getOrgId());
+        }
         model.addAttribute("mode", "new");
         model.addAttribute("site", new SurveySite());
         model.addAttribute("presetAreaId", areaId);
-        model.addAttribute("areas", siteService.areaOptions(null));
+        model.addAttribute("areas", siteService.areaOptions(scopeOrgId));
         return "site/form";
     }
 
@@ -89,9 +107,12 @@ public class SurveySiteController {
         if (id == null) {
             return "redirect:/admin/site/list";
         }
-        model.addAttribute("site", siteService.detail(id));
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+        SurveySite site = siteService.detail(id);
+        dataScopeService.requireSameOrg(currentUserId(request), site.getOrgId());
+        model.addAttribute("site", site);
         model.addAttribute("mode", "edit");
-        model.addAttribute("areas", siteService.areaOptions(null));
+        model.addAttribute("areas", siteService.areaOptions(scopeOrgId));
         return "site/form";
     }
 
@@ -108,7 +129,8 @@ public class SurveySiteController {
             HttpServletRequest request) {
         try {
             requireFunc(request, PERM_SITE);
-            return Result.ok(siteService.page(new PageQuery(pageNum, pageSize), orgId, areaId, keyword));
+            Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+            return Result.ok(siteService.page(new PageQuery(pageNum, pageSize), scopeOrgId, orgId, areaId, keyword));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
@@ -124,7 +146,9 @@ public class SurveySiteController {
                                         HttpServletRequest request) {
         try {
             requireFunc(request, PERM_SITE);
-            return Result.ok(siteService.areaOptions(orgId));
+            // 前端传的 orgId 只当"想筛哪个单位"，真正取数的范围以 readScope 为准
+            Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+            return Result.ok(siteService.areaOptions(scopeOrgId != null ? scopeOrgId : orgId));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
@@ -138,6 +162,12 @@ public class SurveySiteController {
     public Result<SurveySite> save(@RequestBody SurveySite form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_SITE);
+            // 归属由区域继承，所以只要目标区域在本单位范围内就不会越界；
+            // 换 areaId 挂到别人单位的区域，在这里就被拦
+            if (form != null) {
+                dataScopeService.requireSameOrg(currentUserId(request),
+                        areaService.detail(form.getAreaId()).getOrgId());
+            }
             return Result.ok(siteService.create(form, currentUserId(request)));
         } catch (BizException e) {
             log.info("新建样点失败（业务）：{}", e.getMessage());
@@ -153,7 +183,15 @@ public class SurveySiteController {
     public Result<SurveySite> update(@RequestBody SurveySite form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_SITE);
-            return Result.ok(siteService.update(form, currentUserId(request)));
+            Long userId = currentUserId(request);
+            // 目标校验先看库里的样点归属，再看新选区域是否本单位：两道都过才允许改
+            if (form != null && form.getId() != null) {
+                dataScopeService.requireSameOrg(userId, siteService.detail(form.getId()).getOrgId());
+            }
+            if (form != null && form.getAreaId() != null) {
+                dataScopeService.requireSameOrg(userId, areaService.detail(form.getAreaId()).getOrgId());
+            }
+            return Result.ok(siteService.update(form, userId));
         } catch (BizException e) {
             log.info("编辑样点失败（业务）：{}", e.getMessage());
             return Result.fail(e.getCode(), e.getMessage());
@@ -169,7 +207,9 @@ public class SurveySiteController {
                                  HttpServletRequest request) {
         try {
             requireFunc(request, PERM_SITE);
-            siteService.remove(id, currentUserId(request));
+            Long userId = currentUserId(request);
+            dataScopeService.requireSameOrg(userId, siteService.detail(id).getOrgId());
+            siteService.remove(id, userId);
             return Result.ok("已删除");
         } catch (BizException e) {
             log.info("删除样点失败（业务）：{}", e.getMessage());
