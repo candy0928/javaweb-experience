@@ -10,7 +10,6 @@
         <p class="sz-hero-description">听一声鸟鸣，辨一片叶影。用影像与声音记录发现，<br class="sz-desktop-break">让好奇成为探索自然的起点。</p>
         <div class="sz-hero-actions"><a class="sz-button sz-button-primary" href="#atlas">探索物种图鉴 <span aria-hidden="true">↓</span></a><a class="sz-text-link" href="#ways">发现森知的四种方式 <span aria-hidden="true">↓</span></a></div>
     </div>
-    <p class="sz-hero-caption">森林意境 · AI生成的装饰画面</p>
 </section>
 <section class="sz-public-section sz-ways" id="ways" aria-labelledby="ways-title">
     <div class="sz-ways-head">
