@@ -7,6 +7,7 @@
         <span>森知<span class="sz-brand-caption">野生动植物知识服务平台</span></span>
     </a>
     <div class="sz-topbar-account">
+        <a href="${ctx}/frontend/preview/public">浏览首页</a>
         <a class="sz-user-name" href="${ctx}/home"><c:out value="${loginUser.realName}"/></a>
         <a class="sz-logout" href="${ctx}/logout">退出系统</a>
     </div>

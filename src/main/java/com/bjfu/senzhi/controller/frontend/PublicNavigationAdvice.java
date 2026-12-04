@@ -12,7 +12,7 @@ import javax.servlet.http.HttpServletRequest;
 import com.bjfu.senzhi.util.CurrentUser;
 
 /** 公共导航只提供固定路径；业务读写权限仍由各模块校验。 */
-@ControllerAdvice(assignableTypes={SpeciesController.class, PostController.class})
+@ControllerAdvice
 public class PublicNavigationAdvice {
     public static List<Map<String, String>> items() {
         return Arrays.asList(menu("home","首页","/frontend/preview/public"),menu("identify","识图","/identify/file/list"),
