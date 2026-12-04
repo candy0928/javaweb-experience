@@ -15,7 +15,7 @@
 <c:if test="${message.msgType == 'BOT'}"><ul>
 <c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:choose><c:when test="${ref.available}"><c:out value="${ref.refDesc}"/></c:when><c:otherwise>该知识来源当前不可用</c:otherwise></c:choose></li></c:forEach>
 <c:if test="${empty message.references}"><li>暂无可用引用</li></c:if></ul>
-<c:if test="${canAsk}"><c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url><a href="<c:out value='${transfer}'/>">转专家</a></c:if>
+<c:if test="${canAsk}"><p class="qa-expert-action"><c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url><a class="sz-button" data-expert-transfer="CHAT_MESSAGE" aria-label="基于本条回答继续请教专家" href="<c:out value='${transfer}'/>">继续请教专家</a></p></c:if>
 </c:if>
 </article></c:forEach></section>
 <c:url var="sendUrl" value="/qa/session/${detail.session.id}/message"/>
