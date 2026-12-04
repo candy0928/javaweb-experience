@@ -73,8 +73,8 @@
 </section>
 <section class="sz-public-section sz-science" id="science" aria-labelledby="science-title">
     <div class="sz-ways-head">
-        <h2 id="science-title" class="sz-serif">森林，是这一切的起点。</h2>
-        <p class="sz-eyebrow">为什么值得被认真记录</p>
+        <h2 id="science-title" class="sz-serif">自然正在发生什么。</h2>
+        <p class="sz-eyebrow">科普</p>
     </div>
     <p class="sz-science-source"><a class="sz-button sz-button-quiet" href="${ctx}/science">查看全部科普 →</a></p>
     <div class="sz-science-row">
