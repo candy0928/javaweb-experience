@@ -140,6 +140,11 @@ public class MenuRegistry {
         boolean orgManager = !superAdmin && !adminOnly && !expert && owned.contains("TASK_MANAGE");
         boolean fieldWorker = !superAdmin && !adminOnly && !expert && !orgManager
                 && owned.contains("TASK_EXEC");
+        // 角色码判断：这些入口属于"某一类人自己的工作台"，超管即使有 * 也不该出现
+        Long uid = loginUser.getId();
+        boolean isExpertRole = roleService.hasRole(uid, "EXPERT");
+        boolean isWorkerRole = roleService.hasRole(uid, "FIELD_WORKER");
+        boolean isOrgManagerRole = roleService.hasRole(uid, "ORG_MANAGER");
         List<MenuItem> result = new ArrayList<MenuItem>(DEFS.size());
         for (Def def : DEFS) {
             boolean allowed = (def.perm == null) || all || owned.contains(def.perm);
@@ -158,6 +163,9 @@ public class MenuRegistry {
             if (allowed && orgManager && isNonBusinessForOrgMgr(def.key)) {
                 allowed = false;      // 单位管理者只看本单位业务，不逛识图/收藏
             }
+            if (allowed && !roleScopeMatches(def.key, isExpertRole, isWorkerRole, isOrgManagerRole)) {
+                allowed = false;      // 角色专属工作台入口，别的角色（含超管）不显示
+            }
             String group = adminOnly ? adminGroupOf(def)
                     : expert ? expertGroupOf(def)
                     : orgManager ? orgManagerGroupOf(def)
@@ -165,6 +173,24 @@ public class MenuRegistry {
             result.add(new MenuItem(def.key, def.label, def.path, allowed, group));
         }
         return result;
+    }
+
+    /**
+     * 角色专属入口：只出现在对应角色的工作台里。
+     *
+     * <p>这类入口是"我的待办/我的记录"，不属于通用能力，所以超管的 {@code *} 也不应展开它们。</p>
+     */
+    private static boolean roleScopeMatches(String key, boolean isExpert, boolean isWorker, boolean isOrgManager) {
+        if ("verifyTodo".equals(key) || "speciesSuggest".equals(key)) {
+            return isExpert;
+        }
+        if ("myObservations".equals(key)) {
+            return isWorker;
+        }
+        if ("taskManage".equals(key) || "exportStats".equals(key) || "members".equals(key)) {
+            return isOrgManager;
+        }
+        return true;
     }
 
     /** 面向普通用户的业务入口（系统管理员不做这些；超管保留，任务书要求他可进所有模块） */
