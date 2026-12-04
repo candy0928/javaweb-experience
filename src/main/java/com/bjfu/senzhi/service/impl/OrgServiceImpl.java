@@ -39,9 +39,9 @@ public class OrgServiceImpl implements OrgService {
     private OrgMapper orgMapper;
 
     @Override
-    public PageResult<SysOrg> page(PageQuery query) {
-        int total = orgMapper.countAll();
-        return PageResult.of(total, query, orgMapper.selectPage(query.getOffset(), query.getPageSize()));
+    public PageResult<SysOrg> page(PageQuery query, Long scopeOrgId) {
+        int total = orgMapper.countAll(scopeOrgId);
+        return PageResult.of(total, query, orgMapper.selectPage(query.getOffset(), query.getPageSize(), scopeOrgId));
     }
 
     @Override

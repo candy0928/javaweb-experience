@@ -6,6 +6,7 @@ import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.OrgService;
 import com.bjfu.senzhi.service.RoleService;
 import org.slf4j.Logger;
@@ -23,7 +24,7 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.Arrays;
 
 /**
- * 单位管理 Controller —— 成员7 · 任务包C 第一版。
+ * 单位管理 Controller —— 成员7 · 任务包C。
  *
  * <p>前缀按 2026-12-04 全组统一规范（页面 / 接口分开）：</p>
  * <ol>
@@ -39,6 +40,15 @@ import java.util.Arrays;
  *
  * <p><b>不提供删除</b>：单位下面挂着成员、项目、作业区，删了这些行的 org_id 就指空，
  * 按《批量删除规范》只能停用。</p>
+ *
+ * <h3>数据范围（2026-12-04 组长裁定）</h3>
+ * <ol>
+ *   <li>没有 {@code ORG_MEMBER} 权限 → 页面 403 错误页、接口 403 JSON，<b>不再给只读视图</b>。
+ *       约定是"菜单隐藏 ≠ 授权"，给没权限的人一个只读页等于把授权判断放到前端。</li>
+ *   <li>单位管理者只看本单位：列表按 {@code sys_org_member} 里自己在岗的单位过滤；
+ *       编辑 / 启停先校验"目标单位 = 本单位"，不等 → 403。超管看全部。</li>
+ *   <li>新建单位只有超级管理员能做。</li>
+ * </ol>
  */
 @Controller
 public class OrgController {
@@ -60,6 +70,9 @@ public class OrgController {
     @Autowired
     private RoleService roleService;
 
+    @Autowired
+    private DataScopeService dataScopeService;
+
     /* ==================== 页面 ==================== */
 
     /** 单位列表页 */
@@ -67,18 +80,26 @@ public class OrgController {
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
                        Model model, HttpServletRequest request) {
+        Long userId = currentUserId(request);
+        // 第一道：没有 ORG_MEMBER 直接 403（页面走 error.jsp，接口走 JSON）
+        requireFunc(request, PERM_ORG);
+        Long scopeOrgId = dataScopeService.readScope(userId, PERM_ORG);
+
         PageQuery query = new PageQuery(pageNum, pageSize);
-        model.addAttribute("page", orgService.page(query));
+        model.addAttribute("page", orgService.page(query, scopeOrgId));
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
-        // 按钮显隐：只影响显示，接口里还会再校验一次
-        model.addAttribute("canManage", canManage(request));
+        model.addAttribute("canManage", true);
+        // 新建按钮只给超管（组长裁定第 3 条）
+        model.addAttribute("canCreate", dataScopeService.isSuperAdmin(userId));
+        model.addAttribute("scopeOrgId", scopeOrgId);
         return "org/list";
     }
 
-    /** 新建单位表单 */
+    /** 新建单位表单：只有超级管理员能进 */
     @RequestMapping(value = "/admin/org/new", method = RequestMethod.GET)
     public String create(Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
+        requireSuperAdmin(request);
         model.addAttribute("mode", "new");
         model.addAttribute("org", new SysOrg());
         return "org/form";
@@ -92,6 +113,8 @@ public class OrgController {
         if (id == null) {
             return "redirect:/admin/org/list";
         }
+        // 数据范围：编辑别人单位的 id 直接 403，不能靠列表里不显示按钮
+        dataScopeService.requireSameOrg(currentUserId(request), id);
         model.addAttribute("org", orgService.detail(id));
         model.addAttribute("mode", "edit");
         return "org/form";
@@ -108,8 +131,10 @@ public class OrgController {
             HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
-            return Result.ok(orgService.page(new PageQuery(pageNum, pageSize)));
+            Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_ORG);
+            return Result.ok(orgService.page(new PageQuery(pageNum, pageSize), scopeOrgId));
         } catch (BizException e) {
+            if (e.getCode() == 401 || e.getCode() == 403) { throw e; }
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
             log.error("查询单位列表失败（系统）", e);
@@ -117,14 +142,17 @@ public class OrgController {
         }
     }
 
-    /** 新建 */
+    /** 新建：仅超级管理员 */
     @RequestMapping(value = "/api/org/save", method = RequestMethod.POST)
     @ResponseBody
     public Result<SysOrg> save(@RequestBody SysOrg form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireSuperAdmin(request);
             return Result.ok(orgService.create(form, currentUserId(request)));
         } catch (BizException e) {
+            // 401/403 交给 GlobalExceptionHandler：/api/ 返回真正的 403 JSON，页面返回错误页
+            if (e.getCode() == 401 || e.getCode() == 403) { throw e; }
             log.info("保存单位失败（业务）：{}", e.getMessage());
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
@@ -139,8 +167,14 @@ public class OrgController {
     public Result<SysOrg> update(@RequestBody SysOrg form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            if (form == null || form.getId() == null) {
+                throw new BizException(422, "缺少要编辑的单位 id");
+            }
+            dataScopeService.requireSameOrg(currentUserId(request), form.getId());
             return Result.ok(orgService.update(form, currentUserId(request)));
         } catch (BizException e) {
+            // 401/403 交给 GlobalExceptionHandler：/api/ 返回真正的 403 JSON，页面返回错误页
+            if (e.getCode() == 401 || e.getCode() == 403) { throw e; }
             log.info("修改单位失败（业务）：{}", e.getMessage());
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
@@ -157,8 +191,14 @@ public class OrgController {
                                        HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            if (id == null) {
+                throw new BizException(422, "缺少单位 id");
+            }
+            dataScopeService.requireSameOrg(currentUserId(request), id);
             return Result.ok(orgService.changeStatus(id, status, currentUserId(request)));
         } catch (BizException e) {
+            // 401/403 交给 GlobalExceptionHandler：/api/ 返回真正的 403 JSON，页面返回错误页
+            if (e.getCode() == 401 || e.getCode() == 403) { throw e; }
             log.info("单位状态变更失败（业务）：{}", e.getMessage());
             return Result.fail(e.getCode(), e.getMessage());
         } catch (Exception e) {
@@ -169,12 +209,6 @@ public class OrgController {
 
     /* ==================== 登录用户 / 鉴权 ==================== */
 
-    /** 是否有单位管理权限（超级管理员的 * 也算） */
-    private boolean canManage(HttpServletRequest request) {
-        Long userId = currentUserId(request);
-        return userId != null && roleService.hasFunc(userId, PERM_ORG);
-    }
-
     /** 服务端鉴权：菜单只影响显示，接口必须自己拦 */
     private void requireFunc(HttpServletRequest request, String permCode) {
         Long userId = currentUserId(request);
@@ -183,6 +217,17 @@ public class OrgController {
         }
         if (!roleService.hasFunc(userId, permCode)) {
             throw new BizException(403, "没有权限执行该操作（缺少 " + permCode + "）");
+        }
+    }
+
+    /** 仅超级管理员 */
+    private void requireSuperAdmin(HttpServletRequest request) {
+        Long userId = currentUserId(request);
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        if (!dataScopeService.isSuperAdmin(userId)) {
+            throw new BizException(403, "只有超级管理员可以新建单位");
         }
     }
 

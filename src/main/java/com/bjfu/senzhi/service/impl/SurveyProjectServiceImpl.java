@@ -62,8 +62,8 @@ public class SurveyProjectServiceImpl implements SurveyProjectService {
     }
 
     @Override
-    public List<Map<String, Object>> orgOptions() {
-        return projectMapper.selectOrgOptions();
+    public List<Map<String, Object>> orgOptions(Long scopeOrgId) {
+        return projectMapper.selectOrgOptions(scopeOrgId);
     }
 
     @Override
@@ -241,7 +241,7 @@ public class SurveyProjectServiceImpl implements SurveyProjectService {
         }
         // 承担单位必须存在且启用（停用单位不能新开项目）
         boolean orgOk = false;
-        for (Map<String, Object> o : projectMapper.selectOrgOptions()) {
+        for (Map<String, Object> o : projectMapper.selectOrgOptions(null)) {
             Object id = o.get("id");
             if (id != null && String.valueOf(id).equals(String.valueOf(form.getOrgId()))) {
                 orgOk = true;

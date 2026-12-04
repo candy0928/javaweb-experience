@@ -26,7 +26,13 @@ public interface SurveyProjectService {
     /** 详情，带已绑定区域 id 列表 */
     SurveyProject detail(Long id);
 
-    List<Map<String, Object>> orgOptions();
+    /**
+     * 承担单位下拉。
+     *
+     * @param scopeOrgId 数据范围：null = 全部（超级管理员）；非 null = 只给本单位（单位管理者，
+     *                   组长 2026-12-04 裁定第 2 条：单位管理者只能操作本单位数据）
+     */
+    List<Map<String, Object>> orgOptions(Long scopeOrgId);
 
     List<Map<String, Object>> leaderOptions(Long orgId);
 

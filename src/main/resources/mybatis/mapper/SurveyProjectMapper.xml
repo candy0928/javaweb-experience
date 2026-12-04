@@ -130,6 +130,7 @@
         SELECT id, org_name AS name, org_code AS code
         FROM sys_org
         WHERE deleted = 0 AND status = 'ACTIVE'
+        <if test="orgId != null">AND id = #{orgId}</if>
         ORDER BY id
     </select>
 

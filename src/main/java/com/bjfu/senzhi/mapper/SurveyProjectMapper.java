@@ -43,8 +43,12 @@ public interface SurveyProjectMapper {
 
     /* ==================== 下拉数据 ==================== */
 
-    /** 承担单位下拉（只取启用中的单位） */
-    List<Map<String, Object>> selectOrgOptions();
+    /**
+     * 承担单位下拉（只取启用中的单位）。
+     *
+     * @param orgId 数据范围：null = 全部（超级管理员）；非 null = 只给这一个单位（单位管理者）
+     */
+    List<Map<String, Object>> selectOrgOptions(@Param("orgId") Long orgId);
 
     /** 负责人候选：该单位在岗成员；单位没成员时退回"全部可用账号"由服务层决定不查 */
     List<Map<String, Object>> selectLeaderOptions(@Param("orgId") Long orgId);

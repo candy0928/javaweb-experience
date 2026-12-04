@@ -26,8 +26,8 @@
         </c:if>
     </header>
 
-    <c:if test="${!canManage}">
-        <p class="sz-list-hint">当前账号没有项目权限（PROJECT），只能查看。</p>
+    <c:if test="${not empty scopeOrgId}">
+        <p class="sz-list-hint">当前账号是单位管理员，只显示本单位的项目；新建项目只能挂在本单位下。</p>
     </c:if>
 
     <%-- 承担单位筛选：GET 直提，服务端渲染 --%>
@@ -35,7 +35,10 @@
         <div class="sz-filter-field">
             <label class="sz-search-label">承担单位
                 <select class="sz-field" name="orgId">
-                    <option value="">全部单位</option>
+                    <%-- 单位管理者只有自己一个单位，不再给「全部单位」选项 --%>
+                    <c:if test="${empty scopeOrgId}">
+                        <option value="">全部单位</option>
+                    </c:if>
                     <c:forEach items="${orgs}" var="o">
                         <option value="${o.id}" ${o.id == filterOrgId ? 'selected' : ''}>
                             <c:out value="${o.name}"/>
