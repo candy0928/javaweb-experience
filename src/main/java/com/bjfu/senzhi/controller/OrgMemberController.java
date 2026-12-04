@@ -66,6 +66,13 @@ public class OrgMemberController {
     public String list(@RequestParam(value = "orgId", required = false) Long orgId,
                        Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
+        // 菜单入口不带参数：默认落到本人归属单位，避免 detail(null)
+        if (orgId == null) {
+            orgId = dataScopeService.orgIdOf(com.bjfu.senzhi.util.CurrentUser.id());
+            if (orgId == null) {
+                return "redirect:/admin/org/list";
+            }
+        }
         requireOrgInScope(request, orgId);
         SysOrg org = orgService.detail(orgId);
         model.addAttribute("org", org);

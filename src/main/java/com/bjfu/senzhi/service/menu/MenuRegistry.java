@@ -95,7 +95,7 @@ public class MenuRegistry {
         list.add(new Def("myObservations","我的观察记录","/todo/observations",    "OBSERVE_FIELD",  G_SURVEY));
         list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));
         list.add(new Def("exportStats",   "成果统计与导出","/todo/export",        "EXPORT",         G_SURVEY));
-        list.add(new Def("members",       "成员管理",   "/todo/members",          "ORG_MEMBER",     O_ORG));
+        list.add(new Def("members",       "成员管理",   "/admin/org/member/list",  "ORG_MEMBER",     O_ORG));
         DEFS = Collections.unmodifiableList(list);
     }
 
