@@ -58,6 +58,7 @@
                     <td class="sz-actions-column">
                         <c:choose>
                             <c:when test="${canManage}">
+                                <a class="sz-button" href="${ctx}/admin/org/member/list?orgId=${o.id}">成员</a>
                                 <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
                                 <button type="button" class="sz-button" data-org-status="${o.id}"
                                         data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"

@@ -1,0 +1,175 @@
+package com.bjfu.senzhi.controller;
+
+import com.bjfu.senzhi.dto.Result;
+import com.bjfu.senzhi.entity.SysOrg;
+import com.bjfu.senzhi.entity.SysOrgMember;
+import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.OrgMemberService;
+import com.bjfu.senzhi.service.OrgService;
+import com.bjfu.senzhi.service.RoleService;
+import com.bjfu.senzhi.service.impl.OrgMemberServiceImpl;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestMethod;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
+
+import javax.servlet.http.HttpServletRequest;
+import java.util.List;
+
+/**
+ * 单位成员管理 Controller —— 成员7。
+ *
+ * <p>路径遵循 2026-12-04 全组前缀规范：</p>
+ * <ul>
+ *   <li>页面：{@code GET /admin/org/member/list?orgId=}</li>
+ *   <li>JSON：{@code GET /api/org/member/list}、{@code /api/org/member/candidates}、
+ *       {@code POST /api/org/member/save|duty|remove}</li>
+ * </ul>
+ *
+ * <p>成员页从「单位管理」列表点「成员」进入，所以父级单位是必填参数；
+ * 单位不存在直接 404，而不是渲染一个空表。</p>
+ */
+@Controller
+public class OrgMemberController {
+
+    private static final Logger log = LoggerFactory.getLogger(OrgMemberController.class);
+
+    private static final String PERM_ORG = "ORG_MEMBER";
+
+    @Autowired
+    private OrgMemberService memberService;
+
+    @Autowired
+    private OrgService orgService;
+
+    @Autowired
+    private RoleService roleService;
+
+    /* ==================== 页面 ==================== */
+
+    @RequestMapping(value = "/admin/org/member/list", method = RequestMethod.GET)
+    public String list(@RequestParam(value = "orgId", required = false) Long orgId,
+                       Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_ORG);
+        SysOrg org = orgService.detail(orgId);
+        model.addAttribute("org", org);
+        model.addAttribute("members", memberService.members(orgId));
+        model.addAttribute("dutyOptions", OrgMemberServiceImpl.dutyOptions());
+        model.addAttribute("canManage", true);
+        return "org/member";
+    }
+
+    /* ==================== JSON 接口 ==================== */
+
+    @RequestMapping(value = "/api/org/member/list", method = RequestMethod.GET)
+    @ResponseBody
+    public Result<List<SysOrgMember>> listData(@RequestParam(value = "orgId", required = false) Long orgId,
+                                               HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(memberService.members(orgId));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("查询成员列表失败（系统）", e);
+            return Result.fail(500, "查询失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /** 候选人（弹窗里选人用），关键字可空 */
+    @RequestMapping(value = "/api/org/member/candidates", method = RequestMethod.GET)
+    @ResponseBody
+    public Result<List<SysOrgMember>> candidates(@RequestParam(value = "orgId", required = false) Long orgId,
+                                                 @RequestParam(value = "keyword", required = false) String keyword,
+                                                 HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(memberService.candidates(orgId, keyword));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("查询候选人失败（系统）", e);
+            return Result.fail(500, "查询失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /** 加入单位 */
+    @RequestMapping(value = "/api/org/member/save", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<SysOrgMember> save(@RequestParam(value = "orgId", required = false) Long orgId,
+                                     @RequestParam(value = "userId", required = false) Long userId,
+                                     @RequestParam(value = "duty", required = false) String duty,
+                                     HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(memberService.add(orgId, userId, duty, currentUserId(request)));
+        } catch (BizException e) {
+            log.info("加入单位失败（业务）：{}", e.getMessage());
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("加入单位失败（系统）", e);
+            return Result.fail(500, "保存失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /** 改职务 */
+    @RequestMapping(value = "/api/org/member/duty", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<SysOrgMember> changeDuty(@RequestParam(value = "memberId", required = false) Long memberId,
+                                           @RequestParam(value = "duty", required = false) String duty,
+                                           HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(memberService.updateDuty(memberId, duty, currentUserId(request)));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("修改成员职务失败（系统）", e);
+            return Result.fail(500, "保存失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /** 移出单位（置 LEFT，可再次加入恢复） */
+    @RequestMapping(value = "/api/org/member/remove", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<SysOrgMember> remove(@RequestParam(value = "memberId", required = false) Long memberId,
+                                       HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(memberService.remove(memberId, currentUserId(request)));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("移出成员失败（系统）", e);
+            return Result.fail(500, "操作失败：系统异常，请查看控制台日志");
+        }
+    }
+
+    /* ==================== 鉴权 ==================== */
+
+    private void requireFunc(HttpServletRequest request, String permCode) {
+        Long userId = currentUserId(request);
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        if (!roleService.hasFunc(userId, permCode)) {
+            throw new BizException(403, "没有权限执行该操作（缺少 " + permCode + "）");
+        }
+    }
+
+    private Long currentUserId(HttpServletRequest request) {
+        Object u = request.getAttribute("loginUser");
+        if (u instanceof SysUser) {
+            return ((SysUser) u).getId();
+        }
+        javax.servlet.http.HttpSession session = request.getSession(false);
+        Object fromSession = (session == null) ? null : session.getAttribute("loginUser");
+        return (fromSession instanceof SysUser) ? ((SysUser) fromSession).getId() : null;
+    }
+}

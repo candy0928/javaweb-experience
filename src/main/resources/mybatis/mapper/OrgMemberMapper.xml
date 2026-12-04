@@ -1,0 +1,107 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  OrgMemberMapper.xml —— 成员7：单位成员（sys_org_member）
+  对 sys_user 只读，不写。
+-->
+<mapper namespace="com.bjfu.senzhi.mapper.OrgMemberMapper">
+
+    <resultMap id="memberMap" type="com.bjfu.senzhi.entity.SysOrgMember">
+        <id     column="id"          property="id"/>
+        <result column="org_id"      property="orgId"/>
+        <result column="user_id"     property="userId"/>
+        <result column="duty"        property="duty"/>
+        <result column="status"      property="status"/>
+        <result column="join_time"   property="joinTime"/>
+        <result column="create_by"   property="createBy"/>
+        <result column="create_time" property="createTime"/>
+        <result column="deleted"     property="deleted"/>
+        <result column="account"     property="account"/>
+        <result column="real_name"   property="realName"/>
+        <result column="email"       property="email"/>
+        <result column="phone"       property="phone"/>
+        <result column="user_status" property="userStatus"/>
+        <result column="org_name"    property="orgName"/>
+    </resultMap>
+
+    <sql id="memberSelect">
+        SELECT m.id, m.org_id, m.user_id, m.duty, m.status, m.join_time,
+               m.create_by, m.create_time, m.deleted,
+               u.account, u.real_name, u.email, u.phone, u.status AS user_status
+        FROM sys_org_member m
+        JOIN sys_user u ON u.id = m.user_id
+    </sql>
+
+    <!-- 在岗排前面，同状态内按加入时间正序（谁先来的谁在前，讲历史更顺） -->
+    <select id="selectByOrg" resultMap="memberMap">
+        <include refid="memberSelect"/>
+        WHERE m.org_id = #{orgId} AND m.deleted = 0
+        ORDER BY CASE m.status WHEN 'ACTIVE' THEN 0 ELSE 1 END, m.join_time, m.id
+    </select>
+
+    <select id="selectById" resultMap="memberMap">
+        <include refid="memberSelect"/>
+        WHERE m.id = #{id}
+    </select>
+
+    <!-- 不过滤 deleted：唯一键 uk_org_member 对已删行同样生效，要能识别"恢复"场景 -->
+    <select id="selectByOrgAndUser" resultMap="memberMap">
+        <include refid="memberSelect"/>
+        WHERE m.org_id = #{orgId} AND m.user_id = #{userId}
+        LIMIT 1
+    </select>
+
+    <select id="countUsableUser" resultType="int">
+        SELECT COUNT(*) FROM sys_user
+        WHERE id = #{userId} AND deleted = 0 AND status = 'ENABLED'
+    </select>
+
+    <select id="countActiveManagers" resultType="int">
+        SELECT COUNT(*) FROM sys_org_member
+        WHERE org_id = #{orgId} AND deleted = 0 AND status = 'ACTIVE' AND duty = '单位管理者'
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO sys_org_member (org_id, user_id, duty, status, join_time, create_by, deleted)
+        VALUES (#{orgId}, #{userId}, #{duty}, #{status}, #{joinTime}, #{createBy}, 0)
+    </insert>
+
+    <update id="updateDuty">
+        UPDATE sys_org_member SET duty = #{duty} WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- 复岗时把 join_time 刷成"这次加入的时间"，并清掉可能残留的逻辑删标记 -->
+    <update id="updateStatus">
+        UPDATE sys_org_member
+        SET status = #{status},
+            deleted = 0,
+            <if test="status == 'ACTIVE'">join_time = NOW(),</if>
+            create_by = #{operatorId}
+        WHERE id = #{id}
+    </update>
+
+    <!--
+      候选人 = 账号启用且未删的用户，排除"已经在本单位在岗"的人。
+      关键字按账号 / 姓名 / 邮箱模糊匹配，空的就不过滤。
+    -->
+    <select id="selectCandidates" resultMap="memberMap">
+        SELECT u.id AS user_id, u.account, u.real_name, u.email, u.phone,
+               u.status AS user_status,
+               m.status AS status, m.duty, m.org_id
+        FROM sys_user u
+        LEFT JOIN sys_org_member m
+               ON m.user_id = u.id AND m.org_id = #{orgId} AND m.deleted = 0
+        WHERE u.deleted = 0
+          AND u.status = 'ENABLED'
+          AND (m.id IS NULL OR m.status = 'LEFT')
+        <if test="keyword != null and keyword != ''">
+            AND (u.account LIKE CONCAT('%', #{keyword}, '%')
+              OR u.real_name LIKE CONCAT('%', #{keyword}, '%')
+              OR u.email LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        ORDER BY u.id
+        LIMIT 50
+    </select>
+
+</mapper>
