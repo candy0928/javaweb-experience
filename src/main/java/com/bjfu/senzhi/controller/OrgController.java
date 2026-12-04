@@ -238,7 +238,14 @@ public class OrgController {
         }
     }
 
-    /** 仅超级管理员 */
+    /**
+     * 仅超级管理员。
+     *
+     * <p><b>已停用</b>：新建单位的权限按任务书 8(1)「维护单位」放开到系统管理员，
+     * {@code /admin/org/new} 与 {@code /api/org/save} 已改用 {@link #requireAdminOrSuper}。
+     * 本方法全仓已无调用点，保留仅为对照历史，<b>禁止再被调用</b>——
+     * 否则会出现"列表里能点新建、按钮却 403"的第三种口径。</p>
+     */
     private void requireSuperAdmin(HttpServletRequest request) {
         Long userId = currentUserId(request);
         if (userId == null) {
