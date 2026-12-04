@@ -6,6 +6,9 @@
 (function (global) {
   'use strict';
   var root, lastFocus;
+  // 游客点到这些前缀的链接时，不跳转而是弹出登录框（任务书 3(1)：公开区只读）
+  var PROTECTED = ['/identify', '/audio', '/qa', '/expert', '/field', '/admin', '/notice', '/home', '/my'];
+
   var TITLES = {
     login: ['登录', '登录后可上传识别、记录观察、参与社区'],
     register: ['注册', '注册后可保存识别结果、收藏与观察记录']
@@ -90,6 +93,21 @@
         e.preventDefault();
         open(trigger.getAttribute('data-auth-open') || 'login');
         return;
+      }
+      // 未登录点击"需要登录"的功能入口：弹登录框，不跳页
+      if (document.body.getAttribute('data-logged-in') !== 'true') {
+        var link = e.target.closest('a[href]');
+        if (link && !link.target && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
+          var path = link.getAttribute('href') || '';
+          try { path = new URL(link.href, location.href).pathname; } catch (ignored) { }
+          for (var i = 0; i < PROTECTED.length; i++) {
+            if (path.indexOf(PROTECTED[i]) === 0) {
+              e.preventDefault();
+              open('login');
+              return;
+            }
+          }
+        }
       }
       if (e.target.closest('[data-auth-close]')) { e.preventDefault(); close(); return; }
       var sw = e.target.closest('[data-auth-switch]');
