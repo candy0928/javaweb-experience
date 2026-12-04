@@ -45,6 +45,8 @@ public class MenuRegistry {
         list.add(new Def("community","社区交流",  "/community/post/list",    null));
         list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null));
         list.add(new Def("area",    "作业区",     "/area/list",              "AREA"));
+        // 成员7：单位与成员管理（ORG_MEMBER 取自初始化数据里 ORG_MANAGER 角色的授权列表）
+        list.add(new Def("org",     "单位管理",   "/org/list",               "ORG_MEMBER"));
         list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC"));
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT"));
         list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT"));
