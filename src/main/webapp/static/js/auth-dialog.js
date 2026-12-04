@@ -21,7 +21,7 @@
     root.hidden = false;
     root.setAttribute('aria-hidden', 'false');
     document.body.style.overflow = 'hidden';
-    var first = q('[data-auth-form="' + mode + '"] input', root);
+    var first = q('[data-auth-form="' + mode + '"] input:not([type="hidden"])', root);
     if (first) first.focus();
   }
 
@@ -59,7 +59,7 @@
     return fetch(form.action, {
       method: 'POST',
       credentials: 'same-origin',
-      headers: { 'X-Requested-With': 'XMLHttpRequest' },
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
       body: data.toString()
     }).then(function (r) {
       return r.json().catch(function () { throw new Error('服务器返回异常，请稍后重试'); });
@@ -108,7 +108,15 @@
 
     // 登录表单：带上当前地址作为 redirect，登录后回到原页面
     var redir = q('[data-auth-redirect]', root);
-    if (redir) redir.value = location.pathname + location.search;
+    if (redir) {
+      // Spring的redirect会自动带contextPath；这里传应用内路径，避免/senzhi/senzhi。
+      var ctx = root.getAttribute('data-context') || '';
+      var path = location.pathname;
+      if (ctx && (path === ctx || path.indexOf(ctx + '/') === 0)) path = path.slice(ctx.length) || '/';
+      var search = new URLSearchParams(location.search);
+      search.delete('modal'); // 登录成功后不再自动打开注册/登录弹窗。
+      redir.value = path + (search.toString() ? '?' + search.toString() : '');
+    }
 
     // URL 参数自动打开
     var m = new URLSearchParams(location.search).get('modal');

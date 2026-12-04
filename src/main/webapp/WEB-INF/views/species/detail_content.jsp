@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%-- 片段3：物种详情（成员4 交付；URL：/species/{id}?fragment=1；物种详情 = 图鉴右栏状态B） --%>
+<a class="sz-text-link" data-md-back href="${pageContext.request.contextPath}/species/list">← 返回物种列表</a>
 <section class="sz-panel" data-atlas-species-view>
     <header class="sz-species-heading">
         <div>

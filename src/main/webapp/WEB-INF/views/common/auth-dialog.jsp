@@ -26,7 +26,7 @@
 .sz-auth__error[data-show="1"]{display:block}
 @media (max-width:600px){.sz-auth__box{width:100%}.sz-auth__head{padding:18px 20px 14px}.sz-auth__body{padding:18px 20px 22px}}
 </style>
-<div class="sz-auth" id="sz-auth" hidden aria-hidden="true">
+<div class="sz-auth" id="sz-auth" data-context="${ctx}" hidden aria-hidden="true">
   <div class="sz-auth__mask" data-auth-close></div>
   <div class="sz-auth__box" role="dialog" aria-modal="true" aria-labelledby="sz-auth-title">
     <div class="sz-auth__head">

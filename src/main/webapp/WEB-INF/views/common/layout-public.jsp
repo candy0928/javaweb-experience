@@ -10,8 +10,12 @@
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
+    <script src="${ctx}/static/js/master-detail.js" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js" defer></script>
+    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
+    <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
-<body class="sz-public">
+<body class="sz-public <c:out value='${requestScope.publicPageClass}'/>">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <header class="sz-public-header">
     <div class="sz-public-header-inner">
@@ -28,17 +32,32 @@
         </nav>
         <c:choose>
             <c:when test="${not empty loginUser}"><a class="sz-button" href="${ctx}/home">我的工作台</a></c:when>
-            <c:otherwise><a class="sz-button sz-button-primary" href="${ctx}/login">登录</a></c:otherwise>
+            <c:otherwise><div class="sz-public-auth"><a class="sz-button" href="${ctx}/register" data-auth-open="register">注册</a><a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
+    <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
+    <c:if test="${not empty requestScope.publicAside}">
+        <div class="sz-master-detail" data-master-detail>
+            <button class="sz-button sz-master-drawer-open" type="button" data-master-drawer-open aria-controls="public-master-aside" aria-expanded="false" hidden>浏览分类 ☰</button>
+            <button class="sz-master-drawer-mask" type="button" data-master-drawer-mask aria-label="关闭分类" hidden></button>
+            <aside class="sz-master-aside sz-md-side" id="public-master-aside" aria-label="分类目录"><button class="sz-button" type="button" data-master-drawer-close hidden>关闭分类 ×</button><jsp:include page="${requestScope.publicAside}"/></aside>
+            <section class="sz-master-content" aria-label="浏览内容">
+                <p class="sz-master-loading" data-master-loading role="status" hidden>正在加载内容…</p>
+                <div class="sz-alert sz-alert-error" data-master-error role="alert" hidden><p data-master-message></p><button class="sz-button" type="button" data-master-retry>重试</button> <a data-master-fallback href="">打开完整页面</a></div>
+                <div id="main-panel" class="sz-md-main" data-master-panel tabindex="-1"><c:if test="${not empty requestScope.publicContent}"><jsp:include page="${requestScope.publicContent}"/></c:if></div>
+            </section>
+        </div>
+    </c:if>
+    <c:if test="${empty requestScope.publicAside}">
     <div class="sz-state sz-state-loading" role="status" hidden>正在加载公开内容…</div>
     <div class="sz-state sz-state-error" role="alert" hidden>公开内容加载失败，请刷新重试。</div>
     <c:choose>
         <c:when test="${not empty requestScope.publicContent}"><jsp:include page="${requestScope.publicContent}"/></c:when>
         <c:otherwise><div class="sz-state sz-state-empty">暂无公开内容</div></c:otherwise>
     </c:choose>
+    </c:if>
 </main>
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
@@ -46,5 +65,6 @@
         <p>尊重自然 · 保护隐私 · 注明来源</p>
     </div>
 </footer>
+<jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
 </body>
 </html>

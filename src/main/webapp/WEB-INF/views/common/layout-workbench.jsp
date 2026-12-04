@@ -13,6 +13,9 @@
 <body class="sz-workbench">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <jsp:include page="/WEB-INF/views/common/workbench-topbar.jsp"/>
+<nav class="sz-workbench-public-nav" aria-label="平台模块">
+    <c:forEach items="${requestScope.publicMenus}" var="menu"><c:url var="moduleUrl" value="${menu.path}"/><a href="<c:out value='${moduleUrl}'/>" <c:if test="${menu.key == requestScope.workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a></c:forEach>
+</nav>
 <div class="sz-workbench-grid">
     <jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/>
     <main class="sz-main" id="main-content" tabindex="-1">
