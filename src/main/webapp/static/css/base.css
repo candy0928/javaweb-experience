@@ -883,3 +883,11 @@ body.sz-public-home { padding-top: 0; }
 .sz-atlas-copy { justify-content: space-between; }
 .sz-atlas-copy .sz-eyebrow { margin-top: 0; }
 .sz-atlas-copy .sz-atlas-copy-top { margin-top: auto; margin-bottom: auto; }
+
+/* ==========================================================================
+   首页改版 v9（2026-12-04）：图鉴右栏——标题上移、正文下移（拉开标题与正文间距）
+   ========================================================================== */
+.sz-atlas-copy h2 { margin-bottom: 46px; }
+.sz-atlas-copy .sz-atlas-copy-top > p { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-copy-top > p + p { margin-top: 16px; }
+.sz-atlas-copy .sz-atlas-note { margin-top: 22px; }
