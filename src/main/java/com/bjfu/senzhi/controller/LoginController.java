@@ -3,6 +3,7 @@ package com.bjfu.senzhi.controller;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.interceptor.LoginInterceptor;
+import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -29,6 +30,9 @@ public class LoginController {
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private RoleService roleService;
 
     /** 登录页 */
     /**
@@ -104,6 +108,10 @@ public class LoginController {
         }
         if (loginUser == null) {
             return "redirect:/login";
+        }
+        // 任务书 4(3)：超级管理员登录后首先显示概览页面
+        if (roleService.hasRole(loginUser.getId(), "SUPER_ADMIN")) {
+            return "redirect:/admin/overview";
         }
         model.addAttribute("user", loginUser);
         model.addAttribute("roleNames", userService.roleNamesOf(loginUser.getId()));
