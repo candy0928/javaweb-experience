@@ -74,7 +74,11 @@ public class HomeController {
 
     /** 按分类补若干张物种卡（不足时自动少展示，不抛错） */
     private void appendSpeciesCards(List<Map<String, Object>> cards, String category, int limit) {
-        List<Species> list = speciesService.page(null, category, null, new PageQuery(1, limit)).getList();
+        // PageQuery 只接受 10/20/50/100，这里取一页后截断到 limit
+        List<Species> list = speciesService.page(null, category, null, new PageQuery(1, 20)).getList();
+        if (list.size() > limit) {
+            list = list.subList(0, limit);
+        }
         for (Species species : list) {
             Map<String, Object> card = new LinkedHashMap<String, Object>();
             card.put("key", "species-" + species.getId());
