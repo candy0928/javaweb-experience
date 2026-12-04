@@ -7,18 +7,18 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>登录 · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css">
 </head>
-<body class="login-body">
-<div class="login-card">
-    <h1>森知平台</h1>
-    <p class="sub">野生动植物识别与知识服务平台</p>
+<body class="sz-login-page">
+<div class="login-card sz-login-card">
+    <a class="sz-brand" href="${ctx}/"><span class="sz-brand-mark">森</span><span>森知</span></a><h1>欢迎回来。</h1>
+    <p class="sz-count">野生动植物识别与知识服务平台</p>
 
     <c:if test="${not empty error}">
-        <div class="alert-error"><c:out value="${error}"/></div>
+        <div class="sz-alert sz-alert-error"><c:out value="${error}"/></div>
     </c:if>
     <c:if test="${loggedOut}">
-        <div class="alert-info">已安全退出，请重新登录。</div>
+        <div class="sz-alert sz-alert-info">已安全退出，请重新登录。</div>
     </c:if>
 
     <form method="post" action="${ctx}/login" autocomplete="off">
@@ -32,11 +32,11 @@
         <button type="submit">登 录</button>
     </form>
 
-    <p class="demo-tip">
+    <p class="sz-count sz-login-note">
         演示账号：<code>superadmin / 123456</code>、<code>admin01 / 123456</code>、<code>user01 / 123456</code>
     </p>
-        <p class="demo-tip"><a href="${ctx}/login?modal=register">没有账号？去注册（弹窗）</a></p>
-    <p class="demo-tip"><a href="${ctx}/hello">返回骨架自检页</a></p>
+        <p class="demo-tip"><a href="${ctx}/register" data-auth-open="register">没有账号？创建账号</a></p>
+    <p class="demo-tip"><a href="${ctx}/">返回公开首页</a></p>
 </div>
 
 <%-- 临时入口：/login?modal=login|register 时在页面上弹出登录/注册弹窗。

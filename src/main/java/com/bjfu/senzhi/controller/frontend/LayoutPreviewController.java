@@ -32,6 +32,7 @@ public class LayoutPreviewController {
     @RequestMapping(value = "/public", method = RequestMethod.GET)
     public String publicLayout(Model model) {
         configurePublic(model);
+        model.addAttribute("publicPreview", true);
         try {
             List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
             for (Species species : speciesService.findTop(6)) {
