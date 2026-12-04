@@ -7,13 +7,14 @@ import com.fasterxml.jackson.databind.*;
 import org.springframework.stereotype.Service;
 import org.springframework.beans.factory.annotation.Autowired;
 import java.util.*;
-/** 12/2真实区域、成员和物种适配。媒体样本关联未交付时明确拒绝，不伪造材料。 */
+/** 真实区域、成员、物种与成员2文件/识别服务适配；样本写入待成员4交付。 */
 @Service
 public class FieldReferenceIntegration implements FieldIntegration {
  @Autowired private FieldReferenceMapper db;
  @Autowired private RoleService roles;
  @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
- @Autowired @org.springframework.beans.factory.annotation.Qualifier("observationAccessPolicy") private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.BizAccessPolicy> access;
+ @Autowired private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.FileAccessService> fileAccess;
+ @Autowired private IdentifyTaskService identifications;
  private final ObjectMapper json=new ObjectMapper();
  public List<Long> managedOrganizations(Long actor){return roles.hasRole(actor,"ORG_MANAGER")?db.organizations(actor):Collections.<Long>emptyList();}
  public List<Long> executableAreas(Long actor){return roles.hasRole(actor,"FIELD_WORKER")?db.areas(actor):Collections.<Long>emptyList();}
@@ -44,15 +45,26 @@ public class FieldReferenceIntegration implements FieldIntegration {
  public Media media(List<Observation> observations){
   Media m=new Media();Set<Long> seen=new HashSet<>();Long actor=com.bjfu.senzhi.util.CurrentUser.id();
   for(Observation o:observations){
-   if(!access.getObject().canRead(actor,"OBSERVATION",o.getId()))throw new BizException(404,"观察附件不存在或不可访问");
-   for(Map<String,Object> row:db.observationFiles(o.getId())){
-    Long id=((Number)row.get("fileId")).longValue();if(!seen.add(id))continue;
-    Map<String,Object> item=new LinkedHashMap<>(row);item.put("previewPath","/api/file/biz/OBSERVATION/"+o.getId()+"/content?fileId="+id);
-    m.items.add(item);if("IMAGE".equals(row.get("mediaType")))m.images++;else if("AUDIO".equals(row.get("mediaType")))m.audio++;
+   for(com.bjfu.senzhi.dto.identify.RelatedFileView row:fileAccess.getObject().listRelated(actor,"OBSERVATION",o.getId())){
+    Long id=row.getFileId();if(!seen.add(id))continue;
+    Map<String,Object> item=new LinkedHashMap<>();item.put("fileId",id);item.put("mediaType",row.getMediaType());item.put("previewPath","/api/file/biz/OBSERVATION/"+o.getId()+"/content?fileId="+id);
+    m.items.add(item);if("IMAGE".equals(row.getMediaType()))m.images++;else if("AUDIO".equals(row.getMediaType()))m.audio++;
    }
   }return m;
  }
- public boolean maySaveIdentification(Long id,Long actor){throw new BizException(409,"识别结果转存接口尚待确认");}
+ public Long identificationFile(Long id,Long actor){
+  if(actor==null||!actor.equals(com.bjfu.senzhi.util.CurrentUser.id()))throw new BizException(403,"识别结果操作人不匹配");
+  if(id==null||id<1)throw new BizException(422,"识别结果编号无效");
+  Long taskId=db.identificationTask(id,actor);
+  if(taskId==null)throw new BizException(404,"识别结果不存在或无权访问");
+  com.bjfu.senzhi.dto.identify.IdentifyTaskDetail detail=identifications.detailMine(taskId);
+  if(!"SUCCESS".equals(detail.task.status))throw new BizException(409,"识别尚未成功，不能转存");
+  boolean found=false;for(com.bjfu.senzhi.entity.identify.IdentifyResult r:detail.results)if(id.equals(r.id))found=true;
+  if(!found)throw new BizException(404,"识别结果不存在或无权访问");
+  files.metadataMine(actor,detail.task.fileId);
+  return detail.task.fileId;
+ }
+ public boolean maySaveIdentification(Long id,Long actor){return identificationFile(id,actor)!=null;}
  public void attach(Observation o,List<Long> ids,Long actor){
   if(!actor.equals(o.getUserId()))throw new BizException(403,"只能绑定本人观察附件");
   for(Long id:new TreeSet<Long>(ids))files.bind(id,"OBSERVATION",o.getId(),actor);

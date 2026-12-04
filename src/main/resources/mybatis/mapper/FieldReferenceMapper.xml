@@ -11,5 +11,5 @@
  <select id="species" resultType="int">SELECT COUNT(*) FROM species WHERE id=#{id} AND deleted=0 AND audit_status='APPROVED'</select>
  <select id="speciesOptions" resultType="map">SELECT id,name_cn AS name FROM species WHERE deleted=0 AND audit_status='APPROVED' ORDER BY name_cn,id LIMIT 500</select>
  <select id="workers" resultType="map">SELECT DISTINCT u.id,u.real_name AS name FROM sys_user u JOIN sys_org_member m ON m.user_id=u.id AND m.org_id=#{org} AND m.deleted=0 AND m.status='ACTIVE' WHERE u.deleted=0 AND u.status='ENABLED' ORDER BY u.id</select>
- <select id="observationFiles" resultType="map">SELECT DISTINCT f.id AS fileId,f.media_type AS mediaType FROM file_relation r JOIN file_info f ON f.id=r.file_id AND f.deleted=0 WHERE r.biz_type='OBSERVATION' AND r.biz_id=#{id} AND r.deleted=0 ORDER BY f.id</select>
+ <select id="identificationTask" resultType="long">SELECT t.id FROM identify_result r JOIN identify_task t ON t.id=r.task_id WHERE r.id=#{resultId} AND r.deleted=0 AND t.deleted=0 AND t.submitter_id=#{actor}</select>
 </mapper>

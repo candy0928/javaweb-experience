@@ -2,7 +2,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.identify.ObservationSelectionMapper">
  <select id="lock" resultMap="com.bjfu.senzhi.mapper.identify.IndividualMapper.individual">SELECT * FROM individual WHERE id=#{id} AND deleted=0 FOR UPDATE</select>
- <sql id="scope">deleted=0 AND species_id=#{species} AND <choose><when test="org != null">org_id=#{org}</when><otherwise>(create_by=#{actor} OR org_id IS NULL)</otherwise></choose></sql>
+ <sql id="scope">deleted=0 AND species_id=#{species} AND <choose><when test="org != null">org_id=#{org}</when><otherwise>create_by=#{actor}</otherwise></choose></sql>
  <select id="count" resultType="long">SELECT COUNT(*) FROM individual WHERE <include refid="scope"/></select>
  <select id="page" resultMap="com.bjfu.senzhi.mapper.identify.IndividualMapper.individual">SELECT * FROM individual WHERE <include refid="scope"/> ORDER BY id DESC LIMIT #{offset},#{limit}</select>
 </mapper>

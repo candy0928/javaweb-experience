@@ -10,7 +10,7 @@ public class ObservationSelectionTest {
  @After public void done(){f.done();}
  @Test public void personalOwnerCanLink(){assertNotNull(f.service.validateObservationSelection(row.getId(),6L,null));}
  @Test public void sameUnitOtherCreatorCannotLinkPersonal(){row.setCreateBy(8L);f.reject(409,()->f.service.validateObservationSelection(row.getId(),6L,null));}
- @Test public void noUnitCanLinkPersonal(){row.setCreateBy(8L);row.setOrgId(null);assertNotNull(f.service.validateObservationSelection(row.getId(),6L,null));}
+ @Test public void noUnitDoesNotBypassCreator(){row.setCreateBy(8L);row.setOrgId(null);f.reject(409,()->f.service.validateObservationSelection(row.getId(),6L,null));}
  @Test public void taskSameUnitAllowsOtherCreator(){row.setCreateBy(8L);assertNotNull(f.service.validateObservationSelection(row.getId(),6L,2L));}
  @Test public void taskOtherUnitDeniedEvenOwner(){row.setOrgId(5L);f.reject(409,()->f.service.validateObservationSelection(row.getId(),6L,2L));}
  @Test public void taskNoUnitDenied(){row.setOrgId(null);f.reject(409,()->f.service.validateObservationSelection(row.getId(),6L,2L));}

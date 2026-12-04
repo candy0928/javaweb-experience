@@ -56,7 +56,8 @@ public class FieldDatabaseTest {
             public boolean mayExecute(Long u,Long org,Long area){return u==102&&org==1&&area==1;}
             public boolean speciesExists(Long id){return id==1;}
             public Media media(List<Observation> obs){Media m=new Media();m.images=obs.size();return m;}
-            public boolean maySaveIdentification(Long id,Long actor){return id==11&&actor==102;}
+            public Long identificationFile(Long id,Long actor){return 123L;}
+            public boolean maySaveIdentification(Long id,Long actor){return id!=null&&id>0&&id!=12&&actor==102;}
             public void attach(Observation o,List<Long> ids,Long actor){if(ids.contains(999L))throw new BizException(403,"forbidden attachment");}
             public Long upload(Observation o,java.io.InputStream content,long size,String name,String type,Long actor){return 123L;}
         };}
@@ -107,9 +108,9 @@ public class FieldDatabaseTest {
         expect(422,()->service.check(id,c,102L));c.setLocatedAt(new Date());Long check=service.check(id,c,102L);assertEquals("ARRIVED",db.getPointCheck(check).getResult());
         Long o=service.createObservation(obs(id,p),Collections.<Long>emptyList(),102L);service.submitObservation(o,102L);action(id,"submit",102L);action(id,"pass",101L);assertEquals("COMPLETED",db.getFieldTask(id).getStatus());
     }
-    @Test public void identificationIdempotentAndPrivate(){
-        Observation o=obs(null,null);o.setSourceType("IDENTIFY");o.setSourceId(11L);
-        Long id=service.createObservation(o,Collections.<Long>emptyList(),102L);assertEquals(id,service.createObservation(o,Collections.<Long>emptyList(),102L));
+    @Test public void identificationDuplicateConflictAndPrivate(){
+        Observation o=obs(null,null);o.setSourceType("IDENTIFY");o.setSourceId(System.nanoTime());o.setSpeciesId(1L);
+        Long id=service.createObservation(o,Collections.singletonList(123L),102L);expect(409,()->service.createObservation(o,Collections.singletonList(123L),102L));
         expect(403,()->service.getObservation(id,103L));assertEquals("PRIVATE",db.getObservation(id).getPublicScope());
         assertTrue(service.observations(new PageQuery(),102L).getTotal()>0);
         o.setSourceId(12L);expect(403,()->service.createObservation(o,Collections.<Long>emptyList(),102L));

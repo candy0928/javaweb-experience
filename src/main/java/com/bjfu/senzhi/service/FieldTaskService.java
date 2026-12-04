@@ -23,6 +23,7 @@ public interface FieldTaskService extends ObservationService {
     void deleteOne(Long id, Long actor);
     Map<String,Object> dependencies();
     PageResult<Observation> observations(PageQuery query, Long actor);
+    PageResult<Observation> observations(PageQuery query, String keyword, Long actor);
     void deleteObservation(Long id, Long actor);
     Long uploadMedia(Long observationId, java.io.InputStream content, long size, String filename, String mediaType, Long actor);
     FieldIntegration.Media observationMedia(Long id, Long actor);

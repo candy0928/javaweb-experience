@@ -3,8 +3,9 @@
 <mapper namespace="com.bjfu.senzhi.mapper.FieldMapper">
 <select id="lockObservation" resultType="com.bjfu.senzhi.entity.Observation">SELECT * FROM observation WHERE id=#{id} AND deleted=0 FOR UPDATE</select>
 <select id="observationBySource" resultType="com.bjfu.senzhi.entity.Observation">SELECT * FROM observation WHERE source_type='IDENTIFY' AND source_id=#{sourceId} AND user_id=#{userId} AND deleted=0 LIMIT 1</select>
-<select id="pageObservations" resultType="com.bjfu.senzhi.entity.Observation">SELECT * FROM observation WHERE user_id=#{userId} AND deleted=0 ORDER BY id DESC LIMIT #{offset},#{limit}</select>
-<select id="countObservations" resultType="long">SELECT COUNT(*) FROM observation WHERE user_id=#{userId} AND deleted=0</select>
+<sql id="observationKeyword"><if test="keyword != null and keyword != ''"> AND (LOCATE(#{keyword},tentative_name)>0 OR LOCATE(#{keyword},habitat)>0)</if></sql>
+<select id="pageObservations" resultType="com.bjfu.senzhi.entity.Observation">SELECT * FROM observation WHERE user_id=#{userId} AND deleted=0 <include refid="observationKeyword"/> ORDER BY id DESC LIMIT #{offset},#{limit}</select>
+<select id="countObservations" resultType="long">SELECT COUNT(*) FROM observation WHERE user_id=#{userId} AND deleted=0 <include refid="observationKeyword"/></select>
 <update id="deleteObservation">UPDATE observation SET deleted=1 WHERE id=#{id} AND deleted=0</update>
 <insert id="insertFieldTask" useGeneratedKeys="true" keyProperty="id">INSERT INTO field_task (revision_of, task_no, name, project_id, org_id, work_area_id, survey_site_id, species_id, create_by, leader_id, executor_id, exec_type, priority, objective, requirements, start_time, end_time, status, plan_version, boundary_json, plan_snapshot, summary, max_accuracy, min_audio, version) VALUES (#{revisionOf}, #{taskNo}, #{name}, #{projectId}, #{orgId}, #{workAreaId}, #{surveySiteId}, #{speciesId}, #{createBy}, #{leaderId}, #{executorId}, #{execType}, #{priority}, #{objective}, #{requirements}, #{startTime}, #{endTime}, #{status}, #{planVersion}, #{boundaryJson}, #{planSnapshot}, #{summary}, #{maxAccuracy}, #{minAudio}, #{version})</insert>
 <select id="getFieldTask" resultType="com.bjfu.senzhi.entity.FieldTask">SELECT * FROM field_task WHERE id=#{id} AND deleted=0</select>

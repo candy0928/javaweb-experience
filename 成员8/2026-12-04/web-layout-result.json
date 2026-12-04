@@ -1,0 +1,78 @@
+{
+  "results": [
+    {
+      "width": 1280,
+      "route": "/field/tasks",
+      "scroll": 1280,
+      "offenders": []
+    },
+    {
+      "width": 1280,
+      "route": "/field/observations",
+      "scroll": 1280,
+      "offenders": []
+    },
+    {
+      "width": 1280,
+      "route": "/field/observation/edit",
+      "scroll": 1280,
+      "offenders": []
+    },
+    {
+      "width": 1280,
+      "route": "/field/task?id=75",
+      "scroll": 1280,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "route": "/field/tasks",
+      "scroll": 390,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "route": "/field/observations",
+      "scroll": 390,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "route": "/field/observation/edit",
+      "scroll": 390,
+      "offenders": []
+    },
+    {
+      "width": 390,
+      "route": "/field/task?id=75",
+      "scroll": 390,
+      "offenders": []
+    },
+    {
+      "width": 360,
+      "route": "/field/tasks",
+      "scroll": 360,
+      "offenders": []
+    },
+    {
+      "width": 360,
+      "route": "/field/observations",
+      "scroll": 360,
+      "offenders": []
+    },
+    {
+      "width": 360,
+      "route": "/field/observation/edit",
+      "scroll": 360,
+      "offenders": []
+    },
+    {
+      "width": 360,
+      "route": "/field/task?id=75",
+      "scroll": 360,
+      "offenders": []
+    }
+  ],
+  "keywordEmptyState": true,
+  "unauthorizedApproveHidden": true
+}

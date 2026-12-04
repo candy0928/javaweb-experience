@@ -71,9 +71,11 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     private String encode(Object value){try{return json.writeValueAsString(value);}catch(Exception e){throw new BizException(422,"数据无法序列化");}}
     public Map<String,Object> dependencies(){Map<String,Object> d=new LinkedHashMap<>();d.put("roles",roles.getIfAvailable()!=null);d.put("history",histories.getIfAvailable()!=null);d.put("areaMedia",integrations.getIfAvailable()!=null);d.put("notification",notices.getIfAvailable()!=null);return d;}
-    public PageResult<Observation> observations(PageQuery q,Long u){
-        login(u);long total=db.countObservations(u);q.setPageNum(Math.min(q.getPageNum(),Math.max(1,(int)Math.ceil(total/(double)q.getPageSize()))));
-        return PageResult.of(total,q,db.pageObservations(u,q.getOffset(),q.getPageSize()));
+    public PageResult<Observation> observations(PageQuery q,Long u){return observations(q,null,u);}
+    public PageResult<Observation> observations(PageQuery q,String keyword,Long u){
+        keyword=optional(keyword,120,"关键词");
+        login(u);long total=db.countObservations(u,keyword);q.setPageNum(Math.min(q.getPageNum(),Math.max(1,(int)Math.ceil(total/(double)q.getPageSize()))));
+        return PageResult.of(total,q,db.pageObservations(u,keyword,q.getOffset(),q.getPageSize()));
     }
     private Map<String,Object> scope(Map<String,Object> raw,Long u){
         login(u);Map<String,Object> f=new HashMap<>();
@@ -234,6 +236,10 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     @Transactional
     public void action(Long id,String action,Long assigned,String reason,int version,Long u){
+        login(u);RoleService role=roles.getIfAvailable();need(role!=null,503,"权限服务未就绪");
+        // 与授权/撤权遵循相同锁序：用户行先于任务行。
+        need(role.hasFuncForUpdate(u,FieldRules.executorAction(action)?"TASK_EXEC":"TASK_MANAGE"),403,"缺少任务操作权限");
+        if(Arrays.asList("pass","return").contains(action))need(role.hasFuncForUpdate(u,"ACCEPT"),403,"缺少验收权限");
         FieldTask t=task(id,true);need(t.getVersion()==version,409,"任务已被修改，请刷新后重试");
         String before=t.getStatus(),after=FieldRules.next(before,action);
         if(FieldRules.executorAction(action))executor(t,u);else manager(t,u);
@@ -342,10 +348,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     }
     @Transactional
     public Long createObservation(Observation in,List<Long> files,Long u){
-        login(u);FieldTask t=in.getTaskId()==null?null:task(in.getTaskId(),true);if(t!=null)executing(t,u);
+        login(u);need(in.getTaskId()==null||!"IDENTIFY".equals(in.getSourceType()),422,"识别转存应保存为个人观察");FieldTask t=in.getTaskId()==null?null:task(in.getTaskId(),true);if(t!=null)executing(t,u);
         Observation o=observationInput(in,u,t);
-        if("IDENTIFY".equals(o.getSourceType())){Observation existing=db.observationBySource(o.getSourceId(),u);if(existing!=null)return existing.getId();}
-        try{db.insertObservation(o);}catch(org.springframework.dao.DuplicateKeyException e){throw new BizException(409,"该识别结果已转存，请查看我的观察");}
+        if("IDENTIFY".equals(o.getSourceType())){Observation existing=db.observationBySource(o.getSourceId(),u);if(existing!=null)throw new BizException(409,"该识别结果已转存");
+            need(o.getSpeciesId()!=null,422,"转存前请确认物种");
+            Long original=integration().identificationFile(o.getSourceId(),u);
+            need(files!=null&&files.size()==1&&original.equals(files.get(0)),422,"识别转存必须关联该结果的原文件");}
+        try{db.insertObservation(o);}catch(org.springframework.dao.DuplicateKeyException e){throw new BizException(409,"该识别结果已转存");}
         linkIndividual(o,in);attach(o,files,u);draftRecord("OBSERVATION",o.getId());return o.getId();
     }
     private void linkIndividual(Observation o,Observation input){
