@@ -5,7 +5,7 @@
 <section class="sz-hero sz-hero-landscape" id="explore" aria-labelledby="explore-title">
     <div class="sz-hero-copy">
         <p class="sz-eyebrow">认识身边的每一种生命</p>
-        <h1 id="explore-title">从一片叶，<br>到一整个自然世界。</h1>
+        <h1 id="explore-title">从一片叶<br>到一整个自然世界</h1>
         <p class="sz-hero-description">听一声鸟鸣，辨一片叶影。用影像与声音记录发现，<br class="sz-desktop-break">让好奇成为探索自然的起点。</p>
         <div class="sz-hero-actions"><a class="sz-button sz-button-primary" href="#atlas">探索物种图鉴 <span aria-hidden="true">↓</span></a><a class="sz-text-link" href="#ways">发现森知的四种方式 <span aria-hidden="true">↓</span></a></div>
     </div>

@@ -918,3 +918,12 @@ body.sz-public-home { padding-top: 0; }
 .sz-community-card .sz-portal-row strong { font-size: 16px; }
 .sz-community-card .sz-text-link { display: inline-block; margin-top: 18px; }
 @media (max-width: 900px) { .sz-community-cards { grid-template-columns: minmax(0, 1fr); gap: 18px; } }
+
+/* 自然社区：左右两张卡片（显式兜底，避免被旧样式覆盖） */
+#community .sz-community-cards {
+    display: grid !important;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) !important;
+    gap: 28px;
+    align-items: start;
+}
+#community .sz-community-card { min-width: 0; }
