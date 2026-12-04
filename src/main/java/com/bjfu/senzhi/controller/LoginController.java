@@ -88,10 +88,17 @@ public class LoginController {
             }
             return "redirect:/home";
         } catch (BizException e) {
+            // 独立登录页已删除：失败时回首页并让弹窗显示错误，不能让用户看到 404
             log.info("登录被拒绝：{}", e.getMessage());
-            model.addAttribute("error", e.getMessage());
-            model.addAttribute("account", account);
-            return "login";
+            StringBuilder target = new StringBuilder("redirect:/?modal=login&loginError=")
+                    .append(urlEncode(e.getMessage() == null ? "登录失败" : e.getMessage()));
+            if (account != null && !account.isEmpty()) {
+                target.append("&account=").append(urlEncode(account));
+            }
+            if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+                target.append("&redirect=").append(urlEncode(redirect));
+            }
+            return target.toString();
         }
     }
 
@@ -127,5 +134,14 @@ public class LoginController {
         }
         // 退出后回公开首页（游客视角），不再弹登录页
         return "redirect:/?logout=1";
+    }
+
+    /** URL 编码（UTF-8 一定存在，异常在内部吞掉） */
+    private static String urlEncode(String value) {
+        try {
+            return java.net.URLEncoder.encode(value, "UTF-8");
+        } catch (java.io.UnsupportedEncodingException ignored) {
+            return value;
+        }
     }
 }

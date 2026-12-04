@@ -140,6 +140,16 @@
     // 登录表单：带上当前地址作为 redirect，登录后回到原页面
     updateRedirect();
 
+    // 登录失败回跳：显示错误并预填账号
+    var err = new URLSearchParams(location.search).get('loginError');
+    if (err) {
+      var box = q('[data-auth-error]', root);
+      if (box) { box.textContent = err; box.setAttribute('data-show', '1'); }
+      var accInput = q('input[name="account"]', root);
+      var accVal = new URLSearchParams(location.search).get('account');
+      if (accInput && accVal) { accInput.value = accVal; }
+    }
+
     // URL 参数自动打开
     var m = new URLSearchParams(location.search).get('modal');
     if (m === 'login' || m === 'register') open(m);
