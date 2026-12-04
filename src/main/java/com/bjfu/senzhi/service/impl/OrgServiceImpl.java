@@ -39,9 +39,14 @@ public class OrgServiceImpl implements OrgService {
     private OrgMapper orgMapper;
 
     @Override
-    public PageResult<SysOrg> page(PageQuery query, Long scopeOrgId) {
-        int total = orgMapper.countAll(scopeOrgId);
-        return PageResult.of(total, query, orgMapper.selectPage(query.getOffset(), query.getPageSize(), scopeOrgId));
+    public PageResult<SysOrg> page(PageQuery query, Long scopeOrgId, String keyword, String status) {
+        String kw = trim(keyword);
+        kw = kw.isEmpty() ? null : kw;
+        String st = trim(status);
+        st = st.isEmpty() ? null : st;
+        int total = orgMapper.countAll(scopeOrgId, kw, st);
+        return PageResult.of(total, query,
+                orgMapper.selectPage(query.getOffset(), query.getPageSize(), scopeOrgId, kw, st));
     }
 
     @Override

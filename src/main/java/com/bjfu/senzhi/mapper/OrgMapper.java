@@ -19,10 +19,14 @@ public interface OrgMapper {
      * @param orgId 数据范围：null = 全部（超级管理员）；非 null = 只查这个单位（单位管理者）
      */
     List<SysOrg> selectPage(@Param("offset") int offset, @Param("limit") int limit,
-                            @Param("orgId") Long orgId);
+                            @Param("orgId") Long orgId,
+                            @Param("keyword") String keyword,
+                            @Param("status") String status);
 
-    /** 单位总数（分页用），{@code orgId} 同上 */
-    int countAll(@Param("orgId") Long orgId);
+    /** 单位总数（分页用），参数含义同 {@link #selectPage} */
+    int countAll(@Param("orgId") Long orgId,
+                 @Param("keyword") String keyword,
+                 @Param("status") String status);
 
     /**
      * 登录用户当前在岗的单位 id。
