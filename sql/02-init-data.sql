@@ -19,7 +19,7 @@ INSERT INTO sys_role (id, role_code, role_name, is_super, perm_flags, remark) VA
 (2, 'EXPERT',       '专家',      0, 'VERIFY,EXPERT_REPLY,SPECIES_SUGGEST',     '申请后管理员审核'),
 (3, 'FIELD_WORKER', '作业人员',  0, 'TASK_EXEC,OBSERVE_FIELD',                 '单位管理者建立成员关系'),
 (4, 'ORG_MANAGER',  '单位管理者', 0, 'ORG_MEMBER,PROJECT,AREA,TASK_MANAGE,ACCEPT,EXPORT', '仅本单位数据'),
-(5, 'ADMIN',        '系统管理员', 0, 'USER_ADMIN,ROLE_GRANT,CONTENT_AUDIT,LOG,CONFIG,EXPERT_DISPATCH,EXPERT_CLOSE',    '初始化脚本创建'),
+(5, 'ADMIN',        '系统管理员', 0, 'USER_ADMIN,ROLE_GRANT,ORG_MEMBER,CONTENT_AUDIT,LOG,CONFIG,EXPERT_DISPATCH,EXPERT_CLOSE',    '初始化脚本创建'),
 (6, 'SUPER_ADMIN',  '超级管理员', 1, '*',                                       'is_super=1，禁止公开注册获得');
 
 -- ---------- 用户（口令均为 123456） ----------

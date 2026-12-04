@@ -22,6 +22,12 @@ public class DataScopeServiceImpl implements DataScopeService {
 
     private static final String ROLE_SUPER_ADMIN = "SUPER_ADMIN";
 
+    /** 系统管理员：任务书 8(1) 要求其"维护单位"，因此单位域给全局可见；项目/区域仍无授权 */
+    private static final String ROLE_ADMIN = "ADMIN";
+
+    /** 系统管理员可全局访问的单位域功能位 */
+    private static final String PERM_ORG = "ORG_MEMBER";
+
     @Autowired
     private RoleService roleService;
 
@@ -49,6 +55,9 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (isSuperAdmin(userId)) {
             return null;
         }
+        if (PERM_ORG.equals(permCode) && roleService.hasRole(userId, ROLE_ADMIN)) {
+            return null;   // 系统管理员维护所有单位，不受本单位范围限制
+        }
         if (!roleService.hasFunc(userId, permCode)) {
             throw new BizException(403, "没有权限查看该模块（缺少 " + permCode + "）");
         }
@@ -64,8 +73,8 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
-        if (isSuperAdmin(userId)) {
-            return;
+        if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
+            return;        // 超管与系统管理员可操作任意单位（单位域）
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {
@@ -82,8 +91,8 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
-        if (isSuperAdmin(userId)) {
-            return;
+        if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
+            return;        // 超管与系统管理员可操作任意单位（单位域）
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {
