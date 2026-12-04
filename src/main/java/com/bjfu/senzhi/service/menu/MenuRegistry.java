@@ -50,6 +50,7 @@ public class MenuRegistry {
     private static final String A_ACCOUNT = "账号与权限";
     private static final String A_CONTENT = "内容与审核";
     private static final String A_ORG = "单位维护";
+    private static final String A_KNOWLEDGE = "基础资料";
     private static final String A_PERSONAL = "个人";
 
     private static final List<Def> DEFS;
@@ -101,7 +102,7 @@ public class MenuRegistry {
         java.util.Set<String> owned = roleService.allFuncs(loginUser.getId());
         boolean superAdmin = owned.contains("*") || owned.contains("SUPER_ADMIN");
         if (!superAdmin && owned.contains("USER_ADMIN")) {
-            return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_ORG, G_SYS, A_PERSONAL);
+            return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_KNOWLEDGE, A_ORG, G_SYS, A_PERSONAL);
         }
         return groupOrder();
     }
@@ -141,6 +142,7 @@ public class MenuRegistry {
     /** 系统管理员的归组：账号与权限 / 内容与审核 / 单位维护 / 系统维护 / 个人 */
     private static String adminGroupOf(Def def) {
         if ("users".equals(def.key)) return A_ACCOUNT;
+        if (def.group != null && def.group.equals(G_KNOWLEDGE)) return A_KNOWLEDGE;
         if ("postAudit".equals(def.key) || "expertQ".equals(def.key) || "certAudit".equals(def.key)) return A_CONTENT;
         if ("org".equals(def.key)) return A_ORG;
         if ("log".equals(def.key) || "config".equals(def.key)) return G_SYS;
