@@ -1,6 +1,7 @@
 package com.bjfu.senzhi.controller.community;
 
 import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.PostDraftRequest;
 import com.bjfu.senzhi.dto.PostLikeResult;
@@ -25,7 +26,9 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 import static com.bjfu.senzhi.controller.community.CommunityRequest.*;
 
@@ -63,34 +66,38 @@ public class PostController {
         draft.setCategory(post.getCategory());
         draft.setTitle(post.getTitle());
         draft.setContent(post.getContent());
+        editorState(model, post);
         prepareEditor(request, model, draft);
         return EDIT_VIEW;
     }
 
     @GetMapping("/community/post/list")
     public String list(@RequestParam(value = "status", required = false) String status,
+                       @RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                        HttpServletRequest request, Model model) {
-        owned(status, pageNum, pageSize, "/community/post/list", request, model);
+        owned(status, keyword, pageNum, pageSize, "/community/post/list", request, model);
         return "community/post_list";
     }
 
     @GetMapping("/community/post/drafts")
     public String drafts(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+                         @RequestParam(value = "keyword", required = false) String keyword,
                          @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                          HttpServletRequest request, Model model) {
         requirePostPermission();
-        owned("DRAFT", pageNum, pageSize, "/community/post/drafts", request, model);
+        owned("DRAFT", keyword, pageNum, pageSize, "/community/post/drafts", request, model);
         return "community/post_drafts";
     }
 
     @GetMapping("/community/post/mine")
     public String mine(@RequestParam(value = "status", required = false) String status,
+                       @RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                        HttpServletRequest request, Model model) {
-        owned(status, pageNum, pageSize, "/community/post/mine", request, model);
+        owned(status, keyword, pageNum, pageSize, "/community/post/mine", request, model);
         return "community/post_mine";
     }
 
@@ -116,17 +123,33 @@ public class PostController {
                            Model model, RedirectAttributes redirect) {
         verifyCsrf(request);
         try {
-            save(draft);
+            Post saved = save(draft);
+            redirect.addFlashAttribute("notice", "REJECTED".equals(saved.getStatus()) ? "补正已保存" : "草稿已保存");
         } catch (BizException e) {
             if (e.getCode() != 422) {
                 throw e;
+            }
+            if (draft.getId() != null) {
+                editorState(model, posts.getOwnedDraft(actor(), parseId(draft.getId())));
             }
             prepareEditor(request, model, draft);
             model.addAttribute("error", e.getMessage());
             return EDIT_VIEW;
         }
-        redirect.addFlashAttribute("notice", "草稿已保存");
         return OWNED_REDIRECT;
+    }
+
+    @PostMapping("/community/post/batchDelete")
+    @ResponseBody
+    public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) List<String> ids,
+                                           HttpServletRequest request) {
+        // TODO 待 list-ui.js 支持 data-csrf 传输后，改回标准 CSRF Token 校验
+        verifyBatchCsrf(request);
+        if (ids == null || ids.isEmpty() || ids.size() > 200) {
+            throw new BizException(422, "请选择 1 至 200 条记录");
+        }
+        List<Long> postIds = ids.stream().map(CommunityRequest::parseId).collect(Collectors.toList());
+        return Result.ok(posts.batchDeleteDrafts(actor(), postIds));
     }
 
     @PostMapping("/community/post/{id}/submit")
@@ -148,7 +171,8 @@ public class PostController {
     public Result<Map<String, Object>> saveJson(@RequestBody(required = false) PostDraftRequest draft,
                                                  HttpServletRequest request) {
         verifyCsrf(request);
-        return writeResult(save(draft), "DRAFT");
+        Post saved = save(draft);
+        return writeResult(saved.getId(), saved.getStatus());
     }
 
     @PostMapping(value = "/api/post/save", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
@@ -156,7 +180,8 @@ public class PostController {
     public Result<Map<String, Object>> saveApiForm(@ModelAttribute("draft") PostDraftRequest draft,
                                                     HttpServletRequest request) {
         verifyCsrf(request);
-        return writeResult(save(draft), "DRAFT");
+        Post saved = save(draft);
+        return writeResult(saved.getId(), saved.getStatus());
     }
 
     @PostMapping("/api/post/{id}/submit")
@@ -220,6 +245,9 @@ public class PostController {
         pageModel(model, page, PUBLIC_PATH);
         filters(model, null, category, keyword);
         model.addAttribute("activeCategory", category);
+        Long viewer = CurrentUser.id();
+        boolean signedIn = viewer != null && viewer > 0;
+        communityNavigation(model, "public", signedIn, signedIn && roles.hasFunc(viewer, "POST"));
         publicNavigation(model, page.getPageNum(), page.getPageSize());
         return "1".equals(fragment) ? "community/list_fragment" : "community/public_posts";
     }
@@ -353,12 +381,13 @@ public class PostController {
         return handleBiz(new BizException(422, "请求格式或参数不正确"), request);
     }
 
-    private void owned(String status, int pageNum, int pageSize, String path,
+    private void owned(String status, String keyword, int pageNum, int pageSize, String path,
                        HttpServletRequest request, Model model) {
         Long owner = actor();
-        pageModel(model, posts.pageOwned(owner, status, new PageQuery(pageNum, pageSize)), path);
-        filters(model, status, null, null);
-        model.addAttribute("canPost", roles.hasFunc(owner, "POST"));
+        pageModel(model, posts.pageOwned(owner, status, keyword, new PageQuery(pageNum, pageSize)), path);
+        filters(model, "/community/post/drafts".equals(path) ? null : status, null, keyword);
+        communityNavigation(model, "/community/post/drafts".equals(path) ? "drafts" : "mine",
+                true, roles.hasFunc(owner, "POST"));
         model.addAttribute("csrfToken", csrf(request));
     }
 
@@ -380,16 +409,33 @@ public class PostController {
 
     private void prepareEditor(HttpServletRequest request, Model model, PostDraftRequest draft) {
         model.addAttribute("draft", draft);
+        communityNavigation(model, draft.getId() == null ? "new" : "edit", true, true);
+        if (!model.containsAttribute("editorTitle")) {
+            model.addAttribute("editorTitle", draft.getId() == null ? "新建帖子" : "编辑草稿");
+        }
         model.addAttribute("categories", StatusDict.options(StatusDict.POST_CATEGORY));
         model.addAttribute("csrfToken", csrf(request));
     }
 
-    private Long save(PostDraftRequest draft) {
+    private void editorState(Model model, Post post) {
+        boolean correcting = "REJECTED".equals(post.getStatus());
+        model.addAttribute("correcting", correcting);
+        model.addAttribute("editorTitle", correcting ? "退回补正" : "编辑草稿");
+        model.addAttribute("rejectionOpinion", post.getReviewOpinion());
+    }
+
+    private void communityNavigation(Model model, String active, boolean canViewOwned, boolean canPost) {
+        model.addAttribute("communityNav", active);
+        model.addAttribute("canViewOwned", canViewOwned);
+        model.addAttribute("canPost", canPost);
+    }
+
+    private Post save(PostDraftRequest draft) {
         if (draft == null) {
             throw new BizException(422, "请填写草稿内容");
         }
         Long id = draft.getId() == null ? null : parseId(draft.getId());
-        return posts.saveDraft(actor(), id, draft.getCategory(), draft.getTitle(), draft.getContent());
+        return posts.saveEditable(actor(), id, draft.getCategory(), draft.getTitle(), draft.getContent());
     }
 
 

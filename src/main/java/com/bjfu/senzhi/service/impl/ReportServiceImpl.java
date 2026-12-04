@@ -13,6 +13,7 @@ import com.bjfu.senzhi.service.ReportService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Isolation;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.charset.StandardCharsets;
@@ -35,9 +36,9 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Long submit(Long reporterId, String bizType, Long bizId, String reason) {
-        requirePermission(reporterId, "POST");
+        requireWritePermission(reporterId, "POST");
         requirePostType(bizType);
         requireId(bizId);
         String description = requiredText(reason, "举报原因");
@@ -66,6 +67,12 @@ public class ReportServiceImpl implements ReportService {
     @Override
     @Transactional(readOnly = true)
     public PageResult<ReportRecord> page(Long handlerId, String status, String bizType, PageQuery query) {
+        return page(handlerId, status, bizType, null, query);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<ReportRecord> page(Long handlerId, String status, String bizType, String keyword, PageQuery query) {
         requirePermission(handlerId, "CONTENT_AUDIT");
         if (bizType != null && !bizType.isEmpty()) {
             requirePostType(bizType);
@@ -74,12 +81,15 @@ public class ReportServiceImpl implements ReportService {
         if (!StatusDict.isValid(StatusDict.REPORT, filter)) {
             throw new BizException(422, "无效的举报状态");
         }
+        String term = keyword == null ? "" : keyword.trim();
+        if (term.codePointCount(0, term.length()) > 200) throw new BizException(422, "关键词最多 200 个字符");
+        String search = term.isEmpty() ? null : term;
         PageQuery page = new PageQuery(query.getPageNum(), query.getPageSize());
-        long total = reports.count(filter);
+        long total = reports.count(filter, search);
         long lastPage = total == 0 ? 1 : (total - 1) / page.getPageSize() + 1;
         page.setPageNum((int) Math.min(page.getPageNum(), lastPage));
         long offset = (page.getPageNum() - 1L) * page.getPageSize();
-        return PageResult.of(total, page, reports.page(filter, offset, page.getPageSize()));
+        return PageResult.of(total, page, reports.page(filter, search, offset, page.getPageSize()));
     }
 
     @Override
@@ -91,9 +101,9 @@ public class ReportServiceImpl implements ReportService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public ReportRecord handle(Long handlerId, Long reportId, String status, String opinion) {
-        requirePermission(handlerId, "CONTENT_AUDIT");
+        requireWritePermission(handlerId, "CONTENT_AUDIT");
         requireId(reportId);
         if (!StatusDict.isValid(StatusDict.REPORT, status)
                 || !("ACCEPTED".equals(status) || "REJECTED".equals(status))) {
@@ -101,7 +111,7 @@ public class ReportServiceImpl implements ReportService {
         }
         String reason = requiredText(opinion, "处理意见");
         ReportRecord initial = requireReport(reports.get(reportId));
-        // 先锁帖子，再锁举报。举报提交与帖子审核也先锁帖子。
+        // 已锁处理人，再锁帖子和举报。联动下架复用同一事务的行锁。
         Post target = posts.lockForReview(initial.getBizId());
         ReportRecord current = requireReport(reports.lock(reportId));
         if (!initial.getBizId().equals(current.getBizId()) || !"PENDING".equals(current.getStatus())) {
@@ -126,6 +136,13 @@ public class ReportServiceImpl implements ReportService {
             throw new BizException(404, "未找到帖子举报");
         }
         return report;
+    }
+
+    private void requireWritePermission(Long userId, String permission) {
+        requireIdOrLogin(userId);
+        if (!roles.hasFuncForUpdate(userId, permission)) {
+            throw new BizException(403, "没有执行此操作的权限");
+        }
     }
 
     private void requirePermission(Long userId, String permission) {

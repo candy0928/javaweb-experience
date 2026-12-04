@@ -21,7 +21,13 @@
         r.handle_opinion, r.handle_time, r.create_time
     </sql>
     <sql id="postReport">r.biz_type = 'POST' AND r.deleted = 0</sql>
-    <sql id="pageFilter"><include refid="postReport"/> AND r.status = #{status}</sql>
+    <sql id="pageFilter">
+        <include refid="postReport"/> AND r.status = #{status}
+        <if test="keyword != null">AND (LOCATE(#{keyword}, p.title) &gt; 0 OR LOCATE(#{keyword}, r.reason) &gt; 0)</if>
+    </sql>
+    <sql id="pageFrom">
+        FROM report_record r LEFT JOIN post p ON p.id = r.biz_id AND p.deleted = 0
+    </sql>
 
     <select id="findPending" resultType="long">
         SELECT r.id FROM report_record r
@@ -47,12 +53,12 @@
     </select>
 
     <select id="count" resultType="long">
-        SELECT COUNT(*) FROM report_record r WHERE <include refid="pageFilter"/>
+        SELECT COUNT(*) <include refid="pageFrom"/> WHERE <include refid="pageFilter"/>
     </select>
 
     <select id="page" resultMap="report">
         SELECT <include refid="fields"/>, p.title AS post_title, p.status AS post_status
-        FROM report_record r LEFT JOIN post p ON p.id = r.biz_id AND p.deleted = 0
+        <include refid="pageFrom"/>
         WHERE <include refid="pageFilter"/>
         ORDER BY r.id DESC LIMIT #{offset}, #{limit}
     </select>

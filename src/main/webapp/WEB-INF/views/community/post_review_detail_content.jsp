@@ -1,33 +1,46 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<section class="sz-panel">
+<jsp:include page="community_styles.jsp"/>
+<section class="sz-panel community-moderation">
     <c:url var="back" value="/admin/community/post/list"/>
-    <a href="<c:out value='${back}'/>">返回审核列表</a>
-    <h2><c:out value="${post.title}"/></h2>
-    <p><c:out value="${post.categoryLabel}"/> · <c:out value="${post.statusLabel}"/> · 作者 ID <c:out value="${post.authorId}"/></p>
-    <div style="white-space: pre-wrap; overflow-wrap: anywhere;"><c:out value="${post.content}"/></div>
-    <c:if test="${not empty post.reviewOpinion}"><p>最近审核意见：<c:out value="${post.reviewOpinion}"/></p></c:if>
+    <a class="sz-button" href="<c:out value='${back}'/>">返回审核列表</a>
+    <header class="community-moderation-header">
+        <h1><c:out value="${post.title}"/></h1>
+        <p class="community-meta"><span class="sz-badge"><c:out value="${post.categoryLabel}"/></span>
+            <span class="sz-badge sz-badge-success"><c:out value="${post.statusLabel}"/></span>
+            <span>作者 ID <c:out value="${post.authorId}"/></span></p>
+    </header>
+    <section class="community-review-section">
+        <h2>帖子正文</h2>
+        <div class="community-prose"><c:out value="${post.content}"/></div>
+    </section>
+    <c:if test="${not empty post.reviewOpinion}">
+        <section class="community-review-section">
+            <h2>最近审核意见</h2>
+            <div class="community-prose"><c:out value="${post.reviewOpinion}"/></div>
+        </section>
+    </c:if>
     <c:if test="${post.status eq 'REVIEW' or post.status eq 'PUBLISHED'}">
         <c:url var="review" value="/admin/community/post/review"/>
-        <form method="post" action="<c:out value='${review}'/>">
+        <form class="form-card community-review-form" method="post" action="<c:out value='${review}'/>">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
             <input type="hidden" name="postId" value="<c:out value='${post.id}'/>">
-            <p><label for="review-opinion">审核意见</label></p>
-            <textarea id="review-opinion" name="opinion" rows="4" maxlength="500" required></textarea>
-            <p><c:choose>
+            <label for="review-opinion">审核意见</label>
+            <textarea class="sz-field" id="review-opinion" name="opinion" rows="5" maxlength="500" required></textarea>
+            <div class="community-actions"><c:choose>
                 <c:when test="${post.status eq 'REVIEW'}">
-                    <button class="sz-button" name="result" value="PASS" type="submit">通过</button>
-                    <button class="sz-button" name="result" value="REJECT" type="submit">驳回</button>
+                    <button class="sz-button sz-button-primary" name="result" value="PASS" type="submit">通过</button>
+                    <button class="sz-button sz-button-danger" name="result" value="REJECT" type="submit">驳回</button>
                 </c:when>
-                <c:otherwise><button class="sz-button" name="result" value="OFFLINE" type="submit">下架</button></c:otherwise>
-            </c:choose></p>
+                <c:otherwise><button class="sz-button sz-button-danger" name="result" value="OFFLINE" type="submit">下架</button></c:otherwise>
+            </c:choose></div>
         </form>
     </c:if>
     <c:if test="${post.status eq 'OFFLINE'}">
         <c:url var="resubmit" value="/admin/community/post/${post.id}/resubmit"/>
         <form method="post" action="<c:out value='${resubmit}'/>">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-            <button class="sz-button" type="submit">送回审核队列</button>
+            <button class="sz-button sz-button-primary" type="submit">送回审核队列</button>
         </form>
     </c:if>
 </section>

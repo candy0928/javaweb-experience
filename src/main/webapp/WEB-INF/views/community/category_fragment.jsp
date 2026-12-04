@@ -1,7 +1,8 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<aside class="sz-panel" aria-label="社区分类">
-    <nav aria-label="按分类浏览">
+<jsp:include page="community_styles.jsp"/>
+<div class="community-categories">
+    <nav class="community-category-list" aria-label="按分类浏览">
         <c:url var="allPosts" value="/community/posts">
             <c:if test="${not empty listFilters.keyword}"><c:param name="keyword" value="${listFilters.keyword}"/></c:if>
             <c:if test="${listPageSize ne 10}"><c:param name="pageSize" value="${listPageSize}"/></c:if>
@@ -23,4 +24,4 @@
             <a class="sz-button" href="<c:out value='${tagUrl}'/>"><c:out value="${tag}"/></a>
         </c:forTokens>
     </nav>
-</aside>
+</div>

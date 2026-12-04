@@ -10,8 +10,8 @@ public interface ReportMapper {
     int insert(@Param("report") ReportRecord report);
     ReportRecord get(@Param("id") Long id);
     ReportRecord lock(@Param("id") Long id);
-    long count(@Param("status") String status);
-    List<ReportRecord> page(@Param("status") String status, @Param("offset") long offset,
+    long count(@Param("status") String status, @Param("keyword") String keyword);
+    List<ReportRecord> page(@Param("status") String status, @Param("keyword") String keyword, @Param("offset") long offset,
                             @Param("limit") int limit);
     int finish(@Param("id") Long id, @Param("handlerId") Long handlerId,
                @Param("status") String status, @Param("opinion") String opinion);

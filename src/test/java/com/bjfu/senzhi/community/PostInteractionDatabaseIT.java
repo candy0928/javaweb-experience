@@ -2,11 +2,13 @@ package com.bjfu.senzhi.community;
 
 import com.bjfu.senzhi.controller.community.PostController;
 import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PostLikeResult;
 import com.bjfu.senzhi.dto.PublicPostDetail;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.PostService;
+import com.bjfu.senzhi.service.ReportService;
 import com.bjfu.senzhi.service.RoleService;
 import org.junit.AfterClass;
 import org.junit.BeforeClass;
@@ -220,6 +222,89 @@ public class PostInteractionDatabaseIT {
             RequestContextHolder.resetRequestAttributes();
             pool.shutdownNow();
         }
+    }
+
+    @Test
+    public void revokeAndCommunityWriteSerializeInBothOrders() throws Exception {
+        RoleService roles = context.getBean(RoleService.class);
+        TransactionTemplate tx = new TransactionTemplate(context.getBean(PlatformTransactionManager.class));
+        ExecutorService pool = Executors.newSingleThreadExecutor();
+        long actor = 7L;
+        try {
+            for (int round = 0; round < 20; round++) {
+                long postId = post("PUBLISHED", 0);
+                boolean writeFirst = round % 2 == 0;
+                CountDownLatch started = new CountDownLatch(1);
+                Future<Integer> pending = tx.execute(status -> {
+                    if (writeFirst) {
+                        assertLike(true, 1, posts.setLiked(actor, postId, true));
+                    } else {
+                        roles.revoke(actor, "USER", 1L, "社区权限并发验证");
+                    }
+                    Future<Integer> other = pool.submit(() -> {
+                        started.countDown();
+                        if (writeFirst) {
+                            roles.revoke(actor, "USER", 1L, "社区权限并发验证");
+                            return 0;
+                        }
+                        return code(() -> posts.setLiked(actor, postId, true));
+                    });
+                    try {
+                        await(started);
+                        expectWaiting(other);
+                    } catch (Exception e) {
+                        throw new AssertionError(e);
+                    }
+                    return other;
+                });
+                assertEquals(writeFirst ? 0 : 403, pending.get(10, TimeUnit.SECONDS).intValue());
+                assertFalse(roles.hasFunc(actor, "POST"));
+                assertCode(403, () -> posts.setLiked(actor, postId, true));
+                assertEquals(writeFirst ? 1 : 0,
+                        count("SELECT COUNT(*) FROM post_like WHERE post_id=? AND user_id=?", postId, actor));
+                roles.grant(actor, "USER", 1L);
+            }
+        } finally {
+            pool.shutdownNow();
+        }
+    }
+
+    @Test
+    public void authorCorrectsRejectedPostWithoutOverwritingReviewHistory() {
+        long id = posts.saveDraft(3L, "SCIENCE", "待补正观察", "初稿");
+        posts.submitDraft(3L, id);
+        posts.review(2L, id, "REJECT", "请补充观察来源");
+        assertEquals("请补充观察来源", posts.getOwnedDraft(3L, id).getReviewOpinion());
+        assertCode(404, () -> posts.saveEditable(8L, id, "SCIENCE", "越权", "不可写"));
+        assertEquals("REJECTED", posts.saveEditable(3L, id, "SCIENCE", "银杏补正", "已补充观察来源").getStatus());
+        assertCode(404, () -> posts.getPublished(id));
+        assertEquals(1, posts.pageOwned(3L, "REJECTED", "银杏补正", new PageQuery(20, 10)).getTotal());
+        posts.submitDraft(3L, id);
+        assertCode(409, () -> posts.saveEditable(3L, id, "SCIENCE", "待审", "不可改"));
+        posts.review(2L, id, "PASS", "补正通过");
+        assertEquals("银杏补正", posts.getPublished(id).getTitle());
+        assertCode(409, () -> posts.saveEditable(3L, id, "SCIENCE", "已发布", "不可改"));
+        assertEquals(1L, count("SELECT COUNT(*) FROM content_review WHERE biz_type='POST' AND biz_id=? AND result='REJECT' AND opinion='请补充观察来源'", id));
+    }
+
+    @Test
+    public void draftBatchAndReportSearchUseTeamContracts() {
+        long own = posts.saveDraft(3L, "SCIENCE", "本人的草稿", "草稿");
+        long other = posts.saveDraft(8L, "SCIENCE", "他人的草稿", "草稿");
+        long review = posts.saveDraft(3L, "SCIENCE", "已提审内容", "正文");
+        posts.submitDraft(3L, review);
+        long published = post("PUBLISHED", 0);
+        DeleteResult result = posts.batchDeleteDrafts(3L, Arrays.asList(own, other, review, published, -1L));
+        assertEquals(1, result.getSuccessCount());
+        assertEquals(4, result.getFailList().size());
+        assertEquals(1L, count("SELECT COUNT(*) FROM post WHERE id=? AND deleted=1", own));
+        assertEquals(3L, count("SELECT COUNT(*) FROM post WHERE id IN (?,?,?) AND deleted=0", other, review, published));
+        assertCode(403, () -> posts.batchDeleteDrafts(2L, Collections.singletonList(other)));
+        ReportService reports = context.getBean(ReportService.class);
+        String reason = "筛选验收-" + UUID.randomUUID();
+        Long report = reports.submit(8L, "POST", published, reason);
+        assertEquals(report, reports.page(2L, "PENDING", "POST", reason, new PageQuery(9, 10)).getList().get(0).getId());
+        assertEquals(0, reports.page(2L, "ACCEPTED", "POST", reason, new PageQuery()).getTotal());
     }
 
     @Test
