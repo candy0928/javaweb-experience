@@ -95,9 +95,9 @@ public class OrgController {
         model.addAttribute("filterStatus", status);
         model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.ORG));
         model.addAttribute("canManage", true);
-        // 新建按钮只给超管（组长裁定第 3 条）
-        model.addAttribute("canCreate", dataScopeService.isSuperAdmin(userId)
-                || roleService.hasRole(userId, "ADMIN"));
+        // 新建按钮只给超管与系统管理员（任务书 8(1)「维护单位」含新建）；
+        // 判据统一走 DataScopeService，别在这里再写一遍 hasRole("ADMIN")
+        model.addAttribute("canCreate", dataScopeService.isAdminOrSuper(userId));
         model.addAttribute("scopeOrgId", scopeOrgId);
         return "org/list";
     }
@@ -227,13 +227,18 @@ public class OrgController {
         }
     }
 
-    /** 超级管理员或系统管理员 */
+    /**
+     * 超级管理员或系统管理员（判据统一在 {@link com.bjfu.senzhi.service.DataScopeService#isAdminOrSuper}）。
+     *
+     * <p>只回答"能不能新建单位"，不代表这几个账号就一定看得见单位菜单——
+     * 入口的 {@code requireFunc(ORG_MEMBER)} 仍然是唯一的功能开关。</p>
+     */
     private void requireAdminOrSuper(HttpServletRequest request) {
         Long userId = currentUserId(request);
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
-        if (!dataScopeService.isSuperAdmin(userId) && !roleService.hasRole(userId, "ADMIN")) {
+        if (!dataScopeService.isAdminOrSuper(userId)) {
             throw new BizException(403, "只有超级管理员或系统管理员可以新建单位");
         }
     }

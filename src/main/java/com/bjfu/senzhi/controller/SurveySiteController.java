@@ -58,6 +58,8 @@ public class SurveySiteController {
                        @RequestParam(value = "areaId", required = false) Long areaId,
                        @RequestParam(value = "keyword", required = false) String keyword,
                        Model model, HttpServletRequest request) {
+        // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp），同作业区列表
+        requireFunc(request, PERM_SITE);
         PageResult<SurveySite> page = siteService.page(new PageQuery(pageNum, pageSize), orgId, areaId, keyword);
         model.addAttribute("page", page);
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));

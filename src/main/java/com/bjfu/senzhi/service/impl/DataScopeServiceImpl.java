@@ -40,6 +40,15 @@ public class DataScopeServiceImpl implements DataScopeService {
     }
 
     @Override
+    public boolean isAdminOrSuper(Long userId) {
+        if (userId == null) {
+            return false;
+        }
+        return roleService.hasRole(userId, ROLE_SUPER_ADMIN)
+                || roleService.hasRole(userId, ROLE_ADMIN);
+    }
+
+    @Override
     public Long orgIdOf(Long userId) {
         if (userId == null) {
             return null;
@@ -61,8 +70,9 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (isSuperAdmin(userId)) {
             return null;
         }
-        if (PERM_ORG.equals(permCode) && roleService.hasRole(userId, ROLE_ADMIN)) {
-            return null;   // 系统管理员维护所有单位（任务书 8(1)），范围放宽为全局
+        if (PERM_ORG.equals(permCode) && isAdminOrSuper(userId)) {
+            return null;   // 系统管理员维护所有单位（任务书 8(1)），单位域范围放宽为全局
+                           // 注意只有单位域这样；项目/区域没有给管理员授权，入口的功能位会先拦住
         }
         Long orgId = orgIdOf(userId);
         if (orgId == null) {
@@ -76,8 +86,10 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
-        if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
-            return;        // 超管与系统管理员按全局范围处理（单位、项目同口径）
+        if (isAdminOrSuper(userId)) {
+            // 超管与系统管理员在这里放行；但"能不能进到这个 Controller"仍由入口的功能位决定，
+            // 系统管理员当前只有 ORG_MEMBER，所以项目/区域他根本进不来，谈不上全局可见
+            return;
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {
@@ -94,8 +106,9 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
-        if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
-            return;        // 超管与系统管理员按全局范围处理（单位、项目同口径）
+        if (isAdminOrSuper(userId)) {
+            // 同上：放行只代表不受"本单位"限制，不代表有该模块的功能位
+            return;
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {
