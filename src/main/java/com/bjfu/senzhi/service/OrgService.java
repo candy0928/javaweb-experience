@@ -20,7 +20,11 @@ public interface OrgService {
      * @param scopeOrgId 数据范围：{@code null} = 全部（超级管理员），
      *                   非 null = 只查该单位（单位管理者，组长 2026-12-04 裁定第 2 条）
      */
-    PageResult<SysOrg> page(PageQuery query, Long scopeOrgId);
+    /**
+     * @param keyword 关键词：匹配单位名称或单位编号，可空
+     * @param status  状态过滤（ACTIVE / INACTIVE），可空
+     */
+    PageResult<SysOrg> page(PageQuery query, Long scopeOrgId, String keyword, String status);
 
     /** 按 id 查一条；不存在或已删抛 404 */
     SysOrg detail(Long id);

@@ -36,11 +36,18 @@
                  WHERE a.org_id = o.id AND a.deleted = 0 AND a.node_type = 'AREA') AS area_count
     </sql>
 
+    <!-- 列表筛选条件：数据范围（orgId）+ 关键词（名称/编号）+ 状态 -->
+    <sql id="listWhere">
+        WHERE o.deleted = 0
+        <if test="orgId != null">AND o.id = #{orgId}</if>
+        <if test="keyword != null and keyword != ''">AND (o.org_name LIKE CONCAT('%', #{keyword}, '%') OR o.org_code LIKE CONCAT('%', #{keyword}, '%'))</if>
+        <if test="status != null and status != ''">AND o.status = #{status}</if>
+    </sql>
+
     <sql id="listSelect">
         <include refid="listColumns"/>
         FROM sys_org o
-        WHERE o.deleted = 0
-        <if test="orgId != null">AND o.id = #{orgId}</if>
+        <include refid="listWhere"/>
     </sql>
 
     <select id="selectPage" resultMap="orgMap">
@@ -50,8 +57,8 @@
     </select>
 
     <select id="countAll" resultType="int">
-        SELECT COUNT(*) FROM sys_org WHERE deleted = 0
-        <if test="orgId != null">AND id = #{orgId}</if>
+        SELECT COUNT(*) FROM sys_org o
+        <include refid="listWhere"/>
     </select>
 
     <!-- 数据范围：登录用户当前在岗的单位（一个用户可能挂多个，先取一条） -->

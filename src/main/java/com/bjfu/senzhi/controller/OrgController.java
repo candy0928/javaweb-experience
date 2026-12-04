@@ -79,6 +79,8 @@ public class OrgController {
     @RequestMapping(value = "/admin/org/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
+                       @RequestParam(value = "keyword", required = false) String keyword,
+                       @RequestParam(value = "status", required = false) String status,
                        Model model, HttpServletRequest request) {
         Long userId = currentUserId(request);
         // 第一道：没有 ORG_MEMBER 直接 403（页面走 error.jsp，接口走 JSON）
@@ -86,8 +88,12 @@ public class OrgController {
         Long scopeOrgId = dataScopeService.readScope(userId, PERM_ORG);
 
         PageQuery query = new PageQuery(pageNum, pageSize);
-        model.addAttribute("page", orgService.page(query, scopeOrgId));
+        model.addAttribute("page", orgService.page(query, scopeOrgId, keyword, status));
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
+        // 列表筛选：关键词（名称/编号）+ 状态，拼回查询串由 list-toolbar.jsp 负责
+        model.addAttribute("filterKeyword", keyword);
+        model.addAttribute("filterStatus", status);
+        model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.ORG));
         model.addAttribute("canManage", true);
         // 新建按钮只给超管（组长裁定第 3 条）
         model.addAttribute("canCreate", dataScopeService.isSuperAdmin(userId));
@@ -132,7 +138,7 @@ public class OrgController {
         try {
             requireFunc(request, PERM_ORG);
             Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_ORG);
-            return Result.ok(orgService.page(new PageQuery(pageNum, pageSize), scopeOrgId));
+            return Result.ok(orgService.page(new PageQuery(pageNum, pageSize), scopeOrgId, null, null));
         } catch (BizException e) {
             if (e.getCode() == 401 || e.getCode() == 403) { throw e; }
             return Result.fail(e.getCode(), e.getMessage());
