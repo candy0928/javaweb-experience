@@ -6,7 +6,7 @@ public class RelatedFileTransactionFailureTest {
  RelatedFileReadTest f; Tracking stream;RelatedFileReadService target;boolean commitFails;
  static class Tracking extends ByteArrayInputStream {int closes;Tracking(){super(new byte[]{1,2,3});}public void close()throws IOException{closes++;super.close();}}
  @Before public void setup()throws Exception{f=new RelatedFileReadTest();f.setup();stream=new Tracking();
-  target=new RelatedFileReadService((t,b,id)->f.file,f.f.storage){@Override protected InputStream openFile(Path path){return stream;}};
+  target=new RelatedFileReadService(RelatedFileReadTest.mapper((t,b,id)->f.file),f.f.storage){@Override protected InputStream openFile(Path path){return stream;}};
   java.lang.reflect.Field field=RelatedFileReadService.class.getDeclaredField("policies");field.setAccessible(true);
   field.set(target,Arrays.asList(new RelatedFileAccessPolicy(){public boolean supports(String t){return true;}public Long authorize(String t,Long b,Long id,Long actor){return 7L;}}));
  }

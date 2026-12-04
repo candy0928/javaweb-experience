@@ -8,4 +8,9 @@
  </resultMap>
  <select id="findRelated" resultMap="file">SELECT f.* FROM file_relation r JOIN file_info f ON f.id=r.file_id
  WHERE r.biz_type=#{type} AND r.biz_id=#{biz} AND r.file_id=#{file} AND r.deleted=0 AND f.deleted=0</select>
+ <select id="listRelated" resultType="com.bjfu.senzhi.dto.identify.RelatedFileView">
+ SELECT f.id AS fileId,f.media_type AS mediaType FROM file_relation r JOIN file_info f ON f.id=r.file_id
+ WHERE r.biz_type=#{type} AND r.biz_id=#{biz} AND r.deleted=0 AND f.deleted=0
+ AND f.file_size &gt; 0 AND f.media_type IN ('IMAGE','AUDIO','VIDEO','DOC') ORDER BY r.id
+ </select>
 </mapper>
