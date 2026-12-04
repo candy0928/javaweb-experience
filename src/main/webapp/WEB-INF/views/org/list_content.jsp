@@ -5,13 +5,14 @@
 <c:set var="listBasePath" value="/admin/org/list" scope="request"/>
 <section class="sz-panel sz-list-ui" id="org-list" data-ctx="${ctx}" data-status-url="${ctx}/api/org/status">
     <header class="sz-panel-heading"><h2>调查单位</h2>
-        <c:if test="${canManage}">
+        <%-- 新建单位只有超级管理员能做（单位管理者只能维护本单位） --%>
+        <c:if test="${canCreate}">
             <a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a>
         </c:if>
     </header>
 
-    <c:if test="${!canManage}">
-        <p class="sz-list-hint">当前账号没有单位管理权限（ORG_MEMBER），只能查看。</p>
+    <c:if test="${not empty scopeOrgId}">
+        <p class="sz-list-hint">当前账号是单位管理员，只显示本单位的数据；新建单位请找超级管理员。</p>
     </c:if>
 
     <div class="sz-table-scroll" role="region" aria-label="单位列表，可横向滚动" tabindex="0">
@@ -56,17 +57,12 @@
                     <td><c:out value="${o.statusLabel}"/></td>
                     <td><fmt:formatDate value="${o.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
                     <td class="sz-actions-column">
-                        <c:choose>
-                            <c:when test="${canManage}">
-                                <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
-                                <button type="button" class="sz-button" data-org-status="${o.id}"
-                                        data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
-                                        title="${o.status == 'ACTIVE' ? '停用前要求本单位没有启用中的作业区' : '重新启用该单位'}">
-                                        ${o.status == 'ACTIVE' ? '停用' : '启用'}
-                                </button>
-                            </c:when>
-                            <c:otherwise><span class="sz-count">只读</span></c:otherwise>
-                        </c:choose>
+                        <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
+                        <button type="button" class="sz-button" data-org-status="${o.id}"
+                                data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
+                                title="${o.status == 'ACTIVE' ? '停用前要求本单位没有启用中的作业区' : '重新启用该单位'}">
+                                ${o.status == 'ACTIVE' ? '停用' : '启用'}
+                        </button>
                     </td>
                 </tr>
             </c:forEach>

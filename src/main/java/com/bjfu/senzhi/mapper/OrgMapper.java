@@ -13,11 +13,29 @@ import java.util.List;
  */
 public interface OrgMapper {
 
-    /** 分页查询单位（新建的排前面） */
-    List<SysOrg> selectPage(@Param("offset") int offset, @Param("limit") int limit);
+    /**
+     * 分页查询单位（新建的排前面）。
+     *
+     * @param orgId 数据范围：null = 全部（超级管理员）；非 null = 只查这个单位（单位管理者）
+     */
+    List<SysOrg> selectPage(@Param("offset") int offset, @Param("limit") int limit,
+                            @Param("orgId") Long orgId);
 
-    /** 单位总数（分页用） */
-    int countAll();
+    /** 单位总数（分页用），{@code orgId} 同上 */
+    int countAll(@Param("orgId") Long orgId);
+
+    /**
+     * 登录用户当前在岗的单位 id。
+     *
+     * <p>口径（组长 2026-12-04 裁定）：</p>
+     * <pre>
+     * SELECT org_id FROM sys_org_member
+     * WHERE user_id = ? AND status = 'ACTIVE' LIMIT 1
+     * </pre>
+     *
+     * <p>一个用户可能挂多个单位，这里先取一条；将来要多单位再改成 IN 查询。</p>
+     */
+    Long selectActiveOrgId(@Param("userId") Long userId);
 
     /** 按主键查（编辑页回显） */
     SysOrg selectById(@Param("id") Long id);

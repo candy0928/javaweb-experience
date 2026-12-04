@@ -1,0 +1,214 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  SurveyProjectMapper.xml —— 成员7：调查项目（survey_project + project_area）
+  约定：SQL 只写在这里，Controller / JSP 内禁止拼 SQL
+-->
+<mapper namespace="com.bjfu.senzhi.mapper.SurveyProjectMapper">
+
+    <resultMap id="projectMap" type="com.bjfu.senzhi.entity.SurveyProject">
+        <id     column="id"           property="id"/>
+        <result column="project_code" property="projectCode"/>
+        <result column="project_name" property="projectName"/>
+        <result column="org_id"       property="orgId"/>
+        <result column="leader_id"    property="leaderId"/>
+        <result column="start_date"   property="startDate"/>
+        <result column="end_date"     property="endDate"/>
+        <result column="status"       property="status"/>
+        <result column="description"  property="description"/>
+        <result column="create_by"    property="createBy"/>
+        <result column="create_time"  property="createTime"/>
+        <result column="update_by"    property="updateBy"/>
+        <result column="update_time"  property="updateTime"/>
+        <result column="deleted"      property="deleted"/>
+        <!-- 展示字段 -->
+        <result column="org_name"     property="orgName"/>
+        <result column="leader_name"  property="leaderName"/>
+        <result column="area_count"   property="areaCount"/>
+        <result column="task_count"   property="taskCount"/>
+    </resultMap>
+
+    <!--
+      列表：承担单位名、负责人姓名、作业区数量用关联/子查询带出。
+      作业区数量按 project_area 算（不是 work_area.project_id），因为 project_area 是权威关系表。
+    -->
+    <sql id="baseSelect">
+        SELECT p.id, p.project_code, p.project_name, p.org_id, p.leader_id,
+               p.start_date, p.end_date, p.status, p.description,
+               p.create_by, p.create_time, p.update_by, p.update_time, p.deleted,
+               o.org_name,
+               u.real_name AS leader_name,
+               (SELECT COUNT(*) FROM project_area pa
+                 JOIN work_area a ON a.id = pa.area_id AND a.deleted = 0
+                WHERE pa.project_id = p.id AND pa.deleted = 0) AS area_count,
+               (SELECT COUNT(*) FROM field_task t
+                WHERE t.project_id = p.id AND t.deleted = 0) AS task_count
+        FROM survey_project p
+        LEFT JOIN sys_org o ON o.id = p.org_id
+        LEFT JOIN sys_user u ON u.id = p.leader_id
+        WHERE p.deleted = 0
+    </sql>
+
+    <sql id="whereFilter">
+        <if test="orgId != null">AND p.org_id = #{orgId}</if>
+        <if test="status != null and status != ''">AND p.status = #{status}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (p.project_code LIKE CONCAT('%', #{keyword}, '%')
+                 OR p.project_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectPage" resultMap="projectMap">
+        <include refid="baseSelect"/>
+        <include refid="whereFilter"/>
+        ORDER BY p.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM survey_project p WHERE p.deleted = 0
+        <include refid="whereFilter"/>
+    </select>
+
+    <select id="selectById" resultMap="projectMap">
+        <include refid="baseSelect"/>
+        AND p.id = #{id}
+    </select>
+
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM survey_project
+        WHERE project_code = #{code}
+        <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+    </select>
+
+    <!-- 取号：PRJ-2026-007 里把后 3 位转成数字取最大，字符串 MAX 会把 010 排在 09 前面 -->
+    <select id="selectMaxSeq" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(project_code, LENGTH(#{prefix}) + 1) AS UNSIGNED))
+        FROM survey_project
+        WHERE project_code LIKE CONCAT(#{prefix}, '%')
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO survey_project
+            (project_code, project_name, org_id, leader_id, start_date, end_date,
+             status, description, create_by, deleted)
+        VALUES
+            (#{projectCode}, #{projectName}, #{orgId}, #{leaderId}, #{startDate}, #{endDate},
+             #{status}, #{description}, #{createBy}, 0)
+    </insert>
+
+    <!-- update_time 由表上的 ON UPDATE CURRENT_TIMESTAMP 维护；update_by 手写 -->
+    <update id="update">
+        UPDATE survey_project
+        SET project_code = #{projectCode},
+            project_name = #{projectName},
+            org_id       = #{orgId},
+            leader_id    = #{leaderId},
+            start_date   = #{startDate},
+            end_date     = #{endDate},
+            description  = #{description},
+            update_by    = #{updateBy}
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE survey_project
+        SET status = #{status}, update_by = #{operatorId}
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE survey_project
+        SET deleted = 1, update_by = #{operatorId}
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- ==================== 下拉 ==================== -->
+
+    <select id="selectOrgOptions" resultType="java.util.LinkedHashMap">
+        SELECT id, org_name AS name, org_code AS code
+        FROM sys_org
+        WHERE deleted = 0 AND status = 'ACTIVE'
+        <if test="orgId != null">AND id = #{orgId}</if>
+        ORDER BY id
+    </select>
+
+    <!--
+      负责人候选：该单位在岗成员（sys_org_member.status = ACTIVE）。
+      注意 join 条件要带 deleted = 0，逻辑删的成员不能出现在下拉里。
+    -->
+    <select id="selectLeaderOptions" resultType="java.util.LinkedHashMap">
+        SELECT u.id, u.real_name AS name, u.account, m.duty
+        FROM sys_org_member m
+        JOIN sys_user u ON u.id = m.user_id AND u.deleted = 0 AND u.status = 'ENABLED'
+        WHERE m.org_id = #{orgId} AND m.deleted = 0 AND m.status = 'ACTIVE'
+        ORDER BY m.id
+    </select>
+
+    <!-- 作业区候选：只要 AREA 节点，分区不单独挂项目（跟着父区域走） -->
+    <select id="selectAreaOptions" resultType="java.util.LinkedHashMap">
+        SELECT a.id, a.area_code AS code, a.area_name AS name,
+               a.org_id AS orgId, a.status, a.boundary_type AS boundaryType
+        FROM work_area a
+        WHERE a.deleted = 0 AND a.node_type = 'AREA'
+        <if test="orgId != null">AND a.org_id = #{orgId}</if>
+        ORDER BY a.area_code
+    </select>
+
+    <!-- ==================== 项目-区域 ==================== -->
+
+    <select id="selectAreaIds" resultType="java.lang.Long">
+        SELECT pa.area_id
+        FROM project_area pa
+        JOIN work_area a ON a.id = pa.area_id AND a.deleted = 0
+        WHERE pa.project_id = #{projectId} AND pa.deleted = 0
+        ORDER BY pa.area_id
+    </select>
+
+    <update id="deleteProjectAreas">
+        UPDATE project_area
+        SET deleted = 1
+        WHERE project_id = #{projectId} AND deleted = 0
+    </update>
+
+    <!--
+      唯一键 uk_project_area(project_id, area_id) 对逻辑删的行同样生效：
+      解绑后（deleted=1）再绑同一个区域会撞唯一键，所以用 ON DUPLICATE KEY 把旧行"复活"。
+    -->
+    <insert id="insertProjectArea">
+        INSERT INTO project_area (project_id, area_id, create_by, deleted)
+        VALUES (#{projectId}, #{areaId}, #{operatorId}, 0)
+        ON DUPLICATE KEY UPDATE deleted = 0, create_by = #{operatorId}
+    </insert>
+
+    <!--
+      work_area.project_id 是"主项目"冗余字段（作业区列表页要显示所属项目）。
+      只在为空时写，避免把已经属于别的项目的区域抢过来。
+    -->
+    <update id="fillAreaMainProject">
+        UPDATE work_area
+        SET project_id = #{projectId}
+        WHERE id = #{areaId} AND deleted = 0
+          AND (project_id IS NULL OR project_id = 0)
+    </update>
+
+    <update id="clearAreaMainProject">
+        UPDATE work_area
+        SET project_id = NULL
+        WHERE id = #{areaId} AND deleted = 0 AND project_id = #{projectId}
+    </update>
+
+    <!-- ==================== 引用检查 ==================== -->
+
+    <select id="countTasks" resultType="int">
+        SELECT COUNT(*) FROM field_task WHERE project_id = #{projectId} AND deleted = 0
+    </select>
+
+    <select id="countAreas" resultType="int">
+        SELECT COUNT(*) FROM project_area pa
+        JOIN work_area a ON a.id = pa.area_id AND a.deleted = 0
+        WHERE pa.project_id = #{projectId} AND pa.deleted = 0
+    </select>
+
+</mapper>
