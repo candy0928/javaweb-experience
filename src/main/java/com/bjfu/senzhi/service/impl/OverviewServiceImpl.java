@@ -22,35 +22,109 @@ public class OverviewServiceImpl implements OverviewService {
 
     @Override
     @Transactional(readOnly = true)
-    public Map<String, Object> overview() {
+    public Map<String, Object> overview(Map<String, Object> f) {
+        Long orgId = asLong(f.get("orgId"));
+        Long areaId = asLong(f.get("areaId"));
+        String category = asString(f.get("category"));
+        String from = asString(f.get("from"));
+        String to = asString(f.get("to"));
+
         Map<String, Object> data = new LinkedHashMap<String, Object>();
-        data.put("species", nz(mapper.speciesCounts()));
-        data.put("samples", nz(mapper.sampleCounts()));
-        data.put("observations", nz(mapper.observationCounts()));
+        data.put("species", nz(mapper.speciesCounts(category)));
+        data.put("samples", nz(mapper.sampleCounts(orgId, areaId, category, from, to)));
+        data.put("observations", nz(mapper.observationCounts(orgId, areaId, category, from, to)));
         data.put("users", nz(mapper.userCounts()));
-        data.put("content", nz(mapper.contentCounts()));
-        data.put("field", nz(mapper.fieldCounts()));
-        data.put("todos", nz(mapper.todos()));
-        data.put("topSpecies", topSpeciesSamples(5));
-        data.put("taskStatus", taskStatusDistribution());
-        data.put("trend", observationTrend(7));
-        data.put("areas", areaMapPoints());
+        data.put("content", nz(mapper.contentCounts(from, to)));
+        data.put("field", nz(mapper.fieldCounts(orgId, areaId, from, to)));
+        data.put("todos", nz(mapper.todos(from, to)));
+        data.put("topSpecies", topSpeciesSamples(5, orgId, areaId, category, from, to));
+        data.put("taskStatus", taskStatus(orgId, areaId, from, to));
+        data.put("trend", trend(7, orgId, areaId, category));
+        data.put("areas", areaPoints(orgId));
         return data;
     }
 
     @Override
     @Transactional(readOnly = true)
-    public List<Map<String, Object>> observationTrend(int days) {
+    public Map<String, Object> filterOptions(Long orgId) {
+        Map<String, Object> options = new LinkedHashMap<String, Object>();
+        options.put("orgs", mapper.orgOptions());
+        options.put("areas", mapper.areaOptions(orgId));
+        return options;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Map<String, Object> sampleDetail(Map<String, Object> f, int pageNum, int pageSize) {
+        Long speciesId = asLong(f.get("speciesId"));
+        Long orgId = asLong(f.get("orgId"));
+        Long areaId = asLong(f.get("areaId"));
+        String category = asString(f.get("category"));
+        String from = asString(f.get("from"));
+        String to = asString(f.get("to"));
+
+        int page = pageNum < 1 ? 1 : pageNum;
+        int total = mapper.countSample(speciesId, orgId, areaId, category, from, to);
+        int totalPages = total == 0 ? 1 : (total + pageSize - 1) / pageSize;
+        if (page > totalPages) {
+            page = totalPages;
+        }
+        List<Map<String, Object>> rows =
+                mapper.selectSamplePage(speciesId, orgId, areaId, category, from, to, (page - 1) * pageSize, pageSize);
+
+        Map<String, Object> out = new LinkedHashMap<String, Object>();
+        out.put("rows", rows == null ? new ArrayList<Map<String, Object>>() : rows);
+        out.put("total", Integer.valueOf(total));
+        out.put("pageNum", Integer.valueOf(page));
+        out.put("totalPages", Integer.valueOf(totalPages));
+        out.put("counts", nz(mapper.sampleCounts(orgId, areaId, category, from, to)));
+        return out;
+    }
+
+    private List<Map<String, Object>> topSpeciesSamples(int limit, Long orgId, Long areaId,
+                                                        String category, String from, String to) {
+        List<Map<String, Object>> rows = mapper.topSpeciesSamples(limit, orgId, areaId, category, from, to);
+        long max = 0;
+        for (Map<String, Object> row : rows) {
+            long value = toLong(row.get("total"));
+            row.put("total", Long.valueOf(value));
+            if (value > max) {
+                max = value;
+            }
+        }
+        for (Map<String, Object> row : rows) {
+            long value = toLong(row.get("total"));
+            row.put("percent", max == 0 ? Integer.valueOf(0) : Integer.valueOf((int) Math.round(value * 100.0 / max)));
+        }
+        return rows;
+    }
+
+    private List<Map<String, Object>> taskStatus(Long orgId, Long areaId, String from, String to) {
+        List<Map<String, Object>> rows = mapper.taskStatusDistribution(orgId, areaId, from, to);
+        long total = 0;
+        for (Map<String, Object> row : rows) {
+            long value = toLong(row.get("total"));
+            row.put("total", Long.valueOf(value));
+            row.put("label", StatusDict.label(StatusDict.TASK, String.valueOf(row.get("name"))));
+            total += value;
+        }
+        for (Map<String, Object> row : rows) {
+            long value = toLong(row.get("total"));
+            row.put("percent", total == 0 ? Integer.valueOf(0) : Integer.valueOf((int) Math.round(value * 100.0 / total)));
+        }
+        return rows;
+    }
+
+    private List<Map<String, Object>> trend(int days, Long orgId, Long areaId, String category) {
         int span = days <= 0 ? 7 : days;
         Map<String, Long> byDay = new HashMap<String, Long>();
-        for (Map<String, Object> row : mapper.observationTrend(span)) {
+        for (Map<String, Object> row : mapper.observationTrend(span, orgId, areaId, category)) {
             Object day = row.get("day");
             Object total = row.get("total");
             if (day != null && total != null) {
-                byDay.put(String.valueOf(day), Long.valueOf(String.valueOf(total)));
+                byDay.put(String.valueOf(day), Long.valueOf(toLong(total)));
             }
         }
-        // 补零：没有观察的日期也要出现在趋势里，否则折线会"跳天"
         List<Map<String, Object>> series = new ArrayList<Map<String, Object>>();
         LocalDate today = LocalDate.now();
         for (int i = span - 1; i >= 0; i--) {
@@ -58,68 +132,26 @@ public class OverviewServiceImpl implements OverviewService {
             Long value = byDay.get(key);
             Map<String, Object> point = new LinkedHashMap<String, Object>();
             point.put("day", key);
-            point.put("label", key.substring(5));           // MM-dd
+            point.put("label", key.substring(5));
             point.put("total", value == null ? Long.valueOf(0) : value);
             series.add(point);
         }
         long max = 0;
         for (Map<String, Object> point : series) {
-            long value = Long.parseLong(String.valueOf(point.get("total")));
+            long value = toLong(point.get("total"));
             if (value > max) {
                 max = value;
             }
         }
         for (Map<String, Object> point : series) {
-            long value = Long.parseLong(String.valueOf(point.get("total")));
+            long value = toLong(point.get("total"));
             point.put("percent", max == 0 ? Integer.valueOf(0) : Integer.valueOf((int) Math.round(value * 100.0 / max)));
         }
         return series;
     }
 
-    @Override
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> topSpeciesSamples(int limit) {
-        int size = limit <= 0 ? 5 : limit;
-        List<Map<String, Object>> rows = mapper.topSpeciesSamples(size);
-        long max = 0;
-        for (Map<String, Object> row : rows) {
-            Object total = row.get("total");
-            long value = total == null ? 0 : Long.parseLong(String.valueOf(total));
-            row.put("total", Long.valueOf(value));
-            if (value > max) {
-                max = value;
-            }
-        }
-        // 百分比用于柱状图宽度；全为 0 时统一 0，避免除零
-        for (Map<String, Object> row : rows) {
-            long value = Long.parseLong(String.valueOf(row.get("total")));
-            row.put("percent", max == 0 ? Integer.valueOf(0) : Integer.valueOf((int) Math.round(value * 100.0 / max)));
-        }
-        return rows;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> taskStatusDistribution() {
-        List<Map<String, Object>> rows = mapper.taskStatusDistribution();
-        long total = 0;
-        for (Map<String, Object> row : rows) {
-            long value = Long.parseLong(String.valueOf(row.get("total")));
-            row.put("total", Long.valueOf(value));
-            row.put("label", StatusDict.label(StatusDict.TASK, String.valueOf(row.get("name"))));
-            total += value;
-        }
-        for (Map<String, Object> row : rows) {
-            long value = Long.parseLong(String.valueOf(row.get("total")));
-            row.put("percent", total == 0 ? Integer.valueOf(0) : Integer.valueOf((int) Math.round(value * 100.0 / total)));
-        }
-        return rows;
-    }
-
-    @Override
-    @Transactional(readOnly = true)
-    public List<Map<String, Object>> areaMapPoints() {
-        List<Map<String, Object>> rows = mapper.areaMapPoints();
+    private List<Map<String, Object>> areaPoints(Long orgId) {
+        List<Map<String, Object>> rows = mapper.areaMapPoints(orgId);
         if (rows == null || rows.isEmpty()) {
             return rows;
         }
@@ -136,12 +168,24 @@ public class OverviewServiceImpl implements OverviewService {
         for (Map<String, Object> row : rows) {
             double lng = toDouble(row.get("lng"));
             double lat = toDouble(row.get("lat"));
-            // 归一化到 6%~94%，避免点贴在边框上；纬度向上，所以 y 取反
             row.put("x", Integer.valueOf((int) Math.round(6 + (lng - minLng) / spanLng * 88)));
             row.put("y", Integer.valueOf((int) Math.round(94 - (lat - minLat) / spanLat * 88)));
-            row.put("tasks", Long.valueOf(String.valueOf(row.get("tasks") == null ? "0" : row.get("tasks"))));
+            row.put("tasks", Long.valueOf(toLong(row.get("tasks"))));
+            row.put("observations", Long.valueOf(toLong(row.get("observations"))));
         }
         return rows;
+    }
+
+    private Map<String, Object> nz(Map<String, Object> row) {
+        return row == null ? new LinkedHashMap<String, Object>() : row;
+    }
+
+    private long toLong(Object value) {
+        try {
+            return value == null ? 0L : Long.parseLong(String.valueOf(value));
+        } catch (NumberFormatException e) {
+            return 0L;
+        }
     }
 
     private double toDouble(Object value) {
@@ -152,8 +196,26 @@ public class OverviewServiceImpl implements OverviewService {
         }
     }
 
-    /** 空值兜底：MyBatis 在没有任何行时可能返回 null，统一转成空 Map 便于页面取值 */
-    private Map<String, Object> nz(Map<String, Object> row) {
-        return row == null ? new LinkedHashMap<String, Object>() : row;
+    private Long asLong(Object value) {
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        if (text.isEmpty()) {
+            return null;
+        }
+        try {
+            return Long.valueOf(text);
+        } catch (NumberFormatException e) {
+            return null;
+        }
+    }
+
+    private String asString(Object value) {
+        if (value == null) {
+            return null;
+        }
+        String text = String.valueOf(value).trim();
+        return text.isEmpty() ? null : text;
     }
 }

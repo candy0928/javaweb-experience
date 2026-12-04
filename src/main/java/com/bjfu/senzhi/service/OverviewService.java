@@ -10,18 +10,16 @@ import java.util.Map;
  */
 public interface OverviewService {
 
-    /** 全部指标（卡片 + 图表 + 地图 + 待办） */
-    Map<String, Object> overview();
+    /**
+     * 全部指标（卡片 + 图表 + 地图 + 待办）。
+     *
+     * @param f 筛选条件：category / orgId / areaId / from / to
+     */
+    Map<String, Object> overview(Map<String, Object> f);
 
-    /** 最近 N 天观察趋势（补零后的连续日期） */
-    List<Map<String, Object>> observationTrend(int days);
+    /** 筛选下拉：单位、作业区 */
+    Map<String, Object> filterOptions(Long orgId);
 
-    /** 样本数 Top N 物种 */
-    List<Map<String, Object>> topSpeciesSamples(int limit);
-
-    /** 任务状态分布（附中文标签） */
-    List<Map<String, Object>> taskStatusDistribution();
-
-    /** 作业区地图点（含经纬度与任务数） */
-    List<Map<String, Object>> areaMapPoints();
+    /** 样本明细（供概览下钻）：返回 rows / total / counts，口径与概览一致 */
+    Map<String, Object> sampleDetail(Map<String, Object> f, int pageNum, int pageSize);
 }

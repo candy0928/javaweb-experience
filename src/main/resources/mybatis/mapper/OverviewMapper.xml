@@ -3,125 +3,213 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.OverviewMapper">
 
-    <!-- 物种：总数 + 分类 -->
+    <!-- 通用：日期区间 + 单位（样本/观察/任务共用列名 org_id） -->
+    <sql id="orgDate">
+        <if test="orgId != null">AND org_id = #{orgId}</if>
+        <if test="from != null and from != ''">AND create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+    </sql>
+
     <select id="speciesCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            COUNT(*)                                                        AS total,
-            SUM(CASE WHEN category = 'ANIMAL' THEN 1 ELSE 0 END)            AS animal,
-            SUM(CASE WHEN category = 'PLANT'  THEN 1 ELSE 0 END)            AS plant,
-            SUM(CASE WHEN category = 'OTHER'  THEN 1 ELSE 0 END)            AS other,
-            SUM(CASE WHEN audit_status = 'APPROVED' THEN 1 ELSE 0 END)      AS approved
+            COUNT(*)                                                   AS total,
+            SUM(CASE WHEN category = 'ANIMAL' THEN 1 ELSE 0 END)       AS animal,
+            SUM(CASE WHEN category = 'PLANT'  THEN 1 ELSE 0 END)       AS plant,
+            SUM(CASE WHEN category = 'OTHER'  THEN 1 ELSE 0 END)       AS other
         FROM species
         WHERE deleted = 0
+        <if test="category != null and category != ''">AND category = #{category}</if>
     </select>
 
-    <!-- 样本：总数 / 图像 / 音频 / 待鉴定 / 覆盖物种数 -->
     <select id="sampleCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            COUNT(*)                                                                      AS total,
-            SUM(CASE WHEN media_type = 'IMAGE' THEN 1 ELSE 0 END)                         AS image,
-            SUM(CASE WHEN media_type = 'AUDIO' THEN 1 ELSE 0 END)                         AS audio,
-            SUM(CASE WHEN sample_status = 'UNIDENTIFIED' OR species_id IS NULL THEN 1 ELSE 0 END) AS unidentified,
-            COUNT(DISTINCT CASE WHEN species_id IS NOT NULL THEN species_id END)          AS coveredSpecies
-        FROM species_sample
-        WHERE deleted = 0
+            COUNT(*)                                                                     AS total,
+            SUM(CASE WHEN s2.media_type = 'IMAGE' THEN 1 ELSE 0 END)                     AS image,
+            SUM(CASE WHEN s2.media_type = 'AUDIO' THEN 1 ELSE 0 END)                     AS audio,
+            SUM(CASE WHEN s2.sample_status = 'UNIDENTIFIED' OR s2.species_id IS NULL THEN 1 ELSE 0 END) AS unidentified,
+            COUNT(DISTINCT s2.species_id)                                                AS coveredSpecies
+        FROM species_sample s2
+        LEFT JOIN species sp ON sp.id = s2.species_id
+        WHERE s2.deleted = 0
+        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
+        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+        <if test="category != null and category != ''">AND sp.category = #{category}</if>
+        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
     </select>
 
-    <!-- 观察：总数 / 已通过 / 待审核 -->
     <select id="observationCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            COUNT(*)                                                                            AS total,
-            SUM(CASE WHEN status IN ('APPROVED','PUBLISHED') THEN 1 ELSE 0 END)                  AS approved,
-            SUM(CASE WHEN status IN ('PENDING','REVIEW') THEN 1 ELSE 0 END)                      AS pending,
-            COUNT(DISTINCT species_id)                                                           AS coveredSpecies
-        FROM observation
-        WHERE deleted = 0
+            COUNT(*)                                                              AS total,
+            SUM(CASE WHEN o.status IN ('APPROVED','PUBLISHED') THEN 1 ELSE 0 END)  AS approved,
+            SUM(CASE WHEN o.status IN ('PENDING','REVIEW') THEN 1 ELSE 0 END)      AS pending,
+            COUNT(DISTINCT o.species_id)                                          AS coveredSpecies
+        FROM observation o
+        LEFT JOIN species sp ON sp.id = o.species_id
+        WHERE o.deleted = 0
+        <if test="orgId != null">AND o.org_id = #{orgId}</if>
+        <if test="areaId != null">AND o.work_area_id = #{areaId}</if>
+        <if test="category != null and category != ''">AND sp.category = #{category}</if>
+        <if test="from != null and from != ''">AND o.observed_at &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND o.observed_at &lt;= CONCAT(#{to}, ' 23:59:59')</if>
     </select>
 
-    <!-- 用户：总数 / 启用 / 禁用 -->
     <select id="userCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            COUNT(*)                                        AS total,
+            COUNT(*)                                             AS total,
             SUM(CASE WHEN status = 'ENABLED' THEN 1 ELSE 0 END)  AS enabled,
             SUM(CASE WHEN status != 'ENABLED' THEN 1 ELSE 0 END) AS disabled
         FROM sys_user
         WHERE deleted = 0
     </select>
 
-    <!-- 内容：帖子 / 评论 / 专家问题 -->
     <select id="contentCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            (SELECT COUNT(*) FROM post WHERE deleted = 0)                                          AS posts,
-            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'PUBLISHED')                  AS postsPublished,
-            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'REVIEW')                     AS postsPending,
-            (SELECT COUNT(*) FROM post_comment WHERE deleted = 0)                                   AS comments,
-            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0)                                AS questions,
-            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')      AS questionsUnassigned,
-            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'ANSWERED')        AS questionsAnswered
+            (SELECT COUNT(*) FROM post p WHERE p.deleted = 0
+              <if test="from != null and from != ''">AND p.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+              <if test="to != null and to != ''">AND p.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>)              AS posts,
+            (SELECT COUNT(*) FROM post p WHERE p.deleted = 0 AND p.status = 'PUBLISHED'
+              <if test="from != null and from != ''">AND p.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+              <if test="to != null and to != ''">AND p.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>)              AS postsPublished,
+            (SELECT COUNT(*) FROM post p WHERE p.deleted = 0 AND p.status = 'REVIEW')                                AS postsPending,
+            (SELECT COUNT(*) FROM post_comment WHERE deleted = 0)                                                    AS comments,
+            (SELECT COUNT(*) FROM expert_question q WHERE q.deleted = 0
+              <if test="from != null and from != ''">AND q.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+              <if test="to != null and to != ''">AND q.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>)              AS questions,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')                       AS questionsUnassigned,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'ANSWERED')                         AS questionsAnswered
     </select>
 
-    <!-- 野外：作业区 / 项目 / 单位 / 任务 -->
     <select id="fieldCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            (SELECT COUNT(*) FROM work_area WHERE deleted = 0)                                     AS areas,
-            (SELECT COUNT(*) FROM work_area WHERE deleted = 0 AND node_type = 'ZONE')               AS zones,
-            (SELECT COUNT(*) FROM survey_project WHERE deleted = 0)                                 AS projects,
-            (SELECT COUNT(*) FROM sys_org WHERE status = 'ACTIVE')                                  AS orgs,
-            (SELECT COUNT(*) FROM field_task WHERE deleted = 0)                                     AS tasks,
-            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status IN ('IN_PROGRESS','PENDING_START','PENDING_ACCEPT')) AS tasksRunning,
-            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'COMPLETED')             AS tasksDone,
-            (SELECT COUNT(*) FROM survey_site WHERE deleted = 0)                                    AS sites
+            (SELECT COUNT(*) FROM work_area a WHERE a.deleted = 0
+              <if test="orgId != null">AND a.org_id = #{orgId}</if>
+              <if test="areaId != null">AND (a.id = #{areaId} OR a.parent_id = #{areaId})</if>)                       AS areas,
+            (SELECT COUNT(*) FROM work_area a WHERE a.deleted = 0 AND a.node_type = 'ZONE'
+              <if test="orgId != null">AND a.org_id = #{orgId}</if>)                                                 AS zones,
+            (SELECT COUNT(*) FROM survey_project p WHERE p.deleted = 0
+              <if test="orgId != null">AND p.org_id = #{orgId}</if>)                                                 AS projects,
+            (SELECT COUNT(*) FROM sys_org WHERE status = 'ACTIVE'
+              <if test="orgId != null">AND id = #{orgId}</if>)                                                       AS orgs,
+            (SELECT COUNT(*) FROM survey_site st WHERE st.deleted = 0
+              <if test="orgId != null">AND st.org_id = #{orgId}</if>
+              <if test="areaId != null">AND st.work_area_id = #{areaId}</if>)                                        AS sites,
+            (SELECT COUNT(*) FROM field_task t WHERE t.deleted = 0
+              <if test="orgId != null">AND t.org_id = #{orgId}</if>
+              <if test="areaId != null">AND t.work_area_id = #{areaId}</if>
+              <if test="from != null and from != ''">AND t.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+              <if test="to != null and to != ''">AND t.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>)              AS tasks,
+            (SELECT COUNT(*) FROM field_task t WHERE t.deleted = 0 AND t.status IN ('IN_PROGRESS','PENDING_START','PENDING_ACCEPT')
+              <if test="orgId != null">AND t.org_id = #{orgId}</if>
+              <if test="areaId != null">AND t.work_area_id = #{areaId}</if>)                                         AS tasksRunning,
+            (SELECT COUNT(*) FROM field_task t WHERE t.deleted = 0 AND t.status = 'COMPLETED'
+              <if test="orgId != null">AND t.org_id = #{orgId}</if>
+              <if test="areaId != null">AND t.work_area_id = #{areaId}</if>)                                         AS tasksDone
     </select>
 
-    <!-- 样本数 Top5 物种 -->
     <select id="topSpeciesSamples" resultType="java.util.LinkedHashMap">
-        SELECT s.name_cn AS name, COUNT(*) AS total
+        SELECT sp.id AS speciesId, sp.name_cn AS name, sp.category AS category, COUNT(*) AS total
         FROM species_sample s2
-        JOIN species s ON s.id = s2.species_id AND s.deleted = 0
+        JOIN species sp ON sp.id = s2.species_id AND sp.deleted = 0
         WHERE s2.deleted = 0
-        GROUP BY s.id, s.name_cn
-        ORDER BY total DESC, s.id ASC
+        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
+        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+        <if test="category != null and category != ''">AND sp.category = #{category}</if>
+        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+        GROUP BY sp.id, sp.name_cn, sp.category
+        ORDER BY total DESC, sp.id ASC
         LIMIT #{limit}
     </select>
 
-    <!-- 任务状态分布 -->
     <select id="taskStatusDistribution" resultType="java.util.LinkedHashMap">
         SELECT status AS name, COUNT(*) AS total
         FROM field_task
         WHERE deleted = 0
+        <if test="orgId != null">AND org_id = #{orgId}</if>
+        <if test="areaId != null">AND work_area_id = #{areaId}</if>
+        <if test="from != null and from != ''">AND create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
         GROUP BY status
         ORDER BY total DESC
     </select>
 
-    <!-- 近 N 天观察趋势 -->
     <select id="observationTrend" resultType="java.util.LinkedHashMap">
-        SELECT DATE(observed_at) AS day, COUNT(*) AS total
-        FROM observation
-        WHERE deleted = 0
-          AND observed_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
-        GROUP BY DATE(observed_at)
+        SELECT DATE(o.observed_at) AS day, COUNT(*) AS total
+        FROM observation o
+        LEFT JOIN species sp ON sp.id = o.species_id
+        WHERE o.deleted = 0
+          AND o.observed_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        <if test="orgId != null">AND o.org_id = #{orgId}</if>
+        <if test="areaId != null">AND o.work_area_id = #{areaId}</if>
+        <if test="category != null and category != ''">AND sp.category = #{category}</if>
+        GROUP BY DATE(o.observed_at)
         ORDER BY day ASC
     </select>
 
-    <!-- 作业区分布：取中心点与区内任务数 -->
     <select id="areaMapPoints" resultType="java.util.LinkedHashMap">
         SELECT a.id AS id, a.area_name AS name, a.node_type AS nodeType,
-               a.center_lng AS lng, a.center_lat AS lat,
-               (SELECT COUNT(*) FROM field_task t WHERE t.work_area_id = a.id AND t.deleted = 0) AS tasks
+               a.center_lng AS lng, a.center_lat AS lat, a.org_id AS orgId,
+               (SELECT COUNT(*) FROM field_task t WHERE t.work_area_id = a.id AND t.deleted = 0) AS tasks,
+               (SELECT COUNT(*) FROM observation o WHERE o.work_area_id = a.id AND o.deleted = 0) AS observations
         FROM work_area a
         WHERE a.deleted = 0
           AND a.center_lng IS NOT NULL
           AND a.center_lat IS NOT NULL
+        <if test="orgId != null">AND a.org_id = #{orgId}</if>
         ORDER BY a.id ASC
         LIMIT 60
     </select>
 
-    <!-- 待办 -->
     <select id="todos" resultType="java.util.LinkedHashMap">
         SELECT
-            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'REVIEW')                                AS postsPending,
-            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')                 AS questionsUnassigned,
-            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'PENDING_CHECK')                    AS tasksPendingCheck,
-            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'CORRECTING')                       AS tasksCorrecting
+            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'REVIEW')                        AS postsPending,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')         AS questionsUnassigned,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'PENDING_CHECK')            AS tasksPendingCheck,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'CORRECTING')               AS tasksCorrecting
     </select>
+
+    <select id="orgOptions" resultType="java.util.LinkedHashMap">
+        SELECT id, org_name AS name FROM sys_org WHERE deleted = 0 AND status = 'ACTIVE' ORDER BY id
+    </select>
+
+    <select id="areaOptions" resultType="java.util.LinkedHashMap">
+        SELECT id, area_name AS name, org_id AS orgId, node_type AS nodeType
+        FROM work_area WHERE deleted = 0
+        <if test="orgId != null">AND org_id = #{orgId}</if>
+        ORDER BY org_id, id
+    </select>
+
+    <sql id="sampleWhere">
+        WHERE s2.deleted = 0
+        <if test="speciesId != null">AND s2.species_id = #{speciesId}</if>
+        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
+        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+        <if test="category != null and category != ''">AND sp.category = #{category}</if>
+        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+    </sql>
+
+    <select id="selectSamplePage" resultType="java.util.LinkedHashMap">
+        SELECT s2.id AS id, s2.media_type AS mediaType, s2.sample_status AS sampleStatus,
+               s2.source_type AS sourceType, s2.audit_status AS auditStatus,
+               DATE_FORMAT(s2.collect_time, '%Y-%m-%d %H:%i') AS collectTime,
+               s2.file_id AS fileId, sp.name_cn AS speciesName, sp.name_latin AS latinName,
+               a.area_name AS areaName, o.org_name AS orgName
+        FROM species_sample s2
+        LEFT JOIN species sp ON sp.id = s2.species_id
+        LEFT JOIN work_area a ON a.id = s2.work_area_id
+        LEFT JOIN sys_org o ON o.id = s2.org_id
+        <include refid="sampleWhere"/>
+        ORDER BY s2.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countSample" resultType="int">
+        SELECT COUNT(*)
+        FROM species_sample s2
+        LEFT JOIN species sp ON sp.id = s2.species_id
+        <include refid="sampleWhere"/>
+    </select>
+
 </mapper>

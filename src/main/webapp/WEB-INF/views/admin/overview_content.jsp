@@ -7,8 +7,42 @@
             <p class="sz-eyebrow">全系统数据</p>
             <h1>概览</h1>
         </div>
-        <p class="sz-ov-note">统计口径：物种按 ID 去重，样本按样本 ID，逻辑删不计入；无样本的物种按 0 显示。</p>
+        <div class="sz-ov-meta">
+            <p class="sz-ov-time">统计时间：<c:out value="${statTime}"/></p>
+            <p class="sz-ov-note">口径：物种/样本/观察按 ID 去重，逻辑删不计入，无样本物种显示 0。</p>
+        </div>
     </header>
+
+    <form class="sz-ov-filter" method="get" action="${ctx}/admin/overview">
+        <label>分类
+            <select name="category">
+                <option value="">全部</option>
+                <option value="ANIMAL" <c:if test="${filter.category eq 'ANIMAL'}">selected</c:if>>动物</option>
+                <option value="PLANT" <c:if test="${filter.category eq 'PLANT'}">selected</c:if>>植物</option>
+            </select>
+        </label>
+        <label>单位
+            <select name="orgId">
+                <option value="">全部</option>
+                <c:forEach items="${options.orgs}" var="o">
+                    <option value="${o.id}" <c:if test="${filter.orgId eq o.id}">selected</c:if>><c:out value="${o.name}"/></option>
+                </c:forEach>
+            </select>
+        </label>
+        <label>作业区
+            <select name="areaId">
+                <option value="">全部</option>
+                <c:forEach items="${options.areas}" var="a">
+                    <option value="${a.id}" <c:if test="${filter.areaId eq a.id}">selected</c:if>><c:out value="${a.name}"/></option>
+                </c:forEach>
+            </select>
+        </label>
+        <label>起始日期 <input type="date" name="from" value="<c:out value='${filter.from}'/>"></label>
+        <label>结束日期 <input type="date" name="to" value="<c:out value='${filter.to}'/>"></label>
+        <button type="submit" class="sz-button sz-button-primary">应用筛选</button>
+        <a class="sz-button" href="${ctx}/admin/overview">清除</a>
+        <c:if test="${filterActive}"><span class="sz-badge">筛选中</span></c:if>
+    </form>
 
     <%-- ① 统计卡片 --%>
     <div class="sz-ov-cards">
@@ -26,6 +60,11 @@
             <p class="sz-ov-card-label">观察记录</p>
             <p class="sz-ov-card-value"><c:out value="${ov.observations.total}"/></p>
             <p class="sz-ov-card-sub">已通过 <c:out value="${ov.observations.approved}"/> · 待审核 <c:out value="${ov.observations.pending}"/> · 覆盖物种 <c:out value="${ov.observations.coveredSpecies}"/></p>
+        </article>
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">单位 / 用户</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.field.orgs}"/> / <c:out value="${ov.users.total}"/></p>
+            <p class="sz-ov-card-sub">启用账号 <c:out value="${ov.users.enabled}"/> · 社区帖子 <c:out value="${ov.content.posts}"/> · 专家问题 <c:out value="${ov.content.questions}"/></p>
         </article>
         <article class="sz-ov-card">
             <p class="sz-ov-card-label">调查任务</p>
@@ -46,7 +85,17 @@
                     <ul class="sz-ov-bars">
                         <c:forEach items="${ov.topSpecies}" var="row">
                             <li>
-                                <span class="sz-ov-bar-label"><c:out value="${row.name}"/></span>
+                                <span class="sz-ov-bar-label">
+                                    <c:url var="sampleUrl" value="/admin/overview/sample">
+                                        <c:param name="speciesId" value="${row.speciesId}"/>
+                                        <c:param name="category" value="${filter.category}"/>
+                                        <c:param name="orgId" value="${filter.orgId}"/>
+                                        <c:param name="areaId" value="${filter.areaId}"/>
+                                        <c:param name="from" value="${filter.from}"/>
+                                        <c:param name="to" value="${filter.to}"/>
+                                    </c:url>
+                                    <a href="${sampleUrl}" title="查看该物种的样本明细"><c:out value="${row.name}"/></a>
+                                </span>
                                 <span class="sz-ov-bar-track"><span class="sz-ov-bar-fill" style="width:${row.percent}%"></span></span>
                                 <span class="sz-ov-bar-value"><c:out value="${row.total}"/></span>
                             </li>
@@ -107,11 +156,18 @@
             <c:otherwise>
                 <div class="sz-ov-map">
                     <c:forEach items="${ov.areas}" var="area">
-                        <span class="sz-ov-map-point" style="left:${area.x}%;top:${area.y}%"
-                              title="${area.name}（${area.nodeType == 'ZONE' ? '分区' : '区域'}，任务 ${area.tasks}）">
+                        <c:url var="areaUrl" value="/admin/overview">
+                            <c:param name="areaId" value="${area.id}"/>
+                            <c:param name="category" value="${filter.category}"/>
+                            <c:param name="orgId" value="${filter.orgId}"/>
+                            <c:param name="from" value="${filter.from}"/>
+                            <c:param name="to" value="${filter.to}"/>
+                        </c:url>
+                        <a class="sz-ov-map-point" href="${areaUrl}" style="left:${area.x}%;top:${area.y}%"
+                           title="${area.name}（${area.nodeType == 'ZONE' ? '分区' : '区域'}）：任务 ${area.tasks} 个，观察 ${area.observations} 条 —— 点击按此作业区筛选">
                             <span class="sz-ov-map-dot"></span>
                             <span class="sz-ov-map-name"><c:out value="${area.name}"/></span>
-                        </span>
+                        </a>
                     </c:forEach>
                 </div>
                 <p class="sz-ov-note">按作业区中心经纬度归一化绘制示意；气泡下方数字为区内任务数。</p>

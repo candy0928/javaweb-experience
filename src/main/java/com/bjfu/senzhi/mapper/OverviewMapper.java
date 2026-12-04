@@ -8,45 +8,59 @@ import java.util.Map;
 /**
  * 超管概览的聚合查询（只读）。
  *
- * <p>口径约定（任务书 4(2)）：</p>
- * <ul>
- *   <li>物种按 ID 去重，样本按样本 ID，逻辑删（deleted=1）一律不计入</li>
- *   <li>没有样本的物种也要能显示 0，所以物种数与"有样本的物种数"分开查</li>
- *   <li>待鉴定样本（species_id 为空或 sample_status=UNIDENTIFIED）单列</li>
- * </ul>
+ * <p>口径约定（任务书 4(3)）：所有统计共用同一组筛选（日期区间 / 单位 / 作业区 / 动物或植物），
+ * 逻辑删一律不计；物种按 ID 去重、样本按样本 ID、观察按记录 ID；无样本物种显示 0。</p>
  */
 public interface OverviewMapper {
 
-    /** 物种：总数 + 动物/植物/其他 */
-    Map<String, Object> speciesCounts();
+    Map<String, Object> speciesCounts(@Param("category") String category);
 
-    /** 样本：总数 + 图像/音频 + 待鉴定 + 覆盖物种数 */
-    Map<String, Object> sampleCounts();
+    Map<String, Object> sampleCounts(@Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                     @Param("category") String category,
+                                     @Param("from") String from, @Param("to") String to);
 
-    /** 观察：总数 + 待审核/已通过 */
-    Map<String, Object> observationCounts();
+    Map<String, Object> observationCounts(@Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                          @Param("category") String category,
+                                          @Param("from") String from, @Param("to") String to);
 
-    /** 用户：总数 + 启用/禁用 */
     Map<String, Object> userCounts();
 
-    /** 内容：帖子（已发布/待审）+ 评论 + 专家问题（待分配/已答复） */
-    Map<String, Object> contentCounts();
+    Map<String, Object> contentCounts(@Param("from") String from, @Param("to") String to);
 
-    /** 作业区 / 项目 / 单位 / 任务 */
-    Map<String, Object> fieldCounts();
+    Map<String, Object> fieldCounts(@Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                    @Param("from") String from, @Param("to") String to);
 
-    /** 样本数 Top5 物种（用于柱状图） */
-    List<Map<String, Object>> topSpeciesSamples(@Param("limit") int limit);
+    List<Map<String, Object>> topSpeciesSamples(@Param("limit") int limit,
+                                                @Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                                @Param("category") String category,
+                                                @Param("from") String from, @Param("to") String to);
 
-    /** 任务状态分布 */
-    List<Map<String, Object>> taskStatusDistribution();
+    List<Map<String, Object>> taskStatusDistribution(@Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                                     @Param("from") String from, @Param("to") String to);
 
-    /** 近 7 天观察记录按天统计 */
-    List<Map<String, Object>> observationTrend(@Param("days") int days);
+    List<Map<String, Object>> observationTrend(@Param("days") int days,
+                                               @Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                               @Param("category") String category);
 
-    /** 作业区地理分布（中心点 + 区内任务数） */
-    List<Map<String, Object>> areaMapPoints();
+    List<Map<String, Object>> areaMapPoints(@Param("orgId") Long orgId);
 
-    /** 待办：待审核帖子数、待分派专家问题数、待验收任务数 */
-    Map<String, Object> todos();
+    Map<String, Object> todos(@Param("from") String from, @Param("to") String to);
+
+    /** 筛选下拉用的单位列表 */
+    List<Map<String, Object>> orgOptions();
+
+    /** 样本明细（概览下钻）：与概览同口径同筛选 */
+    List<Map<String, Object>> selectSamplePage(@Param("speciesId") Long speciesId,
+                                               @Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                               @Param("category") String category,
+                                               @Param("from") String from, @Param("to") String to,
+                                               @Param("offset") int offset, @Param("limit") int limit);
+
+    int countSample(@Param("speciesId") Long speciesId,
+                    @Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                    @Param("category") String category,
+                    @Param("from") String from, @Param("to") String to);
+
+    /** 筛选下拉用的作业区列表 */
+    List<Map<String, Object>> areaOptions(@Param("orgId") Long orgId);
 }
