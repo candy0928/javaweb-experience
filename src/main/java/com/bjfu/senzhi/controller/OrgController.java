@@ -25,28 +25,22 @@ import java.util.Arrays;
 /**
  * 单位管理 Controller —— 成员7 · 任务包C 第一版。
  *
- * <p>页面入口：</p>
+ * <p>前缀按 2026-12-04 全组统一规范（页面 / 接口分开）：</p>
  * <ol>
- *   <li>{@code GET /org/list}  单位列表（分页）</li>
- *   <li>{@code GET /org/new}   新建单位</li>
- *   <li>{@code GET /org/edit}  编辑单位资料</li>
+ *   <li>页面：{@code GET /admin/org/list}、{@code /admin/org/new}、{@code /admin/org/edit}
+ *       ——管理端页面在 L2 工作台，统一挂 {@code /admin/}</li>
+ *   <li>JSON：{@code GET /api/org/list}、{@code POST /api/org/save}、
+ *       {@code POST /api/org/update}、{@code POST /api/org/status}</li>
  * </ol>
  *
- * <p>接口入口（统一返回 {@link Result}）：</p>
- * <ol>
- *   <li>{@code POST /org/api/save}   新建</li>
- *   <li>{@code POST /org/api/update} 修改资料（不改状态）</li>
- *   <li>{@code POST /org/api/status} 启用 / 停用</li>
- * </ol>
- *
- * <p>路径里带 {@code /api/} 是照作业区模块的约定：登录拦截器见到 {@code /api/}
- * 返回 401 JSON 而不是 302 跳登录页，ajax 才好处理。</p>
+ * <p>为什么接口必须带 {@code /api/}：登录拦截器和 {@code GlobalExceptionHandler}
+ * 都按 uri 里有没有 {@code /api/} 来区分"返回 JSON 还是错误页"，
+ * 统一前缀后不必给每个模块单独配规则。</p>
  *
  * <p><b>不提供删除</b>：单位下面挂着成员、项目、作业区，删了这些行的 org_id 就指空，
  * 按《批量删除规范》只能停用。</p>
  */
 @Controller
-@RequestMapping("/org")
 public class OrgController {
 
     private static final Logger log = LoggerFactory.getLogger(OrgController.class);
@@ -66,14 +60,15 @@ public class OrgController {
     @Autowired
     private RoleService roleService;
 
+    /* ==================== 页面 ==================== */
+
     /** 单位列表页 */
-    @RequestMapping(value = "/list", method = RequestMethod.GET)
+    @RequestMapping(value = "/admin/org/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
                        Model model, HttpServletRequest request) {
         PageQuery query = new PageQuery(pageNum, pageSize);
-        PageResult<SysOrg> page = orgService.page(query);
-        model.addAttribute("page", page);
+        model.addAttribute("page", orgService.page(query));
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         // 按钮显隐：只影响显示，接口里还会再校验一次
         model.addAttribute("canManage", canManage(request));
@@ -81,7 +76,7 @@ public class OrgController {
     }
 
     /** 新建单位表单 */
-    @RequestMapping(value = "/new", method = RequestMethod.GET)
+    @RequestMapping(value = "/admin/org/new", method = RequestMethod.GET)
     public String create(Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
         model.addAttribute("mode", "new");
@@ -90,20 +85,40 @@ public class OrgController {
     }
 
     /** 编辑单位表单 */
-    @RequestMapping(value = "/edit", method = RequestMethod.GET)
+    @RequestMapping(value = "/admin/org/edit", method = RequestMethod.GET)
     public String edit(@RequestParam(value = "id", required = false) Long id,
                        Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
         if (id == null) {
-            return "redirect:/org/list";
+            return "redirect:/admin/org/list";
         }
         model.addAttribute("org", orgService.detail(id));
         model.addAttribute("mode", "edit");
         return "org/form";
     }
 
+    /* ==================== JSON 接口 ==================== */
+
+    /** 列表数据（分页）。页面用 JSP 直出，这个接口留给后续"单位下拉框 / 成员选择"复用 */
+    @RequestMapping(value = "/api/org/list", method = RequestMethod.GET)
+    @ResponseBody
+    public Result<PageResult<SysOrg>> listData(
+            @RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
+            @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
+            HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+            return Result.ok(orgService.page(new PageQuery(pageNum, pageSize)));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        } catch (Exception e) {
+            log.error("查询单位列表失败（系统）", e);
+            return Result.fail(500, "查询失败：系统异常，请查看控制台日志");
+        }
+    }
+
     /** 新建 */
-    @RequestMapping(value = "/api/save", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/org/save", method = RequestMethod.POST)
     @ResponseBody
     public Result<SysOrg> save(@RequestBody SysOrg form, HttpServletRequest request) {
         try {
@@ -119,7 +134,7 @@ public class OrgController {
     }
 
     /** 修改资料 */
-    @RequestMapping(value = "/api/update", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/org/update", method = RequestMethod.POST)
     @ResponseBody
     public Result<SysOrg> update(@RequestBody SysOrg form, HttpServletRequest request) {
         try {
@@ -135,7 +150,7 @@ public class OrgController {
     }
 
     /** 启用 / 停用 */
-    @RequestMapping(value = "/api/status", method = RequestMethod.POST)
+    @RequestMapping(value = "/api/org/status", method = RequestMethod.POST)
     @ResponseBody
     public Result<SysOrg> changeStatus(@RequestParam(value = "id", required = false) Long id,
                                        @RequestParam(value = "status", required = false) String status,

@@ -2,11 +2,11 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="listBasePath" value="/org/list" scope="request"/>
-<section class="sz-panel sz-list-ui" id="org-list">
+<c:set var="listBasePath" value="/admin/org/list" scope="request"/>
+<section class="sz-panel sz-list-ui" id="org-list" data-ctx="${ctx}" data-status-url="${ctx}/api/org/status">
     <header class="sz-panel-heading"><h2>调查单位</h2>
         <c:if test="${canManage}">
-            <a class="sz-button sz-button-primary" href="${ctx}/org/new">新建单位</a>
+            <a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a>
         </c:if>
     </header>
 
@@ -58,7 +58,7 @@
                     <td class="sz-actions-column">
                         <c:choose>
                             <c:when test="${canManage}">
-                                <a class="sz-button" href="${ctx}/org/edit?id=${o.id}">编辑</a>
+                                <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
                                 <button type="button" class="sz-button" data-org-status="${o.id}"
                                         data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
                                         title="${o.status == 'ACTIVE' ? '停用前要求本单位没有启用中的作业区' : '重新启用该单位'}">

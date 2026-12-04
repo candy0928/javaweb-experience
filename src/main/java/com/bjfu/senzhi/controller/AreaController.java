@@ -28,20 +28,29 @@ import java.util.List;
 /**
  * 作业区（区域 / 分区）Controller —— 成员7。
  *
- * <p>页面入口：</p>
+ * <p>页面入口（页面路由不带 /api/）：</p>
  * <ol>
  *   <li>{@code GET /area/list}  区域列表（分页）</li>
  *   <li>{@code GET /area/map}   新建区域：地图绘制</li>
  *   <li>{@code GET /area/edit}  编辑区域：同一个地图页，回填已有边界</li>
+ *   <li>{@code GET /area/zone/new} 新建分区：父区边界 + 分区绘制</li>
  * </ol>
  *
  * <p>接口入口（全部返回统一 {@link Result}）：</p>
  * <ol>
- *   <li>{@code POST /area/api/save}        新建</li>
- *   <li>{@code POST /area/api/update}      编辑（版本号 +1）</li>
- *   <li>{@code POST /area/api/batchDelete} 批量删除（逻辑删，逐条校验）</li>
- *   <li>{@code POST /area/api/status}      启用 / 停用</li>
+ *   <li>{@code POST /api/area/save}        新建</li>
+ *   <li>{@code POST /api/area/update}      编辑（版本号 +1）</li>
+ *   <li>{@code POST /api/area/batchDelete} 批量删除（逻辑删，逐条校验）</li>
+ *   <li>{@code POST /api/area/status}      启用 / 停用</li>
+ *   <li>{@code POST /api/area/zone/save}   新建 / 编辑分区</li>
+ *   <li>{@code GET  /api/area/zones}       某父区下的分区列表</li>
  * </ol>
+ *
+ * <p><b>前缀统一（2026-12-04 组长裁定）</b>：全组 JSON 接口统一为 {@code /api/{模块}/**}，
+ * 页面为 {@code /{模块}/**}，管理端页面为 {@code /admin/{模块}/**}。
+ * 本类此前用的是 {@code /area/api/**}，为不打断已测通的前端（{@code area-map.js} / {@code area-list.js}），
+ * 每个 JSON 接口同时挂新旧两个路径（{@code @RequestMapping} 的 value 数组），
+ * <b>旧路径保留到验收后再删</b>。新写的模块（单位 / 项目）只写 {@code /api/**}，不再挂旧路径。</p>
  *
  * <p>路径里带 {@code /api/} 是故意的：登录拦截器见到 {@code /api/} 会返回 401 JSON
  * 而不是 302 跳登录页，否则 ajax 拿到一段 HTML 会解析失败。</p>
@@ -51,7 +60,6 @@ import java.util.List;
  * 所以异常在本地消化成 failList，不交给全局处理器。</p>
  */
 @Controller
-@RequestMapping("/area")
 public class AreaController {
 
     private static final Logger log = LoggerFactory.getLogger(AreaController.class);
@@ -69,7 +77,7 @@ public class AreaController {
     private RoleService roleService;
 
     /** 区域列表页 */
-    @RequestMapping(value = "/list", method = RequestMethod.GET)
+    @RequestMapping(value = "/area/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
                        Model model, HttpServletRequest request) {
@@ -83,7 +91,7 @@ public class AreaController {
     }
 
     /** 新建区域：地图绘制页 */
-    @RequestMapping(value = "/map", method = RequestMethod.GET)
+    @RequestMapping(value = "/area/map", method = RequestMethod.GET)
     public String map(Model model, HttpServletRequest request) {
         requireFunc(request, PERM_AREA);
         model.addAttribute("projects", areaService.projectOptions());
@@ -92,7 +100,7 @@ public class AreaController {
     }
 
     /** 编辑区域：同一个地图页，回填已有边界 */
-    @RequestMapping(value = "/edit", method = RequestMethod.GET)
+    @RequestMapping(value = "/area/edit", method = RequestMethod.GET)
     public String edit(@RequestParam(value = "id", required = false) Long id,
                        Model model, HttpServletRequest request) {
         requireFunc(request, PERM_AREA);
@@ -107,7 +115,7 @@ public class AreaController {
     }
 
     /** 新建 */
-    @RequestMapping(value = "/api/save", method = RequestMethod.POST)
+    @RequestMapping(value = {"/api/area/save", "/area/api/save"}, method = RequestMethod.POST)
     @ResponseBody
     public Result<WorkArea> save(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
@@ -124,7 +132,7 @@ public class AreaController {
     }
 
     /** 编辑：版本号 +1，并写一条新的边界版本 */
-    @RequestMapping(value = "/api/update", method = RequestMethod.POST)
+    @RequestMapping(value = {"/api/area/update", "/area/api/update"}, method = RequestMethod.POST)
     @ResponseBody
     public Result<WorkArea> update(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
@@ -150,7 +158,7 @@ public class AreaController {
      * <p>逐条处理、单条事务：某一条失败不影响其他条，失败原因汇总进 failList。
      * 参数与权限问题直接返回 fail，不抛异常——抛了会变成 HTML 错误页，前端解析不了。</p>
      */
-    @RequestMapping(value = "/api/batchDelete", method = RequestMethod.POST)
+    @RequestMapping(value = {"/api/area/batchDelete", "/area/api/batchDelete"}, method = RequestMethod.POST)
     @ResponseBody
     public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) List<Long> ids,
                                             HttpServletRequest request) {
@@ -188,7 +196,7 @@ public class AreaController {
     }
 
     /** 启用 / 停用：删除被拒时的替代动作 */
-    @RequestMapping(value = "/api/status", method = RequestMethod.POST)
+    @RequestMapping(value = {"/api/area/status", "/area/api/status"}, method = RequestMethod.POST)
     @ResponseBody
     public Result<WorkArea> changeStatus(@RequestParam(value = "id", required = false) Long id,
                                          @RequestParam(value = "status", required = false) String status,
@@ -211,7 +219,7 @@ public class AreaController {
      * <p>复用 {@code area/map.jsp}，靠 {@code mode=zone} 切换文案、隐藏"所属单位/项目"
      * 两个下拉（分区只能继承父区归属，不给改），并通过 {@code parent} 把父区轮廓传到前端。</p>
      */
-    @RequestMapping(value = "/zone/new", method = RequestMethod.GET)
+    @RequestMapping(value = "/area/zone/new", method = RequestMethod.GET)
     public String newZone(@RequestParam(value = "parentId", required = false) Long parentId,
                           Model model, HttpServletRequest request) {
         requireFunc(request, PERM_AREA);
@@ -241,7 +249,7 @@ public class AreaController {
      * <p>和 {@code /api/save} 分开而不是加个 nodeType 参数：分区多了一道"必须落在父区内"
      * 的空间校验，混在同一个方法里，判断分支会越加越乱。</p>
      */
-    @RequestMapping(value = "/api/zone/save", method = RequestMethod.POST)
+    @RequestMapping(value = {"/api/area/zone/save", "/area/api/zone/save"}, method = RequestMethod.POST)
     @ResponseBody
     public Result<WorkArea> saveZone(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
@@ -261,7 +269,7 @@ public class AreaController {
      *
      * <p>成员8 建野外任务时挑分区用。parentId 为空返回空数组，不报错。</p>
      */
-    @RequestMapping(value = "/api/zones", method = RequestMethod.GET)
+    @RequestMapping(value = {"/api/area/zones", "/area/api/zones"}, method = RequestMethod.GET)
     @ResponseBody
     public Result<List<WorkArea>> zones(@RequestParam(value = "parentId", required = false) Long parentId,
                                         HttpServletRequest request) {
