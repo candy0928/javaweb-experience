@@ -90,3 +90,14 @@ h2 { font-size: 17px; margin: 24px 0 10px; }
 .search-bar { display: flex; gap: 8px; align-items: center; margin: 12px 0; flex-wrap: wrap; }
 .search-bar input[type=text] { padding: 6px 10px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; width: 180px; }
 .search-bar select { padding: 6px 8px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 13px; }
+
+/* 侧边栏分组标题（2026-12-04）：把 21 项平铺菜单按业务归位 */
+.sz-nav-group-title {
+    margin: 18px 0 6px;
+    padding: 0 12px;
+    font-size: 12px;
+    letter-spacing: .1em;
+    color: var(--color-muted);
+    text-transform: none;
+}
+.sz-nav-group-title:first-of-type { margin-top: 12px; }

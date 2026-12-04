@@ -28,41 +28,55 @@ public class MenuRegistry {
 
     /** 一个菜单项的定义：key / 名称 / 路径 / 需要的能力（null 表示登录即可） */
     private static final class Def {
-        final String key; final String label; final String path; final String perm;
+        final String key; final String label; final String path; final String perm; final String group;
         Def(String key, String label, String path, String perm) {
-            this.key = key; this.label = label; this.path = path; this.perm = perm;
+            this(key, label, path, perm, null);
+        }
+        Def(String key, String label, String path, String perm, String group) {
+            this.key = key; this.label = label; this.path = path; this.perm = perm; this.group = group;
         }
     }
+
+    /** 分组标题：超管看到的菜单按这四类归位，避免 21 项平铺 */
+    private static final String G_MINE = "我的";
+    private static final String G_BIZ = "野外业务";
+    private static final String G_CONTENT = "内容与审核";
+    private static final String G_SYS = "系统维护";
 
     private static final List<Def> DEFS;
     static {
         List<Def> list = new ArrayList<Def>();
-        list.add(new Def("overview","系统概览",   "/admin/overview",         "SUPER_ADMIN"));
-        list.add(new Def("notice",  "站内通知",   "/notice/list",            null));
-        list.add(new Def("profile", "个人中心",   "/profile",                null));
-        list.add(new Def("qa",      "智能问答",   "/qa/session/list",        null));
-        list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null));
-        list.add(new Def("identify","识图",       "/identify/file/list",     null));
-        list.add(new Def("audio",   "知音 · 声音辨识", "/audio/task/new",       "IDENTIFY"));
-        list.add(new Def("community","社区交流",  "/community/post/list",    null));
-        list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null));
-        list.add(new Def("area",    "作业区",     "/area/list",              "AREA"));
+        list.add(new Def("overview","系统概览",   "/admin/overview",         "SUPER_ADMIN", G_SYS));
+        list.add(new Def("notice",  "站内通知",   "/notice/list",            null, G_MINE));
+        list.add(new Def("profile", "个人中心",   "/profile",                null, G_MINE));
+        list.add(new Def("qa",      "智能问答",   "/qa/session/list",        null, G_MINE));
+        list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null, G_CONTENT));
+        list.add(new Def("identify","识图",       "/identify/file/list",     null, G_MINE));
+        list.add(new Def("audio",   "知音 · 声音辨识", "/audio/task/new",       "IDENTIFY", G_MINE));
+        list.add(new Def("community","社区交流",  "/community/post/list",    null, G_MINE));
+        list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null, G_CONTENT));
+        list.add(new Def("area",    "作业区",     "/area/list",              "AREA", G_BIZ));
         // 成员7：样点（作业区的组成部分，共用 AREA 权限码，不另造新码）
-        list.add(new Def("site",    "样点",       "/admin/site/list",        "AREA"));
+        list.add(new Def("site",    "样点",       "/admin/site/list",        "AREA", G_BIZ));
         // 成员7：单位与成员管理（ORG_MEMBER 取自初始化数据里 ORG_MANAGER 角色的授权列表）
-        list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER"));
+        list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER", G_SYS));
         // 成员7：调查项目（承担单位 + 负责人 + 作业区绑定），权限码沿用 ORG_MANAGER 授权里的 PROJECT
-        list.add(new Def("log",     "操作日志",   "/admin/log",              "LOG"));
-        list.add(new Def("config",  "接口配置",   "/admin/config",           "CONFIG"));
-        list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT"));
-        list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC"));
-        list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT"));
-        list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT"));
-        list.add(new Def("reports",  "举报处理",  "/admin/community/report/list", "CONTENT_AUDIT"));
-        list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN"));
+        list.add(new Def("log",     "操作日志",   "/admin/log",              "LOG", G_SYS));
+        list.add(new Def("config",  "接口配置",   "/admin/config",           "CONFIG", G_SYS));
+        list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT", G_BIZ));
+        list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC", G_BIZ));
+        list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT", G_CONTENT));
+        list.add(new Def("postAudit","内容审核",  "/admin/community/post/list", "CONTENT_AUDIT", G_CONTENT));
+        list.add(new Def("reports",  "举报处理",  "/admin/community/report/list", "CONTENT_AUDIT", G_CONTENT));
+        list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
         // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
-        list.add(new Def("favorites", "我的收藏", "/my/favorites",           null));
+        list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
         DEFS = Collections.unmodifiableList(list);
+    }
+
+    /** 侧边栏分组显示顺序（"我的"放最后） */
+    public static java.util.List<String> groupOrder() {
+        return java.util.Arrays.asList(G_BIZ, G_CONTENT, G_SYS, G_MINE);
     }
 
     /** 当前用户可见的菜单（含未通过的项，供页面判断） */
@@ -75,7 +89,7 @@ public class MenuRegistry {
         List<MenuItem> result = new ArrayList<MenuItem>(DEFS.size());
         for (Def def : DEFS) {
             boolean allowed = (def.perm == null) || all || owned.contains(def.perm);
-            result.add(new MenuItem(def.key, def.label, def.path, allowed));
+            result.add(new MenuItem(def.key, def.label, def.path, allowed, def.group));
         }
         return result;
     }

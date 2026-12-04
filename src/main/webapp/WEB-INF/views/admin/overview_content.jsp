@@ -62,9 +62,14 @@
             <p class="sz-ov-card-sub">已通过 <c:out value="${ov.observations.approved}"/> · 待审核 <c:out value="${ov.observations.pending}"/> · 覆盖物种 <c:out value="${ov.observations.coveredSpecies}"/></p>
         </article>
         <article class="sz-ov-card">
-            <p class="sz-ov-card-label">单位 / 用户</p>
-            <p class="sz-ov-card-value"><c:out value="${ov.field.orgs}"/> / <c:out value="${ov.users.total}"/></p>
-            <p class="sz-ov-card-sub">启用账号 <c:out value="${ov.users.enabled}"/> · 社区帖子 <c:out value="${ov.content.posts}"/> · 专家问题 <c:out value="${ov.content.questions}"/></p>
+            <p class="sz-ov-card-label">用户总数</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.users.total}"/></p>
+            <p class="sz-ov-card-sub">启用 <c:out value="${ov.users.enabled}"/> · 禁用 <c:out value="${ov.users.disabled}"/> · 帖子 <c:out value="${ov.content.posts}"/> · 提问 <c:out value="${ov.content.questions}"/></p>
+        </article>
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">单位与作业区</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.field.orgs}"/> / <c:out value="${ov.field.areas}"/></p>
+            <p class="sz-ov-card-sub">单位 / 作业区 · 分区 <c:out value="${ov.field.zones}"/> · 样点 <c:out value="${ov.field.sites}"/></p>
         </article>
         <article class="sz-ov-card">
             <p class="sz-ov-card-label">调查任务</p>

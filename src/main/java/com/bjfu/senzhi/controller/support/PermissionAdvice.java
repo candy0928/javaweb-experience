@@ -59,4 +59,10 @@ public class PermissionAdvice {
     public java.util.List<MenuItem> workbenchMenus() {
         return menuRegistry.menusFor(CurrentUser.get());
     }
+
+    /** 侧边栏分组顺序（由 MenuRegistry 决定，JSP 不写业务常量） */
+    @ModelAttribute("groupOrder")
+    public java.util.List<String> groupOrder() {
+        return MenuRegistry.groupOrder();
+    }
 }

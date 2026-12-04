@@ -4,7 +4,7 @@
 .sz-ov-head h1 { margin: 8px 0 0; font-size: 32px; }
 .sz-ov-note { margin: 0; color: var(--color-muted); font-size: 13px; line-height: 1.8; }
 
-.sz-ov-cards { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.sz-ov-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
 .sz-ov-card { border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); padding: 22px 22px 18px; }
 .sz-ov-card-label { margin: 0; color: var(--color-muted); font-size: 13px; }
 .sz-ov-card-value { margin: 8px 0 6px; font-size: 34px; font-weight: 650; color: var(--color-primary-dark); }
