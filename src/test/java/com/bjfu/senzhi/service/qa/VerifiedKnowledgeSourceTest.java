@@ -110,6 +110,81 @@ public class VerifiedKnowledgeSourceTest {
         assertEquals(5, knowledge.detailCalls.size());
     }
 
+    // ---------- 自然语言关键词提取与多候选 ----------
+
+    @Test public void questionContainingEntityNameIsExtractedAndCited() {
+        knowledge.catalog = Arrays.asList(entity(1L, "温带落叶阔叶林"));
+        knowledge.details.put(1L, entity(1L, "温带落叶阔叶林"));
+        List<AnswerReference> refs = source.findVerifiedReferences(7L, "温带落叶阔叶林有哪些特点？");
+        assertEquals(1, refs.size());
+        assertEquals(Long.valueOf(1L), refs.get(0).getRefId());
+        assertTrue(knowledge.keywords.contains("温带落叶阔叶林"));
+        assertTrue(knowledge.searches <= 6);
+    }
+
+    @Test public void shortQuestionInsideEntityNameStillMatches() {
+        knowledge.catalog = Arrays.asList(entity(1L, "温带落叶阔叶林"));
+        knowledge.details.put(1L, entity(1L, "温带落叶阔叶林"));
+        assertEquals(1, source.findVerifiedReferences(7L, "阔叶林").size());
+    }
+
+    @Test public void unrelatedQuestionProducesNoReference() {
+        knowledge.catalog = Arrays.asList(entity(1L, "温带落叶阔叶林"));
+        knowledge.details.put(1L, entity(1L, "温带落叶阔叶林"));
+        assertTrue(source.findVerifiedReferences(7L, "今天天气怎么样").isEmpty());
+        assertTrue(knowledge.searches <= 6);
+    }
+
+    @Test public void multipleCandidatesMergeAndDedupe() {
+        KnowledgeEntity first = entity(1L, "温带落叶阔叶林");
+        KnowledgeEntity second = entity(2L, "山地针叶林");
+        knowledge.catalog = Arrays.asList(first, second);
+        knowledge.details.put(1L, first); knowledge.details.put(2L, second);
+        List<AnswerReference> refs = source.findVerifiedReferences(7L, "温带落叶阔叶林和山地针叶林有什么区别？");
+        Set<Long> ids = new HashSet<>();
+        for (AnswerReference ref : refs) ids.add(ref.getRefId());
+        assertEquals(new HashSet<>(Arrays.asList(1L, 2L)), ids);
+        assertTrue(knowledge.searches <= 6);
+        assertTrue(knowledge.detailCalls.size() <= 2);
+    }
+
+    @Test public void atMostSixCandidatesAreQueried() {
+        knowledge.catalog = Arrays.asList(entity(1L, "温带落叶阔叶林"));
+        source.findVerifiedReferences(7L,
+                "请问温带落叶阔叶林、山地针叶林、城市湿地、河湖湿地、城市公园绿地、林缘灌丛分别是什么？");
+        assertTrue(knowledge.searches <= 6);
+    }
+
+    // ---------- 异常降级 ----------
+
+    @Test public void knowledgeSearchFailureDegradesToEmptyReferences() {
+        knowledge.failSearch = true;
+        assertTrue(source.findVerifiedReferences(7L, "温带落叶阔叶林有哪些特点？").isEmpty());
+    }
+
+    @Test public void knowledgeDetailFailureDegradesToEmptyReferences() {
+        knowledge.results = Arrays.asList(entity(501L, "林地"));
+        knowledge.failDetail = true;
+        assertTrue(source.findVerifiedReferences(7L, "林地").isEmpty());
+    }
+
+    // ---------- 历史引用有效性 ----------
+
+    @Test public void availableKnowledgeReferenceIsVisibleOnlyWhileEntityExists() {
+        knowledge.details.put(501L, entity(501L, "林地"));
+        assertTrue(source.isAvailable("KNOWLEDGE", 501L));
+        assertFalse(source.isAvailable("KNOWLEDGE", 502L));
+        assertFalse(source.isAvailable("KNOWLEDGE", null));
+        assertTrue(source.isAvailable("SPECIES", 42L));
+    }
+
+    @Test public void availabilityCheckFailureIsTreatedAsUnavailable() {
+        knowledge.failDetail = true;
+        assertFalse(source.isAvailable("KNOWLEDGE", 501L));
+    }
+
+    // ---------- 关系契约与 Bean ----------
+
     @Test public void relationsUseEntityContractOnlyAfterVisibleDetail() {
         KnowledgeEntity value = entity(501L, "林地"); knowledge.details.put(501L, value);
         KnowledgeRelationView relation = new KnowledgeRelationView(); relation.setId(701L);
@@ -143,14 +218,31 @@ public class VerifiedKnowledgeSourceTest {
 
     private static class Fixture implements KnowledgeService {
         List<KnowledgeEntity> results = Collections.emptyList();
+        List<KnowledgeEntity> catalog = new ArrayList<>();
         Map<Long, KnowledgeEntity> details = new HashMap<>();
         List<Long> detailCalls = new ArrayList<>();
         List<KnowledgeRelationView> relations = Collections.emptyList();
-        String keyword, entityType, relationType; int limit, searches, relationCalls; Long relationId;
+        List<String> keywords = new ArrayList<>();
+        String keyword, entityType, relationType;
+        int limit, searches, relationCalls;
+        Long relationId;
+        boolean failSearch, failDetail;
+
         public List<KnowledgeEntity> searchEntities(String keyword, String entityType, int limit) {
-            this.keyword = keyword; this.entityType = entityType; this.limit = limit; searches++; return results;
+            this.keyword = keyword; this.entityType = entityType; this.limit = limit;
+            keywords.add(keyword); searches++;
+            if (failSearch) throw new IllegalStateException("knowledge search down");
+            if (catalog.isEmpty()) return results;
+            List<KnowledgeEntity> found = new ArrayList<>();
+            for (KnowledgeEntity entity : catalog) {
+                if (entity.getName() != null && entity.getName().contains(keyword)) found.add(entity);
+            }
+            return found.size() > limit ? found.subList(0, limit) : found;
         }
-        public KnowledgeEntity getEntity(Long id) { detailCalls.add(id); return details.get(id); }
+        public KnowledgeEntity getEntity(Long id) {
+            if (failDetail) throw new IllegalStateException("knowledge detail down");
+            detailCalls.add(id); return details.get(id);
+        }
         public List<KnowledgeRelationView> relationsOf(String type, Long refId) {
             relationType = type; relationId = refId; relationCalls++; return relations;
         }

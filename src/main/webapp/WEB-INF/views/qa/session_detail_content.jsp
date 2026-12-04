@@ -13,7 +13,7 @@
 <h2><c:out value="${message.typeLabel}"/> <c:out value="${message.modeLabel}"/></h2>
 <p class="sz-preserve-lines"><c:out value="${message.content}"/></p><time><fmt:formatDate value="${message.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/></time>
 <c:if test="${message.msgType == 'BOT'}"><ul>
-<c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:out value="${ref.refDesc}"/></li></c:forEach>
+<c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:choose><c:when test="${ref.available}"><c:out value="${ref.refDesc}"/></c:when><c:otherwise>该知识来源当前不可用</c:otherwise></c:choose></li></c:forEach>
 <c:if test="${empty message.references}"><li>暂无可用引用</li></c:if></ul>
 <c:if test="${canAsk}"><c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url><a href="<c:out value='${transfer}'/>">转专家</a></c:if>
 </c:if>

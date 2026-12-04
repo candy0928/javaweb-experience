@@ -32,8 +32,16 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         identity(userId,sessionId);
         ChatSession row=requireSession(sessionMapper.findOwned(sessionId,userId));
         Map<Long,List<ChatReferenceRow>> refs=new HashMap<>();
+        Map<String,Boolean> availability=new HashMap<>();
         for (AnswerReference ref:messageMapper.references(sessionId,userId)) {
-            refs.computeIfAbsent(ref.getMessageId(), k->new ArrayList<>()).add(new ChatReferenceRow(ref));
+            String key=(ref.getRefType()==null?"":ref.getRefType())+":"+ref.getRefId();
+            Boolean available=availability.get(key);
+            if (available==null) {
+                // 历史引用按 owner 当前可见性复核；同一引用在一次详情请求内只查一次。
+                available=knowledgeSource.isAvailable(ref.getRefType(),ref.getRefId());
+                availability.put(key,available);
+            }
+            refs.computeIfAbsent(ref.getMessageId(), k->new ArrayList<>()).add(new ChatReferenceRow(ref,available));
         }
         List<ChatMessageRow> messages=new ArrayList<>();
         for (ChatMessage message:messageMapper.history(sessionId,userId)) {

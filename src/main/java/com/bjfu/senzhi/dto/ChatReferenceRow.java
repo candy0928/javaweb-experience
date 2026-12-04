@@ -5,9 +5,16 @@ import com.bjfu.senzhi.util.StatusDict;
 public class ChatReferenceRow {
     private final String refType, refDesc;
     private final Long refId;
-    public ChatReferenceRow(AnswerReference ref) { refType=ref.getRefType(); refId=ref.getRefId(); refDesc=ref.getRefDesc(); }
+    private final boolean available;
+    public ChatReferenceRow(AnswerReference ref) { this(ref, true); }
+    public ChatReferenceRow(AnswerReference ref, boolean available) {
+        refType=ref.getRefType(); refId=ref.getRefId(); refDesc=ref.getRefDesc(); this.available=available;
+    }
     public String getRefType() { return refType; }
     public String getRefTypeLabel() { return StatusDict.label(StatusDict.REF_TYPE, refType); }
     public Long getRefId() { return refId; }
-    public String getRefDesc() { return refDesc; }
+    /** 不可用时连旧描述一起隐藏，避免任何视图复用历史快照泄露失效来源。 */
+    public String getRefDesc() { return available ? refDesc : null; }
+    /** 历史引用按 owner 当前可见性复核；false 时页面不得展示旧描述。 */
+    public boolean isAvailable() { return available; }
 }

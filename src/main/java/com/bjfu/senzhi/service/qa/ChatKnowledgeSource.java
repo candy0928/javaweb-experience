@@ -7,4 +7,12 @@ import com.bjfu.senzhi.entity.AnswerReference;
  */
 public interface ChatKnowledgeSource {
     List<AnswerReference> findVerifiedReferences(Long userId, String question);
+
+    /**
+     * 历史引用当前是否仍可见。默认 true 以兼容既有适配器/测试替身；
+     * 真实适配器只对 KNOWLEDGE 调 owner 详情复核，查不到或异常按不可用处理。
+     */
+    default boolean isAvailable(String refType, Long refId) {
+        return true;
+    }
 }

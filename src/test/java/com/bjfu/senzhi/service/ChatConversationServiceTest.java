@@ -85,6 +85,29 @@ public class ChatConversationServiceTest {
         assertEquals(2,messages.inserted.size());assertSame(priorBot,messages.inserted.get(1));
         assertTrue(messages.refs.isEmpty());
     }
+    @Test public void historyHidesDescriptionWhenKnowledgeNoLongerAvailable() throws Exception {
+        seedHistoryReference();
+        inject("knowledgeSource",new ChatKnowledgeSource(){
+            public List<AnswerReference> findVerifiedReferences(Long uid,String q){return Collections.emptyList();}
+            public boolean isAvailable(String type,Long id){return false;}
+        });
+        ChatReferenceRow row=service.detail(3L,7L).getMessages().get(0).getReferences().get(0);
+        assertFalse(row.isAvailable());
+        assertNull(row.getRefDesc());
+    }
+    @Test public void historyKeepsDescriptionWhenKnowledgeStillAvailable() throws Exception {
+        seedHistoryReference();
+        inject("knowledgeSource",new ChatKnowledgeSource(){
+            public List<AnswerReference> findVerifiedReferences(Long uid,String q){return Collections.emptyList();}
+            public boolean isAvailable(String type,Long id){return true;}
+        });
+        ChatReferenceRow row=service.detail(3L,7L).getMessages().get(0).getReferences().get(0);
+        assertTrue(row.isAvailable());
+    }
+    private void seedHistoryReference(){
+        ChatMessage bot=new ChatMessage();bot.setId(101L);bot.setMsgType("BOT");bot.setContent("回答");messages.inserted.add(bot);
+        AnswerReference ref=reference("KNOWLEDGE",501L);ref.setMessageId(101L);ref.setRefDesc("旧描述");messages.refs.add(ref);
+    }
     private AnswerReference reference(String type,Long id){AnswerReference ref=new AnswerReference();ref.setRefType(type);ref.setRefId(id);return ref;}
     private void useVerifiedSource()throws Exception{
         KnowledgeEntity entity=new KnowledgeEntity();entity.setId(501L);entity.setName("林地");
