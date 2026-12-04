@@ -23,6 +23,18 @@ public interface DataScopeService {
     /** 是否超级管理员（{@code SUPER_ADMIN} 角色，perm_flags 是 {@code *}） */
     boolean isSuperAdmin(Long userId);
 
+    /**
+     * 是否「超级管理员或系统管理员」。
+     *
+     * <p>凡是按全局范围处理的地方都调这一个，<b>不要在调用方自己写
+     * {@code hasRole(userId, "ADMIN")}</b>——那样一旦加第三种管理员角色，
+     * 就会散出第二个、第三个口径，按钮显隐和接口授权也会跟着不一致。</p>
+     *
+     * <p>注意：这只回答"按不按全局范围算"，不回答"能不能进这个模块"。
+     * 能不能进仍由入口的 {@code requireFunc} + 功能位决定。</p>
+     */
+    boolean isAdminOrSuper(Long userId);
+
     /** 当前用户所在单位 id；没挂单位返回 null */
     Long orgIdOf(Long userId);
 
