@@ -53,10 +53,12 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         save(user);
         ChatMessage bot=message(sessionId,"BOT",answer.content,answer.mode);
         save(bot);
+        Set<String> referenceKeys=new HashSet<>();
         for (AnswerReference ref:knowledgeSource.findVerifiedReferences(userId,text)) {
             if (ref==null || ref.getRefId()==null || ref.getRefId()<=0 || !StatusDict.isValid(StatusDict.REF_TYPE,ref.getRefType())) {
                 throw new IllegalStateException("来源适配器返回了无效引用");
             }
+            if (!referenceKeys.add(ref.getRefType()+":"+ref.getRefId())) { continue; }
             ref.setMessageId(bot.getId());
             if (messageMapper.insertReference(ref)!=1) { throw new IllegalStateException("引用写入失败"); }
         }

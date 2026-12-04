@@ -5,7 +5,7 @@
 <section class="sz-panel sz-module-content sz-qa-content">
 <header class="sz-panel-heading"><h2><c:out value="${detail.session.title}"/></h2><span class="sz-badge sz-badge-success">模拟问答</span></header>
 <c:url var="listUrl" value="/qa/session/list"/><a href="${listUrl}">返回我的会话</a>
-<p role="note">当前回答来源：<c:out value="${detail.resultSourceLabel}"/>（<c:out value="${detail.resultSource}"/>）。仅模板/关键词模拟，未接入真实大模型；无知识来源时不生成引用。</p>
+<p role="note">当前回答来源：<c:out value="${detail.resultSourceLabel}"/>（<c:out value="${detail.resultSource}"/>）。仅模板/关键词模拟，未接入真实大模型；附列知识仅为相关参考，不表示模拟回答已由来源证实；无知识来源时不生成引用。</p>
 <c:if test="${not empty errorMessage}"><p role="alert"><c:out value="${errorMessage}"/></p></c:if>
 <section aria-label="问答历史">
 <c:if test="${empty detail.messages}"><p>暂无消息，发送第一个问题。</p></c:if>
