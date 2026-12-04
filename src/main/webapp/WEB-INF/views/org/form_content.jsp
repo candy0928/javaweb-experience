@@ -4,12 +4,12 @@
 <section class="sz-panel sz-form-panel" id="org-form"
          data-mode="${mode}"
          data-org-id="${org.id}"
-         data-save-url="${ctx}/org/api/save"
-         data-update-url="${ctx}/org/api/update"
-         data-back-url="${ctx}/org/list">
+         data-save-url="${ctx}/api/org/save"
+         data-update-url="${ctx}/api/org/update"
+         data-back-url="${ctx}/admin/org/list">
     <header class="sz-panel-heading">
         <h2>${mode == 'edit' ? '编辑单位资料' : '新建单位'}</h2>
-        <a class="sz-button" href="${ctx}/org/list">返回列表</a>
+        <a class="sz-button" href="${ctx}/admin/org/list">返回列表</a>
     </header>
 
     <div class="sz-form-grid">
@@ -41,7 +41,7 @@
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveOrg">${mode == 'edit' ? '保存修改' : '创建单位'}</button>
-        <a class="sz-button" href="${ctx}/org/list">取消</a>
+        <a class="sz-button" href="${ctx}/admin/org/list">取消</a>
     </div>
 
     <div class="sz-state sz-state-error" id="orgFormError" role="alert" hidden></div>
