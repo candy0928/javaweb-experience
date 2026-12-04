@@ -61,6 +61,7 @@ public class AdminOverviewController {
         Map<String, Object> data = overviewService.overview(filter);
         model.addAttribute("ov", data);
         model.addAttribute("todos", data.get("todos"));
+        model.addAttribute("areasJson", toJson(data.get("areas")));
         model.addAttribute("filter", filter);
         model.addAttribute("options", overviewService.filterOptions(orgId));
         model.addAttribute("filterActive", filter.get("from") != null || filter.get("to") != null
@@ -108,5 +109,18 @@ public class AdminOverviewController {
 
     private String blank(String value) {
         return value == null || value.trim().isEmpty() ? null : value.trim();
+    }
+
+    /**
+     * 地图数据转 JSON：作业区边界与统计值全部来自数据库。
+     * 转义 "&lt;/" 防止数据里出现 &lt;/script&gt; 提前闭合脚本标签。
+     */
+    private String toJson(Object value) {
+        try {
+            String json = new com.fasterxml.jackson.databind.ObjectMapper().writeValueAsString(value);
+            return json.replace("</", "<\\/");
+        } catch (Exception e) {
+            return "[]";
+        }
     }
 }

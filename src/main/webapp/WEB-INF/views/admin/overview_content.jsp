@@ -154,23 +154,23 @@
                 <p class="sz-ov-empty">暂无带中心坐标的作业区。</p>
             </c:when>
             <c:otherwise>
-                <div class="sz-ov-map">
-                    <c:forEach items="${ov.areas}" var="area">
-                        <c:url var="areaUrl" value="/admin/overview">
-                            <c:param name="areaId" value="${area.id}"/>
-                            <c:param name="category" value="${filter.category}"/>
-                            <c:param name="orgId" value="${filter.orgId}"/>
-                            <c:param name="from" value="${filter.from}"/>
-                            <c:param name="to" value="${filter.to}"/>
-                        </c:url>
-                        <a class="sz-ov-map-point" href="${areaUrl}" style="left:${area.x}%;top:${area.y}%"
-                           title="${area.name}（${area.nodeType == 'ZONE' ? '分区' : '区域'}）：任务 ${area.tasks} 个，观察 ${area.observations} 条 —— 点击按此作业区筛选">
-                            <span class="sz-ov-map-dot"></span>
-                            <span class="sz-ov-map-name"><c:out value="${area.name}"/></span>
-                        </a>
-                    </c:forEach>
-                </div>
-                <p class="sz-ov-note">按作业区中心经纬度归一化绘制示意；气泡下方数字为区内任务数。</p>
+                <div id="sz-ov-map" class="sz-ov-map-live" role="region" aria-label="作业区地理分布，可缩放与点击筛选"></div>
+                <script type="application/json" id="sz-ov-areas"><c:out value="${areasJson}" escapeXml="false"/></script>
+                <script>
+                    window.SZ_OV = {
+                        base: '${ctx}/admin/overview',
+                        filters: {
+                            category: '<c:out value="${filter.category}"/>',
+                            orgId: '<c:out value="${filter.orgId}"/>',
+                            from: '<c:out value="${filter.from}"/>',
+                            to: '<c:out value="${filter.to}"/>',
+                            areaId: '<c:out value="${filter.areaId}"/>'
+                        }
+                    };
+                </script>
+                <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+                <script src="${ctx}/static/js/overview-map.js"></script>
+                <p class="sz-ov-note">底图与作业区模块一致；区域边界来自数据库，可缩放、拖动，点击区域按该作业区筛选（地图、图表、明细同口径）。</p>
             </c:otherwise>
         </c:choose>
     </article>

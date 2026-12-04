@@ -150,12 +150,13 @@
     <select id="areaMapPoints" resultType="java.util.LinkedHashMap">
         SELECT a.id AS id, a.area_name AS name, a.node_type AS nodeType,
                a.center_lng AS lng, a.center_lat AS lat, a.org_id AS orgId,
+               a.boundary_geojson AS boundary,
                (SELECT COUNT(*) FROM field_task t WHERE t.work_area_id = a.id AND t.deleted = 0) AS tasks,
                (SELECT COUNT(*) FROM observation o WHERE o.work_area_id = a.id AND o.deleted = 0) AS observations
         FROM work_area a
         WHERE a.deleted = 0
-          AND a.center_lng IS NOT NULL
-          AND a.center_lat IS NOT NULL
+          AND ((a.center_lng IS NOT NULL AND a.center_lat IS NOT NULL)
+               OR (a.boundary_geojson IS NOT NULL AND a.boundary_geojson != ''))
         <if test="orgId != null">AND a.org_id = #{orgId}</if>
         ORDER BY a.id ASC
         LIMIT 60
