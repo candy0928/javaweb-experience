@@ -34,13 +34,15 @@
         SELECT COUNT(*) FROM post
         WHERE <include refid="ownedFilter"/>
         <if test="status != null">AND status = #{status}</if>
+        <if test="keyword != null">AND LOCATE(#{keyword}, title) &gt; 0</if>
     </select>
 
     <select id="selectOwnedPage" resultMap="postMap">
-        SELECT id, category, title, status, create_time
+        SELECT id, category, title, status, create_time, review_opinion
         FROM post
         WHERE <include refid="ownedFilter"/>
         <if test="status != null">AND status = #{status}</if>
+        <if test="keyword != null">AND LOCATE(#{keyword}, title) &gt; 0</if>
         ORDER BY id DESC
         LIMIT #{offset}, #{limit}
     </select>
@@ -49,6 +51,25 @@
         SELECT id, author_id, category, title, content, status
         FROM post
         WHERE id = #{id} AND <include refid="ownedFilter"/>
+    </select>
+
+    <select id="lockOwnedById" resultMap="postMap">
+        SELECT id, author_id, category, title, content, status
+        FROM post
+        WHERE id = #{id} AND <include refid="ownedFilter"/> FOR UPDATE
+    </select>
+
+    <select id="hasDraftRelations" resultType="boolean">
+        SELECT EXISTS (SELECT 1 FROM post_comment WHERE post_id = #{id})
+            OR EXISTS (SELECT 1 FROM post_like WHERE post_id = #{id})
+            OR EXISTS (SELECT 1 FROM report_record WHERE biz_type = 'POST' AND biz_id = #{id})
+            OR EXISTS (SELECT 1 FROM content_review WHERE biz_type = 'POST' AND biz_id = #{id})
+    </select>
+
+    <select id="latestRejectionOpinion" resultType="string">
+        SELECT opinion FROM content_review
+        WHERE biz_type = 'POST' AND biz_id = #{id} AND result = 'REJECT' AND deleted = 0
+        ORDER BY id DESC LIMIT 1
     </select>
 
     <update id="submitOwned">
@@ -72,7 +93,7 @@
         SET category = #{post.category}, title = #{post.title}, content = #{post.content},
             update_by = #{post.authorId}, update_time = CURRENT_TIMESTAMP
         WHERE id = #{post.id} AND author_id = #{post.authorId}
-          AND status = 'DRAFT' AND deleted = 0
+          AND status = #{post.status} AND status IN ('DRAFT', 'REJECTED') AND deleted = 0
     </update>
 
     <sql id="publishedFilter">

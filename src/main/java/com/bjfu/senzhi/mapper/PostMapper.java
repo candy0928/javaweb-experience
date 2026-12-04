@@ -11,10 +11,13 @@ import java.util.List;
 
 public interface PostMapper {
     int insertDraft(@Param("post") Post post);
-    long countOwned(@Param("authorId") Long authorId, @Param("status") String status);
-    List<Post> selectOwnedPage(@Param("authorId") Long authorId, @Param("status") String status,
+    long countOwned(@Param("authorId") Long authorId, @Param("status") String status, @Param("keyword") String keyword);
+    List<Post> selectOwnedPage(@Param("authorId") Long authorId, @Param("status") String status, @Param("keyword") String keyword,
                               @Param("offset") long offset, @Param("limit") int limit);
     Post selectOwnedById(@Param("id") Long id, @Param("authorId") Long authorId);
+    Post lockOwnedById(@Param("id") Long id, @Param("authorId") Long authorId);
+    boolean hasDraftRelations(@Param("id") Long id);
+    String latestRejectionOpinion(@Param("id") Long id);
     int updateDraft(@Param("post") Post post);
     int submitOwned(@Param("id") Long id, @Param("authorId") Long authorId, @Param("status") String status);
     int deleteDraft(@Param("id") Long id, @Param("authorId") Long authorId);

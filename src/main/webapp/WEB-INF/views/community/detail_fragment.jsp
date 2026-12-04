@@ -1,12 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
-<c:if test="${requestScope.showCommunityCategories}">
-    <c:url var="interactionsJs" value="/static/js/community-interactions.js"/>
-    <script src="<c:out value='${interactionsJs}'/>" defer></script>
-    <jsp:include page="category_fragment.jsp"/>
-</c:if>
-<article class="sz-panel">
+<article class="sz-panel community-detail" data-master-fragment>
     <c:url var="back" value="/community/posts">
         <c:forEach items="${listFilters}" var="filter">
             <c:param name="${filter.key}" value="${filter.value}"/>
@@ -16,10 +11,14 @@
     </c:url>
     <a data-md-back href="<c:out value='${back}'/>">返回社区帖子</a>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
-    <h1><c:out value="${post.title}"/></h1>
-    <p><c:out value="${post.categoryLabel}"/> · <c:out value="${post.authorName}" default="社区用户"/>
-        · <fmt:formatDate value="${post.publishTime}" pattern="yyyy-MM-dd HH:mm"/></p>
-    <div style="white-space: pre-wrap; overflow-wrap: anywhere;"><c:out value="${post.content}"/></div>
+    <header>
+        <span class="sz-badge sz-badge-success"><c:out value="${post.categoryLabel}"/></span>
+        <h1><c:out value="${post.title}"/></h1>
+        <p class="community-meta"><span><c:out value="${post.authorName}" default="社区用户"/></span>
+            <span><fmt:formatDate value="${post.publishTime}" pattern="yyyy-MM-dd HH:mm"/></span></p>
+    </header>
+    <div class="community-prose community-post-body"><c:out value="${post.content}"/></div>
+    <div class="community-actions">
     <p>点赞 <span data-community-like-count><c:out value="${post.likeCount}"/></span></p>
     <c:if test="${canInteract}">
         <c:url var="likeUrl" value="/api/post/${post.id}/like"/>
@@ -30,23 +29,27 @@
             <p role="status"></p>
         </form>
     </c:if>
+    </div>
     <c:if test="${canReport}">
         <c:url var="report" value="/community/posts/${post.id}/report"/>
-        <form method="post" action="<c:out value='${report}'/>">
+        <details class="community-report">
+        <summary>举报帖子</summary>
+        <form class="community-form" method="post" action="<c:out value='${report}'/>">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-            <p><label for="report-reason">举报原因</label></p>
-            <textarea id="report-reason" name="reason" rows="4" maxlength="500" required></textarea>
-            <p><button class="sz-button" type="submit">提交举报</button></p>
+            <label for="report-reason">举报原因</label>
+            <textarea class="sz-field" id="report-reason" name="reason" rows="3" maxlength="500" required></textarea>
+            <button class="sz-button" type="submit">提交举报</button>
         </form>
+        </details>
     </c:if>
     <section id="post-comments" aria-label="帖子评论">
         <h2>评论（<c:out value="${comments.total}"/>）</h2>
         <c:if test="${empty comments.list}"><p class="sz-state sz-state-empty">暂无评论</p></c:if>
         <c:forEach items="${comments.list}" var="comment">
-            <article class="sz-panel">
-                <p><c:out value="${comment.authorName}" default="社区用户"/>
-                    · <fmt:formatDate value="${comment.createTime}" pattern="yyyy-MM-dd HH:mm"/></p>
-                <p style="white-space: pre-wrap; overflow-wrap: anywhere;"><c:out value="${comment.content}"/></p>
+            <article class="community-comment">
+                <p class="community-meta"><strong><c:out value="${comment.authorName}" default="社区用户"/></strong>
+                    <span><fmt:formatDate value="${comment.createTime}" pattern="yyyy-MM-dd HH:mm"/></span></p>
+                <p class="community-prose"><c:out value="${comment.content}"/></p>
             </article>
         </c:forEach>
         <c:if test="${comments.totalPages gt 1}">
@@ -70,11 +73,11 @@
         </c:if>
         <c:if test="${canInteract}">
             <c:url var="commentUrl" value="/api/post/${post.id}/comment"/>
-            <form method="post" action="<c:out value='${commentUrl}'/>" data-community-action="comment">
+            <form class="community-form" method="post" action="<c:out value='${commentUrl}'/>" data-community-action="comment">
                 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-                <p><label for="post-comment-content">发表评论（最多 1000 字符）</label></p>
-                <textarea id="post-comment-content" name="content" rows="4" maxlength="2000" required></textarea>
-                <p><button class="sz-button" type="submit">发表评论</button></p>
+                <label for="post-comment-content">发表评论（最多 1000 字符）</label>
+                <textarea class="sz-field" id="post-comment-content" name="content" rows="3" maxlength="2000" required></textarea>
+                <button class="sz-button sz-button-primary" type="submit">发表评论</button>
                 <p role="status"></p>
             </form>
         </c:if>

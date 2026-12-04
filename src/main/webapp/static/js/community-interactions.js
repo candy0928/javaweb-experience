@@ -1,6 +1,21 @@
 (function () {
     'use strict';
 
+    async function refreshComments(section) {
+        var url = new URL(window.location.href);
+        url.searchParams.set('fragment', '1');
+        var response = await fetch(url, {credentials: 'same-origin', headers: {'Accept': 'text/html'}});
+        if (!response.ok) throw new Error('评论刷新失败');
+        var page = new DOMParser().parseFromString(await response.text(), 'text/html');
+        var comments = page.querySelector('#post-comments');
+        if (!comments) throw new Error('评论片段缺失');
+        if (section.isConnected) {
+            section.replaceWith(comments);
+            var status = comments.querySelector('form [role=status]');
+            if (status) status.textContent = '评论已发布';
+        }
+    }
+
     document.addEventListener('submit', async function (event) {
         var form = event.target.closest('form[data-community-action]');
         if (!form) return;
@@ -23,7 +38,13 @@
                 return;
             }
             if (form.dataset.communityAction === 'comment') {
-                window.location.reload();
+                if (!form.isConnected) return;
+                form.reset();
+                try {
+                    await refreshComments(form.closest('#post-comments'));
+                } catch (error) {
+                    status.textContent = '评论已发布，列表更新失败，请刷新页面查看';
+                }
                 return;
             }
             // 使用服务端状态和计数回显。

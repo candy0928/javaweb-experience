@@ -2,11 +2,16 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 
 <c:url var="listUrl" value="/community/post/mine"/>
-<c:url var="draftsUrl" value="/community/post/drafts"/>
 <c:url var="saveUrl" value="/community/post/save"/>
+<jsp:include page="community_styles.jsp"/>
 
 <section class="sz-panel sz-module-content sz-form-editor">
-    <h1><c:choose><c:when test="${not empty draft.id}">编辑草稿</c:when><c:otherwise>新建帖子</c:otherwise></c:choose></h1>
+    <jsp:include page="community_navigation.jsp"/>
+    <h1><c:out value="${editorTitle}"/></h1>
+    <c:if test="${canViewOwned}"><p><a href="<c:out value='${listUrl}'/>">返回我的帖子</a></p></c:if>
+    <c:if test="${correcting and not empty rejectionOpinion}">
+        <p>最近一次退回原因：<c:out value="${rejectionOpinion}"/></p>
+    </c:if>
     <c:if test="${not empty error}">
         <p class="alert-error" role="alert"><c:out value="${error}"/></p>
     </c:if>
@@ -24,13 +29,13 @@
         <input id="title" name="title" type="text" value="<c:out value="${draft.title}"/>" required>
         <label for="content">正文</label>
         <textarea id="content" name="content" rows="8" class="sz-editor-text" required><c:out value="${draft.content}"/></textarea>
-        <button type="submit">保存草稿</button>
+        <button type="submit"><c:out value="${correcting ? '保存补正' : '保存草稿'}"/></button>
     </form>
     <c:if test="${not empty draft.id}">
         <c:url var="submitUrl" value="/community/post/${draft.id}/submit"/>
         <form method="post" action="<c:out value='${submitUrl}'/>">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-            <button type="submit">提交已保存的草稿审核</button>
+            <button type="submit"><c:out value="${correcting ? '将已保存内容重新送审' : '提交已保存的草稿审核'}"/></button>
         </form>
     </c:if>
 </section>

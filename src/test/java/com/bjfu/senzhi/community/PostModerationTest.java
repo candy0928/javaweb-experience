@@ -1,6 +1,10 @@
 package com.bjfu.senzhi.community;
 
 import com.bjfu.senzhi.controller.community.PostController;
+import com.bjfu.senzhi.controller.community.BatchDeleteMethodResolver;
+import com.bjfu.senzhi.controller.LoginController;
+import com.bjfu.senzhi.interceptor.LoginInterceptor;
+import com.bjfu.senzhi.service.UserService;
 import com.bjfu.senzhi.controller.community.ReportController;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PostDraftRequest;
@@ -37,6 +41,9 @@ import org.springframework.transaction.support.AbstractPlatformTransactionManage
 import org.springframework.transaction.support.DefaultTransactionStatus;
 import org.springframework.transaction.support.SmartTransactionObject;
 import org.springframework.ui.ExtendedModelMap;
+import org.springframework.context.support.StaticApplicationContext;
+import org.springframework.web.HttpRequestMethodNotSupportedException;
+import org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerMapping;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 
@@ -46,6 +53,9 @@ import javax.servlet.http.HttpSession;
 import java.io.InputStream;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Proxy;
+import java.lang.reflect.Field;
+import java.net.URLDecoder;
+import java.util.concurrent.atomic.AtomicReference;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -93,6 +103,7 @@ public class PostModerationTest {
                 case "selectOwnedPage":
                     return owned(args) ? Collections.singletonList(post()) : Collections.emptyList();
                 case "selectOwnedById":
+                case "lockOwnedById":
                     return !state.deleted && Long.valueOf(7).equals(args[0]) && Long.valueOf(3).equals(args[1]) ? post() : null;
                 case "insertDraft":
                     ((Post) args[0]).setId(7L);
@@ -103,6 +114,8 @@ public class PostModerationTest {
                     return 1;
                 case "updateDraft":
                     return lostUpdate ? 0 : 1;
+                case "hasDraftRelations":
+                    return false;
                 case "submitOwned":
                 case "sendOfflineToReview":
                     state.status = "REVIEW";
@@ -285,7 +298,130 @@ public class PostModerationTest {
         assertTrue(sql(config, "insertComment", params).contains("'PUBLISHED'"));
         assertFalse(sql(config, "updateLikeDeleted", params).contains("create_"));
         assertTrue(sql(config, "finishReview", params).contains("status = ? AND deleted = 0"));
-        assertTrue(sql(config, "updateDraft", params).contains("author_id = ? AND status = 'DRAFT' AND deleted = 0"));
+        assertTrue(sql(config, "updateDraft", params).contains("status = ? AND status IN ('DRAFT', 'REJECTED') AND deleted = 0"));
+        params.put("keyword", "银杏");
+        assertTrue(sql(config, "selectOwnedPage", params).contains("LOCATE(?, title)"));
+    }
+
+    @Test
+    public void batchRequiresOriginAndAjaxHeaderAndRejectsMalformedId() {
+        PostController controller = new PostController(service, roles);
+        request(3L, null);
+        Map<String, String> headers = new HashMap<>();
+        AtomicReference<String> host = new AtomicReference<>("127.0.0.1");
+        HttpServletRequest browser = proxy(HttpServletRequest.class, (obj, method, args) -> {
+            switch (method.getName()) {
+                case "getHeader": return headers.get(args[0]);
+                case "getServerName": return host.get();
+                case "getLocalAddr": return "127.0.0.1";
+                case "getLocalName": return "localhost";
+                case "getServerPort":
+                case "getLocalPort": return 18080;
+                case "isSecure": return false;
+                default: return null;
+            }
+        });
+        headers.put("Origin", "http://127.0.0.1:18080");
+        ExtendedModelMap ownerPage = new ExtendedModelMap();
+        controller.mine(null, null, 1, 10, request(3L, null), ownerPage);
+        headers.put("X-CSRF-Token", (String) ownerPage.get("csrfToken"));
+        assertError(403, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        headers.put("X-Requested-With", "XMLHttpRequest");
+        for (String origin : Arrays.asList("http://127.0.0.1:19000", "https://127.0.0.1:18080",
+                "http://localhost:18080", "http://127.0.0.1.evil.test:18080", "null",
+                "http://127.0.0.1:18080/path", "http://who@127.0.0.1:18080")) {
+            headers.put("Origin", origin);
+            assertError(403, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        }
+        headers.put("Origin", "http://evil.test:18080");
+        host.set("evil.test");
+        assertError(403, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        host.set("127.0.0.1");
+        headers.put("Referer", "http://127.0.0.1:18080/senzhi/community/post/drafts?keyword=demo");
+        assertError(403, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        headers.put("Origin", "http://127.0.0.1:18080");
+        assertError(422, () -> controller.batchDelete(Arrays.asList("7", "bad"), browser));
+        headers.remove("Origin");
+        headers.remove("X-CSRF-Token");
+        request(5L, null);
+        assertError(403, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        request(null, null);
+        assertError(401, () -> controller.batchDelete(Collections.singletonList("7"), browser));
+        request(3L, null);
+        assertFalse(state.deleted);
+        assertEquals(1, controller.batchDelete(Arrays.asList("7", "8"), browser).getData().getSuccessCount());
+        assertTrue(state.deleted);
+    }
+
+    @Test
+    public void batchGetIsRejectedBySpringMapping() throws Exception {
+        try (StaticApplicationContext context = new StaticApplicationContext()) {
+            context.getBeanFactory().registerSingleton("posts", new PostController(service, roles));
+            context.refresh();
+            RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
+            mapping.setApplicationContext(context);
+            mapping.afterPropertiesSet();
+            HttpServletRequest get = proxy(HttpServletRequest.class, (obj, method, args) -> {
+                switch (method.getName()) {
+                    case "getMethod": return "GET";
+                    case "getRequestURI": return "/senzhi/community/post/batchDelete";
+                    case "getContextPath": return "/senzhi";
+                    case "getServletPath": return "";
+                    default: return null;
+                }
+            });
+            try {
+                mapping.getHandler(get);
+                fail("应由 Spring 拒绝 GET");
+            } catch (HttpRequestMethodNotSupportedException e) {
+                assertArrayEquals(new String[]{"POST"}, e.getSupportedMethods());
+                AtomicReference<Integer> status = new AtomicReference<>();
+                AtomicReference<String> allow = new AtomicReference<>();
+                HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> {
+                    if ("setStatus".equals(method.getName())) status.set((Integer) args[0]);
+                    if ("setHeader".equals(method.getName()) && "Allow".equals(args[0])) allow.set((String) args[1]);
+                    return null;
+                });
+                assertNotNull(new BatchDeleteMethodResolver().resolveException(get, response, null, e));
+                assertEquals(Integer.valueOf(405), status.get());
+                assertEquals("POST", allow.get());
+            }
+        }
+    }
+
+    @Test
+    public void expiredSessionCanReturnToFilteredPostPage() throws Exception {
+        String path = "/community/post/mine?status=DRAFT&pageNum=2";
+        AtomicReference<String> redirect = new AtomicReference<>();
+        HttpServletRequest expired = proxy(HttpServletRequest.class, (obj, method, args) -> {
+            switch (method.getName()) {
+                case "getRequestURI": return "/senzhi/community/post/mine";
+                case "getContextPath": return "/senzhi";
+                case "getQueryString": return "status=DRAFT&pageNum=2";
+                default: return null;
+            }
+        });
+        HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> {
+            if ("sendRedirect".equals(method.getName())) redirect.set((String) args[0]);
+            return null;
+        });
+        assertFalse(new LoginInterceptor().preHandle(expired, response, null));
+        assertTrue(redirect.get().startsWith("/senzhi/login?redirect="));
+        String target = URLDecoder.decode(redirect.get().split("redirect=", 2)[1], "UTF-8");
+        assertEquals(path, target);
+
+        LoginController login = new LoginController();
+        HttpSession session = proxy(HttpSession.class, (obj, method, args) -> null);
+        HttpServletRequest loginRequest = proxy(HttpServletRequest.class, (obj, method, args) -> {
+            if ("getParameter".equals(method.getName()) && "redirect".equals(args[0])) return target;
+            if ("getSession".equals(method.getName()) && Boolean.TRUE.equals(args[0])) return session;
+            return null;
+        });
+        assertEquals(path, URLDecoder.decode(login.loginPage(loginRequest).split("&redirect=", 2)[1], "UTF-8"));
+        Field users = LoginController.class.getDeclaredField("userService");
+        users.setAccessible(true);
+        users.set(login, proxy(UserService.class, (obj, method, args) -> new SysUser()));
+        assertEquals("redirect:" + path, login.doLogin("fixture", "fixture", target, loginRequest, new ExtendedModelMap()));
     }
 
     @Test

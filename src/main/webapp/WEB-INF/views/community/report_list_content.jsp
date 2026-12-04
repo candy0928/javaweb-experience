@@ -7,6 +7,8 @@
     <p><a href="<c:out value='${posts}'/>">帖子审核</a></p>
     <form method="get" action="<c:out value='${list}'/>" data-list-filter>
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
+        <input type="hidden" name="bizType" value="<c:out value='${listFilters.bizType}'/>">
+        <label>帖子标题或举报原因 <input name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
         <label>举报状态
             <select name="status">
                 <c:forEach items="${statusOptions}" var="option">

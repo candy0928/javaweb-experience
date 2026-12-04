@@ -24,7 +24,8 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 import javax.servlet.http.HttpServletRequest;
 import java.util.Arrays;
-import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
@@ -68,19 +69,26 @@ public class ReportController {
     @ResponseBody
     public Result<PageResult<ReportRecord>> listApi(@RequestParam(value = "status", defaultValue = "PENDING") String status,
             @RequestParam(value = "bizType", required = false) String type,
+            @RequestParam(value = "keyword", required = false) String keyword,
             @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
             @RequestParam(value = "pageSize", defaultValue = "10") int pageSize) {
-        return Result.ok(reports.page(actor(), status, type, new PageQuery(pageNum, pageSize)));
+        return Result.ok(reports.page(actor(), status, type, keyword, new PageQuery(pageNum, pageSize)));
     }
 
     @GetMapping(LIST)
     public String list(@RequestParam(value = "status", defaultValue = "PENDING") String status,
+                       @RequestParam(value = "bizType", defaultValue = "POST") String type,
+                       @RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize, Model model) {
-        model.addAttribute("page", reports.page(actor(), status, "POST", new PageQuery(pageNum, pageSize)));
+        model.addAttribute("page", reports.page(actor(), status, type, keyword, new PageQuery(pageNum, pageSize)));
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         model.addAttribute("listBasePath", LIST);
-        model.addAttribute("listFilters", Collections.singletonMap("status", status));
+        Map<String, String> filters = new LinkedHashMap<>();
+        filters.put("status", status);
+        filters.put("bizType", type);
+        if (keyword != null && !keyword.trim().isEmpty()) filters.put("keyword", keyword.trim());
+        model.addAttribute("listFilters", filters);
         model.addAttribute("statusOptions", StatusDict.options(StatusDict.REPORT));
         return "community/report_list";
     }

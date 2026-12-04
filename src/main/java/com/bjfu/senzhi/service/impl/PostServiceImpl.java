@@ -1,6 +1,7 @@
 package com.bjfu.senzhi.service.impl;
 
 import com.bjfu.senzhi.dto.PageQuery;
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.PostInteractionCounts;
 import com.bjfu.senzhi.dto.PostLikeResult;
@@ -16,6 +17,7 @@ import com.bjfu.senzhi.service.NotifyService;
 import com.bjfu.senzhi.service.PostService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.StatusDict;
+import com.bjfu.senzhi.util.BatchDeleteRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
@@ -53,15 +55,21 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Long saveDraft(Long authorId, String category, String title, String content) {
         return saveDraft(authorId, null, category, title, content);
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Long saveDraft(Long authorId, Long postId, String category, String title, String content) {
-        requirePermission(authorId, "POST");
+        return saveEditable(authorId, postId, category, title, content).getId();
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Post saveEditable(Long authorId, Long postId, String category, String title, String content) {
+        requireWritePermission(authorId, "POST");
         if (!StatusDict.isValid(StatusDict.POST_CATEGORY, category)) {
             throw new BizException(422, "请选择有效的帖子分类");
         }
@@ -80,7 +88,8 @@ public class PostServiceImpl implements PostService {
             throw new BizException(422, "正文最多 65,535 个 UTF-8 字节");
         }
 
-        Post draft = postId == null ? new Post() : requireOwnedDraft(authorId, postId);
+        if (postId != null) requirePostId(postId);
+        Post draft = postId == null ? new Post() : requireEditable(postMapper.lockOwnedById(postId, authorId));
         draft.setAuthorId(authorId);
         draft.setCategory(category);
         draft.setTitle(draftTitle);
@@ -89,7 +98,7 @@ public class PostServiceImpl implements PostService {
             if (postMapper.updateDraft(draft) != 1) {
                 throw new BizException(409, "帖子状态已变化，请刷新后重试");
             }
-            return postId;
+            return draft;
         }
         draft.setStatus("DRAFT");
         draft.setCreateBy(authorId);
@@ -97,7 +106,7 @@ public class PostServiceImpl implements PostService {
             throw new BizException(500, "草稿保存失败，请重试");
         }
         history.record(BizHistoryService.OBJ_POST, draft.getId(), null, "DRAFT", "USER", null);
-        return draft.getId();
+        return draft;
     }
 
     @Override
@@ -109,23 +118,35 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(readOnly = true)
     public PageResult<Post> pageOwned(Long authorId, String status, PageQuery query) {
+        return pageOwned(authorId, status, null, query);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public PageResult<Post> pageOwned(Long authorId, String status, String keyword, PageQuery query) {
         requireUser(authorId);
         String filter = optionalValue(StatusDict.POST, status);
-        long total = postMapper.countOwned(authorId, filter);
-        return page(total, query, (offset, limit) -> postMapper.selectOwnedPage(authorId, filter, offset, limit));
+        String term = keyword(keyword);
+        long total = postMapper.countOwned(authorId, filter, term);
+        return page(total, query, (offset, limit) -> postMapper.selectOwnedPage(authorId, filter, term, offset, limit));
     }
 
     @Override
     @Transactional(readOnly = true)
     public Post getOwnedDraft(Long authorId, Long postId) {
         requirePermission(authorId, "POST");
-        return requireOwnedDraft(authorId, postId);
+        requirePostId(postId);
+        Post post = requireEditable(postMapper.selectOwnedById(postId, authorId));
+        if ("REJECTED".equals(post.getStatus())) {
+            post.setReviewOpinion(postMapper.latestRejectionOpinion(postId));
+        }
+        return post;
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void submitDraft(Long authorId, Long postId) {
-        requirePermission(authorId, "POST");
+        requireWritePermission(authorId, "POST");
         requirePostId(postId);
         Post post = requirePost(postMapper.selectOwnedById(postId, authorId));
         String original = post.getStatus();
@@ -140,19 +161,40 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void deleteDraft(Long authorId, Long postId) {
-        requirePermission(authorId, "POST");
-        requireOwnedDraft(authorId, postId);
-        if (postMapper.deleteDraft(postId, authorId) != 1) {
-            throw new BizException(409, "草稿状态已变化，请刷新后重试");
+        requireWritePermission(authorId, "POST");
+        requirePostId(postId);
+        String reason = deleteOwnedDraft(authorId, postId);
+        if (reason != null) {
+            throw new BizException("记录不存在或已删除".equals(reason) ? 404 : 409, reason);
         }
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public DeleteResult batchDeleteDrafts(Long authorId, List<Long> ids) {
+        requireWritePermission(authorId, "POST");
+        if (ids == null || ids.isEmpty() || ids.size() > 200 || ids.contains(null)) {
+            throw new BizException(422, "请选择 1 至 200 条有效记录");
+        }
+        return BatchDeleteRunner.run(ids, id -> deleteOwnedDraft(authorId, id));
+    }
+
+    private String deleteOwnedDraft(Long authorId, Long id) {
+        if (id <= 0) return "无效的帖子 ID";
+        Post post = postMapper.lockOwnedById(id, authorId);
+        if (post == null) return "记录不存在或已删除";
+        if ("PUBLISHED".equals(post.getStatus())) return "已发布的帖子不能删除，请先下架";
+        if (!"DRAFT".equals(post.getStatus())) return "仅可删除草稿";
+        if (postMapper.hasDraftRelations(id)) return "草稿已有互动、举报或审核记录，不能删除";
+        return postMapper.deleteDraft(id, authorId) == 1 ? null : "草稿状态已变化，请刷新后重试";
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public void sendOfflineToReview(Long operatorId, Long postId) {
-        requirePermission(operatorId, "CONTENT_AUDIT");
+        requireWritePermission(operatorId, "CONTENT_AUDIT");
         requirePostId(postId);
         Post post = requirePost(postMapper.lockForReview(postId));
         if (!"OFFLINE".equals(post.getStatus())) {
@@ -207,6 +249,7 @@ public class PostServiceImpl implements PostService {
             throw new BizException(422, "评论须填写 1–1000 个字符");
         }
         requirePostId(postId);
+        // 公共权限已锁住账号，此处复查启用状态。
         if (postMapper.lockCommentAuthor(userId) == null) {
             throw new BizException(401, "登录账号不可用");
         }
@@ -238,7 +281,7 @@ public class PostServiceImpl implements PostService {
 
     private void requireInteractionPermission(Long userId) {
         // POST = 参与社区互动（发帖/评论/点赞），不是 HTTP 请求方法。
-        requirePermission(userId, "POST");
+        requireWritePermission(userId, "POST");
     }
 
     private void requirePublishedForInteraction(Long postId) {
@@ -284,9 +327,9 @@ public class PostServiceImpl implements PostService {
     }
 
     @Override
-    @Transactional
+    @Transactional(isolation = Isolation.READ_COMMITTED)
     public Map<String, Object> review(Long operatorId, Long postId, String result, String opinion) {
-        requirePermission(operatorId, "CONTENT_AUDIT");
+        requireWritePermission(operatorId, "CONTENT_AUDIT");
         requirePostId(postId);
         if (!StatusDict.isValid(StatusDict.REVIEW_RESULT, result)) {
             throw new BizException(422, "请选择有效的审核结果");
@@ -358,11 +401,10 @@ public class PostServiceImpl implements PostService {
         });
     }
 
-    private Post requireOwnedDraft(Long authorId, Long postId) {
-        requirePostId(postId);
-        Post post = requirePost(postMapper.selectOwnedById(postId, authorId));
-        if (!"DRAFT".equals(post.getStatus())) {
-            throw new BizException(409, "只有草稿可以编辑或提交审核");
+    private Post requireEditable(Post candidate) {
+        Post post = requirePost(candidate);
+        if (!"DRAFT".equals(post.getStatus()) && !"REJECTED".equals(post.getStatus())) {
+            throw new BizException(409, "只有草稿和退回修改的帖子可以编辑");
         }
         return post;
     }
@@ -372,6 +414,13 @@ public class PostServiceImpl implements PostService {
             throw new BizException(404, "未找到可操作的帖子");
         }
         return post;
+    }
+
+    private void requireWritePermission(Long userId, String permission) {
+        requireUser(userId);
+        if (!roles.hasFuncForUpdate(userId, permission)) {
+            throw new BizException(403, "没有执行此操作的权限");
+        }
     }
 
     private void requirePermission(Long userId, String permission) {
