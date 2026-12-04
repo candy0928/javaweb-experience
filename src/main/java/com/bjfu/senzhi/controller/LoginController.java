@@ -102,6 +102,7 @@ public class LoginController {
         if (session != null) {
             session.invalidate();
         }
-        return "redirect:/login?logout=1";
+        // 退出后回公开首页（游客视角），不再弹登录页
+        return "redirect:/?logout=1";
     }
 }
