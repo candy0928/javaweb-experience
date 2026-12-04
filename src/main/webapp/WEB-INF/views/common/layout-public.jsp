@@ -9,13 +9,13 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261204b">
-    <script src="${ctx}/static/js/list-ui.js" defer></script>
-    <script src="${ctx}/static/js/master-detail.js" defer></script>
-    <script src="${ctx}/static/js/auth-dialog.js" defer></script>
+    <script src="${ctx}/static/js/list-ui.js?v=20261204b" defer></script>
+    <script src="${ctx}/static/js/master-detail.js?v=20261204b" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261204b" defer></script>
     <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
-<body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}">
+<body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <header class="sz-public-header">
     <div class="sz-public-header-inner">

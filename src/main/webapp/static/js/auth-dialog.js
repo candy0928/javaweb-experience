@@ -99,8 +99,13 @@
         if (link && !link.target && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
           var path = link.getAttribute('href') || '';
           try { path = new URL(link.href, location.href).pathname; } catch (ignored) { }
+          // 去掉 contextPath（如 /senzhi），否则 /senzhi/qa/... 匹配不到 /qa
+          var ctx = document.body.getAttribute('data-ctx') || '';
+          if (ctx && path.indexOf(ctx) === 0) {
+            path = path.substring(ctx.length) || '/';
+          }
           for (var i = 0; i < PROTECTED.length; i++) {
-            if (path.indexOf(PROTECTED[i]) === 0) {
+            if (path === PROTECTED[i] || path.indexOf(PROTECTED[i] + '/') === 0) {
               e.preventDefault();
               open('login');
               return;
