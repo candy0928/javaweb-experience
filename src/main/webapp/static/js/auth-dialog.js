@@ -137,8 +137,14 @@
       var path = location.pathname;
       if (ctx && (path === ctx || path.indexOf(ctx + '/') === 0)) path = path.slice(ctx.length) || '/';
       var search = new URLSearchParams(location.search);
-      search.delete('modal'); // 登录成功后不再自动打开注册/登录弹窗。
-      redir.value = path + (search.toString() ? '?' + search.toString() : '');
+      var wanted = search.get('redirect');   // 拦截器带来的原始目标
+      if (wanted && wanted.charAt(0) === '/' && wanted.charAt(1) !== '/') {
+        redir.value = wanted;
+      } else {
+        search.delete('modal');  // 登录成功后不再自动打开弹窗
+        search.delete('redirect');
+        redir.value = path + (search.toString() ? '?' + search.toString() : '');
+      }
     }
 
     // URL 参数自动打开
