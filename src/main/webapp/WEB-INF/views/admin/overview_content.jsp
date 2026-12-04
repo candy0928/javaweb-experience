@@ -1,0 +1,139 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<section class="sz-ov">
+    <header class="sz-ov-head">
+        <div>
+            <p class="sz-eyebrow">全系统数据</p>
+            <h1>概览</h1>
+        </div>
+        <p class="sz-ov-note">统计口径：物种按 ID 去重，样本按样本 ID，逻辑删不计入；无样本的物种按 0 显示。</p>
+    </header>
+
+    <%-- ① 统计卡片 --%>
+    <div class="sz-ov-cards">
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">物种总数</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.species.total}"/></p>
+            <p class="sz-ov-card-sub">动物 <c:out value="${ov.species.animal}"/> · 植物 <c:out value="${ov.species.plant}"/> · 其他 <c:out value="${ov.species.other}"/></p>
+        </article>
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">样本总数</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.samples.total}"/></p>
+            <p class="sz-ov-card-sub">图像 <c:out value="${ov.samples.image}"/> · 音频 <c:out value="${ov.samples.audio}"/> · 待鉴定 <c:out value="${ov.samples.unidentified}"/></p>
+        </article>
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">观察记录</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.observations.total}"/></p>
+            <p class="sz-ov-card-sub">已通过 <c:out value="${ov.observations.approved}"/> · 待审核 <c:out value="${ov.observations.pending}"/> · 覆盖物种 <c:out value="${ov.observations.coveredSpecies}"/></p>
+        </article>
+        <article class="sz-ov-card">
+            <p class="sz-ov-card-label">调查任务</p>
+            <p class="sz-ov-card-value"><c:out value="${ov.field.tasks}"/></p>
+            <p class="sz-ov-card-sub">进行中 <c:out value="${ov.field.tasksRunning}"/> · 已完成 <c:out value="${ov.field.tasksDone}"/></p>
+        </article>
+    </div>
+
+    <%-- ② 两类图表 --%>
+    <div class="sz-ov-charts">
+        <article class="sz-ov-panel">
+            <h2>样本数 Top5 物种</h2>
+            <c:choose>
+                <c:when test="${empty ov.topSpecies}">
+                    <p class="sz-ov-empty">暂无样本数据。样本灌入后，这里按物种显示样本数排行。</p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="sz-ov-bars">
+                        <c:forEach items="${ov.topSpecies}" var="row">
+                            <li>
+                                <span class="sz-ov-bar-label"><c:out value="${row.name}"/></span>
+                                <span class="sz-ov-bar-track"><span class="sz-ov-bar-fill" style="width:${row.percent}%"></span></span>
+                                <span class="sz-ov-bar-value"><c:out value="${row.total}"/></span>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                </c:otherwise>
+            </c:choose>
+        </article>
+
+        <article class="sz-ov-panel">
+            <h2>任务状态分布</h2>
+            <c:choose>
+                <c:when test="${empty ov.taskStatus}">
+                    <p class="sz-ov-empty">暂无任务。</p>
+                </c:when>
+                <c:otherwise>
+                    <ul class="sz-ov-legend">
+                        <c:forEach items="${ov.taskStatus}" var="row" varStatus="st">
+                            <li>
+                                <span class="sz-ov-dot sz-ov-dot-${st.index mod 5}"></span>
+                                <span class="sz-ov-legend-label"><c:out value="${row.label}"/></span>
+                                <span class="sz-ov-legend-value"><c:out value="${row.total}"/> · <c:out value="${row.percent}"/>%</span>
+                            </li>
+                        </c:forEach>
+                    </ul>
+                    <div class="sz-ov-donut" aria-hidden="true">
+                        <c:forEach items="${ov.taskStatus}" var="row" varStatus="st">
+                            <c:if test="${st.first}"><span class="sz-ov-donut-slice sz-ov-dot-${st.index}"></span></c:if>
+                        </c:forEach>
+                        <span class="sz-ov-donut-center"><c:out value="${ov.field.tasks}"/></span>
+                    </div>
+                </c:otherwise>
+            </c:choose>
+        </article>
+    </div>
+
+    <%-- ③ 近 7 天趋势 --%>
+    <article class="sz-ov-panel sz-ov-trend">
+        <h2>近 7 天观察记录</h2>
+        <ul class="sz-ov-trend-bars">
+            <c:forEach items="${ov.trend}" var="point">
+                <li>
+                    <span class="sz-ov-trend-value"><c:out value="${point.total}"/></span>
+                    <span class="sz-ov-trend-track"><span class="sz-ov-trend-fill" style="height:${point.percent}%"></span></span>
+                    <span class="sz-ov-trend-day"><c:out value="${point.label}"/></span>
+                </li>
+            </c:forEach>
+        </ul>
+    </article>
+
+    <%-- ④ 作业区分布 --%>
+    <article class="sz-ov-panel">
+        <h2>作业区分布</h2>
+        <c:choose>
+            <c:when test="${empty ov.areas}">
+                <p class="sz-ov-empty">暂无带中心坐标的作业区。</p>
+            </c:when>
+            <c:otherwise>
+                <div class="sz-ov-map">
+                    <c:forEach items="${ov.areas}" var="area">
+                        <span class="sz-ov-map-point" style="left:${area.x}%;top:${area.y}%"
+                              title="${area.name}（${area.nodeType == 'ZONE' ? '分区' : '区域'}，任务 ${area.tasks}）">
+                            <span class="sz-ov-map-dot"></span>
+                            <span class="sz-ov-map-name"><c:out value="${area.name}"/></span>
+                        </span>
+                    </c:forEach>
+                </div>
+                <p class="sz-ov-note">按作业区中心经纬度归一化绘制示意；气泡下方数字为区内任务数。</p>
+            </c:otherwise>
+        </c:choose>
+    </article>
+
+    <%-- ⑤ 待办明细 --%>
+    <article class="sz-ov-panel">
+        <h2>待办</h2>
+        <table class="sz-table">
+            <thead><tr><th>事项</th><th>数量</th><th>去向</th></tr></thead>
+            <tbody>
+            <tr><td>待审核帖文</td><td><c:out value="${todos.postsPending}"/></td>
+                <td><a class="sz-text-link" href="${ctx}/admin/community/post/list">内容审核台</a></td></tr>
+            <tr><td>待分派专家问题</td><td><c:out value="${todos.questionsUnassigned}"/></td>
+                <td><a class="sz-text-link" href="${ctx}/expert/question/list">专家问题</a></td></tr>
+            <tr><td>待验收任务</td><td><c:out value="${todos.tasksPendingCheck}"/></td>
+                <td><a class="sz-text-link" href="${ctx}/field/task/list">任务列表</a></td></tr>
+            <tr><td>需补正任务</td><td><c:out value="${todos.tasksCorrecting}"/></td>
+                <td><a class="sz-text-link" href="${ctx}/field/task/list">任务列表</a></td></tr>
+            </tbody>
+        </table>
+    </article>
+</section>

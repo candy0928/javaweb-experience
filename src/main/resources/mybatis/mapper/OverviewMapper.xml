@@ -1,0 +1,127 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.OverviewMapper">
+
+    <!-- 物种：总数 + 分类 -->
+    <select id="speciesCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*)                                                        AS total,
+            SUM(CASE WHEN category = 'ANIMAL' THEN 1 ELSE 0 END)            AS animal,
+            SUM(CASE WHEN category = 'PLANT'  THEN 1 ELSE 0 END)            AS plant,
+            SUM(CASE WHEN category = 'OTHER'  THEN 1 ELSE 0 END)            AS other,
+            SUM(CASE WHEN audit_status = 'APPROVED' THEN 1 ELSE 0 END)      AS approved
+        FROM species
+        WHERE deleted = 0
+    </select>
+
+    <!-- 样本：总数 / 图像 / 音频 / 待鉴定 / 覆盖物种数 -->
+    <select id="sampleCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*)                                                                      AS total,
+            SUM(CASE WHEN media_type = 'IMAGE' THEN 1 ELSE 0 END)                         AS image,
+            SUM(CASE WHEN media_type = 'AUDIO' THEN 1 ELSE 0 END)                         AS audio,
+            SUM(CASE WHEN sample_status = 'UNIDENTIFIED' OR species_id IS NULL THEN 1 ELSE 0 END) AS unidentified,
+            COUNT(DISTINCT CASE WHEN species_id IS NOT NULL THEN species_id END)          AS coveredSpecies
+        FROM species_sample
+        WHERE deleted = 0
+    </select>
+
+    <!-- 观察：总数 / 已通过 / 待审核 -->
+    <select id="observationCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*)                                                                            AS total,
+            SUM(CASE WHEN status IN ('APPROVED','PUBLISHED') THEN 1 ELSE 0 END)                  AS approved,
+            SUM(CASE WHEN status IN ('PENDING','REVIEW') THEN 1 ELSE 0 END)                      AS pending,
+            COUNT(DISTINCT species_id)                                                           AS coveredSpecies
+        FROM observation
+        WHERE deleted = 0
+    </select>
+
+    <!-- 用户：总数 / 启用 / 禁用 -->
+    <select id="userCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            COUNT(*)                                        AS total,
+            SUM(CASE WHEN status = 'ENABLED' THEN 1 ELSE 0 END)  AS enabled,
+            SUM(CASE WHEN status != 'ENABLED' THEN 1 ELSE 0 END) AS disabled
+        FROM sys_user
+        WHERE deleted = 0
+    </select>
+
+    <!-- 内容：帖子 / 评论 / 专家问题 -->
+    <select id="contentCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            (SELECT COUNT(*) FROM post WHERE deleted = 0)                                          AS posts,
+            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'PUBLISHED')                  AS postsPublished,
+            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'REVIEW')                     AS postsPending,
+            (SELECT COUNT(*) FROM post_comment WHERE deleted = 0)                                   AS comments,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0)                                AS questions,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')      AS questionsUnassigned,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'ANSWERED')        AS questionsAnswered
+    </select>
+
+    <!-- 野外：作业区 / 项目 / 单位 / 任务 -->
+    <select id="fieldCounts" resultType="java.util.LinkedHashMap">
+        SELECT
+            (SELECT COUNT(*) FROM work_area WHERE deleted = 0)                                     AS areas,
+            (SELECT COUNT(*) FROM work_area WHERE deleted = 0 AND node_type = 'ZONE')               AS zones,
+            (SELECT COUNT(*) FROM survey_project WHERE deleted = 0)                                 AS projects,
+            (SELECT COUNT(*) FROM sys_org WHERE status = 'ACTIVE')                                  AS orgs,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0)                                     AS tasks,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status IN ('IN_PROGRESS','PENDING_START','PENDING_ACCEPT')) AS tasksRunning,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'COMPLETED')             AS tasksDone,
+            (SELECT COUNT(*) FROM survey_site WHERE deleted = 0)                                    AS sites
+    </select>
+
+    <!-- 样本数 Top5 物种 -->
+    <select id="topSpeciesSamples" resultType="java.util.LinkedHashMap">
+        SELECT s.name_cn AS name, COUNT(*) AS total
+        FROM species_sample s2
+        JOIN species s ON s.id = s2.species_id AND s.deleted = 0
+        WHERE s2.deleted = 0
+        GROUP BY s.id, s.name_cn
+        ORDER BY total DESC, s.id ASC
+        LIMIT #{limit}
+    </select>
+
+    <!-- 任务状态分布 -->
+    <select id="taskStatusDistribution" resultType="java.util.LinkedHashMap">
+        SELECT status AS name, COUNT(*) AS total
+        FROM field_task
+        WHERE deleted = 0
+        GROUP BY status
+        ORDER BY total DESC
+    </select>
+
+    <!-- 近 N 天观察趋势 -->
+    <select id="observationTrend" resultType="java.util.LinkedHashMap">
+        SELECT DATE(observed_at) AS day, COUNT(*) AS total
+        FROM observation
+        WHERE deleted = 0
+          AND observed_at &gt;= DATE_SUB(CURDATE(), INTERVAL #{days} DAY)
+        GROUP BY DATE(observed_at)
+        ORDER BY day ASC
+    </select>
+
+    <!-- 作业区分布：取中心点与区内任务数 -->
+    <select id="areaMapPoints" resultType="java.util.LinkedHashMap">
+        SELECT a.id AS id, a.area_name AS name, a.node_type AS nodeType,
+               a.center_lng AS lng, a.center_lat AS lat,
+               (SELECT COUNT(*) FROM field_task t WHERE t.work_area_id = a.id AND t.deleted = 0) AS tasks
+        FROM work_area a
+        WHERE a.deleted = 0
+          AND a.center_lng IS NOT NULL
+          AND a.center_lat IS NOT NULL
+        ORDER BY a.id ASC
+        LIMIT 60
+    </select>
+
+    <!-- 待办 -->
+    <select id="todos" resultType="java.util.LinkedHashMap">
+        SELECT
+            (SELECT COUNT(*) FROM post WHERE deleted = 0 AND status = 'REVIEW')                                AS postsPending,
+            (SELECT COUNT(*) FROM expert_question WHERE deleted = 0 AND status = 'UNASSIGNED')                 AS questionsUnassigned,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'PENDING_CHECK')                    AS tasksPendingCheck,
+            (SELECT COUNT(*) FROM field_task WHERE deleted = 0 AND status = 'CORRECTING')                       AS tasksCorrecting
+    </select>
+</mapper>
