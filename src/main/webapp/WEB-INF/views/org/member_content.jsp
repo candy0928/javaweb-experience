@@ -24,8 +24,7 @@
             <select class="sz-field" id="memberCandidate">
                 <option value="">加载中…</option>
             </select>
-        </label>
-        <label class="sz-field-label">职务
+        </label>        <label class="sz-field-label">职务
             <select class="sz-field" id="memberDuty">
                 <c:forEach items="${dutyOptions}" var="d">
                     <option value="<c:out value='${d}'/>"><c:out value="${d}"/></option>
@@ -37,6 +36,7 @@
     <p class="sz-list-hint">
         职务只影响展示与统计，<b>不授予系统权限</b>（权限来自角色授权）。
         单位必须始终保留至少一位在岗「单位管理者」，最后一位不能被移出或改职务。
+        选人框只列出<b>当前没有在别的单位在岗</b>的账号；已在其他单位的人要先在原单位移出。
     </p>
 
     <div class="sz-table-scroll" role="region" aria-label="成员列表，可横向滚动" tabindex="0">

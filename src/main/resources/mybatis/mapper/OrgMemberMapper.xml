@@ -82,8 +82,11 @@
     </update>
 
     <!--
-      候选人 = 账号启用且未删的用户，排除"已经在本单位在岗"的人。
-      关键字按账号 / 姓名 / 邮箱模糊匹配，空的就不过滤。
+      候选人 = 账号启用且未删的用户，且排除两类：
+        ① 已经在本单位在岗的；
+        ② 已经在**其他单位**在岗的（一个人在岗只能属于一个单位，
+           否则同一人被两家单位同时派任务，任务归属与数据范围都会乱）。
+      曾在本单位离岗（LEFT）的仍会出现，前端标"曾在本单位"，加入时走恢复。
     -->
     <select id="selectCandidates" resultMap="memberMap">
         SELECT u.id AS user_id, u.account, u.real_name, u.email, u.phone,
@@ -95,6 +98,13 @@
         WHERE u.deleted = 0
           AND u.status = 'ENABLED'
           AND (m.id IS NULL OR m.status = 'LEFT')
+          AND NOT EXISTS (
+              SELECT 1 FROM sys_org_member o
+              WHERE o.user_id = u.id
+                AND o.org_id &lt;&gt; #{orgId}
+                AND o.status = 'ACTIVE'
+                AND o.deleted = 0
+          )
         <if test="keyword != null and keyword != ''">
             AND (u.account LIKE CONCAT('%', #{keyword}, '%')
               OR u.real_name LIKE CONCAT('%', #{keyword}, '%')
@@ -102,6 +112,15 @@
         </if>
         ORDER BY u.id
         LIMIT 50
+    </select>
+
+    <!-- 该用户在其他单位的在岗行数（加人时的服务端二次校验，防止绕过下拉直接 POST） -->
+    <select id="countActiveInOtherOrg" resultType="int">
+        SELECT COUNT(*) FROM sys_org_member
+        WHERE user_id = #{userId}
+          AND org_id &lt;&gt; #{orgId}
+          AND status = 'ACTIVE'
+          AND deleted = 0
     </select>
 
 </mapper>

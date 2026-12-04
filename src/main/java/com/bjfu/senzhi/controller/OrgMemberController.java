@@ -5,6 +5,7 @@ import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.entity.SysOrgMember;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.OrgMemberService;
 import com.bjfu.senzhi.service.OrgService;
 import com.bjfu.senzhi.service.RoleService;
@@ -34,6 +35,11 @@ import java.util.List;
  *
  * <p>成员页从「单位管理」列表点「成员」进入，所以父级单位是必填参数；
  * 单位不存在直接 404，而不是渲染一个空表。</p>
+ *
+ * <p><b>数据范围</b>：每个入口在 {@code requireFunc} 之后都必须再过
+ * {@link DataScopeService#requireSameOrg}——单位管理者只能管本单位成员，
+ * 系统管理员与超管不受限。只做功能位判定的话，手输 {@code ?orgId=其他单位}
+ * 就能给别的单位加人（2026-12-04 复核时发现的越权，已补）。</p>
  */
 @Controller
 public class OrgMemberController {
@@ -51,12 +57,16 @@ public class OrgMemberController {
     @Autowired
     private RoleService roleService;
 
+    @Autowired
+    private DataScopeService dataScopeService;
+
     /* ==================== 页面 ==================== */
 
     @RequestMapping(value = "/admin/org/member/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "orgId", required = false) Long orgId,
                        Model model, HttpServletRequest request) {
         requireFunc(request, PERM_ORG);
+        requireOrgInScope(request, orgId);
         SysOrg org = orgService.detail(orgId);
         model.addAttribute("org", org);
         model.addAttribute("members", memberService.members(orgId));
@@ -73,6 +83,7 @@ public class OrgMemberController {
                                                HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireOrgInScope(request, orgId);
             return Result.ok(memberService.members(orgId));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
@@ -90,6 +101,7 @@ public class OrgMemberController {
                                                  HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireOrgInScope(request, orgId);
             return Result.ok(memberService.candidates(orgId, keyword));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
@@ -108,6 +120,7 @@ public class OrgMemberController {
                                      HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireOrgInScope(request, orgId);
             return Result.ok(memberService.add(orgId, userId, duty, currentUserId(request)));
         } catch (BizException e) {
             log.info("加入单位失败（业务）：{}", e.getMessage());
@@ -126,6 +139,7 @@ public class OrgMemberController {
                                            HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireOrgInScope(request, memberService.detail(memberId).getOrgId());
             return Result.ok(memberService.updateDuty(memberId, duty, currentUserId(request)));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
@@ -142,6 +156,7 @@ public class OrgMemberController {
                                        HttpServletRequest request) {
         try {
             requireFunc(request, PERM_ORG);
+            requireOrgInScope(request, memberService.detail(memberId).getOrgId());
             return Result.ok(memberService.remove(memberId, currentUserId(request)));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
@@ -161,6 +176,15 @@ public class OrgMemberController {
         if (!roleService.hasFunc(userId, permCode)) {
             throw new BizException(403, "没有权限执行该操作（缺少 " + permCode + "）");
         }
+    }
+
+    /**
+     * 成员管理的数据范围：只能操作本单位（系统管理员、超管由 DataScopeService 放行）。
+     *
+     * <p>这是"手输 URL 也拦得住"的那一层——页面上不显示别的单位，不等于接口能访问。</p>
+     */
+    private void requireOrgInScope(HttpServletRequest request, Long orgId) {
+        dataScopeService.requireSameOrg(currentUserId(request), orgId);
     }
 
     private Long currentUserId(HttpServletRequest request) {

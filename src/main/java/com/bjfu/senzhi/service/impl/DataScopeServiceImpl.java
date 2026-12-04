@@ -52,14 +52,17 @@ public class DataScopeServiceImpl implements DataScopeService {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");
         }
+        // 顺序固定为「有没有这个功能位 → 看多大范围」：
+        // 功能位是唯一开关，角色只用来放宽范围。反过来先判角色，
+        // 就会出现"角色在、功能位被撤"时仍然放行的隐性授权。
+        if (!roleService.hasFunc(userId, permCode)) {
+            throw new BizException(403, "没有权限查看该模块（缺少 " + permCode + "）");
+        }
         if (isSuperAdmin(userId)) {
             return null;
         }
         if (PERM_ORG.equals(permCode) && roleService.hasRole(userId, ROLE_ADMIN)) {
-            return null;   // 系统管理员维护所有单位，不受本单位范围限制
-        }
-        if (!roleService.hasFunc(userId, permCode)) {
-            throw new BizException(403, "没有权限查看该模块（缺少 " + permCode + "）");
+            return null;   // 系统管理员维护所有单位（任务书 8(1)），范围放宽为全局
         }
         Long orgId = orgIdOf(userId);
         if (orgId == null) {
@@ -74,7 +77,7 @@ public class DataScopeServiceImpl implements DataScopeService {
             throw new BizException(401, "登录已失效，请重新登录");
         }
         if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
-            return;        // 超管与系统管理员可操作任意单位（单位域）
+            return;        // 超管与系统管理员按全局范围处理（单位、项目同口径）
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {
@@ -92,7 +95,7 @@ public class DataScopeServiceImpl implements DataScopeService {
             throw new BizException(401, "登录已失效，请重新登录");
         }
         if (isSuperAdmin(userId) || roleService.hasRole(userId, ROLE_ADMIN)) {
-            return;        // 超管与系统管理员可操作任意单位（单位域）
+            return;        // 超管与系统管理员按全局范围处理（单位、项目同口径）
         }
         Long mine = orgIdOf(userId);
         if (mine == null) {

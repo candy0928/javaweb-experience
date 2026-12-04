@@ -53,4 +53,12 @@ public interface OrgMemberMapper {
      * <p>已离岗（LEFT）的人也会出现在候选里——前端会标"曾在本单位"，加入时走恢复而不是新增。</p>
      */
     List<SysOrgMember> selectCandidates(@Param("orgId") Long orgId, @Param("keyword") String keyword);
+
+    /**
+     * 该用户在其他单位在岗的行数。
+     *
+     * <p>下拉里已经过滤掉这类人，但接口不能只靠下拉——
+     * 直接 POST 一个在别的单位在岗的 userId 也要被拦住。</p>
+     */
+    int countActiveInOtherOrg(@Param("userId") Long userId, @Param("orgId") Long orgId);
 }

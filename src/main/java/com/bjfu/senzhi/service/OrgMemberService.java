@@ -24,6 +24,14 @@ public interface OrgMemberService {
     /** 某单位的成员名单（含已离岗，便于回看历史） */
     List<SysOrgMember> members(Long orgId);
 
+    /**
+     * 单条成员记录（含 {@code orgId}，供 Controller 做数据范围校验）。
+     *
+     * <p>改职务、移出这两个入口只有 {@code memberId}、没有 {@code orgId}，
+     * 必须先取到记录所属单位，才能判断当前登录人有没有资格操作。</p>
+     */
+    SysOrgMember detail(Long memberId);
+
     /** 可加入的候选人（账号启用、未在本单位在岗），keyword 可为空 */
     List<SysOrgMember> candidates(Long orgId, String keyword);
 
