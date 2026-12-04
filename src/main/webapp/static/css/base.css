@@ -891,3 +891,30 @@ body.sz-public-home { padding-top: 0; }
 .sz-atlas-copy .sz-atlas-copy-top > p { margin-top: 0; }
 .sz-atlas-copy .sz-atlas-copy-top > p + p { margin-top: 16px; }
 .sz-atlas-copy .sz-atlas-note { margin-top: 22px; }
+
+/* ==========================================================================
+   首页改版 v10（2026-12-04）：自然社区改为两张并列卡片
+   ========================================================================== */
+.sz-community-cards {
+    display: grid;
+    grid-template-columns: minmax(0, 1.05fr) minmax(0, .95fr);
+    gap: 28px;
+    margin-top: var(--space-lg);
+}
+.sz-community-card {
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+    padding: 30px 30px 24px;
+}
+.sz-community-card-title {
+    margin: 0 0 6px;
+    font-size: 21px;
+    font-family: "Songti SC", "STSong", "Noto Serif SC", serif;
+    font-weight: 600;
+}
+.sz-community-card-desc { margin: 0 0 8px; color: var(--color-muted); font-size: 15px; line-height: 1.9; }
+.sz-community-card .sz-portal-row { padding: 16px 0; }
+.sz-community-card .sz-portal-row strong { font-size: 16px; }
+.sz-community-card .sz-text-link { display: inline-block; margin-top: 18px; }
+@media (max-width: 900px) { .sz-community-cards { grid-template-columns: minmax(0, 1fr); gap: 18px; } }

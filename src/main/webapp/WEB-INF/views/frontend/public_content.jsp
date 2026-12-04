@@ -72,8 +72,48 @@
     </div>
 </section>
 <section class="sz-public-section" id="community" aria-labelledby="community-title">
-    <div class="sz-section-heading"><div><p class="sz-eyebrow">把发现留给更多人</p><h2 id="community-title">一起观察，一起求知。</h2></div></div>
-    <div class="sz-portal-feed"><div><p class="sz-eyebrow">自然社区</p><c:choose><c:when test="${not empty publicCommunityCards}"><c:forEach items="${publicCommunityCards}" var="card"><c:url var="postUrl" value="${card.path}"/><a class="sz-portal-row" href="<c:out value='${postUrl}'/>"><strong><c:out value="${card.label}"/></strong><small><c:out value="${card.summary}"/></small></a></c:forEach></c:when><c:otherwise><p class="sz-portal-empty">公开帖子待社区接口接入。这里将展示观察笔记、科普分享和求鉴定。</p></c:otherwise></c:choose><a class="sz-text-link" href="${ctx}/community/posts">探索社区交互 →</a></div><div><p class="sz-eyebrow">一起求知</p><h3>让问题，成为发现的起点。</h3><c:choose><c:when test="${not empty publicQuestionCards}"><c:forEach items="${publicQuestionCards}" var="card"><c:url var="questionUrl" value="${card.path}"/><a class="sz-portal-row" href="<c:out value='${questionUrl}'/>"><strong><c:out value="${card.label}"/></strong><small><c:out value="${card.summary}"/></small></a></c:forEach></c:when><c:otherwise><p class="sz-portal-empty">公开问答内容待接口确认，个人会话不会作为公开内容展示。</p></c:otherwise></c:choose><a class="sz-text-link" href="${ctx}/qa/session/list">提出你的问题 →</a></div></div>
+    <div class="sz-section-heading">
+        <div><p class="sz-eyebrow">把发现留给更多人</p><h2 id="community-title" class="sz-serif">自然社区</h2></div>
+    </div>
+    <div class="sz-community-cards">
+        <article class="sz-community-card">
+            <h3 class="sz-community-card-title">最新观察</h3>
+            <c:choose>
+                <c:when test="${not empty publicCommunityCards}">
+                    <c:forEach items="${publicCommunityCards}" var="card">
+                        <c:url var="postUrl" value="${card.path}"/>
+                        <a class="sz-portal-row" href="<c:out value='${postUrl}'/>">
+                            <strong><c:out value="${card.label}"/></strong>
+                            <small><c:out value="${card.summary}"/></small>
+                        </a>
+                    </c:forEach>
+                </c:when>
+                <c:otherwise>
+                    <p class="sz-portal-empty">公开帖子待社区接口接入。这里将展示观察笔记、科普分享和求鉴定。</p>
+                </c:otherwise>
+            </c:choose>
+            <a class="sz-text-link" href="${ctx}/community/posts">探索社区交互 →</a>
+        </article>
+        <article class="sz-community-card">
+            <h3 class="sz-community-card-title">一起求知</h3>
+            <p class="sz-community-card-desc">让问题，成为发现的起点。拿不准的物种、看不懂的特征，都可以交给专家。</p>
+            <c:choose>
+                <c:when test="${not empty publicQuestionCards}">
+                    <c:forEach items="${publicQuestionCards}" var="card">
+                        <c:url var="questionUrl" value="${card.path}"/>
+                        <a class="sz-portal-row" href="<c:out value='${questionUrl}'/>">
+                            <strong><c:out value="${card.label}"/></strong>
+                            <small><c:out value="${card.summary}"/></small>
+                        </a>
+                    </c:forEach>
+                </c:when>
+                <c:otherwise>
+                    <p class="sz-portal-empty">公开问答内容待接口确认，个人会话不会作为公开内容展示。</p>
+                </c:otherwise>
+            </c:choose>
+            <a class="sz-text-link" href="${ctx}/qa/session/list">提出你的问题 →</a>
+        </article>
+    </div>
 </section>
 <section class="sz-public-section sz-science" id="science" aria-labelledby="science-title">
     <div class="sz-ways-head">

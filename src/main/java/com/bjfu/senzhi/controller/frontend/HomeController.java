@@ -54,7 +54,11 @@ public class HomeController {
 
         try {
             List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
-            for (PublicPost post : postService.pagePublished(null, null, new PageQuery(1, 5)).getList()) {
+            int shown = 0;
+            for (PublicPost post : postService.pagePublished(null, null, new PageQuery(1, 10)).getList()) {
+                if (shown++ >= 3) {
+                    break;   // 首页只展示 3 条示例
+                }
                 Map<String, Object> card = new LinkedHashMap<String, Object>();
                 card.put("key", "post-" + post.getId());
                 card.put("label", post.getTitle());

@@ -187,6 +187,7 @@ CREATE TABLE notification (
   title       VARCHAR(200)  NOT NULL,
   content     VARCHAR(1000) NOT NULL,
   read_flag   TINYINT       NOT NULL DEFAULT 0 COMMENT '0未读 1已读',
+  deleted     TINYINT       NOT NULL DEFAULT 0 COMMENT '0正常 1已删除（移出默认视图）',
   dedupe_key  VARCHAR(160)  NOT NULL COMMENT '幂等键：默认 bizType#bizId；多轮业务自带轮次',
   create_time DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
   PRIMARY KEY (id),
