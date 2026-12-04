@@ -11,8 +11,11 @@
     </div>
     <p class="sz-hero-caption">森林意境 · AI生成的装饰画面</p>
 </section>
-<section class="sz-public-section" id="ways" aria-labelledby="ways-title">
-    <div class="sz-section-heading"><div><p class="sz-eyebrow">每一种好奇，都有一个入口</p><h2 id="ways-title">用你的方式，走近自然</h2></div><span class="sz-count">四个核心入口</span></div>
+<section class="sz-public-section sz-ways" id="ways" aria-labelledby="ways-title">
+    <div class="sz-ways-head">
+        <h2 id="ways-title" class="sz-serif">用你的方式，走近自然</h2>
+        <p class="sz-eyebrow">每一种好奇，都有一个入口</p>
+    </div>
     <div class="sz-feature-grid">
         <a class="sz-feature" href="${ctx}/identify/file/list"><span class="sz-feature-index">01 / 影像</span><h3>识图</h3><p>用一张照片，寻找物种的名字。</p><span class="sz-feature-more">记录影像线索 <span aria-hidden="true">↗</span></span></a>
         <a class="sz-feature" href="${ctx}/audio/task/new"><span class="sz-feature-index">02 / 声音</span><h3>知音</h3><p>让听见的声音，成为新的发现。</p><span class="sz-feature-more">开始声音辨识 <span aria-hidden="true">↗</span></span></a>
@@ -20,8 +23,7 @@
         <a class="sz-feature" href="${ctx}/qa/session/list"><span class="sz-feature-index">04 / 问答</span><h3>知道</h3><p>带着问题出发，找到有来源的答案。</p><span class="sz-feature-more">带着问题出发 <span aria-hidden="true">↗</span></span></a>
     </div>
 </section>
-<section class="sz-public-section" id="atlas" aria-labelledby="atlas-title">
-    <div class="sz-section-heading"><div><p class="sz-eyebrow">沿着分类，读懂自然</p><h2 id="atlas-title">每个物种，都有自己的故事。</h2></div><a class="sz-text-link" href="${ctx}/species/list">探索图鉴 →</a></div>
+<section class="sz-public-section sz-atlas-section" id="atlas" aria-labelledby="atlas-title">
     <div class="sz-atlas-split">
         <div class="sz-atlas-media-grid">
             <c:choose>
@@ -31,7 +33,7 @@
                         <a class="sz-atlas-media" href="<c:out value='${cardUrl}'/>">
                             <span class="sz-atlas-media-art" aria-hidden="true">森</span>
                             <span class="sz-atlas-media-body">
-                                <strong><c:out value="${card.label}"/></strong>
+                                <strong class="sz-serif"><c:out value="${card.label}"/></strong>
                                 <small><c:out value="${card.summary}"/></small>
                                 <span class="sz-atlas-media-tag"><c:out value="${card.kind}"/></span>
                             </span>
@@ -42,7 +44,7 @@
                     <c:forTokens items="叶,羽,声,林" delims="," var="symbol">
                         <div class="sz-atlas-media">
                             <span class="sz-atlas-media-art" aria-hidden="true"><c:out value="${symbol}"/></span>
-                            <span class="sz-atlas-media-body"><strong>等待物种档案</strong><small>名称与分类由物种服务提供</small></span>
+                            <span class="sz-atlas-media-body"><strong class="sz-serif">等待物种档案</strong><small>名称与分类由物种服务提供</small></span>
                         </div>
                     </c:forTokens>
                 </c:otherwise>
@@ -50,15 +52,18 @@
         </div>
         <div class="sz-atlas-copy">
             <p class="sz-eyebrow">动物与植物</p>
-            <h2>从界、门、纲、目、科、属到种。</h2>
-            <p>每个物种都有一页完整档案：中文名、学名、完整分类路径、生境与形态特征、图像与音频样本、知识关系，以及经审核的公开观察记录。</p>
+            <h2 id="atlas-title" class="sz-serif">认识一个物种，<br>从它的名字开始。</h2>
+            <p>一个中文名，一个学名，一条从界到种的完整路径。<br>再往下是它的生境与形态、图像与声音，以及它与这片土地的关系。</p>
+            <p class="sz-atlas-note">查不到、拿不准的时候，可以留一条待鉴定的观察，请专家一起看。</p>
             <ul class="sz-atlas-facts">
                 <li><strong>30</strong><span>物种档案</span></li>
                 <li><strong>118</strong><span>分类节点</span></li>
                 <li><strong>20</strong><span>知识关系</span></li>
             </ul>
-            <a class="sz-button sz-button-primary" href="${ctx}/species/list">打开物种图鉴</a>
-            <a class="sz-text-link" href="${ctx}/identify/file/list" data-auth-open="login">拍一张照片试试 →</a>
+            <div class="sz-atlas-actions">
+                <a class="sz-button sz-button-primary" href="${ctx}/species/list">打开物种图鉴</a>
+                <a class="sz-text-link" href="${ctx}/identify/file/list" data-auth-open="login">拍一张照片试试 →</a>
+            </div>
         </div>
     </div>
 </section>
@@ -66,34 +71,34 @@
     <div class="sz-section-heading"><div><p class="sz-eyebrow">把发现留给更多人</p><h2 id="community-title">一起观察，一起求知。</h2></div></div>
     <div class="sz-portal-feed"><div><p class="sz-eyebrow">自然社区</p><c:choose><c:when test="${not empty publicCommunityCards}"><c:forEach items="${publicCommunityCards}" var="card"><c:url var="postUrl" value="${card.path}"/><a class="sz-portal-row" href="<c:out value='${postUrl}'/>"><strong><c:out value="${card.label}"/></strong><small><c:out value="${card.summary}"/></small></a></c:forEach></c:when><c:otherwise><p class="sz-portal-empty">公开帖子待社区接口接入。这里将展示观察笔记、科普分享和求鉴定。</p></c:otherwise></c:choose><a class="sz-text-link" href="${ctx}/community/posts">探索社区交互 →</a></div><div><p class="sz-eyebrow">一起求知</p><h3>让问题，成为发现的起点。</h3><c:choose><c:when test="${not empty publicQuestionCards}"><c:forEach items="${publicQuestionCards}" var="card"><c:url var="questionUrl" value="${card.path}"/><a class="sz-portal-row" href="<c:out value='${questionUrl}'/>"><strong><c:out value="${card.label}"/></strong><small><c:out value="${card.summary}"/></small></a></c:forEach></c:when><c:otherwise><p class="sz-portal-empty">公开问答内容待接口确认，个人会话不会作为公开内容展示。</p></c:otherwise></c:choose><a class="sz-text-link" href="${ctx}/qa/session/list">提出你的问题 →</a></div></div>
 </section>
-<section class="sz-public-section" id="science" aria-labelledby="science-title">
-    <div class="sz-section-heading"><div><p class="sz-eyebrow">观察之前，多一点准备</p><h2 id="science-title">把好奇，变成细致的观察。</h2></div><a class="sz-text-link" href="${ctx}/community/posts?category=SCIENCE">更多科普 →</a></div>
+<section class="sz-public-section sz-science" id="science" aria-labelledby="science-title">
+    <div class="sz-ways-head">
+        <h2 id="science-title" class="sz-serif">森林，是这一切的起点。</h2>
+        <p class="sz-eyebrow">为什么值得被认真记录</p>
+    </div>
     <div class="sz-science-row">
         <article class="sz-science-item">
-            <span class="sz-science-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 20c0-7 5-12 16-13-1 9-6 13-12 13"/><path d="M4 20l7-7"/></svg></span>
-            <h3>先看整体</h3>
-            <p>记录整株或整只的轮廓，带上生境背景。</p>
+            <span class="sz-science-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 42V26"/><path d="M24 26c-7 0-11-4-11-10 0-5 4-9 11-9s11 4 11 9c0 6-4 10-11 10z"/><path d="M18 30l-4 3M30 30l4 3"/></svg>
+            </span>
+            <h3>森林</h3>
+            <p>超过 80% 的陆生物种生活在森林中。热带雨林尤其如此，那里生机勃勃。</p>
         </article>
         <article class="sz-science-item">
-            <span class="sz-science-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 4a4 4 0 0 0-4 4v3a4 4 0 0 0 8 0V8a4 4 0 0 0-4-4z"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v2"/></svg></span>
-            <h3>再听声音</h3>
-            <p>减少说话与摩擦，留一段干净的现场音。</p>
+            <span class="sz-science-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M24 40V22"/><path d="M24 22c-6 0-9-3-9-8s3-8 9-8 9 3 9 8-3 8-9 8z"/><circle cx="15" cy="34" r="4"/><circle cx="33" cy="30" r="4"/><path d="M24 34v6"/></svg>
+            </span>
+            <h3>生物多样性</h3>
+            <p>生物多样性是指特定区域内物种的多样性。如果生物多样性消失，需要数百万年才能恢复。</p>
         </article>
         <article class="sz-science-item">
-            <span class="sz-science-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="3" y="6" width="18" height="14" rx="2"/><circle cx="12" cy="13" r="3.4"/><path d="M8 6l1.5-2h5L16 6"/></svg></span>
-            <h3>拍清细节</h3>
-            <p>叶背、树皮、花或果实，各来一张特写。</p>
-        </article>
-        <article class="sz-science-item">
-            <span class="sz-science-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 21s7-5.6 7-11a7 7 0 1 0-14 0c0 5.4 7 11 7 11z"/><circle cx="12" cy="10" r="2.6"/></svg></span>
-            <h3>记下位置</h3>
-            <p>时间、地点与生境，是观察可复核的前提。</p>
-        </article>
-        <article class="sz-science-item">
-            <span class="sz-science-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 5h9a3 3 0 0 1 3 3v11a3 3 0 0 0-3-3H4z"/><path d="M20 5h-2a2 2 0 0 0-2 2v12a3 3 0 0 1 3-3h1z"/></svg></span>
-            <h3>留下记录</h3>
-            <p>不确定的物种先标"待鉴定"，交给专家确认。</p>
+            <span class="sz-science-icon" aria-hidden="true">
+                <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="18" cy="18" r="7"/><path d="M18 6v3M18 27v3M6 18h3M27 18h3M9 9l2 2M25 25l2 2M9 27l2-2M25 11l2-2"/><path d="M34 20v12a4 4 0 0 0 8 0V20a4 4 0 0 0-8 0z"/><path d="M38 32v-8"/></svg>
+            </span>
+            <h3>气候危机</h3>
+            <p>气候变化影响着地球上的所有物种。植物、人类、真菌、昆虫和动物都无一幸免。</p>
         </article>
     </div>
+    <p class="sz-science-source">内容参考 Verdens Skove（世界森林组织）相关议题介绍。</p>
 </section>
 <section class="sz-about-section" id="about"><div><p class="sz-eyebrow">关于森知</p><h2>好奇有方向，发现有记录。</h2></div><p>森知连接物种知识、公众观察与野外调查协作。<br>让知识有所依据，让观察留下线索，让自然得到尊重。</p></section>
