@@ -847,3 +847,27 @@ body.sz-public-home { padding-top: 0; }
 .sz-atlas-split { align-items: start; }
 .sz-atlas-copy { padding-top: 0; }
 .sz-atlas-copy .sz-eyebrow { margin-top: 2px; }
+
+/* ==========================================================================
+   首页改版 v7（2026-12-04）：科普区上移 / 图鉴右栏纵向分布（标题贴顶、按钮贴底）
+   ========================================================================== */
+
+/* 科普区离上方分隔线更近 */
+.sz-public-home #science { padding-top: 48px; }
+
+/* 图鉴右栏：整栏铺满左栏高度，内容上下分布 */
+.sz-atlas-split { align-items: stretch; }
+.sz-atlas-copy {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    height: 100%;
+    min-height: 100%;
+}
+.sz-atlas-copy .sz-atlas-copy-top { display: block; }
+.sz-atlas-copy .sz-atlas-actions { margin-top: 0; }
+.sz-atlas-copy .sz-atlas-facts { margin: 22px 0 18px; }
+
+@media (max-width: 1100px) {
+    .sz-atlas-copy { justify-content: flex-start; }
+}

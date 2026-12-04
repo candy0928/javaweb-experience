@@ -51,10 +51,13 @@
             </c:choose>
         </div>
         <div class="sz-atlas-copy">
+            <div class="sz-atlas-copy-top">
             <p class="sz-eyebrow">图鉴 · 物种档案</p>
             <h2 id="atlas-title" class="sz-serif">认识一个物种，<br>从它的名字开始。</h2>
             <p>一个学名，一条从界到种的完整路径。<br>再往下是它的生境与形态、图像与声音，以及它与这片土地的关系。</p>
             <p class="sz-atlas-note">查不到、拿不准的时候，可以留一条待鉴定的观察，请专家一起看。</p>
+            </div>
+            <div class="sz-atlas-copy-bottom">
             <ul class="sz-atlas-facts">
                 <li><strong>30</strong><span>物种档案</span></li>
                 <li><strong>118</strong><span>分类节点</span></li>
@@ -63,6 +66,7 @@
             <div class="sz-atlas-actions">
                 <a class="sz-button sz-button-primary" href="${ctx}/species/list">打开物种图鉴</a>
                 <a class="sz-text-link" href="${ctx}/identify/file/list" data-auth-open="login">拍一张照片试试 →</a>
+            </div>
             </div>
         </div>
     </div>
