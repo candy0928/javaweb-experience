@@ -13,7 +13,7 @@
 </section>
 <section class="sz-public-section sz-ways" id="ways" aria-labelledby="ways-title">
     <div class="sz-ways-head">
-        <h2 id="ways-title" class="sz-serif">用你的方式，走近自然</h2>
+        <h2 id="ways-title" class="sz-serif">用你的方式　走近自然</h2>
         <p class="sz-eyebrow">每一种好奇，都有一个入口</p>
     </div>
     <div class="sz-feature-grid">
@@ -73,10 +73,9 @@
 </section>
 <section class="sz-public-section sz-science" id="science" aria-labelledby="science-title">
     <div class="sz-ways-head">
-        <h2 id="science-title" class="sz-serif">自然正在发生什么。</h2>
-        <p class="sz-eyebrow">科普</p>
+        <h2 id="science-title" class="sz-serif">自然正在发生什么</h2>
     </div>
-    <p class="sz-science-source"><a class="sz-button sz-button-quiet" href="${ctx}/science">查看全部科普 →</a></p>
+    <p class="sz-science-source"><a class="sz-text-link" href="${ctx}/science">查看全部科普 →</a></p>
     <div class="sz-science-row">
         <article class="sz-science-item">
             <span class="sz-science-icon" aria-hidden="true">
