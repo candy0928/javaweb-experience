@@ -68,9 +68,22 @@ public class RelatedFileReadService implements FileAccessService {
  }
  @Override @Transactional(readOnly=true,rollbackFor=Exception.class)
  public com.bjfu.senzhi.dto.identify.FileContent readRelated(Long actorId,String type,Long bizId,Long fileId)throws IOException{
+  authorizeRelated(actorId,type,bizId);
+  if(fileId==null||fileId<1)throw new BizException(422,"附件业务参数无效");
+  Long current=CurrentUser.id();
+  FileInfo file=db.findRelated(type,bizId,fileId);
+  if(file==null)throw new BizException(404,"附件不存在或不可访问");
+  return new com.bjfu.senzhi.dto.identify.FileContent(openRelated(file,current));
+ }
+ @Override @Transactional(readOnly=true,rollbackFor=Exception.class)
+ public java.util.List<com.bjfu.senzhi.dto.identify.RelatedFileView> listRelated(Long actorId,String type,Long bizId){
+  authorizeRelated(actorId,type,bizId);
+  return db.listRelated(type,bizId);
+ }
+ private void authorizeRelated(Long actorId,String type,Long bizId){
   Long current=CurrentUser.id();if(current==null||current<1)throw new BizException(401,"请先登录");
   if(!current.equals(actorId))throw new BizException(404,"附件不存在或不可访问");
-  if(!Arrays.asList("QUESTION","EXPERT_PROOF","IDENTIFY_TASK","POST").contains(type)||bizId==null||bizId<1||fileId==null||fileId<1)
+  if(!Arrays.asList("QUESTION","EXPERT_PROOF","IDENTIFY_TASK","POST").contains(type)||bizId==null||bizId<1)
    throw new BizException(422,"附件业务参数无效");
   BizAccessPolicy selected=null;
   for(BizAccessPolicy policy:businessPolicies)if(policy.supports(type)){
@@ -82,9 +95,6 @@ public class RelatedFileReadService implements FileAccessService {
    if(denied.getCode()==403||denied.getCode()==404)throw new BizException(404,"附件不存在或不可访问");throw denied;
   }
   if(!allowed)throw new BizException(404,"附件不存在或不可访问");
-  FileInfo file=db.findRelated(type,bizId,fileId);
-  if(file==null)throw new BizException(404,"附件不存在或不可访问");
-  return new com.bjfu.senzhi.dto.identify.FileContent(openRelated(file,current));
  }
  /** 流在路径校验后打开；受保护工厂便于故障注入测试，不改变公开契约。 */
  protected InputStream openFile(Path path)throws IOException{return Files.newInputStream(path);}
