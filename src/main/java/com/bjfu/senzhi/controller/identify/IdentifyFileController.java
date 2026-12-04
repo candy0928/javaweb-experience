@@ -26,6 +26,7 @@ import org.slf4j.*;
 public class IdentifyFileController {
     public static final String SESSION_CSRF="m2FileUploadCsrf";
     private static final Logger log=LoggerFactory.getLogger(IdentifyFileController.class);
+    @Autowired private com.bjfu.senzhi.service.RoleService roles;
     private final IdentifyFileService files;
     @Autowired private com.bjfu.senzhi.service.identify.FileAccessService access;
     @Autowired public IdentifyFileController(IdentifyFileService files){this.files=files;}
@@ -45,6 +46,11 @@ public class IdentifyFileController {
             throw new BizException(403,"页面已过期，请刷新后重新上传");
     }
     private void model(Model model,HttpServletRequest r){
+        java.util.Map<String,Boolean> permissions=new java.util.LinkedHashMap<>();
+        Object existing=model.asMap().get("workbenchPermissions");
+        if(existing instanceof java.util.Map)permissions.putAll((java.util.Map<String,Boolean>)existing);
+        permissions.put("IDENTIFY",roles!=null&&roles.hasFunc(actor(r),"IDENTIFY"));
+        model.addAttribute("workbenchPermissions",permissions);
         model.addAttribute("uploadCsrf",csrf(r));model.addAttribute("maxImageBytes",files.maxImageBytes());
         model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
     }

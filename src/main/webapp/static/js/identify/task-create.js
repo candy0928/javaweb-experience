@@ -1,0 +1,28 @@
+(function(){
+ 'use strict';
+ const root=document.getElementById('m2-new');if(!root)return;
+ const upload=document.getElementById('m2TaskUpload'),input=document.getElementById('m2TaskImage'),button=document.getElementById('m2UploadButton');
+ const create=document.getElementById('m2TaskCreate'),start=document.getElementById('m2CreateButton'),fileId=document.getElementById('m2TaskFileId'),feedback=document.getElementById('m2TaskFeedback'),progress=document.getElementById('m2TaskProgress');
+ const preview=document.getElementById('m2Preview'),image=document.getElementById('m2PreviewImage'),name=document.getElementById('m2PreviewName');let objectUrl=null,uploading=false,submitting=false;
+ const descriptions={ANIMAL_ID:['动物识别','保存原始图片与明确标记的模拟结果；无可靠物种映射时显示待鉴定。'],PLANT_ID:['植物识别','保存叶片、花果或树形照片；当前模拟流程不提供真实物种判断。'],INDIVIDUAL_MATCH:['个体比对 · 待处理','仅保存图片和待处理任务。参考个体匹配与结果生成尚未实现，不给出相似度。'],UAV_COUNT:['无人机计数 · 待处理','仅保存图片和待处理任务。目标计数及边界框尚未实现，不返回占位数量。']};
+ function type(){return document.querySelector('input[name=taskType]:checked').value;}
+ function update(){const selected=type(),pending=selected==='INDIVIDUAL_MATCH'||selected==='UAV_COUNT';document.getElementById('m2TypeHeading').textContent=descriptions[selected][0];document.getElementById('m2TypeDescription').textContent=descriptions[selected][1];start.textContent=submitting?'正在保存，请稍候…':(pending?'保存待处理任务 →':'开始模拟识别 →');start.disabled=!fileId.value||uploading||submitting;}
+ function tell(text,error){feedback.textContent=text;feedback.classList.toggle('is-error',!!error);}
+ document.querySelectorAll('input[name=taskType]').forEach(r=>r.addEventListener('change',update));
+ input.addEventListener('change',()=>{fileId.value='';preview.hidden=true;if(objectUrl){URL.revokeObjectURL(objectUrl);objectUrl=null;}const f=input.files[0];if(!f){tell('请选择图片。');update();return;}
+  if(!/\.(jpe?g|png)$/i.test(f.name)){tell('仅支持JPG、JPEG、PNG图片。',true);update();return;}
+  if(!f.size||f.size>20*1024*1024){tell(!f.size?'不能上传空文件。':'文件不能超过20MB。',true);update();return;}
+  objectUrl=URL.createObjectURL(f);image.src=objectUrl;name.textContent=f.name;preview.hidden=false;tell('预览仅在本机显示，请点击“上传图片”保存原件。');update();
+ });
+ upload.addEventListener('submit',event=>{event.preventDefault();if(uploading||submitting)return;const f=input.files[0];if(!f){tell('请先选择本地图片，或直接使用已载入的本人文件。',true);return;}
+  if(!/\.(jpe?g|png)$/i.test(f.name)||!f.size||f.size>20*1024*1024){tell('请选择20MB以内的非空JPG、JPEG或PNG图片。',true);return;}
+  uploading=true;fileId.value='';button.disabled=true;input.disabled=true;progress.hidden=false;progress.value=0;tell('正在上传并校验图片…');update();
+  const xhr=new XMLHttpRequest();xhr.open('POST',upload.action);xhr.setRequestHeader('X-CSRF-Token',upload.dataset.csrf);xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');xhr.timeout=120000;
+  function finish(){uploading=false;button.disabled=false;input.disabled=false;progress.hidden=true;update();}
+  xhr.upload.onprogress=e=>{if(e.lengthComputable)progress.value=Math.round(100*e.loaded/e.total);};
+  xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&result.code===0&&result.data.mediaType==='IMAGE'){fileId.value=result.data.fileId;tell('图片上传成功，文件 #'+result.data.fileId+'。现在可以创建任务。');}else tell(result.message||'上传失败，请检查文件后重试。',true);}catch(e){tell('返回格式异常，请先在“我的文件”检查是否已保存，避免重复上传。',true);}finish();};
+  xhr.onerror=()=>{tell('网络连接失败，图片未确认保存，请检查“我的文件”后重试。',true);finish();};xhr.ontimeout=()=>{tell('请求超时，请先在“我的文件”确认上传结果。',true);finish();};const data=new FormData();data.append('file',f);xhr.send(data);
+ });
+ create.addEventListener('submit',event=>{if(submitting||uploading||!fileId.value){event.preventDefault();return;}submitting=true;button.disabled=true;input.disabled=true;update();tell('正在创建任务，请勿重复提交。');});
+ window.addEventListener('pageshow',()=>{submitting=false;button.disabled=false;input.disabled=false;update();});window.addEventListener('pagehide',()=>{if(objectUrl)URL.revokeObjectURL(objectUrl);});update();
+}());

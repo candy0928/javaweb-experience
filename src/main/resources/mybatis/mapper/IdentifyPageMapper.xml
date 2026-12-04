@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifyPageMapper">
+ <select id="reviewsOwned" resultType="map">
+ SELECT v.id,v.object_id AS resultId,v.conclusion,v.opinion,v.create_time AS reviewedAt
+ FROM verification v JOIN identify_result r ON r.id=v.object_id JOIN identify_task t ON t.id=r.task_id
+ WHERE v.object_type='IDENTIFY_RESULT' AND v.deleted=0 AND r.deleted=0 AND t.deleted=0
+ AND t.id=#{task} AND t.submitter_id=#{actor} ORDER BY v.id DESC
+ </select>
+</mapper>
