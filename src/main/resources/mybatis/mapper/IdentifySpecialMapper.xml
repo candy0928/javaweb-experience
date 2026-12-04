@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifySpecialMapper">
+<select id="lockOwned" resultMap="com.bjfu.senzhi.mapper.identify.IdentifyTaskMapper.task">SELECT * FROM identify_task WHERE id=#{id} AND submitter_id=#{actor} AND deleted=0 FOR UPDATE</select>
+<select id="resultCount" resultType="int">SELECT COUNT(*) FROM identify_result WHERE task_id=#{id}</select>
+<insert id="insert" useGeneratedKeys="true" keyProperty="id">INSERT INTO identify_result(task_id,rank_no,species_id,individual_code,score,target_count,boxes_json,result_source,description,create_by) VALUES(#{taskId},1,#{speciesId,jdbcType=BIGINT},#{individualCode,jdbcType=VARCHAR},NULL,#{targetCount,jdbcType=INTEGER},#{boxesJson,jdbcType=LONGVARCHAR},'SIMULATED',#{description},#{createBy})</insert>
+<update id="finish">UPDATE identify_task SET status='SUCCESS',request_time=COALESCE(request_time,CURRENT_TIMESTAMP),finish_time=CURRENT_TIMESTAMP,org_id=#{org,jdbcType=BIGINT},update_by=#{actor} WHERE id=#{id} AND submitter_id=#{actor} AND deleted=0 AND status IN('PENDING','PROCESSING')</update>
+</mapper>
