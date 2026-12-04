@@ -47,6 +47,11 @@ public class OrgMemberServiceImpl implements OrgMemberService {
     }
 
     @Override
+    public SysOrgMember detail(Long memberId) {
+        return requireMember(memberId);
+    }
+
+    @Override
     public List<SysOrgMember> candidates(Long orgId, String keyword) {
         requireOrg(orgId);
         String kw = keyword == null ? "" : keyword.trim();
