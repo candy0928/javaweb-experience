@@ -1,0 +1,154 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--
+  SurveySiteMapper.xml —— 成员7：样点（survey_site）
+  对 work_area / observation 只读。
+-->
+<mapper namespace="com.bjfu.senzhi.mapper.SurveySiteMapper">
+
+    <resultMap id="siteMap" type="com.bjfu.senzhi.entity.SurveySite">
+        <id     column="id"              property="id"/>
+        <result column="site_code"        property="siteCode"/>
+        <result column="site_name"        property="siteName"/>
+        <result column="area_id"          property="areaId"/>
+        <result column="org_id"           property="orgId"/>
+        <result column="lng"              property="lng"/>
+        <result column="lat"              property="lat"/>
+        <result column="location_source"  property="locationSource"/>
+        <result column="elevation"        property="elevation"/>
+        <result column="habitat"          property="habitat"/>
+        <result column="remark"           property="remark"/>
+        <result column="create_by"        property="createBy"/>
+        <result column="create_time"      property="createTime"/>
+        <result column="update_by"        property="updateBy"/>
+        <result column="update_time"      property="updateTime"/>
+        <result column="deleted"          property="deleted"/>
+        <result column="area_code"        property="areaCode"/>
+        <result column="area_name"        property="areaName"/>
+        <result column="org_name"         property="orgName"/>
+    </resultMap>
+
+    <sql id="baseSelect">
+        SELECT s.id, s.site_code, s.site_name, s.area_id, s.org_id, s.lng, s.lat,
+               s.location_source, s.elevation, s.habitat, s.remark,
+               s.create_by, s.create_time, s.update_by, s.update_time, s.deleted,
+               a.area_code, a.area_name, o.org_name
+        FROM survey_site s
+        LEFT JOIN work_area a ON a.id = s.area_id
+        LEFT JOIN sys_org   o ON o.id = s.org_id
+    </sql>
+
+    <sql id="whereFilter">
+        WHERE s.deleted = 0
+        <if test="orgId != null">AND s.org_id = #{orgId}</if>
+        <if test="areaId != null">AND s.area_id = #{areaId}</if>
+        <if test="keyword != null and keyword != ''">
+            AND (s.site_code LIKE CONCAT('%', #{keyword}, '%')
+              OR s.site_name LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+    </sql>
+
+    <select id="selectPage" resultMap="siteMap">
+        <include refid="baseSelect"/>
+        <include refid="whereFilter"/>
+        ORDER BY s.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="int">
+        SELECT COUNT(*) FROM survey_site s
+        <include refid="whereFilter"/>
+    </select>
+
+    <select id="selectById" resultMap="siteMap">
+        <include refid="baseSelect"/>
+        WHERE s.id = #{id}
+    </select>
+
+    <!-- 唯一键对逻辑删的行同样生效，所以这里不过滤 deleted -->
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM survey_site
+        WHERE site_code = #{siteCode}
+        <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+    </select>
+
+    <select id="selectMaxSeq" resultType="java.lang.Integer">
+        SELECT MAX(CAST(SUBSTRING(site_code, LENGTH(#{prefix}) + 1) AS UNSIGNED))
+        FROM survey_site
+        WHERE site_code LIKE CONCAT(#{prefix}, '%')
+    </select>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO survey_site (site_code, site_name, area_id, org_id, lng, lat,
+                                 location_source, elevation, habitat, remark, create_by, deleted)
+        VALUES (#{siteCode}, #{siteName}, #{areaId}, #{orgId}, #{lng}, #{lat},
+                #{locationSource}, #{elevation}, #{habitat}, #{remark}, #{createBy}, 0)
+    </insert>
+
+    <!-- 编号不在这里改：site_code 是唯一键，改了会让"历史记录引用哪个点"变形 -->
+    <update id="update">
+        UPDATE survey_site
+        SET site_name       = #{siteName},
+            area_id         = #{areaId},
+            org_id          = #{orgId},
+            lng             = #{lng},
+            lat             = #{lat},
+            location_source = #{locationSource},
+            elevation       = #{elevation},
+            habitat         = #{habitat},
+            remark          = #{remark},
+            update_by       = #{updateBy},
+            update_time     = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE survey_site
+        SET deleted = 1, update_by = #{operatorId}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <!-- 可选作业区：只取区域（AREA），分区不挂样点 -->
+    <select id="selectAreaOptions" resultType="com.bjfu.senzhi.entity.WorkArea">
+        SELECT id, area_code AS areaCode, area_name AS areaName, org_id AS orgId,
+               node_type AS nodeType, boundary_type AS boundaryType,
+               boundary_geojson AS boundaryGeojson,
+               center_lng AS centerLng, center_lat AS centerLat, radius_m AS radiusM,
+               status
+        FROM work_area
+        WHERE deleted = 0 AND node_type = 'AREA'
+        <if test="orgId != null">AND org_id = #{orgId}</if>
+        ORDER BY id
+    </select>
+
+    <select id="selectAreaById" resultType="com.bjfu.senzhi.entity.WorkArea">
+        SELECT id, area_code AS areaCode, area_name AS areaName, org_id AS orgId,
+               node_type AS nodeType, boundary_type AS boundaryType,
+               boundary_geojson AS boundaryGeojson,
+               center_lng AS centerLng, center_lat AS centerLat, radius_m AS radiusM,
+               status
+        FROM work_area
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <select id="countObservations" resultType="int">
+        SELECT COUNT(*) FROM observation
+        WHERE survey_site_id = #{siteId} AND deleted = 0
+    </select>
+
+    <!--
+      点是否在区域内。用 ST_GeomFromGeoJSON 与分区校验同一套几何解析，
+      点用 ST_GeomFromText 构造 'POINT(lng lat)'（MySQL 的 X=经度、Y=纬度）。
+      几何非法时 IFNULL 兜成 0，调用方会当成"不包含"处理。
+    -->
+    <select id="countPointInside" resultType="int">
+        SELECT IFNULL(ST_Contains(
+                   ST_GeomFromGeoJSON(#{areaGeo}),
+                   <!-- SRID 4326 是「地理坐标系」，MySQL 按 (纬度 经度) 收参数，和 GeoJSON 的 (经度 纬度) 相反；
+                        写反会报 Latitude 115.xxx out of range。GeoJSON 那边不用管，它自带经纬顺序。 -->
+                   ST_GeomFromText(CONCAT('POINT(', #{lat}, ' ', #{lng}, ')'), 4326)
+               ), 0)
+    </select>
+
+</mapper>

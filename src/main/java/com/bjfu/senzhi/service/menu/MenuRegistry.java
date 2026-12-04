@@ -45,6 +45,8 @@ public class MenuRegistry {
         list.add(new Def("community","社区交流",  "/community/post/list",    null));
         list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null));
         list.add(new Def("area",    "作业区",     "/area/list",              "AREA"));
+        // 成员7：样点（作业区的组成部分，共用 AREA 权限码，不另造新码）
+        list.add(new Def("site",    "样点",       "/admin/site/list",        "AREA"));
         // 成员7：单位与成员管理（ORG_MEMBER 取自初始化数据里 ORG_MANAGER 角色的授权列表）
         list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER"));
         // 成员7：调查项目（承担单位 + 负责人 + 作业区绑定），权限码沿用 ORG_MANAGER 授权里的 PROJECT

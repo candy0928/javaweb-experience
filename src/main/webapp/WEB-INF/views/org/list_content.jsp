@@ -57,12 +57,14 @@
                     <td><c:out value="${o.statusLabel}"/></td>
                     <td><fmt:formatDate value="${o.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
                     <td class="sz-actions-column">
-                        <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
-                        <button type="button" class="sz-button" data-org-status="${o.id}"
-                                data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
-                                title="${o.status == 'ACTIVE' ? '停用前要求本单位没有启用中的作业区' : '重新启用该单位'}">
-                                ${o.status == 'ACTIVE' ? '停用' : '启用'}
-                        </button>
+                                <a class="sz-button" href="${ctx}/admin/org/member/list?orgId=${o.id}">成员</a>
+                                <a class="sz-button" href="${ctx}/admin/org/edit?id=${o.id}">编辑</a>
+                                <button type="button" class="sz-button" data-org-status="${o.id}"
+                                        data-org-target="${o.status == 'ACTIVE' ? 'INACTIVE' : 'ACTIVE'}"
+                                        title="${o.status == 'ACTIVE' ? '停用前要求本单位没有启用中的作业区' : '重新启用该单位'}">
+                                        ${o.status == 'ACTIVE' ? '停用' : '启用'}
+                                </button>
+                            
                     </td>
                 </tr>
             </c:forEach>

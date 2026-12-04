@@ -1,0 +1,116 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="listBasePath" value="/admin/site/list" scope="request"/>
+<c:set var="listFilterEnabled" value="true" scope="request"/>
+<c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
+<c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
+
+<section class="sz-panel sz-list-ui" id="site-list"
+         data-ctx="${ctx}"
+         data-delete-url="${ctx}/api/site/delete">
+    <header class="sz-panel-heading">
+        <h2>样点</h2>
+        <c:if test="${canManage}">
+            <a class="sz-button sz-button-primary" href="${ctx}/admin/site/new">新建样点</a>
+        </c:if>
+    </header>
+
+    <c:if test="${!canManage}">
+        <p class="sz-list-hint">当前账号没有作业区权限（AREA），只能查看。</p>
+    </c:if>
+
+    <%-- 区域筛选：直接 GET 提交，服务端渲染，不依赖 JS --%>
+    <form class="sz-list-filters" method="get" action="${ctx}/admin/site/list" role="search" aria-label="样点筛选">
+        <div class="sz-filter-field">
+            <label class="sz-search-label">所属区域
+                <select class="sz-field" name="areaId">
+                    <option value="">全部区域</option>
+                    <c:forEach items="${areas}" var="a">
+                        <option value="${a.id}" ${a.id == filterAreaId ? 'selected' : ''}>
+                            <c:out value="${a.areaCode}"/> · <c:out value="${a.areaName}"/>
+                        </option>
+                    </c:forEach>
+                </select>
+            </label>
+        </div>
+        <div class="sz-filter-field">
+            <label class="sz-search-label">编号/名称
+                <input class="sz-field" type="search" name="keyword" maxlength="50"
+                       value="<c:out value='${filterKeyword}'/>" placeholder="SS-… 或 样点名称">
+            </label>
+        </div>
+        <input type="hidden" name="pageNum" value="1">
+        <input type="hidden" name="pageSize" value="${page.pageSize}">
+        <div class="sz-filter-actions">
+            <button type="submit" class="sz-button sz-button-primary">查询</button>
+            <a class="sz-button" href="${ctx}/admin/site/list" data-list-reset>重置</a>
+        </div>
+    </form>
+
+    <div class="sz-table-scroll" role="region" aria-label="样点列表，可横向滚动" tabindex="0">
+        <table class="sz-table sz-wide-table">
+            <thead>
+            <tr>
+                <th>编号</th>
+                <th>样点名称</th>
+                <th>所属区域</th>
+                <th>单位</th>
+                <th>经度 (WGS84)</th>
+                <th>纬度 (WGS84)</th>
+                <th>取点方式</th>
+                <th>海拔(m)</th>
+                <th>生境</th>
+                <th>创建时间</th>
+                <th class="sz-actions-column">操作</th>
+            </tr>
+            </thead>
+            <tbody>
+            <c:forEach items="${page.list}" var="s">
+                <tr>
+                    <td><code><c:out value="${s.siteCode}"/></code></td>
+                    <td><c:out value="${s.siteName}"/></td>
+                    <td>
+                        <c:out value="${s.areaCode}"/>
+                        <div class="sz-count"><c:out value="${s.areaName}"/></div>
+                    </td>
+                    <td><c:out value="${s.orgName}"/></td>
+                    <td><c:out value="${s.lng}"/></td>
+                    <td><c:out value="${s.lat}"/></td>
+                    <td><c:out value="${s.locationSourceLabel}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${empty s.elevation}">-</c:when>
+                            <c:otherwise><c:out value="${s.elevation}"/></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${empty s.habitat}">-</c:when>
+                            <c:otherwise><c:out value="${s.habitat}"/></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td><fmt:formatDate value="${s.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
+                    <td class="sz-actions-column">
+                        <c:choose>
+                            <c:when test="${canManage}">
+                                <a class="sz-button" href="${ctx}/admin/site/edit?id=${s.id}">编辑</a>
+                                <button type="button" class="sz-button" data-site-delete="${s.id}"
+                                        title="有观察记录引用时会被拒绝">删除</button>
+                            </c:when>
+                            <c:otherwise><span class="sz-count">只读</span></c:otherwise>
+                        </c:choose>
+                    </td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty page.list}">
+                <tr><td colspan="11" class="sz-state sz-state-empty">没有符合条件的样点</td></tr>
+            </c:if>
+            </tbody>
+        </table>
+    </div>
+
+    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
+    <div class="sz-state sz-state-error" id="siteError" role="alert" hidden></div>
+</section>
