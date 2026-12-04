@@ -42,16 +42,10 @@ public class HomeController {
         model.addAttribute("publicMenus", PublicNavigationAdvice.items());
 
         try {
+            // 首页图鉴区固定 4 个：2 种植物 + 2 种动物，便于一眼看到动物/植物两类
             List<Map<String, Object>> cards = new ArrayList<Map<String, Object>>();
-            for (Species species : speciesService.findTop(6)) {
-                Map<String, Object> card = new LinkedHashMap<String, Object>();
-                card.put("key", "species-" + species.getId());
-                card.put("label", species.getNameCn());
-                card.put("path", "/species/" + species.getId());
-                card.put("kind", species.getCategoryLabel());
-                card.put("summary", species.getNameLatin());
-                cards.add(card);
-            }
+            appendSpeciesCards(cards, "PLANT", 2);
+            appendSpeciesCards(cards, "ANIMAL", 2);
             model.addAttribute("publicSpeciesCards", cards);
         } catch (RuntimeException failure) {
             log.warn("首页物种服务暂不可用", failure);
@@ -76,5 +70,19 @@ public class HomeController {
         }
 
         return "frontend/public_preview";
+    }
+
+    /** 按分类补若干张物种卡（不足时自动少展示，不抛错） */
+    private void appendSpeciesCards(List<Map<String, Object>> cards, String category, int limit) {
+        List<Species> list = speciesService.page(null, category, null, new PageQuery(1, limit)).getList();
+        for (Species species : list) {
+            Map<String, Object> card = new LinkedHashMap<String, Object>();
+            card.put("key", "species-" + species.getId());
+            card.put("label", species.getNameCn());
+            card.put("path", "/species/" + species.getId());
+            card.put("kind", species.getCategoryLabel());
+            card.put("summary", species.getNameLatin());
+            cards.add(card);
+        }
     }
 }

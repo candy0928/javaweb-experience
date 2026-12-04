@@ -499,3 +499,136 @@ body.sz-drawer-open { overflow: hidden; }
 @media (max-width: 600px) { .sz-workbench :is(.sz-module-content, .m8-workbench-content) form { align-items: stretch; flex-direction: column; } .sz-module-content .sz-panel-heading { align-items: start; } }
 @media (max-width: 1000px) { .sz-sound-layout { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 600px) { .sz-sound-times { grid-template-columns: minmax(0, 1fr); } .sz-sound-upload { padding: var(--space-md); } }
+
+/* ==========================================================================
+   公开首页改版（2026-12-04）：悬浮导航 / 图鉴左右布局 / 科普图标列 / 多栏页脚
+   ========================================================================== */
+
+/* 1. 悬浮胶囊导航：滚动时一直固定在顶部 */
+.sz-public-header {
+    position: sticky;
+    top: 10px;
+    z-index: 60;
+    padding: 0 var(--space-lg);
+    border: 0;
+    background: transparent;
+}
+.sz-public-header-inner {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    min-height: 64px;
+    padding: 8px 10px 8px 20px;
+    background: rgba(255, 255, 255, .94);
+    backdrop-filter: saturate(1.1) blur(10px);
+    border: 1px solid var(--color-border);
+    border-radius: 999px;
+    box-shadow: 0 10px 30px rgba(20, 48, 38, .10);
+    gap: var(--space-xl);
+}
+.sz-public-nav { gap: 30px; }
+.sz-public-nav a { padding: 8px 2px; font-size: 15px; }
+.sz-public-nav a:hover, .sz-public-nav [aria-current] { color: var(--color-primary-dark); }
+.sz-public-auth { display: flex; align-items: center; gap: 10px; }
+.sz-button-quiet { background: transparent; border-color: transparent; color: var(--color-muted); }
+.sz-button-quiet:hover { color: var(--color-primary-dark); background: var(--color-soft); }
+
+/* 2. 图鉴区：左图右文 */
+.sz-atlas-split {
+    display: grid;
+    grid-template-columns: minmax(0, 1.08fr) minmax(0, .92fr);
+    gap: var(--space-xl);
+    align-items: center;
+    margin-top: var(--space-lg);
+}
+.sz-atlas-media-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--space-md); }
+.sz-atlas-media {
+    display: block;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    background: var(--color-card);
+    color: var(--color-text);
+    text-decoration: none;
+    transition: border-color .2s ease, transform .2s ease;
+}
+.sz-atlas-media:hover { border-color: var(--color-primary); transform: translateY(-2px); }
+.sz-atlas-media-art {
+    display: grid; place-items: center;
+    aspect-ratio: 4 / 3;
+    background: linear-gradient(140deg, var(--color-soft), var(--color-note));
+    color: var(--color-primary);
+    font-family: serif; font-size: 44px;
+}
+.sz-atlas-media-body { padding: 12px 14px 14px; }
+.sz-atlas-media-body strong { display: block; font-size: 16px; }
+.sz-atlas-media-body small { color: var(--color-muted); font-style: italic; }
+.sz-atlas-media-tag { display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 999px; background: var(--color-soft); color: var(--color-primary-dark); font-size: var(--font-small); }
+.sz-atlas-copy h2 { margin: var(--space-md) 0; }
+.sz-atlas-copy p { color: var(--color-muted); line-height: 1.95; }
+.sz-atlas-copy .sz-atlas-facts { display: flex; gap: var(--space-lg); margin: var(--space-lg) 0; padding: 0; list-style: none; }
+.sz-atlas-copy .sz-atlas-facts strong { display: block; font-size: 24px; color: var(--color-primary-dark); }
+.sz-atlas-copy .sz-atlas-facts span { font-size: var(--font-small); color: var(--color-muted); }
+
+/* 3. 科普区：五列图标卡（参考自然保护类站点） */
+.sz-science-row {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: var(--space-lg);
+    margin-top: var(--space-xl);
+    text-align: center;
+}
+.sz-science-item { padding: var(--space-md) var(--space-sm); }
+.sz-science-icon {
+    display: grid; place-items: center;
+    width: 56px; height: 56px; margin: 0 auto var(--space-md);
+    border-radius: 50%;
+    border: 1px solid var(--color-border);
+    color: var(--color-primary);
+    background: var(--color-card);
+}
+.sz-science-icon svg { width: 26px; height: 26px; }
+.sz-science-item h3 { font-size: 17px; margin: 0 0 10px; }
+.sz-science-item p { color: var(--color-muted); font-size: var(--font-small); line-height: 1.8; margin: 0; }
+
+/* 4. 多栏页脚 */
+.sz-public-footer { background: #123b2e; border-top: 0; color: #e6efe9; }
+.sz-public-footer-inner {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    padding: 56px var(--space-lg) 32px;
+    display: grid;
+    grid-template-columns: 1.6fr repeat(3, minmax(0, 1fr));
+    gap: var(--space-xl);
+    align-items: start;
+}
+.sz-footer-logo { display: flex; align-items: center; gap: 10px; font-size: 20px; }
+.sz-footer-logo .sz-brand-mark { background: #1f5c47; color: #fff; }
+.sz-footer-brand p { margin: var(--space-md) 0 0; color: #a9c2b7; line-height: 1.9; font-size: var(--font-small); }
+.sz-footer-col h4 { margin: 0 0 var(--space-md); font-size: 14px; color: #cfe0d7; letter-spacing: .04em; }
+.sz-footer-col a { display: block; padding: 6px 0; color: #a9c2b7; text-decoration: none; font-size: var(--font-small); }
+.sz-footer-col a:hover { color: #fff; }
+.sz-public-footer-bottom {
+    max-width: var(--public-width);
+    margin: 0 auto;
+    padding: 18px var(--space-lg) 28px;
+    border-top: 1px solid rgba(255, 255, 255, .12);
+    display: flex; flex-wrap: wrap; gap: var(--space-md);
+    justify-content: space-between;
+    color: #8fab9f; font-size: 13px;
+}
+.sz-public-footer-bottom p { margin: 0; }
+
+/* 5. 响应式 */
+@media (max-width: 1100px) {
+    .sz-public-header-inner { flex-wrap: wrap; border-radius: 22px; gap: var(--space-md); }
+    .sz-public-nav { order: 3; width: 100%; gap: 18px; overflow-x: auto; }
+    .sz-atlas-split { grid-template-columns: minmax(0, 1fr); }
+    .sz-science-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .sz-public-footer-inner { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 600px) {
+    .sz-public-header { top: 6px; padding: 0 10px; }
+    .sz-atlas-media-grid { grid-template-columns: 1fr 1fr; }
+    .sz-science-row { grid-template-columns: minmax(0, 1fr); }
+    .sz-public-footer-inner { grid-template-columns: minmax(0, 1fr); padding-top: 36px; }
+}
