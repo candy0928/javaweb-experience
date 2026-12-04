@@ -45,6 +45,12 @@ public class MenuRegistry {
     private static final String G_SURVEY = "调查作业";
     private static final String G_SYS = "系统维护";
 
+    /** 系统管理员（ADMIN）专用分组：他只治理，不做普通用户的业务操作 */
+    private static final String A_ACCOUNT = "账号与权限";
+    private static final String A_CONTENT = "内容与审核";
+    private static final String A_ORG = "单位维护";
+    private static final String A_PERSONAL = "个人";
+
     private static final List<Def> DEFS;
     static {
         List<Def> list = new ArrayList<Def>();
@@ -80,6 +86,19 @@ public class MenuRegistry {
         return java.util.Arrays.asList(G_MINE, G_DISCOVER, G_COMMUNITY, G_EXPERT, G_SURVEY, G_SYS);
     }
 
+    /** 按角色给出分组顺序：系统管理员用另一套分组名 */
+    public java.util.List<String> groupOrderFor(SysUser loginUser) {
+        if (loginUser == null) {
+            return groupOrder();
+        }
+        java.util.Set<String> owned = roleService.allFuncs(loginUser.getId());
+        boolean superAdmin = owned.contains("*") || owned.contains("SUPER_ADMIN");
+        if (!superAdmin && owned.contains("USER_ADMIN")) {
+            return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_ORG, G_SYS, A_PERSONAL);
+        }
+        return groupOrder();
+    }
+
     /** 当前用户可见的菜单（含未通过的项，供页面判断） */
     public List<MenuItem> menusFor(SysUser loginUser) {
         if (loginUser == null) {
@@ -87,6 +106,9 @@ public class MenuRegistry {
         }
         Set<String> owned = roleService.allFuncs(loginUser.getId());
         boolean all = owned.contains("*");
+        boolean superAdmin = all || owned.contains("SUPER_ADMIN");
+        // 系统管理员（有 USER_ADMIN 但不是超管）：只看治理类入口
+        boolean adminOnly = !superAdmin && owned.contains("USER_ADMIN");
         List<MenuItem> result = new ArrayList<MenuItem>(DEFS.size());
         for (Def def : DEFS) {
             boolean allowed = (def.perm == null) || all || owned.contains(def.perm);
@@ -94,8 +116,28 @@ public class MenuRegistry {
             if (allowed && "attr".equals(def.key) && (all || owned.contains("ROLE_GRANT"))) {
                 allowed = false;
             }
-            result.add(new MenuItem(def.key, def.label, def.path, allowed, def.group));
+            if (allowed && adminOnly && isBusinessEntry(def.key)) {
+                allowed = false;      // 识图/知音/问答/社区/收藏是业务入口，管理员不需要
+            }
+            String group = adminOnly ? adminGroupOf(def) : def.group;
+            result.add(new MenuItem(def.key, def.label, def.path, allowed, group));
         }
         return result;
+    }
+
+    /** 面向普通用户的业务入口（系统管理员不做这些；超管保留，任务书要求他可进所有模块） */
+    private static boolean isBusinessEntry(String key) {
+        return "identify".equals(key) || "audio".equals(key) || "qa".equals(key)
+                || "community".equals(key) || "favorites".equals(key);
+    }
+
+    /** 系统管理员的归组：账号与权限 / 内容与审核 / 单位维护 / 系统维护 / 个人 */
+    private static String adminGroupOf(Def def) {
+        if ("users".equals(def.key)) return A_ACCOUNT;
+        if ("postAudit".equals(def.key) || "expertQ".equals(def.key) || "certAudit".equals(def.key)) return A_CONTENT;
+        if ("org".equals(def.key)) return A_ORG;
+        if ("log".equals(def.key) || "config".equals(def.key)) return G_SYS;
+        if ("notice".equals(def.key) || "profile".equals(def.key)) return A_PERSONAL;
+        return def.group;
     }
 }

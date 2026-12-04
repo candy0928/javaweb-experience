@@ -68,6 +68,6 @@ public class PermissionAdvice {
      */
     @ModelAttribute
     public void groupOrder(javax.servlet.http.HttpServletRequest request) {
-        request.setAttribute("groupOrder", MenuRegistry.groupOrder());
+        request.setAttribute("groupOrder", menuRegistry.groupOrderFor(CurrentUser.get()));
     }
 }
