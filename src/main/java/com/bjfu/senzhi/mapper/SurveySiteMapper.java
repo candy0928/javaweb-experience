@@ -60,6 +60,14 @@ public interface SurveySiteMapper {
     int countObservations(@Param("siteId") Long siteId);
 
     /**
+     * 野外任务引用数（未删除），决定能不能删样点。
+     *
+     * <p>任务已经关联了样点、但还没产生观察记录时，删样点会让任务的
+     * {@code survey_site_id} 指向一条已删除的行，所以这一条必须单独查。</p>
+     */
+    int countFieldTasks(@Param("siteId") Long siteId);
+
+    /**
      * 点是否落在该区域内（GPS 上报与保存前的空间校验）。
      *
      * <p>圆形区域传的是服务端现算的 64 边形 GeoJSON，不用 {@code center+radius} 单独判，

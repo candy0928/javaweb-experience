@@ -142,6 +142,12 @@
         WHERE survey_site_id = #{siteId} AND deleted = 0
     </select>
 
+    <!-- 跨模块只读：成员8 的任务表。任务已关联、但还没产生观察时，样点同样不能删 -->
+    <select id="countFieldTasks" resultType="int">
+        SELECT COUNT(*) FROM field_task
+        WHERE survey_site_id = #{siteId} AND deleted = 0
+    </select>
+
     <!--
       点是否在区域内。用 ST_GeomFromGeoJSON 与分区校验同一套几何解析，
       点用 ST_GeomFromText 构造 'POINT(lng lat)'（MySQL 的 X=经度、Y=纬度）。

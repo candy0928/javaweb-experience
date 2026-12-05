@@ -130,6 +130,13 @@ public class SurveySiteServiceImpl implements SurveySiteService {
             throw new BizException(409, "该样点已被 " + obs
                     + " 条观察记录引用，不能删除；如不再使用，请在名称里标注停用或迁移观察点");
         }
+        // 任务已关联、但还没采出观察记录时，删样点会让任务的 survey_site_id 悬空
+        int tasks = siteMapper.countFieldTasks(id);
+        if (tasks > 0) {
+            throw new BizException(409, "该样点已被 " + tasks
+                    + " 个野外任务关联，不能删除；请先在「野外任务」里处理，"
+                    + "或如不再使用、在名称里标注停用");
+        }
         siteMapper.softDelete(id, operatorId);
         log.info("删除样点（逻辑） id={} code={} operator={}", id, site.getSiteCode(), operatorId);
     }
