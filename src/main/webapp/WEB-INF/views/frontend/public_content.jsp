@@ -115,7 +115,9 @@
                     <p class="sz-portal-empty">公开问答内容待接口确认，个人会话不会作为公开内容展示。</p>
                 </c:otherwise>
             </c:choose>
-            <a class="sz-text-link" href="${ctx}/qa/session/list">提出你的问题 →</a>
+            <%-- 提出你的问题：指向专家问答；游客先看预览页 --%>
+            <c:set var="askEntry" value="${empty loginUser ? ctx.concat('/preview/expertQ') : ctx.concat('/expert/question/list')}"/>
+            <a class="sz-text-link" href="${askEntry}">提出你的问题 →</a>
         </article>
     </div>
 </section>
