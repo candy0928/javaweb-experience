@@ -108,6 +108,9 @@ public class FieldDatabaseTest {
         expect(422,()->service.check(id,c,102L));c.setLocatedAt(new Date());Long check=service.check(id,c,102L);assertEquals("ARRIVED",db.getPointCheck(check).getResult());
         Long o=service.createObservation(obs(id,p),Collections.<Long>emptyList(),102L);service.submitObservation(o,102L);action(id,"submit",102L);action(id,"pass",101L);assertEquals("COMPLETED",db.getFieldTask(id).getStatus());
     }
+    @Test public void draftPersistsTrustedOrganizationBeforePublish(){Long id=draft();assertEquals(Long.valueOf(1),db.getFieldTask(id).getOrgId());}
+    @Test public void draftIgnoresForgedOrganization(){Long id=draft();FieldTask input=db.getFieldTask(id);input.setOrgId(999L);service.saveDraft(id,input,101L);assertEquals(Long.valueOf(1),db.getFieldTask(id).getOrgId());}
+    @Test public void executorCannotCreateTaskEvenIfMember(){Long id=draft();FieldTask input=db.getFieldTask(id);expect(403,()->service.saveDraft(null,input,102L));}
     @Test public void identificationDuplicateConflictAndPrivate(){
         Observation o=obs(null,null);o.setSourceType("IDENTIFY");o.setSourceId(System.nanoTime());o.setSpeciesId(1L);
         Long id=service.createObservation(o,Collections.singletonList(123L),102L);expect(409,()->service.createObservation(o,Collections.singletonList(123L),102L));

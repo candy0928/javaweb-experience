@@ -8,7 +8,7 @@ import java.lang.reflect.*;
 import java.util.*;
 import static org.junit.Assert.*;
 public class ObservationAccessPolicyTest {
- ObservationAccessPolicy policy;Observation observation;FieldTask task;String role="USER",status="ENABLED";List<Long> orgs=Collections.emptyList();
+ ObservationAccessPolicy policy;Observation observation;FieldTask task;String role="USER",status="ENABLED";boolean executable=true;List<Long> orgs=Collections.emptyList();
  interface Call{Object run(String name,Object[] args);}
  <T>T stub(Class<T> type,Call call){return type.cast(Proxy.newProxyInstance(type.getClassLoader(),new Class[]{type},(p,m,a)->call.run(m.getName(),a)));}
  void set(String name,Object value)throws Exception{Field f=ObservationAccessPolicy.class.getDeclaredField(name);f.setAccessible(true);f.set(policy,value);}
@@ -17,11 +17,12 @@ public class ObservationAccessPolicyTest {
   set("db",stub(FieldMapper.class,(n,a)->n.equals("getObservation")?observation:task));
   set("users",stub(UserService.class,(n,a)->{SysUser u=new SysUser();u.setId((Long)a[0]);u.setStatus(status);return u;}));
   set("roles",stub(RoleService.class,(n,a)->role.equals(a[1])));
-  set("references",stub(FieldIntegration.class,(n,a)->role.equals("ORG_MANAGER")?orgs:Collections.emptyList()));
+  set("references",stub(FieldIntegration.class,(n,a)->n.equals("mayExecute")?executable:role.equals("ORG_MANAGER")?orgs:Collections.emptyList()));
  }
  boolean read(Long actor){return policy.canRead(actor,"OBSERVATION",1L);}
  @Test public void ownerCanRead(){assertTrue(read(8L));}
  @Test public void executorCanRead(){assertTrue(read(9L));}
+ @Test public void revokedExecutorCannotRead(){executable=false;assertFalse(read(9L));}
  @Test public void sameOrganizationManagerCanRead(){role="ORG_MANAGER";orgs=Arrays.asList(1L);assertTrue(read(10L));}
  @Test public void otherOrganizationManagerCannotRead(){role="ORG_MANAGER";orgs=Arrays.asList(2L);assertFalse(read(10L));}
  @Test public void administratorsCanRead(){for(String r:Arrays.asList("ADMIN","SUPER_ADMIN")){role=r;assertTrue(read(10L));}}

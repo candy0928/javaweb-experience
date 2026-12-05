@@ -20,6 +20,6 @@ public class ObservationAccessPolicy implements BizAccessPolicy {
   Observation o=db.getObservation(id);if(o==null)return false;
   if(actor.equals(o.getUserId())||roles.hasRole(actor,"ADMIN")||roles.hasRole(actor,"SUPER_ADMIN"))return true;
   FieldTask t=o.getTaskId()==null?null:db.getFieldTask(o.getTaskId());
-  return t!=null&&(actor.equals(t.getExecutorId())||(t.getOrgId()!=null&&references.managedOrganizations(actor).contains(t.getOrgId())));
+  return t!=null&&((actor.equals(t.getExecutorId())&&references.mayExecute(actor,t.getOrgId(),t.getWorkAreaId()))||(t.getOrgId()!=null&&references.managedOrganizations(actor).contains(t.getOrgId())));
  }
 }

@@ -1,0 +1,38 @@
+{
+  "taskId": 48,
+  "zoneId": 7,
+  "observationId": 50,
+  "status": "COMPLETED",
+  "orgId": 1,
+  "individualId": 7,
+  "gps": "Browser geolocation fixture, not field GPS",
+  "steps": [
+    "保存草稿",
+    "保存计划点",
+    "发布待分派",
+    "分派",
+    "接收任务",
+    "开始执行",
+    "提交到达核验",
+    "保存到服务器",
+    "真实图片上传",
+    "提交观察",
+    "提交验收",
+    "验收通过",
+    "成果CSV导出"
+  ],
+  "widths": [
+    {
+      "width": 1280,
+      "scroll": 1280
+    },
+    {
+      "width": 390,
+      "scroll": 390
+    },
+    {
+      "width": 360,
+      "scroll": 360
+    }
+  ]
+}

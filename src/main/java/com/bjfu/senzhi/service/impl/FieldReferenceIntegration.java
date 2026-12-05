@@ -23,8 +23,8 @@ public class FieldReferenceIntegration implements FieldIntegration {
   Map<String,Object> row=db.area(id,project);if(row==null)return null;
   Long org=((Number)row.get("orgId")).longValue();
   if(!roles.hasRole(actor,"SUPER_ADMIN")&&!db.organizations(actor).contains(org))throw new BizException(403,"不在作业区所属单位内");
-  if(site!=null&&db.site(site,id)==0)throw new BizException(422,"样点不属于该作业区");
-  Area a=new Area();a.orgId=org;a.active="ACTIVE".equals(row.get("areaStatus"));a.version=String.valueOf(row.get("versionNo"));
+  if(site!=null&&db.site(site,id)==0)throw new BizException(422,"样点不属于该区域，或不在所选分区内");
+  Area a=new Area();a.orgId=org;a.active="ACTIVE".equals(row.get("areaStatus"))&&"ACTIVE".equals(row.get("parentStatus"));a.version=String.valueOf(row.get("versionNo"))+"/parent:"+row.get("parentVersion");
   try {
    if("CIRCLE".equals(row.get("boundaryType"))) {
     double lon=((Number)row.get("longitude")).doubleValue(),lat=((Number)row.get("latitude")).doubleValue(),radius=((Number)row.get("radius")).doubleValue();
