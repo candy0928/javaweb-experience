@@ -158,6 +158,10 @@ public class SpeciesController {
         model.addAttribute("audioCount", audioCount);
         model.addAttribute("relations", relations);
         model.addAttribute("entities", entities);
+        // 知识关系图谱（2026-12-05 P2 卡点）：服务端 SVG，SPECIES 节点可跳物种详情，
+        // OBSERVATION 节点跳观察列表；无关系时不输出图谱区
+        model.addAttribute("knowledgeGraphSvg",
+                KnowledgeGraphRenderer.render(species, relations, request.getContextPath()));
         model.addAttribute("taxonPath", path);          // 叶 → 根，页面反序显示面包屑
         Long viewer = SpeciesRequest.viewer();
         boolean favorited = (viewer == null) ? false : speciesService.isFavorited(viewer, speciesId);

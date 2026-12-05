@@ -62,16 +62,30 @@
         WHERE e.id = #{id} AND e.deleted = 0
     </select>
 
-    <!-- 问答检索（成员5 联调）：名称优先匹配，简介次之 -->
+    <!-- 问答检索（成员5 联调）：三路匹配 —— ①名称含关键词 ②简介含关键词
+         ③反向匹配：问题整句里含完整实体名称（2026-12-05 组长裁定加）。
+         排序：名称命中优先，其次实体名长在前（"温带落叶阔叶林"排在"林"前），
+         防止长问题扫出一堆短名实体把 M5 二次 matches 兜底拖垮；
+         反向匹配加 CHAR_LENGTH(关键词) BETWEEN 2 AND 200 窗口约束同理。 -->
     <select id="searchEntities" resultType="knowledgeEntity">
         SELECT e.id, e.entity_type, e.name, e.intro, e.species_id, e.taxon_node_id, e.source
         FROM knowledge_entity e
         WHERE e.deleted = 0
         <if test="entityType != null and entityType != ''">AND e.entity_type = #{entityType}</if>
         <if test="keyword != null and keyword != ''">
-            AND (LOCATE(#{keyword}, e.name) &gt; 0 OR LOCATE(#{keyword}, e.intro) &gt; 0)
+            AND (LOCATE(#{keyword}, e.name) &gt; 0
+                 OR LOCATE(#{keyword}, e.intro) &gt; 0
+                 OR (CHAR_LENGTH(#{keyword}) BETWEEN 2 AND 200
+                     AND LOCATE(e.name, #{keyword}) &gt; 0))
         </if>
-        ORDER BY (LOCATE(#{keyword}, e.name) &gt; 0) DESC, e.id ASC
+        <choose>
+            <when test="keyword != null and keyword != ''">
+                ORDER BY (LOCATE(#{keyword}, e.name) &gt; 0) DESC, CHAR_LENGTH(e.name) DESC, e.id ASC
+            </when>
+            <otherwise>
+                ORDER BY e.id ASC
+            </otherwise>
+        </choose>
         LIMIT #{limit}
     </select>
 

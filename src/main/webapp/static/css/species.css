@@ -240,6 +240,94 @@
     opacity: 0.55;
 }
 
+/* ---------- 知识关系图谱（服务端 SVG，成员4） ---------- */
+
+.sz-species-graph {
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    margin-top: 20px;
+    padding-top: 12px;
+}
+
+.sz-graph {
+    width: 100%;
+    max-width: 640px;
+    height: auto;
+    display: block;
+    margin: 8px auto;
+}
+
+.sz-graph-edge {
+    stroke: rgba(255, 255, 255, 0.35);
+    stroke-width: 1;
+    stroke-dasharray: 4 3;
+}
+
+.sz-graph-edge-label {
+    font-size: 11px;
+    fill: rgba(46, 204, 113, 0.95);
+}
+
+.sz-graph-node rect {
+    fill: rgba(255, 255, 255, 0.1);
+    stroke: rgba(255, 255, 255, 0.25);
+}
+
+.sz-graph-node text {
+    fill: rgba(255, 255, 255, 0.9);
+    font-size: 12px;
+}
+
+.sz-graph-node-center rect {
+    fill: rgba(46, 204, 113, 0.35);
+    stroke: rgba(46, 204, 113, 0.8);
+}
+
+.sz-graph-node-species rect {
+    fill: rgba(74, 144, 217, 0.30);
+    stroke: rgba(74, 144, 217, 0.8);
+}
+
+.sz-graph-node-observation rect {
+    fill: rgba(230, 126, 34, 0.30);
+    stroke: rgba(230, 126, 34, 0.8);
+}
+
+.sz-graph-node-entity rect {
+    fill: rgba(155, 89, 182, 0.25);
+    stroke: rgba(155, 89, 182, 0.7);
+}
+
+.sz-graph-link {
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.sz-graph-link:hover .sz-graph-node-species rect {
+    fill: rgba(74, 144, 217, 0.55);
+}
+
+.sz-graph-link:hover .sz-graph-node-observation rect {
+    fill: rgba(230, 126, 34, 0.55);
+}
+
+.sz-graph-legend {
+    font-size: 12px;
+    padding: 0 4px;
+    border-radius: 4px;
+}
+
+.sz-graph-legend-species {
+    background: rgba(74, 144, 217, 0.35);
+}
+
+.sz-graph-legend-observation {
+    background: rgba(230, 126, 34, 0.35);
+}
+
+.sz-graph-legend-entity {
+    background: rgba(155, 89, 182, 0.30);
+}
+
 .sz-species-samples,
 .sz-species-relations,
 .sz-species-entities {
