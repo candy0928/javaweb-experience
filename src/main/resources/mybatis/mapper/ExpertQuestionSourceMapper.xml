@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.qa.ExpertQuestionSourceMapper">
+  <resultMap id="identifySource" type="com.bjfu.senzhi.dto.qa.IdentifySourceView">
+    <id column="result_id" property="resultId"/>
+    <result column="task_id" property="taskId"/>
+    <result column="species_id" property="speciesId"/>
+    <result column="file_id" property="fileId"/>
+    <result column="task_no" property="taskNo"/>
+    <result column="task_status" property="taskStatus"/>
+    <result column="result_source" property="resultSource"/>
+    <result column="description" property="description"/>
+    <result column="confidence" property="confidence"/>
+  </resultMap>
+  <!-- 只读：本人结果 + 所属任务有效且成功。不写成员2的表，也不返回他人数据。 -->
+  <select id="findOwnedIdentifyResult" resultMap="identifySource">
+    SELECT r.id AS result_id, r.task_id, r.species_id, r.score AS confidence,
+           r.result_source, r.description, t.file_id, t.task_no, t.status AS task_status
+    FROM identify_result r INNER JOIN identify_task t ON t.id = r.task_id
+    WHERE r.id = #{resultId} AND r.deleted = 0 AND t.deleted = 0
+      AND t.status = 'SUCCESS' AND t.submitter_id = #{ownerId}
+  </select>
+</mapper>

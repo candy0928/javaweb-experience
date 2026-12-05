@@ -31,4 +31,17 @@ public class ExpertQuestionControllerTest {
     @Test public void retriesOnlyQuestionNumberCollisionAndCachesSuccessfulForm(){failures=2;assertEquals("redirect:/expert/question/9",create());assertEquals(3,attempts);assertEquals("redirect:/expert/question/9",create());assertEquals(3,attempts);}
     @Test public void doesNotRetryOtherUniqueConstraint(){failures=3;key="uk_other";try{create();fail();}catch(DuplicateKeyException expected){assertEquals(1,attempts);}}
     @Test public void stopsAfterThreeCollisionsWithoutConsumingForm(){failures=4;try{create();fail();}catch(BizException expected){assertEquals(503,expected.getCode());assertEquals(3,attempts);}failures=3;assertEquals("redirect:/expert/question/9",create());}
+    /** 来源表单同样是“同一令牌只创建一次”：重复提交返回同一问题，不新增第二次写。 */
+    @Test public void createFromSourceReusesTokenForIdentify(){
+        String first=controller.createFromSource("标题","","","IDENTIFY",7L,1L,9L,"csrf","form",request);
+        String second=controller.createFromSource("标题","","","IDENTIFY",7L,1L,9L,"csrf","form",request);
+        assertEquals("redirect:/expert/question/9",first);
+        assertEquals("redirect:/expert/question/9",second);
+        assertEquals(1,attempts);
+    }
+    @Test public void createFromSourceRejectsUnknownToken(){
+        try{controller.createFromSource("标题","","","IDENTIFY",7L,1L,9L,"csrf","missing",request);fail();}
+        catch(BizException expected){assertEquals(409,expected.getCode());}
+        assertEquals(0,attempts);
+    }
 }
