@@ -23,7 +23,7 @@ for page in range(1,1001):
  if page*100>=d['total']:break
 reuse={}
 for item in sources:
- assert item['scientific_name'] in mapping,'Target species missing'
+ assert item.get('business_status')=='UNIDENTIFIED' or item['scientific_name'] in mapping,'Target species missing'
  candidates=[f for f in inventory if f['originalName']==item['filename']]
  if len(candidates)>1:raise SystemExit('Ambiguous same-name records: '+item['filename']+'; stop without uploading. Ask owner to confirm canonical ID.')
  if candidates:
@@ -33,7 +33,7 @@ for item in sources:
   reuse[item['filename']]=f
 
 for item in sources:
- sid,cn=mapping[item['scientific_name']];path=root/'images'/item['filename'];data=path.read_bytes();sha=hashlib.sha256(data).hexdigest();assert sha==item['sha256']
+ sid,cn=(None,'待鉴定') if item.get('business_status')=='UNIDENTIFIED' else mapping[item['scientific_name']];path=root/'images'/item['filename'];data=path.read_bytes();sha=hashlib.sha256(data).hexdigest();assert sha==item['sha256']
  existing=next((x for x in results if x['sha256']==sha),None)
  if existing:
   content=s.get(base+'/api/file/'+str(existing['file_id'])+'/content',timeout=45)
