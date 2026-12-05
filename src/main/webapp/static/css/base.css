@@ -1142,3 +1142,106 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
 .sz-preview-actions .sz-button { padding: 15px 30px; font-size: 17px; }
 .sz-preview-note { margin-top: 18px; font-size: 13px; color: var(--color-muted); }
 @media (max-width: 900px) { .sz-preview-demo { grid-template-columns: minmax(0, 1fr); } }
+
+/* ==========================================================================
+   图鉴左栏分类树（2026-12-05）：从"两个孤零零的界"改成可浏览、可筛选的目录
+   ========================================================================== */
+
+/* 左栏吸顶撑满，避免白色区域中途断掉 */
+.sz-master-aside.sz-md-side,
+.sz-taxonomy {
+    position: sticky;
+    top: 104px;
+    max-height: calc(100vh - 120px);
+    overflow-y: auto;
+    border-right: 1px solid var(--color-border);
+    background: var(--color-card);
+}
+
+.sz-taxonomy-heading { padding: 2px 6px 12px; border-bottom: 1px solid var(--color-soft); margin-bottom: 12px; }
+.sz-taxonomy-heading h2 { font-size: 19px; margin: 4px 0 6px; }
+.sz-taxonomy-heading .sz-count { margin: 0; font-size: 12px; color: var(--color-muted); }
+
+/* 工具条：筛选 + 展开/收起 */
+.sz-taxonomy-tools { padding: 0 4px 10px; display: grid; gap: 8px; }
+.sz-taxonomy-search input {
+    width: 100%;
+    padding: 9px 12px;
+    font-size: 13px;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    background: var(--color-bg);
+}
+.sz-taxonomy-search input:focus { outline: 2px solid var(--color-soft); border-color: var(--color-primary); }
+.sz-taxonomy-toolbar { display: flex; gap: 8px; align-items: center; font-size: 12px; color: var(--color-muted); }
+.sz-taxonomy-toolbar button {
+    border: 0; background: none; padding: 0; cursor: pointer;
+    color: var(--color-primary); font-size: 12px;
+}
+.sz-taxonomy-toolbar button:hover { text-decoration: underline; }
+
+/* 节点：整行可点、悬停高亮、数字右对齐 */
+.sz-taxonomy-tree { font-size: 13px; padding-bottom: 6px; }
+.sz-taxonomy-tree details { margin: 1px 0; }
+.sz-taxonomy-tree details details { margin-left: 10px; border-left: 1px dashed var(--color-soft); padding-left: 6px; }
+.sz-taxonomy-tree summary {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 8px;
+    border-radius: 8px;
+    cursor: pointer;
+    white-space: nowrap;
+    list-style: none;
+}
+.sz-taxonomy-tree summary::-webkit-details-marker { display: none; }
+.sz-taxonomy-tree summary::before {
+    content: "▸";
+    font-size: 10px;
+    color: var(--color-muted);
+    transition: transform .15s ease;
+    flex: 0 0 auto;
+}
+.sz-taxonomy-tree details[open] > summary::before { transform: rotate(90deg); }
+.sz-taxonomy-tree details:not(:has(> details)) > summary::before { content: "·"; opacity: .5; }
+.sz-taxonomy-tree summary:hover { background: var(--color-soft); }
+.sz-taxonomy-tree summary:hover .sz-taxon-link { color: var(--color-primary-dark); }
+.sz-taxonomy-tree .sz-taxon-link {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 13.5px;
+}
+.sz-taxonomy-tree .sz-taxonomy-rank {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--color-muted);
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--color-bg);
+}
+.sz-taxonomy-tree .sz-taxonomy-count {
+    flex: 0 0 auto;
+    font-size: 11px;
+    color: var(--color-primary);
+    min-width: 38px;
+    text-align: right;
+}
+.sz-taxonomy-tree .sz-taxon-link[aria-current="true"],
+.sz-taxonomy-tree summary:has(.sz-taxon-link[aria-current="true"]) {
+    background: var(--color-soft);
+    font-weight: 650;
+}
+.sz-taxonomy-hint { margin: 10px 4px 0; font-size: 12px; line-height: 1.7; color: var(--color-muted); }
+.sr-only {
+    position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
+
+/* 窄屏：目录变成抽屉时不吸顶 */
+@media (max-width: 900px) {
+    .sz-master-aside.sz-md-side, .sz-taxonomy { position: static; max-height: none; }
+}

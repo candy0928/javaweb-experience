@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261204c">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261205c">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261204c" defer></script>
