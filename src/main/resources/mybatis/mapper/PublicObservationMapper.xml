@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.PublicObservationMapper">
+
+    <sql id="publicObservationColumns">
+        o.id, o.observed_at AS observedAt, o.quantity, o.habitat, o.description,
+        o.tentative_name AS tentativeName, o.species_id AS speciesId,
+        (SELECT s.name_cn FROM species s WHERE s.id = o.species_id AND s.deleted = 0) AS speciesName,
+        (SELECT s.name_latin FROM species s WHERE s.id = o.species_id AND s.deleted = 0) AS speciesLatin,
+        (SELECT u.real_name FROM sys_user u WHERE u.id = o.user_id) AS observerName,
+        DATE_FORMAT(o.observed_at, '%Y-%m-%d') AS observedDate
+    </sql>
+
+    <sql id="publicObservationWhere">
+        WHERE o.deleted = 0
+          AND o.status = 'APPROVED'
+          AND o.public_scope = 'PUBLIC'
+    </sql>
+
+    <select id="selectPublic" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="publicObservationColumns"/>
+        FROM observation o
+        <include refid="publicObservationWhere"/>
+        <if test="speciesId != null">AND o.species_id = #{speciesId}</if>
+        ORDER BY o.observed_at DESC, o.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPublicById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="publicObservationColumns"/>
+        FROM observation o
+        <include refid="publicObservationWhere"/>
+          AND o.id = #{id}
+    </select>
+</mapper>

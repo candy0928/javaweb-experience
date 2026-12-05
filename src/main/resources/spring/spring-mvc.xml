@@ -57,6 +57,7 @@
             <!-- 公开区：游客可浏览（任务书 3(1)「游客可浏览公开信息」） -->
             <mvc:exclude-mapping path="/"/>                  <!-- 公开首页 -->
             <mvc:exclude-mapping path="/index"/>             <!-- 首页别名 -->
+            <mvc:exclude-mapping path="/observations"/>          <!-- 公开观察列表（任务书 3(3)） -->
             <mvc:exclude-mapping path="/announcements"/>          <!-- 前台公告页（游客可看） -->
             <mvc:exclude-mapping path="/preview/**"/>            <!-- 游客预览页 -->
             <mvc:exclude-mapping path="/science"/>             <!-- 科普频道（游客可看） -->

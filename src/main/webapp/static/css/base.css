@@ -1418,3 +1418,19 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
 .sz-article h2 { margin: 0 0 14px; font-size: 24px; font-family: "Songti SC", "STSong", serif; }
 .sz-article p { margin: 0 0 12px; font-size: 16px; line-height: 2; color: var(--color-text); }
 .sz-article p:last-child { margin-bottom: 0; }
+
+/* 公开观察列表（2026-12-05，任务书 3(3)） */
+.sz-observation-list { display: grid; gap: 14px; margin-top: 22px; max-width: 900px; }
+.sz-observation {
+    padding: 20px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+}
+.sz-observation-head { display: flex; align-items: baseline; justify-content: space-between; gap: 14px; }
+.sz-observation h2 { margin: 0; font-size: 20px; }
+.sz-observation-date { margin: 0; font-size: 13px; color: var(--color-muted); }
+.sz-observation-latin { margin: 4px 0 10px; font-style: italic; color: var(--color-muted); font-size: 14px; }
+.sz-observation-meta { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--color-text); }
+.sz-observation-meta a { color: var(--color-primary); text-decoration: none; }
+.sz-observation-desc { margin: 10px 0 0; font-size: 14px; line-height: 1.85; color: var(--color-muted); }
