@@ -17,10 +17,14 @@
         <p class="sz-eyebrow">每一种好奇，都有一个入口</p>
     </div>
     <div class="sz-feature-grid">
-        <a class="sz-feature" href="${ctx}/identify/file/list"><span class="sz-feature-index">01 / 影像</span><h3>识图</h3><p>用一张照片，寻找物种的名字。</p><span class="sz-feature-more">记录影像线索 <span aria-hidden="true">↗</span></span></a>
-        <a class="sz-feature" href="${ctx}/audio/task/new"><span class="sz-feature-index">02 / 声音</span><h3>知音</h3><p>让听见的声音，成为新的发现。</p><span class="sz-feature-more">开始声音辨识 <span aria-hidden="true">↗</span></span></a>
+        <%-- 游客点需要登录的入口先看预览页；登录用户直接进功能页 --%>
+        <c:set var="identifyEntry" value="${empty loginUser ? ctx.concat('/preview/identify') : ctx.concat('/identify/file/list')}"/>
+        <c:set var="audioEntry" value="${empty loginUser ? ctx.concat('/preview/audio') : ctx.concat('/audio/task/new')}"/>
+        <c:set var="qaEntry" value="${empty loginUser ? ctx.concat('/preview/qa') : ctx.concat('/qa/session/list')}"/>
+        <a class="sz-feature" href="${identifyEntry}"><span class="sz-feature-index">01 / 影像</span><h3>识图</h3><p>用一张照片，寻找物种的名字。</p><span class="sz-feature-more">记录影像线索 <span aria-hidden="true">↗</span></span></a>
+        <a class="sz-feature" href="${audioEntry}"><span class="sz-feature-index">02 / 声音</span><h3>知音</h3><p>让听见的声音，成为新的发现。</p><span class="sz-feature-more">开始声音辨识 <span aria-hidden="true">↗</span></span></a>
         <a class="sz-feature" href="${ctx}/species/list"><span class="sz-feature-index">03 / 图鉴</span><h3>知识</h3><p>沿分类目录，认识生命之间的联系。</p><span class="sz-feature-more">探索物种图鉴 <span aria-hidden="true">↗</span></span></a>
-        <a class="sz-feature" href="${ctx}/qa/session/list"><span class="sz-feature-index">04 / 问答</span><h3>知道</h3><p>带着问题出发，找到有来源的答案。</p><span class="sz-feature-more">带着问题出发 <span aria-hidden="true">↗</span></span></a>
+        <a class="sz-feature" href="${qaEntry}"><span class="sz-feature-index">04 / 问答</span><h3>知道</h3><p>带着问题出发，找到有来源的答案。</p><span class="sz-feature-more">带着问题出发 <span aria-hidden="true">↗</span></span></a>
     </div>
 </section>
 <section class="sz-public-section sz-atlas-section" id="atlas" aria-labelledby="atlas-title">

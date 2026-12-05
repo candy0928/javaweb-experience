@@ -25,7 +25,16 @@
         </a>
         <nav class="sz-public-nav" aria-label="公开前台导航">
             <c:forEach items="${requestScope.publicMenus}" var="menu">
-                <c:url var="publicMenuUrl" value="${menu.path}"/>
+                <%-- 需要登录的模块：游客先看预览页，登录用户仍是真实页面 --%>
+                <c:set var="gatedModule" value="${menu.key eq 'identify' or menu.key eq 'audio' or menu.key eq 'qa' or menu.key eq 'expertQ' or menu.key eq 'field'}"/>
+                <c:choose>
+                    <c:when test="${empty loginUser and gatedModule}">
+                        <c:url var="publicMenuUrl" value="/preview/${menu.key}"/>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="publicMenuUrl" value="${menu.path}"/>
+                    </c:otherwise>
+                </c:choose>
                 <a href="<c:out value='${publicMenuUrl}'/>"
                    <c:if test="${menu.key == requestScope.publicActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
             </c:forEach>
