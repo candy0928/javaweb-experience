@@ -9,16 +9,10 @@
         <c:out value="${empty taxonTotal ? 0 : taxonTotal}"/> 个分类节点</p>
 </div>
 
-<div class="sz-taxonomy-tools">
-    <label class="sz-taxonomy-search">
-        <span class="sr-only">按分类名筛选</span>
-        <input type="search" placeholder="输入分类名筛选，如 银杏科" data-taxon-filter autocomplete="off">
-    </label>
-    <div class="sz-taxonomy-toolbar">
-        <button type="button" class="sz-text-link" data-taxon-expand>展开全部</button>
-        <span aria-hidden="true">·</span>
-        <button type="button" class="sz-text-link" data-taxon-collapse>收起</button>
-    </div>
+<div class="sz-taxonomy-toolbar">
+    <button type="button" class="sz-text-link" data-taxon-expand>展开全部</button>
+    <span aria-hidden="true">·</span>
+    <button type="button" class="sz-text-link" data-taxon-collapse>收起</button>
 </div>
 
 ${treeHtml}
@@ -52,33 +46,5 @@ ${treeHtml}
             });
         }
 
-        // 按分类名过滤：命中节点及其祖先保留，其余隐藏
-        var filter = document.querySelector('[data-taxon-filter]');
-        if (filter) {
-            filter.addEventListener('input', function () {
-                var q = this.value.trim().toLowerCase();
-                var items = tree.querySelectorAll('details');
-                items.forEach(function (d) {
-                    d.dataset.taxonFiltered = '';
-                    d.hidden = false;
-                });
-                if (!q) { return; }
-                items.forEach(function (d) {
-                    var text = (d.querySelector(':scope > summary') || {}).textContent || '';
-                    var hit = text.toLowerCase().indexOf(q) >= 0;
-                    d.hidden = !hit && !hasMatchingChild(d, q);
-                    if (!d.hidden) { d.open = true; }
-                });
-            });
-        }
-
-        function hasMatchingChild(detail, q) {
-            var children = detail.querySelectorAll('details');
-            for (var i = 0; i < children.length; i++) {
-                var summary = children[i].querySelector(':scope > summary');
-                if (summary && summary.textContent.toLowerCase().indexOf(q) >= 0) { return true; }
-            }
-            return false;
-        }
     })();
 </script>

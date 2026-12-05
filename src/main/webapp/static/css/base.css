@@ -1245,3 +1245,80 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
 @media (max-width: 900px) {
     .sz-master-aside.sz-md-side, .sz-taxonomy { position: static; max-height: none; }
 }
+
+/* ==========================================================================
+   图鉴页第二轮调整（2026-12-05）
+   ① 右栏筛选表单排版：类别下拉与筛选/重置之间留出间距
+   ② 左栏：隐藏"界/门/纲"小方块标签，统一三角标记，叶节点与上层同列缩进
+   ========================================================================== */
+
+/* ① 右栏筛选表单：一行排布、字段等宽、按钮与字段底部对齐并留间距 */
+.sz-list-filter {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 10px 18px;
+    margin: 6px 0 20px;
+}
+.sz-list-filter > label {
+    flex: 1 1 240px;
+    min-width: 0;
+    display: block;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+.sz-list-filter > label > input,
+.sz-list-filter > label > select,
+.sz-list-filter > label .sz-field {
+    display: block;
+    width: 100%;
+    margin-top: 6px;
+    min-height: 40px;
+}
+.sz-list-filter > button,
+.sz-list-filter > a.sz-button {
+    flex: 0 0 auto;
+    margin-bottom: 1px;
+}
+.sz-list-filter > button:first-of-type { margin-left: 6px; }
+
+/* ② 左栏：小方块标签不显示 */
+.sz-taxonomy-tree .sz-taxonomy-rank { display: none; }
+
+/* ② 左栏：统一三角标记（展开时旋转成 ▾） */
+.sz-taxonomy-tree summary::before,
+.sz-taxonomy-tree .sz-taxon-leaf::before {
+    content: "";
+    flex: 0 0 auto;
+    width: 0;
+    height: 0;
+    margin-right: 2px;
+    border-left: 5px solid var(--color-muted);
+    border-top: 4px solid transparent;
+    border-bottom: 4px solid transparent;
+    transition: transform .15s ease;
+}
+.sz-taxonomy-tree details[open] > summary::before { transform: rotate(90deg); }
+.sz-taxonomy-tree details:not(:has(> details)) > summary::before { opacity: .35; }
+
+/* ② 左栏：叶节点（种）与上层同列缩进 */
+.sz-taxonomy-tree details > .sz-taxon-leaf {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: 16px;
+    padding: 7px 8px 7px 6px;
+    border-radius: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+    font-size: 13.5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+.sz-taxonomy-tree details > .sz-taxon-leaf:hover { background: var(--color-soft); color: var(--color-primary-dark); }
+.sz-taxonomy-tree .sz-taxon-leaf.is-active,
+.sz-taxonomy-tree .sz-taxon-leaf[aria-current="page"] {
+    background: var(--color-soft);
+    font-weight: 650;
+}
