@@ -1,0 +1,70 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.admin.AnnouncementMapper">
+
+    <select id="selectPage" resultType="java.util.LinkedHashMap">
+        SELECT id, title, content, status,
+               DATE_FORMAT(publish_time, '%Y-%m-%d %H:%i') AS publishTime,
+               DATE_FORMAT(create_time, '%Y-%m-%d %H:%i') AS createTime
+        FROM announcement
+        WHERE deleted = 0
+        ORDER BY id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="count" resultType="long">
+        SELECT COUNT(*) FROM announcement WHERE deleted = 0
+    </select>
+
+    <select id="selectById" resultType="java.util.LinkedHashMap">
+        SELECT id, title, content, status,
+               DATE_FORMAT(publish_time, '%Y-%m-%d %H:%i') AS publishTime
+        FROM announcement
+        WHERE id = #{id} AND deleted = 0
+    </select>
+
+    <insert id="insert">
+        INSERT INTO announcement (title, content, status, publish_time, create_by)
+        VALUES (#{title}, #{content}, #{status},
+                CASE WHEN #{status} = 'PUBLISHED' THEN NOW() ELSE NULL END,
+                #{operatorId})
+    </insert>
+
+    <update id="update">
+        UPDATE announcement
+        SET title = #{title},
+            content = #{content},
+            status = #{status},
+            publish_time = CASE WHEN #{status} = 'PUBLISHED' AND publish_time IS NULL THEN NOW()
+                                WHEN #{status} = 'PUBLISHED' THEN publish_time
+                                ELSE publish_time END,
+            update_by = #{operatorId},
+            update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="updateStatus">
+        UPDATE announcement
+        SET status = #{status},
+            publish_time = CASE WHEN #{status} = 'PUBLISHED' AND publish_time IS NULL THEN NOW()
+                                ELSE publish_time END,
+            update_by = #{operatorId},
+            update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="logicalDelete">
+        UPDATE announcement SET deleted = 1, update_by = #{operatorId}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <select id="selectPublished" resultType="java.util.LinkedHashMap">
+        SELECT id, title, content,
+               DATE_FORMAT(publish_time, '%Y-%m-%d') AS publishDate
+        FROM announcement
+        WHERE deleted = 0 AND status = 'PUBLISHED'
+        ORDER BY publish_time DESC, id DESC
+        LIMIT #{limit}
+    </select>
+</mapper>

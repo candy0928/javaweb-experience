@@ -1180,3 +1180,23 @@ CREATE TABLE IF NOT EXISTS individual (
   KEY idx_m2_individual_area (area_id, deleted),
   KEY idx_m2_individual_org_list (org_id, deleted, create_time, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='成员2单位内动物个体库（设计草案）';
+
+-- =====================================================================
+-- 公告（任务书 8(1)：系统管理员维护公告）
+-- 2026-12-05 新增：面向全站的公告板，与"站内通知 notification"区分：
+--   notification 是发给某个用户的消息；announcement 是管理员发布的公共公告。
+-- =====================================================================
+CREATE TABLE announcement (
+  id           BIGINT       NOT NULL AUTO_INCREMENT,
+  title        VARCHAR(120) NOT NULL,
+  content      TEXT         NOT NULL,
+  status       VARCHAR(20)  NOT NULL DEFAULT 'DRAFT' COMMENT 'DRAFT/PUBLISHED/OFFLINE',
+  publish_time DATETIME     DEFAULT NULL,
+  create_by    BIGINT       DEFAULT NULL,
+  create_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  update_by    BIGINT       DEFAULT NULL,
+  update_time  DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+  deleted      TINYINT      NOT NULL DEFAULT 0,
+  PRIMARY KEY (id),
+  KEY idx_announcement_status (status, deleted, publish_time)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='全站公告';

@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import com.bjfu.senzhi.entity.Species;
+import com.bjfu.senzhi.service.admin.AnnouncementService;
 import com.bjfu.senzhi.service.admin.KnowledgeAdminService;
 import com.bjfu.senzhi.service.admin.SpeciesAdminService;
 import com.bjfu.senzhi.util.StatusDict;
@@ -39,6 +40,9 @@ public class AdminContentController {
 
     @Autowired
     private KnowledgeAdminService knowledgeAdminService;
+
+    @Autowired
+    private AnnouncementService announcementService;
 
     @GetMapping("/admin/species/manage")
     public String species(@RequestParam(value = "keyword", required = false) String keyword,
@@ -165,9 +169,60 @@ public class AdminContentController {
     }
 
     @GetMapping("/admin/announcement/manage")
-    public String announcement(Model model) {
-        return page(model, PERM_CONTENT, "announcement_manage", "公告",
-                "维护公告的标题、正文与有效期，支持发布与撤回。");
+    public String announcement(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
+                               Model model) {
+        requirePerm(PERM_CONTENT);
+        int page = pageNum < 1 ? 1 : pageNum;
+        model.addAttribute("pageTitle", "公告");
+        model.addAttribute("pageDesc", "发布、撤回与删除全站公告；发布后前台「公告」页立即出现。");
+        model.addAttribute("pagePerm", PERM_CONTENT);
+        model.addAttribute("rows", announcementService.page(page, 20));
+        model.addAttribute("total", announcementService.count());
+        model.addAttribute("pageNum", page);
+        model.addAttribute("pageSize", 20);
+        return "admin/announcement_manage";
+    }
+
+    @PostMapping("/admin/announcement/save")
+    public String announcementSave(@RequestParam(value = "id", required = false) Long id,
+                                   @RequestParam(value = "title", required = false) String title,
+                                   @RequestParam(value = "content", required = false) String content,
+                                   @RequestParam(value = "status", required = false) String status,
+                                   RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_CONTENT);
+        try {
+            announcementService.save(id, title, content, status, me.getId());
+            ra.addFlashAttribute("okMsg", "公告已保存");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return "redirect:/admin/announcement/manage";
+    }
+
+    @PostMapping("/admin/announcement/status")
+    public String announcementStatus(@RequestParam("id") Long id,
+                                     @RequestParam("status") String status,
+                                     RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_CONTENT);
+        try {
+            announcementService.changeStatus(id, status, me.getId());
+            ra.addFlashAttribute("okMsg", "PUBLISHED".equals(status) ? "公告已发布" : "公告已撤回");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return "redirect:/admin/announcement/manage";
+    }
+
+    @PostMapping("/admin/announcement/remove")
+    public String announcementRemove(@RequestParam("id") Long id, RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_CONTENT);
+        try {
+            announcementService.remove(id, me.getId());
+            ra.addFlashAttribute("okMsg", "公告已删除");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return "redirect:/admin/announcement/manage";
     }
 
     private SysUser requirePerm(String perm) {
