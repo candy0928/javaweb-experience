@@ -12,7 +12,7 @@ import java.util.List;
  * 边上标注关系类型中文。节点可点：</p>
  * <ul>
  *   <li>SPECIES 节点 → 物种详情 /species/{id}（游客可看）</li>
- *   <li>OBSERVATION 节点 → 观察记录列表 /field/observations（成员8 工作台页，登录可见；
+ *   <li>OBSERVATION 节点 → 公开观察列表 /observations（游客可看；
  *       公开观察列表路由待组长/成员8 开放后切换）</li>
  *   <li>ENTITY 节点不可点（知识实体暂无独立详情页）</li>
  * </ul>
@@ -94,9 +94,9 @@ final class KnowledgeGraphRenderer {
                 href = ctx + "/species/" + id;
                 hint = "查看物种详情";
             } else if ("OBSERVATION".equals(type)) {
-                // 成员8 观察列表（工作台页，需登录）；公开观察列表开放后切换
-                href = ctx + "/field/observations";
-                hint = "查看观察记录列表（需登录）";
+                // 公开观察列表（游客可看；只含 APPROVED + PUBLIC，隐藏精确坐标）
+                href = ctx + "/observations";
+                hint = "查看公开观察列表";
             }
         }
         if (href != null) {

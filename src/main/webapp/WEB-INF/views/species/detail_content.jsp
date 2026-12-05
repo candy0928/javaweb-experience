@@ -45,12 +45,12 @@
         <p class="sz-source-note">样本由识别与观察模块提供，本页仅统计已关联样本。</p>
     </section>
 
-    <%-- 知识关系图谱：服务端 SVG（不写 JS）；物种节点可跳详情，观察记录节点跳观察列表 --%>
+    <%-- 知识关系图谱：服务端 SVG（不写 JS）；物种节点可跳详情，观察记录节点跳公开观察列表 --%>
     <c:if test="${not empty knowledgeGraphSvg}">
         <section class="sz-species-graph" aria-label="知识关系图谱">
             <h2>知识关系图谱</h2>
             <p class="sz-source-note">点击节点可跳转：<span class="sz-graph-legend sz-graph-legend-species">物种</span>
-                跳物种详情，<span class="sz-graph-legend sz-graph-legend-observation">观察记录</span>跳观察列表（需登录），
+                跳物种详情，<span class="sz-graph-legend sz-graph-legend-observation">观察记录</span>跳公开观察列表，
                 <span class="sz-graph-legend sz-graph-legend-entity">知识实体</span>暂无独立页面。</p>
             ${knowledgeGraphSvg}
         </section>

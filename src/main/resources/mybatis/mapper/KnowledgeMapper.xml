@@ -25,6 +25,9 @@
                                           WHERE s.id = kr.subject_ref_id AND s.deleted = 0)
                     WHEN 'ENTITY'  THEN (SELECT e.name FROM knowledge_entity e
                                           WHERE e.id = kr.subject_ref_id AND e.deleted = 0)
+                    WHEN 'OBSERVATION' THEN (SELECT CONCAT('观察 · ', IFNULL(o.habitat, '野外'))
+                                             FROM observation o
+                                             WHERE o.id = kr.subject_ref_id AND o.deleted = 0)
                     ELSE NULL
                END AS subject_name,
                CASE kr.object_type
@@ -32,6 +35,9 @@
                                           WHERE s.id = kr.object_ref_id AND s.deleted = 0)
                     WHEN 'ENTITY'  THEN (SELECT e.name FROM knowledge_entity e
                                           WHERE e.id = kr.object_ref_id AND e.deleted = 0)
+                    WHEN 'OBSERVATION' THEN (SELECT CONCAT('观察 · ', IFNULL(o.habitat, '野外'))
+                                             FROM observation o
+                                             WHERE o.id = kr.object_ref_id AND o.deleted = 0)
                     ELSE NULL
                END AS object_name
         FROM knowledge_relation kr
