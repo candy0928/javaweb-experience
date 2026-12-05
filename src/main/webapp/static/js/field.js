@@ -100,7 +100,7 @@
     xhr.upload.onprogress=e=>{if(e.lengthComputable)$('#uploadProgress').value=e.loaded/e.total*100;};
     const failure=text=>{message.textContent=text+' 选中文件仍保留，可恢复网络后重试。';$('#uploadMedia').disabled=false;};
     xhr.onerror=()=>failure('网络错误。');xhr.ontimeout=()=>failure('上传超时。');
-    xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&result.code===0){message.textContent='上传成功，原件已关联样本。';location.reload();}else failure(result.message||'上传失败。');}catch(_){failure('服务异常或登录失效。');}};
+    xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&result.code===0){message.textContent='上传成功，原件已关联观察记录。';location.reload();}else failure(result.message||'上传失败。');}catch(_){failure('服务异常或登录失效。');}};
     xhr.send(file);
   });
   const boundaryEditor = $('#boundaryEditor');

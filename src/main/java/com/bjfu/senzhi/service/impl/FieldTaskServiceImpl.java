@@ -149,7 +149,9 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         t.setRequirements(text(in.getRequirements(),2000,"材料要求"));t.setStartTime(in.getStartTime());t.setEndTime(in.getEndTime());
         t.setMaxAccuracy(in.getMaxAccuracy());t.setMinAudio(in.getMinAudio());
         if(in.getBoundaryJson()!=null&&!in.getBoundaryJson().trim().isEmpty()){FieldGeometry.points(in.getBoundaryJson(),true);t.setBoundaryJson(in.getBoundaryJson());}else t.setBoundaryJson(null);
-        requireActiveArea(t,u);
+        FieldIntegration.Area area=requireActiveArea(t,u);
+        t.setOrgId(area.orgId); // 单位来自已校验的区域/分区，绝不使用表单orgId。
+        manager(t,u);
         if(id==null){t.setTaskNo("T-"+UUID.randomUUID().toString());t.setCreateBy(u);t.setStatus("DRAFT");t.setPlanVersion(1);t.setVersion(0);db.insertFieldTask(t);draftRecord("FIELD_TASK",t.getId());}
         else {t.setVersion(t.getVersion()+1);db.updateFieldTask(t);}return t.getId();
     }
@@ -179,9 +181,11 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         if(line){TaskPlanLine l=db.getTaskPlanLine(item);need(l!=null&&id.equals(l.getTaskId())&&t.getPlanVersion().equals(l.getPlanVersion()),404,"样线不存在");db.deleteLine(item);}
         else {TaskPlanPoint p=db.getTaskPlanPoint(item);need(p!=null&&id.equals(p.getTaskId())&&t.getPlanVersion().equals(p.getPlanVersion()),404,"点位不存在");db.deletePoint(item);}
     }
-    private void requireActiveArea(FieldTask t,Long u){
+    private FieldIntegration.Area requireActiveArea(FieldTask t,Long u){
         FieldIntegration.Area area=integration().area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
-        need(area!=null&&area.active,409,"区域已停用，不能新建任务、计划点线或发布任务");
+        need(area!=null&&area.orgId!=null,422,"区域/分区不存在、项目未绑定或归属无效");
+        need(area.active,409,"区域或父区域已停用，不能新建任务、计划点线或发布任务");
+        return area;
     }
     private void publish(FieldTask t,Long u){
         requireActiveArea(t,u);

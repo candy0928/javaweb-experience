@@ -71,7 +71,7 @@ public class FieldController {
         m.addAttribute("canManage",manage);m.addAttribute("canExecute",execute);m.addAttribute("canCollect",collecting);
         m.addAttribute("canAccept",manage&&roles.hasFunc(actor(r),"ACCEPT")&&!actor(r).equals(t.getExecutorId()));
         m.addAttribute("canApproveException",manage&&!actor(r).equals(t.getExecutorId())&&Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus()));
-        m.addAttribute("canEditPlan",manage&&"DRAFT".equals(t.getStatus()));
+        m.addAttribute("canEditPlan",(manage||actor(r).equals(t.getCreateBy()))&&"DRAFT".equals(t.getStatus()));
         if(manage&&t.getOrgId()!=null)m.addAttribute("workers",references.workers(t.getOrgId()));
         return "field/detail";}
     @GetMapping("/field/observations") public String observationList(@RequestParam(defaultValue="1") int pageNum,@RequestParam(defaultValue="10") int pageSize,@RequestParam(required=false) String keyword,Model m,HttpServletRequest r){

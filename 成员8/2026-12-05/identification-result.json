@@ -1,0 +1,95 @@
+{
+  "database": "m8_1205_delivery",
+  "version": "8.4.13",
+  "taskId": 2,
+  "resultId": 1,
+  "observationId": 46,
+  "fileId": 1,
+  "confirmedSpeciesId": 10,
+  "candidateSpeciesId": 9,
+  "concurrentStatuses": [
+    200,
+    409
+  ],
+  "rollbackBeforeRetry": true,
+  "checkConstraintError": 3819,
+  "httpChecks": 21,
+  "checks": [
+    [
+      "/login",
+      200
+    ],
+    [
+      "/field/observation/edit",
+      200
+    ],
+    [
+      "/login",
+      200
+    ],
+    [
+      "/field/observation/edit",
+      200
+    ],
+    [
+      "/field/observation/edit",
+      200
+    ],
+    [
+      "/field/observation/edit",
+      404
+    ],
+    [
+      "/field/observation/save",
+      404
+    ],
+    [
+      "/field/observation/save",
+      404
+    ],
+    [
+      "/field/observation/save",
+      422
+    ],
+    [
+      "/field/observation/save",
+      422
+    ],
+    [
+      "/field/observation/save",
+      422
+    ],
+    [
+      "/field/observation/save",
+      422
+    ],
+    [
+      "/field/observation/save",
+      422
+    ],
+    [
+      "/login",
+      200
+    ],
+    [
+      "/field/observation/edit",
+      200
+    ],
+    [
+      "/field/observation/save",
+      409
+    ],
+    [
+      "/api/file/biz/OBSERVATION/46/content",
+      404
+    ],
+    [
+      "/field/observation/save",
+      409
+    ],
+    [
+      "/field/observation/save",
+      404
+    ]
+  ]
+}

@@ -1,0 +1,43 @@
+origin 735bf5d docs: 更正业务线通过数为 15（4 部分 / 4 不通）
+origin/codex/m2-identify-business a6ab0a4 merge(M2): 计数与参考个体专属结果、关键词筛选、边界校验（PR #24 追加）
+origin/codex/m2-observation-handoff f73ade8 feat(m2): 交付统一环境图片核验复用与重传工具
+origin/codex/m2-related-files-delivery a12968e docs(file): 记录真实MySQL列表验收并对齐最新主干白名单
+origin/feature/M2-identify-upload-vertical-slice 0b151bc test(file): 明确验证多附件列表仅执行一次查询
+origin/feature/M3-audio-vertical-slice 069ac3b 【成员3】接入统一菜单并兼容社区新版正文
+origin/feature/M3-frontend-workbench 954087e 【成员3】前端基座 第一轮竖切
+origin/feature/M3-home-entry-links 2199b19 fix(frontend): 调整物种卡片留白并移除首页图片说明
+origin/feature/M3-public-master-detail 112d87c 【成员3】统一识图问答与野外任务页面样式
+origin/feature/M4-knowledge-sample 2ec3b54 species: M4第二批 五表DDL(知识实体/关系/收藏/样本/样本观察)+物种补齐30条+maintainer_id同步(裁定①)
+origin/feature/M4-sample-seed 3bf1143 成员4 样本种子第一批：20张真实图片按文件名绑定灌入 species_sample
+origin/feature/M4-species-backend b44e699 成员4 物种模块竖切：图鉴后端+页面+收藏+知识引用接口
+origin/feature/M4-species-taxonomy cafba9d species: M4第一轮交付 taxon_node/species 建表DDL与10条物种种子数据(动物5+植物5,含完整七级分类路径)
+origin/feature/M5-internal-navigation-20261202 11f2311 fix(member5): connect internal navigation to shared workbench menus
+origin/feature/M5-knowledge-migrated-3174891-20261204 53db920 feat(qa): add continue-to-expert action for bot replies
+origin/feature/M5-mobile-fix-20261203 63d7d77 fix(member5): improve expert question mobile layout
+origin/feature/M5-notify-regression-20261203 6459009 test(member5): cover notification failures and document handoff
+origin/feature/M5-qa-expert-certification fea8063 fix(member5): deduplicate certification notifications by stable audit round
+origin/feature/M5-qa-expert-mock-answer dfd5a03 成员5：实现模拟问答历史与引用边界并完成真实事务验收
+origin/feature/M5-qa-expert-question 28576ed style(member5): align expert question pages with shared workbench layout
+origin/feature/M5-qa-expert-session-list e668b5e 成员5：修复会话分页选项的EL兼容性
+origin/feature/M5-transfer-prefill-20261203 6dcfa1c docs(member5): publish sanitized transfer acceptance evidence
+origin/feature/M6-community-draft-submit 0bcf341 community: 修复提审历史记录及初始化说明
+origin/feature/M6-community-integration 9e1cc3b community: 完善权限并发保护、退回补正及页面交互
+origin/feature/M6-community-interaction 27a5511 【成员6】社区第三轮：公开帖子片段、评论点赞及验收记录
+origin/feature/M6-community-moderation 0522acc community: 完成第二轮帖子审核举报治理及个人管理
+origin/feature/M7-area-crud 2d7b031 refactor(M7): 按照评审意见统一返回格式、补充版本快照注释
+origin/feature/M7-area-map afa38cf fix(m7-sql): 5 张表显式指定 COLLATE=utf8mb4_general_ci
+origin/feature/M7-area-scope 0736fd9 fix(area): 删除作业区前补样点引用校验（有样点只能停用）
+origin/feature/M7-org 0838448 refactor(M7): 接口前缀统一 /api/{模块}/**，页面 /admin/{模块}/**
+origin/feature/M7-org-member 0cbeb1e feat(M7): 单位成员管理（sys_org_member 加人/改职务/移出）
+origin/feature/M7-project 96ce4df docs(M7): 补状态取值文档 + 修正删除规范里项目/项目区域两行与实现不符
+origin/feature/M7-scope-fix 2b7ba47 docs(org): 明确「所授范围」解释；标记 requireSuperAdmin 为已停用
+origin/feature/M7-scope-refactor df4b024 docs: 复核记录补第八节（作业区/样点入口漏校验的发现与修复），并清掉两处过时表述
+origin/feature/M7-site c731168 feat(site): 样点管理 + GPS 上报（任务包D）
+origin/feature/M7-zone bfef8c8 fix(M7): 分区编辑重跑 ST_Contains 包含校验；圆形保存写入 64 边形快照（按评审意见）
+origin/feature/M8-field-workflow 37e22c0 【成员8】12/4 识别转存与网页流程验收
+origin/feature/member5-design-review 246a02d docs(member5): 七表DDL改名并完成正式设计定稿交接
+origin/feature/member6-community afe8be6 community: 完成数据库初始化规范适配与测试
+origin/fix/M5-business-permission-lock-20261203 75880cd fix(M5): protect expert writes from concurrent revocation
+origin/fix/M5-identify-expert-source-20261204 bff7db8 fix(qa): support IDENTIFY source for expert questions
+origin/fix/M5-security-expert-read-20261203 4df5c64 fix(member5): 专家资格失效后禁止读取已分派问题
+origin/main 735bf5d docs: 更正业务线通过数为 15（4 部分 / 4 不通）
