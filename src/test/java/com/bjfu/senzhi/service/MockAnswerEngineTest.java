@@ -15,5 +15,6 @@ public class MockAnswerEngineTest {
     @Test public void keywordAndFallbackAreHonestAndDeterministic() {
         MockAnswerEngine engine=new MockAnswerEngine();assertEquals("KEYWORD",engine.answer("请告诉我如何创建会话吧").mode);
         MockAnswerEngine.Answer fallback=engine.answer("zz-no-match-987");assertEquals("TEMPLATE",fallback.mode);assertTrue(fallback.content.contains("未命中"));assertEquals(fallback.content,engine.answer("zz-no-match-987").content);
+        assertTrue(fallback.content.contains("相关知识参考"));assertFalse(fallback.content.contains("暂无可核验的知识引用"));
     }
 }

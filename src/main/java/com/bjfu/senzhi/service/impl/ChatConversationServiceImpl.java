@@ -32,8 +32,16 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         identity(userId,sessionId);
         ChatSession row=requireSession(sessionMapper.findOwned(sessionId,userId));
         Map<Long,List<ChatReferenceRow>> refs=new HashMap<>();
+        Map<String,Boolean> availability=new HashMap<>();
         for (AnswerReference ref:messageMapper.references(sessionId,userId)) {
-            refs.computeIfAbsent(ref.getMessageId(), k->new ArrayList<>()).add(new ChatReferenceRow(ref));
+            String key=(ref.getRefType()==null?"":ref.getRefType())+":"+ref.getRefId();
+            Boolean available=availability.get(key);
+            if (available==null) {
+                // 历史引用按 owner 当前可见性复核；同一引用在一次详情请求内只查一次。
+                available=knowledgeSource.isAvailable(ref.getRefType(),ref.getRefId());
+                availability.put(key,available);
+            }
+            refs.computeIfAbsent(ref.getMessageId(), k->new ArrayList<>()).add(new ChatReferenceRow(ref,available));
         }
         List<ChatMessageRow> messages=new ArrayList<>();
         for (ChatMessage message:messageMapper.history(sessionId,userId)) {
@@ -53,10 +61,12 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         save(user);
         ChatMessage bot=message(sessionId,"BOT",answer.content,answer.mode);
         save(bot);
+        Set<String> referenceKeys=new HashSet<>();
         for (AnswerReference ref:knowledgeSource.findVerifiedReferences(userId,text)) {
             if (ref==null || ref.getRefId()==null || ref.getRefId()<=0 || !StatusDict.isValid(StatusDict.REF_TYPE,ref.getRefType())) {
                 throw new IllegalStateException("来源适配器返回了无效引用");
             }
+            if (!referenceKeys.add(ref.getRefType()+":"+ref.getRefId())) { continue; }
             ref.setMessageId(bot.getId());
             if (messageMapper.insertReference(ref)!=1) { throw new IllegalStateException("引用写入失败"); }
         }
