@@ -48,6 +48,14 @@
         <a class="sz-button" href="<c:out value='${listUrl}'/>" data-list-reset>重置</a>
     </form>
 
+    <c:if test="${not empty matchedTaxonName}">
+        <p class="sz-alert sz-alert-success" style="margin-bottom:14px">
+            已在分类目录中定位并展开「<strong><c:out value="${matchedTaxonName}"/></strong>」，
+            下方列表显示该分类下的全部物种。
+            <a class="sz-text-link" href="<c:out value='${listUrl}'/>">清除关键词</a>
+        </p>
+    </c:if>
+
     <c:choose>
         <c:when test="${empty page.list}">
             <p class="sz-state sz-state-empty">没有符合条件的物种，换个关键词试试。</p>

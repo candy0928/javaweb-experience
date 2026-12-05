@@ -71,6 +71,23 @@ public class SpeciesController {
                        @RequestParam(value = "fragment", required = false) String fragment,
                        HttpServletRequest request, Model model) {
         Long nodeId = SpeciesRequest.parseOptionalId(taxonId);
+        // 任务书 3(2)：中文名/学名搜索要能定位分类节点并展开祖先路径。
+        // 左栏不放搜索框（避免两个搜索入口），改为右栏关键词命中分类节点时自动展开、高亮该节点。
+        com.bjfu.senzhi.dto.species.TaxonNodeView matchedTaxon = null;
+        if (nodeId == null && keyword != null && !keyword.trim().isEmpty()) {
+            java.util.List<com.bjfu.senzhi.dto.species.TaxonNodeView> hits = taxonService.search(keyword.trim(), 5);
+            for (com.bjfu.senzhi.dto.species.TaxonNodeView hit : hits) {
+                if (keyword.trim().equalsIgnoreCase(safeName(hit))) {
+                    matchedTaxon = hit;
+                    nodeId = hit.getId();
+                    break;
+                }
+            }
+            if (matchedTaxon == null && hits.size() == 1) {
+                matchedTaxon = hits.get(0);
+                nodeId = matchedTaxon.getId();
+            }
+        }
         PageQuery query = new PageQuery(pageNum, pageSize);
         PageResult<Species> page = speciesService.page(keyword, category, nodeId, query);
 
@@ -91,6 +108,10 @@ public class SpeciesController {
             List<TaxonNode> path = taxonService.pathOf(nodeId);
             model.addAttribute("currentTaxon", path.isEmpty() ? null : path.get(0));
             model.addAttribute("currentTaxonCount", taxonService.childSpeciesCount(nodeId));
+        }
+        if (matchedTaxon != null) {
+            model.addAttribute("matchedTaxon", matchedTaxon);
+            model.addAttribute("matchedTaxonName", safeName(matchedTaxon));
         }
         if (FRAGMENT_TREE.equals(fragment)) {
             prepareTree(model, request, nodeId, null);
@@ -233,6 +254,24 @@ public class SpeciesController {
     }
 
     /** 左树模型：整树 HTML + 计数（tree_content.jsp / 完整页共用） */
+    /** 分类节点展示名：优先中文名，其次学名 */
+    private static String safeName(Object node) {
+        if (node == null) {
+            return "";
+        }
+        String cn = null;
+        String latin = null;
+        if (node instanceof TaxonNode) {
+            cn = ((TaxonNode) node).getNameCn();
+            latin = ((TaxonNode) node).getNameLatin();
+        } else if (node instanceof com.bjfu.senzhi.dto.species.TaxonNodeView) {
+            com.bjfu.senzhi.dto.species.TaxonNodeView view = (com.bjfu.senzhi.dto.species.TaxonNodeView) node;
+            cn = view.getNameCn();
+            latin = view.getNameLatin();
+        }
+        return cn == null || cn.trim().isEmpty() ? (latin == null ? "" : latin) : cn.trim();
+    }
+
     private void prepareTree(Model model, HttpServletRequest request,
                              Long selectedTaxonId, Long selectedSpeciesId) {
         List<TaxonNode> nodes = taxonService.allNodes();
