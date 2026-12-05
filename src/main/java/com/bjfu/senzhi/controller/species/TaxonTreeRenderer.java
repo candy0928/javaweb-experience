@@ -99,7 +99,8 @@ final class TaxonTreeRenderer {
         String fragmentUrl = href + "&fragment=1";
         Long count = speciesCountByNode.get(node.getId());
         html.append("<details").append(open ? " open" : "")
-                .append(" data-taxon-id=\"").append(node.getId()).append("\">")
+                .append(" data-taxon-id=\"").append(node.getId()).append("\"")
+                .append(" data-rank=\"").append(escape(node.getRankLevel())).append("\">")
                 .append("<summary><a class=\"sz-taxon-link").append(activeClass).append("\" href=\"")
                 .append(href).append("\" data-fragment-url=\"").append(fragmentUrl).append("\"")
                 .append(" data-atlas-category=\"").append(node.getId()).append("\"")

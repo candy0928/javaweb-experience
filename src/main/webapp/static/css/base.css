@@ -1322,3 +1322,26 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
     background: var(--color-soft);
     font-weight: 650;
 }
+
+/* ==========================================================================
+   分类树第三轮（2026-12-05）：种不再显示三角；属级弱化，与界门纲目区分
+   ========================================================================== */
+
+/* 种（叶节点）：没有下级，不画三角 */
+.sz-taxonomy-tree .sz-taxon-leaf::before { display: none; }
+
+/* 属：分类的最后一层，弱化颜色与字重，让"属 → 种"的从属关系更清楚 */
+.sz-taxonomy-tree details[data-rank="GENUS"] > summary .sz-taxon-link {
+    color: var(--color-muted);
+    font-weight: 500;
+}
+.sz-taxonomy-tree details[data-rank="GENUS"] > summary:hover .sz-taxon-link {
+    color: var(--color-primary-dark);
+}
+.sz-taxonomy-tree details[data-rank="GENUS"] > summary::before { opacity: .55; }
+
+/* 种：跟着属弱化，缩进对齐属的下方 */
+.sz-taxonomy-tree details[data-rank="GENUS"] > .sz-taxon-leaf {
+    color: var(--color-text);
+    font-weight: 500;
+}
