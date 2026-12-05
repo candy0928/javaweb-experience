@@ -8,6 +8,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import com.bjfu.senzhi.entity.Species;
+import com.bjfu.senzhi.service.admin.KnowledgeAdminService;
 import com.bjfu.senzhi.service.admin.SpeciesAdminService;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,6 +36,9 @@ public class AdminContentController {
 
     @Autowired
     private SpeciesAdminService speciesAdminService;
+
+    @Autowired
+    private KnowledgeAdminService knowledgeAdminService;
 
     @GetMapping("/admin/species/manage")
     public String species(@RequestParam(value = "keyword", required = false) String keyword,
@@ -98,9 +102,60 @@ public class AdminContentController {
     }
 
     @GetMapping("/admin/knowledge/manage")
-    public String knowledge(Model model) {
-        return page(model, PERM_SPECIES, "knowledge_manage", "知识关系",
-                "维护物种与知识实体之间的关联：栖息地、食物、分布、行为、观察方法。");
+    public String knowledge(@RequestParam(value = "speciesId", required = false) Long speciesId,
+                            @RequestParam(value = "relationType", required = false) String relationType,
+                            @RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
+                            Model model) {
+        requirePerm(PERM_SPECIES);
+        String type = blank(relationType);
+        int page = pageNum < 1 ? 1 : pageNum;
+        long total = knowledgeAdminService.count(speciesId, type);
+        model.addAttribute("pageTitle", "知识关系");
+        model.addAttribute("pageDesc", "维护物种与知识实体之间的关联：栖息于、取食、分布于、行为、观察方法。保存后物种详情页立即生效。");
+        model.addAttribute("pagePerm", PERM_SPECIES);
+        model.addAttribute("rows", knowledgeAdminService.relations(speciesId, type, page, 20));
+        model.addAttribute("total", total);
+        model.addAttribute("pageNum", page);
+        model.addAttribute("pageSize", 20);
+        model.addAttribute("speciesId", speciesId);
+        model.addAttribute("relationType", type);
+        model.addAttribute("relationTypes", StatusDict.options(StatusDict.KNOWLEDGE_RELATION));
+        model.addAttribute("speciesOptions", knowledgeAdminService.speciesOptions());
+        model.addAttribute("entities", knowledgeAdminService.entities(null));
+        return "admin/knowledge_manage";
+    }
+
+    @PostMapping("/admin/knowledge/add")
+    public String knowledgeAdd(@RequestParam("speciesId") Long speciesId,
+                               @RequestParam("entityId") Long entityId,
+                               @RequestParam("relationType") String relationType,
+                               @RequestParam(value = "relationDesc", required = false) String relationDesc,
+                               @RequestParam(value = "source", required = false) String source,
+                               RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_SPECIES);
+        try {
+            knowledgeAdminService.addRelation(speciesId, entityId, relationType, relationDesc, source, me.getId());
+            ra.addFlashAttribute("okMsg", "关联已添加，物种详情页立即生效");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return "redirect:/admin/knowledge/manage?speciesId=" + speciesId;
+    }
+
+    @PostMapping("/admin/knowledge/remove")
+    public String knowledgeRemove(@RequestParam("id") Long id,
+                                  @RequestParam(value = "speciesId", required = false) Long speciesId,
+                                  RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_SPECIES);
+        try {
+            knowledgeAdminService.removeRelation(id, me.getId());
+            ra.addFlashAttribute("okMsg", "关联已删除");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return speciesId == null
+                ? "redirect:/admin/knowledge/manage"
+                : "redirect:/admin/knowledge/manage?speciesId=" + speciesId;
     }
 
     @GetMapping("/admin/science/manage")

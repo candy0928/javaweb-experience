@@ -1,0 +1,72 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.admin.KnowledgeAdminMapper">
+
+    <sql id="relationWhere">
+        WHERE kr.deleted = 0
+          AND kr.subject_type = 'SPECIES'
+        <if test="speciesId != null">AND kr.subject_ref_id = #{speciesId}</if>
+        <if test="relationType != null and relationType != ''">AND kr.relation_type = #{relationType}</if>
+    </sql>
+
+    <select id="selectRelations" resultType="java.util.LinkedHashMap">
+        SELECT kr.id, kr.subject_ref_id AS speciesId, kr.relation_type AS relationType,
+               kr.object_ref_id AS entityId, kr.relation_desc AS relationDesc,
+               kr.source, kr.audit_status AS auditStatus,
+               (SELECT s.name_cn FROM species s WHERE s.id = kr.subject_ref_id AND s.deleted = 0) AS speciesName,
+               (SELECT e.name FROM knowledge_entity e WHERE e.id = kr.object_ref_id AND e.deleted = 0) AS entityName,
+               (SELECT e.entity_type FROM knowledge_entity e WHERE e.id = kr.object_ref_id AND e.deleted = 0) AS entityType
+        FROM knowledge_relation kr
+        <include refid="relationWhere"/>
+        ORDER BY kr.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countRelations" resultType="long">
+        SELECT COUNT(*) FROM knowledge_relation kr
+        <include refid="relationWhere"/>
+    </select>
+
+    <select id="countSameRelation" resultType="int">
+        SELECT COUNT(*) FROM knowledge_relation
+        WHERE deleted = 0 AND subject_type = 'SPECIES'
+          AND subject_ref_id = #{speciesId}
+          AND object_type = 'ENTITY'
+          AND object_ref_id = #{entityId}
+          AND relation_type = #{relationType}
+    </select>
+
+    <insert id="insertRelation">
+        INSERT INTO knowledge_relation
+            (subject_type, subject_ref_id, relation_type, object_type, object_ref_id,
+             relation_desc, source, audit_status, create_by)
+        VALUES
+            ('SPECIES', #{speciesId}, #{relationType}, 'ENTITY', #{entityId},
+             #{relationDesc}, #{source}, 'APPROVED', #{operatorId})
+    </insert>
+
+    <update id="disableRelation">
+        UPDATE knowledge_relation
+        SET deleted = 1, update_by = #{operatorId}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="restoreRelation">
+        UPDATE knowledge_relation
+        SET deleted = 0, relation_desc = #{relationDesc}, update_by = #{operatorId}, update_time = NOW()
+        WHERE deleted = 1 AND subject_type = 'SPECIES'
+          AND subject_ref_id = #{speciesId}
+          AND object_type = 'ENTITY'
+          AND object_ref_id = #{entityId}
+          AND relation_type = #{relationType}
+    </update>
+
+    <select id="selectEntities" resultType="java.util.LinkedHashMap">
+        SELECT id, name, entity_type AS entityType
+        FROM knowledge_entity
+        WHERE deleted = 0
+        <if test="entityType != null and entityType != ''">AND entity_type = #{entityType}</if>
+        ORDER BY entity_type ASC, id ASC
+    </select>
+</mapper>
