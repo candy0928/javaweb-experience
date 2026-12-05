@@ -7,19 +7,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.workbenchTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261205b">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
 </head>
 <body class="sz-workbench">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <jsp:include page="/WEB-INF/views/common/workbench-topbar.jsp"/>
-<nav class="sz-workbench-public-nav" aria-label="平台模块">
-    <c:forEach items="${requestScope.publicMenus}" var="menu"><c:url var="moduleUrl" value="${menu.path}"/><a href="<c:out value='${moduleUrl}'/>" <c:if test="${menu.key == requestScope.workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a></c:forEach>
-</nav>
 <div class="sz-workbench-grid">
     <jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/>
     <main class="sz-main" id="main-content" tabindex="-1">
         <nav class="sz-breadcrumb" aria-label="面包屑">
+            <a href="${ctx}/">公开首页</a><span aria-hidden="true">/</span>
             <a href="${ctx}/home">工作台</a><span aria-hidden="true">/</span>
             <span aria-current="page"><c:out value="${requestScope.workbenchTitle}"/></span>
         </nav>
