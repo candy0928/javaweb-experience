@@ -1,0 +1,23 @@
+{
+  "cn": "白头鹎",
+  "latin": "Pycnonotus sinensis",
+  "speciesId": 26,
+  "xc": "1188762",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "url": "https://xeno-canto.org/sounds/uploaded/KQMHASAYBL/XC1188762-%E7%99%BD%E5%A4%B4%E9%B9%8Ecall-5-%E6%B5%B7%E5%8F%A3%E6%81%92%E5%A4%A7%E6%82%A6%E9%BE%99%E5%BA%9C.mp3",
+  "original_url": "https://xeno-canto.org/sounds/uploaded/KQMHASAYBL/XC1188762-%E7%99%BD%E5%A4%B4%E9%B9%8Ecall-5-%E6%B5%B7%E5%8F%A3%E6%81%92%E5%A4%A7%E6%82%A6%E9%BE%99%E5%BA%9C.mp3",
+  "author": "Dave Guo",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "https://xeno-canto.org/1188762",
+  "duration_source_seconds": 38,
+  "source_title": "XC1188762 &middot; Light-vented Bulbul &middot; Pycnonotus sinensis hainanus",
+  "modifications": "原始MP3，仅修改本地文件名；未剪辑、未变速、未合成",
+  "index": 22,
+  "phase": "补充10",
+  "business_status": "IDENTIFIED",
+  "file_id": null,
+  "media_type": "AUDIO",
+  "file_name": "22_Pycnonotus_sinensis_XC1188762.mp3",
+  "bytes": 1537545,
+  "sha256": "b731c9eaea9c6ee0fc7fe7cdf14cad05e9699097e68ca60d96416e62c6baab20"
+}

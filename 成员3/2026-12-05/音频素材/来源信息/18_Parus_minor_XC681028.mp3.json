@@ -1,0 +1,23 @@
+{
+  "cn": "大山雀",
+  "latin": "Parus minor",
+  "speciesId": 27,
+  "xc": "681028",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0/",
+  "url": "https://xeno-canto.org/sounds/uploaded/MXBSJNMXCQ/XC681028-230021.mp3",
+  "original_url": "https://xeno-canto.org/sounds/uploaded/MXBSJNMXCQ/XC681028-230021.mp3",
+  "author": "Yoshimasa Uchiyama",
+  "license": "CC BY 4.0",
+  "source": "https://xeno-canto.org/681028",
+  "duration_source_seconds": 23,
+  "source_title": "XC681028 &middot; Japanese Tit &middot; Parus minor",
+  "modifications": "原始MP3，仅修改本地文件名；未剪辑、未变速、未合成",
+  "index": 18,
+  "phase": "首批20",
+  "business_status": "IDENTIFIED",
+  "file_id": null,
+  "media_type": "AUDIO",
+  "file_name": "18_Parus_minor_XC681028.mp3",
+  "bytes": 350340,
+  "sha256": "5ed40675889bbbc16872ae0a09863a189c010ae6c1de687506c2a92517d75e75"
+}

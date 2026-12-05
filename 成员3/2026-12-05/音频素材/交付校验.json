@@ -1,0 +1,19 @@
+{
+  "files": 30,
+  "identified": 26,
+  "unidentified": 4,
+  "total_bytes": 42706687,
+  "maximum_bytes": 4944300,
+  "total_seconds": 1526.739645833333,
+  "file_id_status": "待统一环境正式上传后回填",
+  "species": {
+    "红隼": 9,
+    "环颈雉": 4,
+    "大山雀": 4,
+    "珠颈斑鸠": 2,
+    "白头鹎": 4,
+    "灰喜鹊": 3,
+    "待鉴定虫鸣": 4
+  },
+  "validation": "30份SHA256逐份复核、无重复、≤10MB；此前浏览器解码及非静音通过"
+}
