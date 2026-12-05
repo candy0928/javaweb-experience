@@ -19,8 +19,14 @@ public interface ExpertQuestionService {
     void accept(Long id);
     void reject(Long id,String reason);
     boolean canDispatch();
+    /** 供附件授权等非请求上下文场景复用同一判定；实现必须与 canDispatch() 完全一致。 */
+    boolean canDispatch(Long userId);
     boolean canClose();
+    /** 供附件授权等非请求上下文场景复用同一判定；实现必须与 canClose() 完全一致。 */
+    boolean canClose(Long userId);
     boolean isExpert();
+    /** 有效受理专家口径（EXPERT + EXPERT_REPLY + 认证 APPROVED + 账号可用）；供授权策略复用，避免口径分叉。 */
+    boolean validExpert(Long userId);
     List<SysUser> eligibleExperts();
     void requestSupplement(Long id,String content);
     void supplement(Long id,String content);

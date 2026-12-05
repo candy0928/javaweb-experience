@@ -38,9 +38,11 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         return user.getId();
     }
     private boolean admin(Long id,String permission) {return roles.hasAnyRole(id,"ADMIN","SUPER_ADMIN") && roles.hasFunc(id,permission);}
-    public boolean canDispatch(){return admin(actor(),"EXPERT_DISPATCH");}
-    public boolean canClose(){return admin(actor(),"EXPERT_CLOSE");}
-    private boolean validExpert(Long id){return roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
+    public boolean canDispatch(){return canDispatch(actor());}
+    public boolean canDispatch(Long userId){return userId!=null && admin(userId,"EXPERT_DISPATCH");}
+    public boolean canClose(){return canClose(actor());}
+    public boolean canClose(Long userId){return userId!=null && admin(userId,"EXPERT_CLOSE");}
+    public boolean validExpert(Long id){return id!=null && roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
     public boolean isExpert(){return validExpert(actor());}
     private String identity(Long id){return roles.hasRole(id,"SUPER_ADMIN") ? "SUPER_ADMIN" : roles.hasRole(id,"ADMIN") ? "ADMIN" : roles.hasRole(id,"EXPERT") ? "EXPERT" : "USER";}
     private String text(String value,int max,boolean required){String s=value==null?"":value.trim();if((required&&s.isEmpty()) || s.length()>max)throw new BizException(422,"正文或字段长度不符合要求");return s;}
