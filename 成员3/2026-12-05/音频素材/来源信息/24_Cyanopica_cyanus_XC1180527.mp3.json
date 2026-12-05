@@ -1,0 +1,23 @@
+{
+  "cn": "灰喜鹊",
+  "latin": "Cyanopica cyanus",
+  "speciesId": 24,
+  "xc": "1180527",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "url": "https://xeno-canto.org/sounds/uploaded/YNOAMCSSHX/XC1180527-Azure-winged-Magpie-%E7%81%B0%E5%96%9C%E9%B9%8A-call-%E7%BE%A4%E4%BD%93%E8%A7%85%E9%A3%9F-X8-CICADA-%E5%8A%A8%E7%89%A9%E5%9B%AD-2511150727_1641--A.mp3",
+  "original_url": "https://xeno-canto.org/sounds/uploaded/YNOAMCSSHX/XC1180527-Azure-winged-Magpie-%E7%81%B0%E5%96%9C%E9%B9%8A-call-%E7%BE%A4%E4%BD%93%E8%A7%85%E9%A3%9F-X8-CICADA-%E5%8A%A8%E7%89%A9%E5%9B%AD-2511150727_1641--A.mp3",
+  "author": "Bo Shunqi 薄顺奇",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "https://xeno-canto.org/1180527",
+  "duration_source_seconds": 112,
+  "source_title": "XC1180527 &middot; Azure-winged Magpie &middot; Cyanopica cyanus",
+  "modifications": "原始MP3，仅修改本地文件名；未剪辑、未变速、未合成",
+  "index": 24,
+  "phase": "补充10",
+  "business_status": "IDENTIFIED",
+  "file_id": null,
+  "media_type": "AUDIO",
+  "file_name": "24_Cyanopica_cyanus_XC1180527.mp3",
+  "bytes": 2757395,
+  "sha256": "335ce343e5246b592a00a351a9c27c830b6ef7e3546d707c784647204467bed3"
+}

@@ -1,0 +1,23 @@
+{
+  "cn": "大山雀",
+  "latin": "Parus minor",
+  "speciesId": 27,
+  "xc": "1090075",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "url": "https://xeno-canto.org/sounds/uploaded/FROVFAFTMA/XC1090075-20250128-1043-%E5%8D%83%E5%B2%9B%E6%B9%96%E6%B4%B2%E9%99%85-%E8%BF%9C%E4%B8%9C%E5%B1%B1%E9%9B%80call-1010-dr44wl.mp3",
+  "original_url": "https://xeno-canto.org/sounds/uploaded/FROVFAFTMA/XC1090075-20250128-1043-%E5%8D%83%E5%B2%9B%E6%B9%96%E6%B4%B2%E9%99%85-%E8%BF%9C%E4%B8%9C%E5%B1%B1%E9%9B%80call-1010-dr44wl.wav",
+  "author": "Ray Tsu 诸仁",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "https://xeno-canto.org/1090075",
+  "duration_source_seconds": 8,
+  "source_title": "XC1090075 &middot; Japanese Tit &middot; Parus minor minor",
+  "modifications": "录音站官方播放器提供的MP3转码；本地仅改名，未剪辑、未变速、未合成",
+  "index": 20,
+  "phase": "首批20",
+  "business_status": "IDENTIFIED",
+  "file_id": null,
+  "media_type": "AUDIO",
+  "file_name": "20_Parus_minor_XC1090075.mp3",
+  "bytes": 321600,
+  "sha256": "708e823a47c7259dc3506c3214b9b53709f98895cbf8d4ea63285b0047d0c9f7"
+}

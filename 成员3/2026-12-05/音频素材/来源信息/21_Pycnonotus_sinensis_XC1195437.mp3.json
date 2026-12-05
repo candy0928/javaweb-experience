@@ -1,0 +1,23 @@
+{
+  "cn": "白头鹎",
+  "latin": "Pycnonotus sinensis",
+  "speciesId": 26,
+  "xc": "1195437",
+  "licenseUrl": "https://creativecommons.org/licenses/by-nc-sa/4.0/",
+  "url": "https://xeno-canto.org/sounds/uploaded/YNOAMCSSHX/XC1195437-Light-vented-Bulbul-%E7%99%BD%E5%A4%B4%E9%B9%8E-song-X8-CICADA-%E5%8A%A8%E7%89%A9%E5%9B%AD202611070614_1992---A.mp3",
+  "original_url": "https://xeno-canto.org/sounds/uploaded/YNOAMCSSHX/XC1195437-Light-vented-Bulbul-%E7%99%BD%E5%A4%B4%E9%B9%8E-song-X8-CICADA-%E5%8A%A8%E7%89%A9%E5%9B%AD202611070614_1992---A.mp3",
+  "author": "Bo Shunqi 薄顺奇",
+  "license": "CC BY-NC-SA 4.0",
+  "source": "https://xeno-canto.org/1195437",
+  "duration_source_seconds": 176,
+  "source_title": "XC1195437 &middot; Light-vented Bulbul &middot; Pycnonotus sinensis",
+  "modifications": "原始MP3，仅修改本地文件名；未剪辑、未变速、未合成",
+  "index": 21,
+  "phase": "补充10",
+  "business_status": "IDENTIFIED",
+  "file_id": null,
+  "media_type": "AUDIO",
+  "file_name": "21_Pycnonotus_sinensis_XC1195437.mp3",
+  "bytes": 4295700,
+  "sha256": "d7a55cb145bfd49d10feb6905cf5b8f03679f768ea9a508d5a88fa16e36c13b1"
+}
