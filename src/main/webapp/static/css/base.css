@@ -1345,3 +1345,48 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
     color: var(--color-text);
     font-weight: 500;
 }
+
+/* ==========================================================================
+   分类树第四轮（2026-12-05）
+   ① 长分类名不再被截断：整栏可左右滚动
+   ② 属的三角改成深绿色
+   ③ 种整体右移一级
+   ========================================================================== */
+
+/* ① 左栏允许横向滚动，节点不压缩、不省略 */
+.sz-master-aside.sz-md-side,
+.sz-taxonomy {
+    overflow-x: auto;
+}
+.sz-taxonomy-tree {
+    min-width: max-content;          /* 内容多宽就多宽，不与面板挤 */
+    overflow-x: visible;
+}
+.sz-taxonomy-tree .sz-taxon-link,
+.sz-taxonomy-tree .sz-taxon-leaf {
+    overflow: visible;
+    text-overflow: clip;
+    white-space: nowrap;
+}
+/* 横向滚动条：细一点，可见可拖动 */
+.sz-master-aside.sz-md-side::-webkit-scrollbar,
+.sz-taxonomy::-webkit-scrollbar { height: 8px; width: 8px; }
+.sz-master-aside.sz-md-side::-webkit-scrollbar-thumb,
+.sz-taxonomy::-webkit-scrollbar-thumb {
+    background: var(--color-border);
+    border-radius: 999px;
+}
+.sz-master-aside.sz-md-side::-webkit-scrollbar-thumb:hover,
+.sz-taxonomy::-webkit-scrollbar-thumb:hover { background: var(--color-muted); }
+.sz-master-aside.sz-md-side, .sz-taxonomy { scrollbar-width: thin; }
+
+/* ② 属级的三角：深绿色（与其它层级的灰色三角区分） */
+.sz-taxonomy-tree details[data-rank="GENUS"] > summary::before {
+    border-left-color: var(--color-primary-dark);
+    opacity: 1;
+}
+
+/* ③ 种（叶节点）再右移一级，明显位于属的下方 */
+.sz-taxonomy-tree details > .sz-taxon-leaf {
+    margin-left: 32px;
+}
