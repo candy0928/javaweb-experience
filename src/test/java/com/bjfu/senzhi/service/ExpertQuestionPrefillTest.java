@@ -27,11 +27,16 @@ public class ExpertQuestionPrefillTest {
         RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(request));
         field("roles",proxy(RoleService.class,(p,m,a)->m.getName().equals("hasFunc")?allowed:false));
         field("sourceMessages",proxy(ChatMessageMapper.class,(p,m,a)->{
-            if(m.getName().equals("questionBeforeBot"))return "如何辨认银杏？";
+            if(m.getName().equals("questionBeforeBot")){
+                if(Long.valueOf(12).equals(a[0]))return "如何辨认银杏？";
+                if(Long.valueOf(14).equals(a[0]))return "第二问？";
+                return null;
+            }
             if(m.getName().equals("lockOwnedBot"))locks++;else reads++;
             assertEquals(Long.valueOf(3),(Long)a[1]);
-            if(!visible || !Long.valueOf(12).equals(a[0]))return null;
-            ChatMessage bot=new ChatMessage();bot.setId(12L);bot.setMsgType("BOT");bot.setContent("这是模拟回答");return bot;
+            if(!visible || (!Long.valueOf(12).equals(a[0]) && !Long.valueOf(14).equals(a[0])))return null;
+            ChatMessage bot=new ChatMessage();bot.setId((Long)a[0]);bot.setMsgType("BOT");
+            bot.setContent(Long.valueOf(14).equals(a[0])?"第二条模拟回答":"这是模拟回答");return bot;
         }));
         field("speciesCards",new StaticSpeciesCards());
         field("files",proxy(IdentifyFileService.class,(p,m,a)->{
@@ -55,6 +60,15 @@ public class ExpertQuestionPrefillTest {
     @Test public void postRechecksAndLocksAfterGet(){service.prefill("CHAT_MESSAGE",12L,null,null,null);visible=false;denied(404,()->service.createFromSource("标题","","","CHAT_MESSAGE",12L,null,null));assertEquals(1,locks);assertEquals(0,writes);}
     @Test public void directPostStoresSourceAndEdits(){assertEquals(Long.valueOf(22),service.createFromSource("修改后","方向","修改背景","CHAT_MESSAGE",12L,null,null));assertEquals(Long.valueOf(12),saved.getFromChatMsgId());assertEquals("修改背景",saved.getBackground());assertEquals(1,locks);}
     @Test public void legacyCreateHasNoSource(){service.create("旧提问","","背景");assertNull(saved.getFromChatMsgId());assertEquals(0,locks);}
+    /** 多轮会话：每条 BOT 用自己的消息 ID 预填，服务端只取该 BOT 之前最近的一条 USER。 */
+    @Test public void multiTurnEachBotPrefillsItsOwnQuestion(){
+        ExpertQuestionPrefill second=service.prefill("CHAT_MESSAGE",14L,null,null,null);
+        assertEquals("第二问？",second.getTitle());
+        assertTrue(second.getBackground().contains("第二问"));
+        assertFalse(second.getBackground().contains("如何辨认银杏"));
+        assertEquals(Long.valueOf(22),service.createFromSource("第二问标题","","","CHAT_MESSAGE",14L,null,null));
+        assertEquals(Long.valueOf(14),saved.getFromChatMsgId());
+    }
     @Test public void onlyOwnerFileMetadataIsUsedOnGetAndPost(){service.prefill(null,null,null,9L,null);service.createFromSource("标题","","",null,null,null,9L);assertEquals(2,fileChecks);denied(404,()->service.prefill(null,null,null,10L,null));}
     @Test public void unknownSpeciesDoesNotInventName(){assertNull(service.prefill(null,null,999999L,null,null).getSpeciesName());assertEquals("银杏",new StaticSpeciesCards().name(1L));}
     @Test public void invalidIdsAndTitleRejected(){denied(422,()->service.prefill("CHAT_MESSAGE",-1L,null,null,null));denied(422,()->service.prefill(null,null,-1L,null,null));denied(422,()->service.prefill(null,null,null,0L,null));denied(422,()->service.prefill(null,null,null,null,new String(new char[201]).replace('\0','x')));}
