@@ -122,4 +122,27 @@
         ORDER BY f.create_time DESC, f.id DESC
         LIMIT #{offset}, #{limit}
     </select>
+
+    <select id="selectForAdmin" resultType="species">
+        SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.maintainer_id, s.audit_status, s.create_time, s.update_time
+        FROM species s
+        WHERE s.id = #{id} AND s.deleted = 0
+    </select>
+
+    <update id="updateAdminFields">
+        UPDATE species
+        SET name_cn = #{nameCn},
+            name_latin = #{nameLatin},
+            protection_level = #{protectionLevel},
+            habitat = #{habitat},
+            morphology = #{morphology},
+            intro = #{intro},
+            source = #{source},
+            update_by = #{operatorId},
+            update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
 </mapper>

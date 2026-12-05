@@ -26,6 +26,23 @@ public interface SpeciesMapper {
 
     Species selectPublicById(@Param("id") Long id);
 
+    /** 后台管理：按 ID 取物种（含未审状态），用于编辑回显 */
+    Species selectForAdmin(@Param("id") Long id);
+
+    /**
+     * 后台管理：更新可维护字段（中文名、学名、保护级别、生境、形态、简介、资料来源）。
+     * 分类归属与审核状态不在本页修改，避免误改分类树与审核流程。
+     */
+    int updateAdminFields(@Param("id") Long id,
+                          @Param("nameCn") String nameCn,
+                          @Param("nameLatin") String nameLatin,
+                          @Param("protectionLevel") String protectionLevel,
+                          @Param("habitat") String habitat,
+                          @Param("morphology") String morphology,
+                          @Param("intro") String intro,
+                          @Param("source") String source,
+                          @Param("operatorId") Long operatorId);
+
     /** 首页推荐物种：保护等级非空优先，其余按 id */
     List<Species> selectTop(@Param("limit") int limit);
 
