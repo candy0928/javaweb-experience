@@ -100,7 +100,7 @@ public class MenuRegistry {
         list.add(new Def("myQuestions", "我的提问",    "/qa/session/list",      null, G_MINE));
         list.add(new Def("myPosts",     "我的社区分享", "/community/post/mine",  null, G_MINE));
         // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
-        list.add(new Def("verifyTodo",    "待我鉴定",   "/todo/verify",          "VERIFY",         E_WORK));
+        list.add(new Def("verifyTodo",    "待我鉴定",   "/expert/question/verify","VERIFY",         E_WORK));
         list.add(new Def("speciesSuggest","物种知识建议","/todo/species-suggest", "SPECIES_SUGGEST", E_BUILD));
         list.add(new Def("myObservations","我的观察",    "/field/observations",   null,             G_MINE));
         list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));

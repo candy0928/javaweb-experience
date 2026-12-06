@@ -30,6 +30,22 @@ public class ExpertQuestionController {
         model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
     }
     @ExceptionHandler(BizException.class) public ModelAndView error(BizException e){ModelAndView v=new ModelAndView("error");v.addObject("code",e.getCode());v.addObject("message",e.getMessage());v.setStatus(HttpStatus.valueOf(e.getCode()));return v;}
+    /** 专家工作台「待我鉴定」：分配给我的问题（默认全部状态，可按状态筛选） */
+    @RequestMapping(value="/verify",method=RequestMethod.GET)
+    public String verify(@RequestParam(value="status",defaultValue="") String status,
+                         @RequestParam(value="pageNum",defaultValue="1") int pageNum,
+                         @RequestParam(value="pageSize",defaultValue="10") int pageSize,
+                         HttpServletRequest request,Model model){
+        view(request,model);
+        model.addAttribute("page",service.page("assigned",status,new PageQuery(pageNum,pageSize)));
+        model.addAttribute("scope","assigned");model.addAttribute("status",status);
+        model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));
+        model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
+        Map<String,String> filters=new LinkedHashMap<>();filters.put("scope","assigned");filters.put("status",status);
+        model.addAttribute("listFilters",filters);
+        return "qa/verify_list";
+    }
+
     /** 顶部导航进入的公开页：介绍 + 已公开问答（游客可看） */
     @RequestMapping(value="/hub",method=RequestMethod.GET)
     public String hub(HttpServletRequest request,Model model){
