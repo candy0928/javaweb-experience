@@ -58,6 +58,7 @@
             <mvc:exclude-mapping path="/"/>                  <!-- 公开首页 -->
             <mvc:exclude-mapping path="/index"/>             <!-- 首页别名 -->
             <mvc:exclude-mapping path="/expert/question/hub"/>        <!-- 专家问答公开页 -->
+            <mvc:exclude-mapping path="/knowledge/**"/>              <!-- 知识条目公开页 -->        <!-- 专家问答公开页 -->
             <mvc:exclude-mapping path="/identify/task/new"/>        <!-- 识图创建页：游客可预览 -->
             <mvc:exclude-mapping path="/audio/task/new"/>           <!-- 知音创建页：游客可预览 -->
             <mvc:exclude-mapping path="/qa/public"/>                  <!-- 已公开问答（游客可看） -->

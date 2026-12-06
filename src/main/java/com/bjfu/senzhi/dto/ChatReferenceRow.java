@@ -17,4 +17,11 @@ public class ChatReferenceRow {
     public String getRefDesc() { return available ? refDesc : null; }
     /** 历史引用按 owner 当前可见性复核；false 时页面不得展示旧描述。 */
     public boolean isAvailable() { return available; }
+    /** 可用引用给出真实目标地址；不可用引用不生成链接，避免指向已失效条目。 */
+    public String getLinkUrl() {
+        if (!available || refId == null || refId <= 0) return null;
+        if ("KNOWLEDGE".equals(refType)) return "/knowledge/" + refId;
+        if ("SPECIES".equals(refType)) return "/species/" + refId;
+        return null;
+    }
 }

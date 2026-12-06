@@ -13,7 +13,7 @@
 <h2><c:out value="${message.typeLabel}"/> <c:out value="${message.modeLabel}"/></h2>
 <p class="sz-preserve-lines"><c:out value="${message.content}"/></p><time><fmt:formatDate value="${message.createTime}" pattern="yyyy-MM-dd HH:mm:ss"/></time>
 <c:if test="${message.msgType == 'BOT'}"><ul>
-<c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:choose><c:when test="${ref.available}"><c:out value="${ref.refDesc}"/></c:when><c:otherwise>该知识来源当前不可用</c:otherwise></c:choose></li></c:forEach>
+<c:forEach items="${message.references}" var="ref"><li><c:out value="${ref.refTypeLabel}"/> #<c:out value="${ref.refId}"/>：<c:choose><c:when test="${ref.available}"><c:choose><c:when test="${not empty ref.linkUrl}"><a class="sz-text-link" href="${ctx}${ref.linkUrl}"><c:out value="${ref.refDesc}"/></a></c:when><c:otherwise><c:out value="${ref.refDesc}"/></c:otherwise></c:choose></c:when><c:otherwise>该知识来源当前不可用</c:otherwise></c:choose></li></c:forEach>
 <c:if test="${empty message.references}"><li>暂无可用引用</li></c:if></ul>
 <c:if test="${canAsk}"><p class="qa-expert-action"><c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url><a class="sz-button" data-expert-transfer="CHAT_MESSAGE" aria-label="基于本条回答继续请教专家" href="<c:out value='${transfer}'/>">继续请教专家</a></p></c:if>
 </c:if>
