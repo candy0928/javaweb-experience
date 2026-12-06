@@ -63,13 +63,32 @@ public class PostController {
 
     @GetMapping("/community/post/{id}/edit")
     public String editPost(@PathVariable("id") String id, HttpServletRequest request, Model model) {
-        Post post = posts.getOwnedDraft(actor(), parseId(id));
+        Long postId = parseId(id);
+        Post post;
+        try {
+            post = posts.getOwnedDraft(actor(), postId);
+        } catch (BizException notDraft) {
+            // 已发布 / 修订待审：允许编辑，内容优先取待审修订稿
+            post = posts.ownedByAuthor(actor(), postId);
+            if (!"PUBLISHED".equals(post.getStatus()) && !"REVISION_REVIEW".equals(post.getStatus())) {
+                throw notDraft;
+            }
+        }
+        com.bjfu.senzhi.entity.PostRevision revision = posts.pendingRevision(postId);
         PostDraftRequest draft = new PostDraftRequest();
         draft.setId(post.getId().toString());
         draft.setCategory(post.getCategory());
-        draft.setTitle(post.getTitle());
-        draft.setContent(post.getContent());
+        draft.setTitle(revision != null ? revision.getTitle() : post.getTitle());
+        draft.setContent(revision != null ? revision.getContent() : post.getContent());
         editorState(model, post);
+        if (revision != null && revision.getImageIds() != null) {
+            java.util.List<Long> ids = new java.util.ArrayList<Long>();
+            for (String part : revision.getImageIds().split(",")) {
+                try { long v = Long.parseLong(part.trim()); if (v > 0) ids.add(v); } catch (NumberFormatException ignored) { }
+            }
+            model.addAttribute("postImages", ids);
+        }
+        model.addAttribute("revisionMode", "PUBLISHED".equals(post.getStatus()) || "REVISION_REVIEW".equals(post.getStatus()));
         prepareEditor(request, model, draft);
         return EDIT_VIEW;
     }
@@ -166,8 +185,18 @@ public class PostController {
                            Model model, RedirectAttributes redirect) {
         verifyCsrf(request);
         try {
-            Post saved = save(draft, imageFileIds);
-            redirect.addFlashAttribute("notice", "REJECTED".equals(saved.getStatus()) ? "补正已保存" : "草稿已保存");
+            Long draftId = draft.getId() == null ? null : parseId(draft.getId());
+            boolean revision = false;
+            if (draftId != null) {
+                try {
+                    Post existing = posts.ownedByAuthor(actor(), draftId);
+                    revision = "PUBLISHED".equals(existing.getStatus()) || "REVISION_REVIEW".equals(existing.getStatus());
+                } catch (RuntimeException ignored) { }
+            }
+            Post saved = revision
+                    ? posts.saveRevision(actor(), draftId, draft.getCategory(), draft.getTitle(), draft.getContent(), imageFileIds)
+                    : save(draft, imageFileIds);
+            redirect.addFlashAttribute("notice", revision ? "修改已提交审核，审核期间原版本继续公开" : ("REJECTED".equals(saved.getStatus()) ? "补正已保存" : "草稿已保存"));
         } catch (BizException e) {
             if (e.getCode() != 422) {
                 throw e;
@@ -364,6 +393,15 @@ public class PostController {
         com.bjfu.senzhi.entity.Post reviewPost = posts.getForReview(actor(), parseId(id));
         model.addAttribute("post", reviewPost);
         model.addAttribute("postImages", posts.imageFileIds(reviewPost.getId()));
+        com.bjfu.senzhi.entity.PostRevision revision = posts.pendingRevision(reviewPost.getId());
+        model.addAttribute("pendingRevision", revision);
+        if (revision != null && revision.getImageIds() != null) {
+            java.util.List<Long> ids = new java.util.ArrayList<Long>();
+            for (String part : revision.getImageIds().split(",")) {
+                try { long v = Long.parseLong(part.trim()); if (v > 0) ids.add(v); } catch (NumberFormatException ignored) { }
+            }
+            model.addAttribute("pendingRevisionImageIds", ids);
+        }
         model.addAttribute("csrfToken", csrf(request));
         return "community/post_review_detail";
     }

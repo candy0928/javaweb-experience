@@ -44,6 +44,7 @@ public class PostServiceImpl implements PostService {
     private final PostMapper postMapper;
     private final com.bjfu.senzhi.mapper.PostImageMapper postImageMapper;
     private final com.bjfu.senzhi.service.identify.IdentifyFileService fileService;
+    private final com.bjfu.senzhi.mapper.PostRevisionMapper postRevisionMapper;
     private final BizHistoryService history;
     private final RoleService roles;
     private final NotifyService notifications;
@@ -51,8 +52,10 @@ public class PostServiceImpl implements PostService {
     public PostServiceImpl(PostMapper postMapper, BizHistoryService history, RoleService roles,
                            NotifyService notifications,
                            com.bjfu.senzhi.mapper.PostImageMapper postImageMapper,
-                           com.bjfu.senzhi.service.identify.IdentifyFileService fileService) {
+                           com.bjfu.senzhi.service.identify.IdentifyFileService fileService,
+                           com.bjfu.senzhi.mapper.PostRevisionMapper postRevisionMapper) {
         this.postMapper = postMapper;
+        this.postRevisionMapper = postRevisionMapper;
         this.postImageMapper = postImageMapper;
         this.fileService = fileService;
         this.history = history;
@@ -350,12 +353,16 @@ public class PostServiceImpl implements PostService {
             throw new BizException(422, "请选择有效的审核结果");
         }
         String reason = reviewOpinion(opinion);
+        Post locked = requirePost(postMapper.lockForReview(postId));
+        if ("REVISION_REVIEW".equals(locked.getStatus())) {
+            return reviewRevision(operatorId, postId, locked, result, opinion, reason);
+        }
         boolean offline = "OFFLINE".equals(result);
         boolean rejected = "REJECT".equals(result);
         String expected = offline ? "PUBLISHED" : "REVIEW";
         String newStatus = offline ? "OFFLINE" : rejected ? "REJECTED" : "PUBLISHED";
 
-        Post post = requirePost(postMapper.lockForReview(postId));
+        Post post = locked;
         if (!expected.equals(post.getStatus())) {
             throw new BizException(409, "当前帖子状态不能执行该审核操作");
         }
@@ -442,6 +449,129 @@ public class PostServiceImpl implements PostService {
     @Transactional(readOnly = true)
     public Long imageUploader(Long postId, Long fileId) {
         return postImageMapper.uploaderOf(postId, fileId);
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Post saveRevision(Long authorId, Long postId, String category, String title, String content,
+                             java.util.List<Long> imageFileIds) {
+        requireWritePermission(authorId, "POST");
+        requirePostId(postId);
+        String t = title == null ? null : title.trim();
+        if (isBlank(t) || isBlank(content)) {
+            throw new BizException(422, "标题和正文不能为空");
+        }
+        if (t.codePointCount(0, t.length()) > MAX_TITLE_CHARACTERS) {
+            throw new BizException(422, "标题最多 200 个字符");
+        }
+        if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
+            throw new BizException(422, "正文最多 65,535 个 UTF-8 字节");
+        }
+        Post post = requirePost(postMapper.lockOwnedById(postId, authorId));
+        String status = post.getStatus();
+        if (!"PUBLISHED".equals(status) && !"REVISION_REVIEW".equals(status)) {
+            throw new BizException(409, "只有已发布的帖子可以提交修改");
+        }
+        java.util.List<Long> cleaned = new java.util.ArrayList<Long>();
+        if (imageFileIds != null) {
+            for (Long fileId : imageFileIds) {
+                if (fileId != null && fileId > 0 && !cleaned.contains(fileId)) cleaned.add(fileId);
+            }
+        }
+        if (cleaned.size() > 6) throw new BizException(422, "最多上传 6 张图片");
+        for (Long fileId : cleaned) {
+            com.bjfu.senzhi.entity.identify.FileInfo info = fileService.metadataMine(authorId, fileId);
+            if (!"IMAGE".equals(info.getMediaType())) throw new BizException(422, "帖子图片只支持图像文件");
+        }
+        StringBuilder images = new StringBuilder();
+        for (Long fileId : cleaned) {
+            if (images.length() > 0) images.append(',');
+            images.append(fileId);
+        }
+        com.bjfu.senzhi.entity.PostRevision revision = new com.bjfu.senzhi.entity.PostRevision();
+        revision.setPostId(postId);
+        revision.setTitle(t);
+        revision.setContent(content);
+        revision.setImageIds(images.length() == 0 ? null : images.toString());
+        if (postRevisionMapper.findPending(postId) != null) {
+            postRevisionMapper.updatePending(revision);
+        } else {
+            postRevisionMapper.insert(revision);
+        }
+        if ("PUBLISHED".equals(status)
+                && postMapper.updateOwnedStatus(postId, authorId, "PUBLISHED", "REVISION_REVIEW") != 1) {
+            throw new BizException(409, "帖子状态已变化，请刷新后重试");
+        }
+        history.record(BizHistoryService.OBJ_POST, postId, status, "REVISION_REVIEW", "USER", "提交修订");
+        return post;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Post ownedByAuthor(Long authorId, Long postId) {
+        requireUser(authorId);
+        requirePostId(postId);
+        return requirePost(postMapper.selectOwnedById(postId, authorId));
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public com.bjfu.senzhi.entity.PostRevision pendingRevision(Long postId) {
+        return postId == null ? null : postRevisionMapper.findPending(postId);
+    }
+
+    /** 审核通过后把修订稿写回公开版本（含图片）。 */
+    private void applyPendingRevision(Post post) {
+        com.bjfu.senzhi.entity.PostRevision revision = postRevisionMapper.findPending(post.getId());
+        if (revision == null) return;
+        postMapper.applyRevision(post.getId(), revision.getTitle(), revision.getContent());
+        java.util.List<Long> ids = new java.util.ArrayList<Long>();
+        if (revision.getImageIds() != null && !revision.getImageIds().trim().isEmpty()) {
+            for (String part : revision.getImageIds().split(",")) {
+                try {
+                    long value = Long.parseLong(part.trim());
+                    if (value > 0) ids.add(value);
+                } catch (NumberFormatException ignored) { }
+            }
+        }
+        postImageMapper.deleteByPost(post.getId());
+        int sort = 0;
+        for (Long fileId : ids) postImageMapper.insert(post.getId(), fileId, post.getAuthorId(), sort++);
+        postRevisionMapper.deletePending(post.getId());
+    }
+
+    /** 修订待审：通过则写回修订稿；驳回则保留原公开版本并通知作者。 */
+    private Map<String, Object> reviewRevision(Long operatorId, Long postId, Post post, String result,
+                                               String opinion, String reason) {
+        if (!"PASS".equals(result) && !"REJECT".equals(result)) {
+            throw new BizException(422, "修订只能通过或驳回");
+        }
+        if ("PASS".equals(result)) {
+            applyPendingRevision(post);
+            postMapper.setStatus(postId, "PUBLISHED");
+        } else {
+            if (reason == null || reason.trim().isEmpty()) {
+                throw new BizException(422, "驳回修订请填写审核意见");
+            }
+            postRevisionMapper.markRejected(postId, reason, operatorId);
+            postMapper.setStatus(postId, "PUBLISHED");
+        }
+        ContentReview review = new ContentReview(postId, operatorId, result, reason);
+        if (postMapper.insertReview(review) != 1 || review.getId() == null) {
+            throw new BizException(500, "审核记录保存失败");
+        }
+        history.record(BizHistoryService.OBJ_POST, postId, "REVISION_REVIEW",
+                "PASS".equals(result) ? "PUBLISHED" : "PUBLISHED", "ADMIN", reason);
+        if ("REJECT".equals(result)) {
+            final String note = reason;
+            final Long author = post.getAuthorId();
+            notifyAfterCommit(author, postId, 1, note);
+        }
+        Map<String, Object> response = new LinkedHashMap<>();
+        response.put("id", postId);
+        response.put("status", "PUBLISHED");
+        response.put("reviewId", review.getId());
+        return response;
     }
 
     private Post requireEditable(Post candidate) {

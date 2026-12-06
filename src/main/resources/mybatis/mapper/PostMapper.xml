@@ -88,6 +88,19 @@
         WHERE id = #{id} AND status = 'OFFLINE' AND deleted = 0
     </update>
 
+    <update id="updateOwnedStatus">
+        UPDATE post SET status = #{to}, update_time = NOW()
+        WHERE id = #{id} AND author_id = #{authorId} AND status = #{from} AND deleted = 0
+    </update>
+    <update id="setStatus">
+        UPDATE post SET status = #{status}, update_time = NOW() WHERE id = #{id} AND deleted = 0
+    </update>
+    <update id="applyRevision">
+        UPDATE post SET title = #{title}, content = #{content}, status = 'PUBLISHED',
+               publish_time = CURRENT_TIMESTAMP, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
     <update id="updateDraft">
         UPDATE post
         SET category = #{post.category}, title = #{post.title}, content = #{post.content},
@@ -97,7 +110,7 @@
     </update>
 
     <sql id="publishedFilter">
-        p.status = 'PUBLISHED' AND p.deleted = 0
+        p.status IN ('PUBLISHED','REVISION_REVIEW') AND p.deleted = 0
         <if test="category != null">AND p.category = #{category}</if>
         <if test="keyword != null">AND LOCATE(#{keyword}, p.title) &gt; 0</if>
     </sql>
@@ -127,7 +140,7 @@
     <select id="selectPublishedById" resultMap="publicPostMap">
         SELECT p.id, p.author_id, p.category, p.title, p.content, p.publish_time, u.real_name AS author_name
         FROM post p LEFT JOIN sys_user u ON u.id = p.author_id AND u.deleted = 0
-        WHERE p.id = #{id} AND p.status = 'PUBLISHED' AND p.deleted = 0
+        WHERE p.id = #{id} AND p.status IN ('PUBLISHED','REVISION_REVIEW') AND p.deleted = 0
     </select>
 
     <resultMap id="interactionCountsMap" type="com.bjfu.senzhi.dto.PostInteractionCounts">
@@ -216,7 +229,7 @@
     </select>
 
     <sql id="reviewFilter">
-        deleted = 0 AND status = #{status}
+        deleted = 0 AND (status = #{status} OR (#{status} = 'REVIEW' AND status = 'REVISION_REVIEW'))
         <if test="category != null">AND category = #{category}</if>
         <if test="keyword != null">AND LOCATE(#{keyword}, title) &gt; 0</if>
     </sql>

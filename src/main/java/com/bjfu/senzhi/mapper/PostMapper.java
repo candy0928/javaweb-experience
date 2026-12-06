@@ -19,6 +19,12 @@ public interface PostMapper {
     boolean hasDraftRelations(@Param("id") Long id);
     String latestRejectionOpinion(@Param("id") Long id);
     int updateDraft(@Param("post") Post post);
+    /** 状态迁移：仅当当前状态为 from 时生效（作者本人校验）。 */
+    int updateOwnedStatus(@Param("id") Long id, @Param("authorId") Long authorId,
+                          @Param("from") String from, @Param("to") String to);
+    /** 审核通过：把修订稿写回公开版本。 */
+    int applyRevision(@Param("id") Long id, @Param("title") String title, @Param("content") String content);
+    int setStatus(@Param("id") Long id, @Param("status") String status);
     int submitOwned(@Param("id") Long id, @Param("authorId") Long authorId, @Param("status") String status);
     int deleteDraft(@Param("id") Long id, @Param("authorId") Long authorId);
     int sendOfflineToReview(@Param("id") Long id, @Param("operatorId") Long operatorId);

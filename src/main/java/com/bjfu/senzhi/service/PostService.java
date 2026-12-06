@@ -21,6 +21,12 @@ public interface PostService {
     java.util.List<Long> imageFileIds(Long postId);
     /** 图片上传者（用于图片读取授权）。 */
     Long imageUploader(Long postId, Long fileId);
+    /** 修改已发布帖：保存修订稿，公开版本保持不变，状态转「修订待审」。 */
+    Post saveRevision(Long authorId, Long postId, String category, String title, String content, java.util.List<Long> imageFileIds);
+    /** 当前待审修订（无则 null）。 */
+    com.bjfu.senzhi.entity.PostRevision pendingRevision(Long postId);
+    /** 作者本人读取任意状态的帖子（编辑页用）。 */
+    Post ownedByAuthor(Long authorId, Long postId);
     PageResult<Post> pageOwned(Long authorId, PageQuery query);
     PageResult<Post> pageOwned(Long authorId, String status, PageQuery query);
     PageResult<Post> pageOwned(Long authorId, String status, String keyword, PageQuery query);

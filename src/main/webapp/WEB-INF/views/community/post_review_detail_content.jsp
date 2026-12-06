@@ -23,6 +23,21 @@
             </div>
         </c:if>
         <div class="community-prose"><c:out value="${post.content}"/></div>
+        <c:if test="${not empty pendingRevision}">
+            <div class="sz-panel" style="background:var(--color-soft);margin-top:14px">
+                <h2>拟修改内容（待审核）</h2>
+                <p><strong>新标题：</strong><c:out value="${pendingRevision.title}"/></p>
+                <p style="white-space:pre-wrap;line-height:1.9"><c:out value="${pendingRevision.content}"/></p>
+                <c:if test="${not empty pendingRevisionImageIds}">
+                    <div class="sz-post-image-grid">
+                        <c:forEach items="${pendingRevisionImageIds}" var="fid">
+                            <figure class="sz-post-image-item"><img src="${ctx}/community/post/${post.id}/image/${fid}" alt="修订图片"></figure>
+                        </c:forEach>
+                    </div>
+                </c:if>
+                <p class="m2-muted">通过后替换公开版本；驳回则保留原版本。</p>
+            </div>
+        </c:if>
     </section>
     <c:if test="${not empty post.reviewOpinion}">
         <section class="community-review-section">
@@ -30,7 +45,7 @@
             <div class="community-prose"><c:out value="${post.reviewOpinion}"/></div>
         </section>
     </c:if>
-    <c:if test="${post.status eq 'REVIEW' or post.status eq 'PUBLISHED'}">
+    <c:if test="${post.status eq 'REVIEW' or post.status eq 'REVISION_REVIEW' or post.status eq 'PUBLISHED'}">
         <c:url var="review" value="/admin/community/post/review"/>
         <form class="form-card community-review-form" method="post" action="<c:out value='${review}'/>">
             <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
@@ -38,7 +53,7 @@
             <label for="review-opinion">审核意见</label>
             <textarea class="sz-field" id="review-opinion" name="opinion" rows="5" maxlength="500" required></textarea>
             <div class="community-actions"><c:choose>
-                <c:when test="${post.status eq 'REVIEW'}">
+                <c:when test="${post.status eq 'REVIEW' or post.status eq 'REVISION_REVIEW'}">
                     <button class="sz-button sz-button-primary" name="result" value="PASS" type="submit">通过</button>
                     <button class="sz-button sz-button-danger" name="result" value="REJECT" type="submit">驳回</button>
                 </c:when>

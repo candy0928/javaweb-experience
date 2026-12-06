@@ -144,7 +144,7 @@ public final class StatusDict {
         d.put(POST_CATEGORY, dict("OBSERVATION_NOTE", "观察笔记", "SCIENCE", "科普分享",
                 "ASK_ID", "求鉴定"));
         d.put(POST, dict("DRAFT", "草稿", "REVIEW", "待审核", "PUBLISHED", "已发布",
-                "REJECTED", "退回修改", "OFFLINE", "已下架"));
+                "REVISION_REVIEW", "修订待审", "REJECTED", "退回修改", "OFFLINE", "已下架"));
         d.put(COMMENT, dict("PUBLISHED", "已发布", "OFFLINE", "已隐藏"));
         d.put(REPORT, dict("PENDING", "待处理", "ACCEPTED", "成立", "REJECTED", "不成立"));
         d.put(REVIEW_RESULT, dict("PASS", "通过", "REJECT", "退回", "OFFLINE", "下架"));

@@ -9,6 +9,9 @@
 <section class="sz-panel sz-module-content sz-form-editor">
     <jsp:include page="community_navigation.jsp"/>
     <h1><c:out value="${editorTitle}"/></h1>
+    <c:if test="${revisionMode}">
+        <p class="sz-alert sz-alert-info" role="note">这是已发布内容的修改：提交后进入审核，<strong>审核期间公开页面继续显示原版本</strong>，通过后才替换。</p>
+    </c:if>
     <c:if test="${canViewOwned}"><p><a href="<c:out value='${listUrl}'/>">返回我的帖子</a></p></c:if>
     <c:if test="${correcting and not empty rejectionOpinion}">
         <p>最近一次退回原因：<c:out value="${rejectionOpinion}"/></p>

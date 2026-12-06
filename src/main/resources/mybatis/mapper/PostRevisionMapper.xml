@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.PostRevisionMapper">
+    <select id="findPending" resultType="com.bjfu.senzhi.entity.PostRevision">
+        SELECT * FROM post_revision WHERE post_id = #{postId} AND status = 'PENDING' ORDER BY id DESC LIMIT 1
+    </select>
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO post_revision(post_id, title, content, image_ids, status)
+        VALUES(#{postId}, #{title}, #{content}, #{imageIds}, 'PENDING')
+    </insert>
+    <update id="updatePending">
+        UPDATE post_revision SET title = #{title}, content = #{content}, image_ids = #{imageIds}, create_time = NOW()
+        WHERE post_id = #{postId} AND status = 'PENDING'
+    </update>
+    <update id="markRejected">
+        UPDATE post_revision SET status = 'REJECTED', review_opinion = #{opinion}, reviewer_id = #{reviewerId}, review_time = NOW()
+        WHERE post_id = #{postId} AND status = 'PENDING'
+    </update>
+    <delete id="deletePending">DELETE FROM post_revision WHERE post_id = #{postId} AND status = 'PENDING'</delete>
+</mapper>
