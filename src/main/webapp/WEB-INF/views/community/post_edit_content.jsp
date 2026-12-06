@@ -91,6 +91,13 @@
         input.addEventListener('change', function () {
             var files = Array.prototype.slice.call(input.files || []);
             files.forEach(function (file) {
+                var name = (file.name || '').toLowerCase();
+                var okType = file.type === 'image/jpeg' || file.type === 'image/png';
+                var okName = /\.(jpe?g|png)$/.test(name);
+                if (!okType || !okName) {
+                    hint.textContent = '只支持 JPG / PNG；iPhone 的 HEIC 照片请先转成 JPG（或直接截图后上传）';
+                    return;
+                }
                 if (count() >= 6) { hint.textContent = '最多 6 张图片'; return; }
                 var data = new FormData();
                 data.append('file', file);
