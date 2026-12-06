@@ -13,6 +13,8 @@ public interface ExpertQuestionMapper {
     Long lockExpert(@Param("id") Long id);
     int approved(@Param("id") Long id);
     List<SysUser> candidates();
+    List<java.util.Map<String, Object>> candidatesWithDirection();
+    int setPublic(@Param("id") Long id, @Param("isPublic") int isPublic);
     int insert(ExpertQuestion question);
     ExpertQuestion find(@Param("id") Long id);
     ExpertQuestion lock(@Param("id") Long id);

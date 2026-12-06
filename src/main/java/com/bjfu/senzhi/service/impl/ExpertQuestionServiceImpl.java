@@ -175,6 +175,11 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         Long user=actor();ExpertQuestion q=id==null?null:mapper.find(id);if(q==null)throw new BizException(404,"问题不存在");
         boolean owner=user.equals(q.getAskerId());if(!owner && !canDispatch() && !canClose() && !(user.equals(q.getExpertId()) && validExpert(user)))throw new BizException(403,"无权查看该问题");return q;
     }
+    @Transactional(readOnly=true) public List<java.util.Map<String,Object>> eligibleExpertsWithDirection(){
+        if(!canDispatch())throw new BizException(403,"没有分派权限");
+        return mapper.candidatesWithDirection();
+    }
+
     @Transactional(readOnly=true) public List<SysUser> eligibleExperts(){
         if(!canDispatch())throw new BizException(403,"没有分派权限");List<SysUser> result=new ArrayList<>();
         for(SysUser u:mapper.candidates())if(roles.hasRole(u.getId(),"EXPERT") && roles.hasFunc(u.getId(),"EXPERT_REPLY"))result.add(u);return result;
@@ -190,6 +195,14 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         Long user=actor();String r=text(reason,400,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");
         change(q,"UNASSIGNED",null,"专家ID="+user+"拒收："+r);
     }
+    /** 提问人在问题答复后可选择是否公开（公开后才出现在专家问答公开页）。 */
+    @Transactional public void setPublic(Long id,boolean isPublic){
+        Long user=actor();ExpertQuestion q=locked(id);
+        if(!user.equals(q.getAskerId()))throw new BizException(403,"只有提问人可以设置是否公开");
+        if(!"ANSWERED".equals(q.getStatus()) && !"CLOSED".equals(q.getStatus()))throw new BizException(409,"问题答复后才能选择公开");
+        if(mapper.setPublic(id,isPublic?1:0)!=1)throw new BizException(404,"问题不存在");
+    }
+
     @Transactional(readOnly=true) public List<ExpertReply> replies(Long id){detail(id);return mapper.replies(id);}
     @Transactional(readOnly=true) public List<ExpertQuestionSupplement> supplements(Long id){detail(id);return mapper.supplements(id);}
     private void reply(ExpertQuestion q,String content,String type){ExpertReply r=new ExpertReply();r.setQuestionId(q.getId());r.setAuthorId(actor());r.setContent(content);r.setReplyType(type);if(mapper.insertReply(r)!=1)throw new IllegalStateException("答复保存失败");}

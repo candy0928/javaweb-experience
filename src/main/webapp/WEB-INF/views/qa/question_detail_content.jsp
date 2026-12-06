@@ -7,7 +7,18 @@
 <c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
 <section class="sz-panel" data-question-id="${question.id}" data-question-state="${question.status}" data-question-version="${question.version}"><p><c:out value="${question.questionNo}"/></p><h2><c:out value="${question.title}"/></h2><p>当前状态：<strong><c:out value="${question.statusLabel}"/></strong></p><p>提问者：<c:out value="${question.askerName}"/>；受理专家：<c:out value="${question.expertName}" default="待分派"/></p><p>方向：<c:out value="${question.direction}"/></p><p class="m5-prose"><c:out value="${question.background}"/></p></section>
 <c:if test="${canDispatch and question.status == 'UNASSIGNED'}"><section class="sz-panel" id="dispatch"><h2>分派专家</h2><c:choose><c:when test="${empty experts}"><p class="sz-state sz-state-empty">暂无有效认证专家，请先完成专家认证。</p></c:when><c:otherwise>
-<form action="${ctx}/expert/question/${question.id}/assign" method="post" data-question-submit><input type="hidden" name="expectedVersion" value="${question.version}"><input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><label>专家<select class="sz-field" name="expertId" required><c:forEach items="${experts}" var="expert"><option value="${expert.id}"><c:out value="${expert.realName}"/></option></c:forEach></select></label><button class="sz-button sz-button-primary" type="submit">分派</button><span role="status" data-question-loading hidden>正在提交…</span></form>
+<form action="${ctx}/expert/question/${question.id}/assign" method="post" data-question-submit data-expert-filter>
+<input type="hidden" name="expectedVersion" value="${question.version}"><input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+<label>按方向筛选<select class="sz-field" data-direction-filter>
+    <option value="">全部方向</option>
+    <option value="PLANT">植物方向</option>
+    <option value="ANIMAL">动物方向</option>
+    <option value="OTHER">其他/通用</option>
+</select></label>
+<label>专家<select class="sz-field" name="expertId" required data-expert-select>
+<c:forEach items="${experts}" var="expert">
+    <option value="${expert.id}" data-direction="<c:out value='${expert.direction}'/>"><c:out value="${expert.realName}"/> · <c:out value="${expert.direction}" default="未填方向"/></option>
+</c:forEach></select></label><button class="sz-button sz-button-primary" type="submit">分派</button><span role="status" data-question-loading hidden>正在提交…</span></form>
 </c:otherwise></c:choose></section></c:if>
 <c:if test="${isExpert and actorId == question.expertId and question.status == 'ASSIGNED'}"><section class="sz-panel"><h2>接收或拒收</h2>
 <form action="${ctx}/expert/question/${question.id}/accept" method="post" data-question-submit><input type="hidden" name="expectedVersion" value="${question.version}"><input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><button class="sz-button sz-button-primary" type="submit">接收问题</button><span data-question-loading hidden role="status">正在提交…</span></form>
@@ -27,3 +38,47 @@
 <script src="${ctx}/static/js/m5-question.js" defer></script>
 
 </div>
+<script>
+    // 分派时按专家方向筛选候选（2026-12-06）
+    (function () {
+        var form = document.querySelector('[data-expert-filter]');
+        if (!form) { return; }
+        var filter = form.querySelector('[data-direction-filter]');
+        var select = form.querySelector('[data-expert-select]');
+        var all = Array.prototype.slice.call(select.options);
+        function isPlant(dir) { return dir && dir.indexOf('植物') === 0; }
+        function isAnimal(dir) { return dir && dir.indexOf('动物') === 0; }
+        filter.addEventListener('change', function () {
+            var value = filter.value;
+            select.innerHTML = '';
+            all.forEach(function (option) {
+                var dir = option.getAttribute('data-direction') || '';
+                var keep = !value
+                        || (value === 'PLANT' && isPlant(dir))
+                        || (value === 'ANIMAL' && isAnimal(dir))
+                        || (value === 'OTHER' && !isPlant(dir) && !isAnimal(dir));
+                if (keep) { select.appendChild(option); }
+            });
+            if (!select.options.length) {
+                var empty = document.createElement('option');
+                empty.value = '';
+                empty.textContent = '该方向暂无已认证专家';
+                select.appendChild(empty);
+            }
+        });
+    })();
+</script>
+<c:if test="${actorId == question.askerId and (question.status == 'ANSWERED' or question.status == 'CLOSED')}">
+<section class="sz-panel">
+    <h2>是否公开这条问答</h2>
+    <p class="m2-muted">公开后会出现在「专家问答」公开页，仅展示标题与专家答复；个人会话与附件不会公开。</p>
+    <p>当前状态：<strong><c:choose><c:when test="${question.isPublic == 1}">已公开</c:when><c:otherwise>不公开</c:otherwise></c:choose></strong></p>
+    <form method="post" action="${ctx}/expert/question/${question.id}/public" class="m2-actions">
+        <input type="hidden" name="csrfToken" value="${csrfToken}">
+        <input type="hidden" name="isPublic" value="${question.isPublic == 1 ? 0 : 1}">
+        <button class="sz-button ${question.isPublic == 1 ? '' : 'sz-button-primary'}" type="submit">
+            ${question.isPublic == 1 ? '取消公开' : '公开这条问答'}
+        </button>
+    </form>
+</section>
+</c:if>

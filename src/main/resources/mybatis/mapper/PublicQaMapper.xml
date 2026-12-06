@@ -16,7 +16,7 @@
         SELECT <include refid="publicQaColumns"/>
         FROM expert_question q
         JOIN expert_reply r ON r.question_id = q.id
-        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status = 'ANSWERED'
+        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status IN ('ANSWERED','CLOSED')
         GROUP BY q.id
         ORDER BY MAX(r.create_time) DESC, q.id DESC
         LIMIT #{limit}
@@ -26,7 +26,7 @@
         SELECT <include refid="publicQaColumns"/>
         FROM expert_question q
         JOIN expert_reply r ON r.question_id = q.id
-        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status = 'ANSWERED' AND q.id = #{id}
+        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status IN ('ANSWERED','CLOSED') AND q.id = #{id}
         GROUP BY q.id
     </select>
 </mapper>

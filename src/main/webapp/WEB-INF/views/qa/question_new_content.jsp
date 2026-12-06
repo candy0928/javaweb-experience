@@ -19,7 +19,11 @@
 <input type="hidden" name="speciesId" value="<c:out value='${prefill.speciesId}'/>">
 <input type="hidden" name="fileId" value="<c:out value='${prefill.fileId}'/>">
 <label>标题<input class="sz-field" name="title" required maxlength="200" value="<c:out value='${prefill.title}'/>"></label>
-<label>专业方向<input class="sz-field" name="direction" maxlength="50"></label>
+<label>专业方向<select class="sz-field" name="direction">
+    <option value="PLANT">植物方向</option>
+    <option value="ANIMAL">动物方向</option>
+    <option value="OTHER">其他/通用</option>
+</select></label>
 <label>背景说明<textarea class="sz-field" name="background" maxlength="4000" rows="8"><c:out value="${prefill.background}"/></textarea></label>
 <button class="sz-button sz-button-primary" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
 </form>

@@ -29,11 +29,13 @@ public interface ExpertQuestionService {
     /** 有效受理专家口径（EXPERT + EXPERT_REPLY + 认证 APPROVED + 账号可用）；供授权策略复用，避免口径分叉。 */
     boolean validExpert(Long userId);
     List<SysUser> eligibleExperts();
+    List<java.util.Map<String, Object>> eligibleExpertsWithDirection();
     void requestSupplement(Long id,String content);
     void supplement(Long id,String content);
     void answer(Long id,String content);
     void close(Long id,String reason);
     List<ExpertReply> replies(Long id);
+    void setPublic(Long id, boolean isPublic);
     List<ExpertQuestionSupplement> supplements(Long id);
     /** Web写入口在同一事务内验证历史版本，防止旧表单跨轮次重放。 */
     void execute(Long id,String action,Long expertId,String content,Long expectedVersion);
