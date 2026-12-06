@@ -200,15 +200,34 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         need(a!=null&&a.active&&a.orgId!=null&&a.version!=null,422,"区域无效或版本缺失");
         List<double[]> parent=FieldGeometry.points(a.boundaryJson,true);
         if(t.getBoundaryJson()==null)t.setBoundaryJson(a.boundaryJson);
-        List<double[]> poly=FieldGeometry.points(t.getBoundaryJson(),true);FieldGeometry.contained(parent,poly);
+        List<double[]> poly=FieldGeometry.points(t.getBoundaryJson(),true);
+        boolean hasReference = !parent.isEmpty() && !poly.isEmpty();
+        if (hasReference) FieldGeometry.contained(parent,poly);
         need(t.getStartTime().before(t.getEndTime()),422,"任务时间无效");
         if(t.getSpeciesId()!=null)need(i.speciesExists(t.getSpeciesId()),422,"物种不存在；不确定时请留空");
         List<TaskPlanPoint> points=db.listTaskPlanPoint(t.getId(),t.getPlanVersion());List<TaskPlanLine> lines=db.listTaskPlanLine(t.getId(),t.getPlanVersion());
         Set<String> types=new HashSet<>();
-        for(TaskPlanPoint p:points){FieldGeometry.contained(poly,Collections.singletonList(new double[]{p.getLongitude(),p.getLatitude()}));types.add(p.getPointType());}
+        for(TaskPlanPoint p:points){
+            if (hasReference) {
+                try {
+                    FieldGeometry.contained(poly, Collections.singletonList(new double[]{p.getLongitude(), p.getLatitude()}));
+                } catch (BizException outside) {
+                    throw new BizException(422, "计划点「" + p.getName() + "」超出分区范围，请在地图金色虚线范围内绘制");
+                }
+            }
+            types.add(p.getPointType());
+        }
         if("GROUND".equals(t.getExecType()))need(types.contains("WALK"),422,"地面任务至少需要一个走查点");
         else need(types.contains("TAKEOFF")&&types.contains("LANDING")&&!lines.isEmpty(),422,"无人机任务需要起飞点、降落点及计划样线");
-        for(TaskPlanLine l:lines)FieldGeometry.contained(poly,FieldGeometry.points(l.getCoordinatesJson(),false));
+        if (hasReference) {
+            for(TaskPlanLine l:lines){
+                try {
+                    FieldGeometry.contained(poly, FieldGeometry.points(l.getCoordinatesJson(), false));
+                } catch (BizException outside) {
+                    throw new BizException(422, "样线「" + l.getName() + "」超出分区范围，请在地图金色虚线范围内绘制");
+                }
+            }
+        }
         t.setOrgId(a.orgId);Map<String,Object> snapshot=new LinkedHashMap<>();snapshot.put("areaVersion",a.version);snapshot.put("areaBoundary",a.boundaryJson);
         snapshot.put("taskBoundary",t.getBoundaryJson());snapshot.put("planVersion",t.getPlanVersion());snapshot.put("points",points);snapshot.put("lines",lines);
         snapshot.put("requirements",t.getRequirements());snapshot.put("maxAccuracy",t.getMaxAccuracy());snapshot.put("minAudio",t.getMinAudio());
@@ -303,7 +322,10 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         PointCheck c=new PointCheck();c.setTaskId(id);c.setPointId(p.getId());c.setPlanVersion(t.getPlanVersion());c.setUserId(u);
         c.setLongitude(in.getLongitude());c.setLatitude(in.getLatitude());c.setCoordinateSystem("WGS84");c.setLocationSource(in.getLocationSource());c.setAccuracy(in.getAccuracy());c.setLocatedAt(in.getLocatedAt());
         c.setDistanceMeters(FieldGeometry.distance(p.getLongitude(),p.getLatitude(),c.getLongitude(),c.getLatitude()));
-        boolean inside=FieldGeometry.inside(FieldGeometry.points(t.getBoundaryJson(),true),c.getLongitude(),c.getLatitude());
+        List<double[]> boundaryPoints = FieldGeometry.points(t.getBoundaryJson(), true);
+        // 未设置任务范围时不判定越界，只按到达半径判断
+        boolean inside = boundaryPoints.isEmpty()
+                || FieldGeometry.inside(boundaryPoints, c.getLongitude(), c.getLatitude());
         c.setResult(FieldRules.checkResult(c.getDistanceMeters(),p.getArrivalRadius(),c.getAccuracy(),t.getMaxAccuracy(),inside,c.getLocationSource()));
         c.setReason("ARRIVED".equals(c.getResult())?optional(in.getReason(),1000,"说明"):text(in.getReason(),1000,"异常原因"));db.insertPointCheck(c);return c.getId();
     }
