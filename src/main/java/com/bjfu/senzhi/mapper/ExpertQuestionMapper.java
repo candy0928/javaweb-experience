@@ -16,8 +16,8 @@ public interface ExpertQuestionMapper {
     int insert(ExpertQuestion question);
     ExpertQuestion find(@Param("id") Long id);
     ExpertQuestion lock(@Param("id") Long id);
-    int count(@Param("actor") Long actor,@Param("scope") String scope,@Param("status") String status);
-    List<ExpertQuestion> page(@Param("actor") Long actor,@Param("scope") String scope,@Param("status") String status,@Param("offset") int offset,@Param("limit") int limit);
+    int count(@Param("actor") Long actor,@Param("scope") String scope,@Param("status") String status,@Param("kind") String kind);
+    List<ExpertQuestion> page(@Param("actor") Long actor,@Param("scope") String scope,@Param("status") String status,@Param("kind") String kind,@Param("offset") int offset,@Param("limit") int limit);
     int transition(@Param("id") Long id,@Param("oldStatus") String oldStatus,@Param("status") String status,@Param("expertId") Long expertId);
     int rounds(@Param("id") Long id,@Param("oldStatus") String oldStatus,@Param("newStatus") String newStatus);
     long historyVersion(@Param("id") Long id);

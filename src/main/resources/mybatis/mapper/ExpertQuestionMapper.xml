@@ -7,14 +7,16 @@
         <if test="scope == 'mine'">AND q.asker_id=#{actor}</if>
         <if test="scope == 'assigned'">AND q.expert_id=#{actor}</if>
         <if test="status != null">AND q.status=#{status}</if>
+        <if test="kind == 'IDENTIFY'">AND q.source_type='IDENTIFY'</if>
+        <if test="kind == 'QA'">AND q.source_type &lt;&gt; 'IDENTIFY'</if>
     </sql>
     <select id="lockUser" resultType="long">SELECT id FROM sys_user WHERE id=#{id} AND deleted=0 AND status='ENABLED' FOR UPDATE</select>
     <select id="lockExpert" resultType="long">SELECT u.id FROM sys_user u JOIN expert_profile p ON p.user_id=u.id WHERE u.id=#{id} AND u.deleted=0 AND u.status='ENABLED' AND p.cert_status='APPROVED' FOR UPDATE</select>
     <select id="approved" resultType="int">SELECT COUNT(*) FROM expert_profile p JOIN sys_user u ON u.id=p.user_id WHERE u.id=#{id} AND u.deleted=0 AND u.status='ENABLED' AND p.cert_status='APPROVED'</select>
     <select id="candidates" resultType="com.bjfu.senzhi.entity.SysUser">SELECT u.id,u.real_name FROM expert_profile p JOIN sys_user u ON u.id=p.user_id WHERE u.deleted=0 AND u.status='ENABLED' AND p.cert_status='APPROVED' ORDER BY u.id</select>
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO expert_question(question_no,asker_id,direction,title,background,status,is_public,from_chat_msg_id)
-        VALUES(#{questionNo},#{askerId},#{direction},#{title},#{background},'UNASSIGNED',0,#{fromChatMsgId})
+        INSERT INTO expert_question(question_no,asker_id,direction,title,background,status,is_public,from_chat_msg_id,source_type)
+        VALUES(#{questionNo},#{askerId},#{direction},#{title},#{background},'UNASSIGNED',0,#{fromChatMsgId},#{sourceType})
     </insert>
     <select id="find" resultType="com.bjfu.senzhi.entity.ExpertQuestion">SELECT <include refid="columns"/> <include refid="visible"/> AND q.id=#{id}</select>
     <select id="lock" resultType="com.bjfu.senzhi.entity.ExpertQuestion">SELECT q.* FROM expert_question q WHERE q.id=#{id} AND q.deleted=0 AND EXISTS (SELECT 1 FROM sys_user a WHERE a.id=q.asker_id AND a.deleted=0) FOR UPDATE</select>

@@ -14,6 +14,7 @@ public interface ExpertQuestionService {
     com.bjfu.senzhi.dto.ExpertQuestionPrefill prefill(String sourceType,Long sourceId,Long speciesId,Long fileId,String title);
     Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId);
     PageResult<ExpertQuestion> page(String scope,String status,PageQuery query);
+    PageResult<ExpertQuestion> page(String scope,String status,String kind,PageQuery query);
     ExpertQuestion detail(Long id);
     void assign(Long id,Long expertId);
     void accept(Long id);

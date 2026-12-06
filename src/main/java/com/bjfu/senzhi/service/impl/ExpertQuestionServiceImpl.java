@@ -146,6 +146,7 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         // Source is checked under the creation transaction, even when GET was bypassed.
         ExpertQuestionPrefill source=validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
         ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId("CHAT_MESSAGE".equals(source.getSourceType())?source.getSourceId():null);
+          q.setSourceType(source.getSourceType()==null || source.getSourceType().isEmpty() ? "MANUAL" : source.getSourceType());
         if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
         history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),provenance(source));return q.getId();
     }
@@ -156,6 +157,9 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         return "本人识别结果转专家，结果ID="+source.getSourceId()+"，物种ID="+source.getSpeciesId()+"，文件ID="+source.getFileId();
     }
     @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,PageQuery query){
+        return page(scope,status,null,query);
+    }
+    @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,String kind,PageQuery query){
         Long id=actor();String s=scope==null?"mine":scope;
         if(!Arrays.asList("mine","assigned","manage").contains(s))throw new BizException(422,"列表范围无效");
         if("manage".equals(s) && !canDispatch() && !canClose())throw new BizException(403,"没有管理权限");
@@ -163,8 +167,9 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         String filter=status==null || status.trim().isEmpty()?null:status.trim();
         if(filter!=null && !StatusDict.isValid(StatusDict.QUESTION,filter))throw new BizException(422,"问题状态无效");
         PageQuery p=query==null?new PageQuery():new PageQuery(query.getPageNum(),query.getPageSize());
-        int total=mapper.count(id,s,filter);p.setPageNum(Math.min(p.getPageNum(),Math.max(1,(int)(((long)total+p.getPageSize()-1)/p.getPageSize()))));
-        return PageResult.of(total,p,mapper.page(id,s,filter,p.getOffset(),p.getPageSize()));
+        String k=("IDENTIFY".equals(kind)||"QA".equals(kind))?kind:null;
+        int total=mapper.count(id,s,filter,k);p.setPageNum(Math.min(p.getPageNum(),Math.max(1,(int)(((long)total+p.getPageSize()-1)/p.getPageSize()))));
+        return PageResult.of(total,p,mapper.page(id,s,filter,k,p.getOffset(),p.getPageSize()));
     }
     @Transactional(readOnly=true) public ExpertQuestion detail(Long id){
         Long user=actor();ExpertQuestion q=id==null?null:mapper.find(id);if(q==null)throw new BizException(404,"问题不存在");

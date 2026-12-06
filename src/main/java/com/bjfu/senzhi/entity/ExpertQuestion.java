@@ -17,6 +17,7 @@ public class ExpertQuestion {
     private String status;
     private Integer isPublic;
     private Long fromChatMsgId;
+    private String sourceType;
     private java.util.Date createTime;
     private java.util.Date updateTime;
     private Integer deleted;
@@ -42,6 +43,8 @@ public class ExpertQuestion {
     public void setIsPublic(Integer value) { isPublic=value; }
     public Long getFromChatMsgId() { return fromChatMsgId; }
     public void setFromChatMsgId(Long value) { fromChatMsgId=value; }
+    public String getSourceType() { return sourceType; }
+    public void setSourceType(String value) { sourceType=value; }
     public java.util.Date getCreateTime() { return createTime; }
     public void setCreateTime(java.util.Date value) { createTime=value; }
     public java.util.Date getUpdateTime() { return updateTime; }

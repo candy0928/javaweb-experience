@@ -33,11 +33,12 @@ public class ExpertQuestionController {
     /** 专家工作台「待我鉴定」：分配给我的问题（默认全部状态，可按状态筛选） */
     @RequestMapping(value="/verify",method=RequestMethod.GET)
     public String verify(@RequestParam(value="status",defaultValue="") String status,
+                         @RequestParam(value="kind",defaultValue="") String kind,
                          @RequestParam(value="pageNum",defaultValue="1") int pageNum,
                          @RequestParam(value="pageSize",defaultValue="10") int pageSize,
                          HttpServletRequest request,Model model){
         view(request,model);
-        model.addAttribute("page",service.page("assigned",status,new PageQuery(pageNum,pageSize)));
+        model.addAttribute("page",service.page("assigned",status,kind,new PageQuery(pageNum,pageSize)));model.addAttribute("kind",kind==null?"":kind);
         model.addAttribute("scope","assigned");model.addAttribute("status",status);
         model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));
         model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
@@ -55,7 +56,7 @@ public class ExpertQuestionController {
         return "qa/question_hub";
     }
 
-    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="shell",required=false) String shell,@RequestParam(value="scope",defaultValue="") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="shell",required=false) String shell,@RequestParam(value="scope",defaultValue="") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="kind",defaultValue="") String kind,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
         // 默认范围按权限决定：有分派/关闭权限的账号默认看"全部管理"，普通用户看"我的问题"
         if(scope==null || scope.trim().isEmpty()){
             scope=(service.canDispatch()||service.canClose())?"manage":"mine";
@@ -69,7 +70,8 @@ public class ExpertQuestionController {
             model.addAttribute("publicActive","expertQ");
             return "qa/question_hub";
         }
-        model.addAttribute("page",service.page(scope,status,new PageQuery(pageNum,pageSize)));view(request,model);
+        model.addAttribute("page",service.page(scope,status,kind,new PageQuery(pageNum,pageSize)));view(request,model);
+        model.addAttribute("kind",kind==null?"":kind);
         model.addAttribute("scope",scope);model.addAttribute("status",status);model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
         Map<String,String> filters=new LinkedHashMap<>();filters.put("scope",scope);filters.put("status",status);model.addAttribute("listFilters",filters);
         HttpSession s=request.getSession();synchronized(s){Map<String,Long> pending=forms(s);String nonce=UUID.randomUUID().toString();pending.put(CurrentUser.id()+":"+nonce,null);while(pending.size()>100)pending.remove(pending.keySet().iterator().next());model.addAttribute("formToken",nonce);}
