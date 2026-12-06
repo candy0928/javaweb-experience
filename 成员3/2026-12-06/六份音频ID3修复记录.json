@@ -1,0 +1,74 @@
+[
+  {
+    "file_name": "27_UNIDENTIFIED_XC867045.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "fa600b1c445e4be73caa8bd53efc6605a061f6d1bee3326ddbf21a7c372fe839",
+    "new_sha256": "b507cf67226886c32b0a8413533e20c94ea17e2ca66329357dca1a31d24dcb8e",
+    "old_bytes": 1964408,
+    "new_bytes": 1964610,
+    "added_tag_bytes": 202,
+    "unchanged_payload_sha256": "fa600b1c445e4be73caa8bd53efc6605a061f6d1bee3326ddbf21a7c372fe839",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  },
+  {
+    "file_name": "28_UNIDENTIFIED_XC867044.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "bc113f35c1d9b958716e8157f2c536a0270bfc16b06677b4139beef16b8f8b39",
+    "new_sha256": "3837df9c12e1a9aaef10af0807eb4355a1c89300ae8adbc3b642be4844d119b6",
+    "old_bytes": 724114,
+    "new_bytes": 724316,
+    "added_tag_bytes": 202,
+    "unchanged_payload_sha256": "bc113f35c1d9b958716e8157f2c536a0270bfc16b06677b4139beef16b8f8b39",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  },
+  {
+    "file_name": "29_UNIDENTIFIED_XC865898.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "8022251ad5902d84ece60ebf8cf7fed7695daea7f3cf49c250739c0f7331380a",
+    "new_sha256": "4a2896bd17f9231b7cd87354d659e08fede6b421386e619538bc8db312a443c5",
+    "old_bytes": 826514,
+    "new_bytes": 826714,
+    "added_tag_bytes": 200,
+    "unchanged_payload_sha256": "8022251ad5902d84ece60ebf8cf7fed7695daea7f3cf49c250739c0f7331380a",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  },
+  {
+    "file_name": "30_UNIDENTIFIED_XC865897.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "3613885de2791fff29a9c1fe530501f80ed619c9d378310d1e056d8ba360af29",
+    "new_sha256": "4268a11c69fc99c04206d3acad28d2f4214446377952a8f46a26b50bd6004c62",
+    "old_bytes": 829649,
+    "new_bytes": 829849,
+    "added_tag_bytes": 200,
+    "unchanged_payload_sha256": "3613885de2791fff29a9c1fe530501f80ed619c9d378310d1e056d8ba360af29",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  },
+  {
+    "file_name": "14_Parus_minor_XC1088253.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "1c6db0d2f570bf135470993d12325001e60785fad19943ccb259b314f56eb2c7",
+    "new_sha256": "a47128ec80bf1a66d2463a305d8bb997ed1e22e7cb50543843bbb0a8e22a55f1",
+    "old_bytes": 657600,
+    "new_bytes": 657813,
+    "added_tag_bytes": 213,
+    "unchanged_payload_sha256": "1c6db0d2f570bf135470993d12325001e60785fad19943ccb259b314f56eb2c7",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  },
+  {
+    "file_name": "20_Parus_minor_XC1090075.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "708e823a47c7259dc3506c3214b9b53709f98895cbf8d4ea63285b0047d0c9f7",
+    "new_sha256": "64786f18a7f5ace517190c2097227622f93a1cd16de874c8c85687b302f0b1d0",
+    "old_bytes": 321600,
+    "new_bytes": 321813,
+    "added_tag_bytes": 213,
+    "unchanged_payload_sha256": "708e823a47c7259dc3506c3214b9b53709f98895cbf8d4ea63285b0047d0c9f7",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  }
+]

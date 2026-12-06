@@ -1,0 +1,84 @@
+[
+  {
+    "file_name": "14_Parus_minor_XC1088253.mp3",
+    "duration": 16.44,
+    "channels": 2,
+    "sampleRate": 48000,
+    "length": 789120,
+    "pcm_sha256": [
+      "ba0fa8c916632aca9b34012113516cf869930969c923adc5d315bc692aad436f",
+      "a3ab89668ae5914886cae77f48cf349b39d677001c7c0061a359b2dbcb5a88df"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  },
+  {
+    "file_name": "20_Parus_minor_XC1090075.mp3",
+    "duration": 8.04,
+    "channels": 2,
+    "sampleRate": 48000,
+    "length": 385920,
+    "pcm_sha256": [
+      "6241da9c43f7f44e8530fa4137503530dc1455a99b46c72edc95e03ead59e9c6",
+      "098318b25863170e3f4edb3cfd76775ce6ae880a7c19e351c97c51d7db8eaa3c"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  },
+  {
+    "file_name": "27_UNIDENTIFIED_XC867045.mp3",
+    "duration": 49.1101875,
+    "channels": 1,
+    "sampleRate": 48000,
+    "length": 2357289,
+    "pcm_sha256": [
+      "d8810d4a1ec50e9df0805b0caaeee9772f0b15487c847c6ad4859fe63605ad30"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  },
+  {
+    "file_name": "28_UNIDENTIFIED_XC867044.mp3",
+    "duration": 18.102854166666667,
+    "channels": 1,
+    "sampleRate": 48000,
+    "length": 868937,
+    "pcm_sha256": [
+      "2d8159cc91eec951e143c321d6bd26d9415b52fbf5bae6a21699ff37997ca379"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  },
+  {
+    "file_name": "29_UNIDENTIFIED_XC865898.mp3",
+    "duration": 20.662854166666666,
+    "channels": 2,
+    "sampleRate": 48000,
+    "length": 991817,
+    "pcm_sha256": [
+      "0c5e8d81f7a620dc625e94abd9e8c9c6216e2b475303e7c60a3511ec701bd9de",
+      "993d2b4091c6987c145c3af2a5bb51f366a494127eadc993ee1da2053c59be4e"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  },
+  {
+    "file_name": "30_UNIDENTIFIED_XC865897.mp3",
+    "duration": 20.741208333333333,
+    "channels": 2,
+    "sampleRate": 48000,
+    "length": 995578,
+    "pcm_sha256": [
+      "23429dd6eb4e297ed5cf5de7621991a5e3de99ed006da61a97672d5961528cbb",
+      "fc85bbe0473d756b2ecf832ddb8ed7059fe97cbcd3b38a92b33f818d951dd3ce"
+    ],
+    "tag_only": true,
+    "payload_bytes_identical": true,
+    "pcm_identical": true
+  }
+]
