@@ -15,6 +15,7 @@ public class NotifyRow {
     public Long getId() { return id; }
     public void setId(Long id) { this.id = id; }
     public String getBizType() { return bizType; }
+    public String getBizTypeLabel() { return com.bjfu.senzhi.util.StatusDict.label("NOTIFY", bizType); }
     public void setBizType(String bizType) { this.bizType = bizType; }
     public Long getBizId() { return bizId; }
     public void setBizId(Long bizId) { this.bizId = bizId; }

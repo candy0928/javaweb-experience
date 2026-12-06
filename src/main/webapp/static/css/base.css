@@ -1606,3 +1606,9 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: minm
 /* 专家问题列表底部提问入口（2026-12-06） */
 .m5-question-ask { margin: 14px 0 0; }
 .m5-question-ask .sz-text-link { font-size: 14px; }
+
+/* 站内通知：标题点开查看完整内容（2026-12-06） */
+.sz-notice-detail summary { cursor: pointer; color: var(--color-primary-dark); }
+.sz-notice-detail[open] summary { font-weight: 650; }
+.sz-notice-body { margin: 8px 0 0; line-height: 1.9; color: var(--color-text); max-width: 640px; }
+.sz-notice-preview { color: var(--color-muted); max-width: 320px; }

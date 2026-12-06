@@ -31,9 +31,14 @@
             <c:forEach items="${page.list}" var="n">
                 <tr>
                     <td><input type="checkbox" data-list-row value="${n.id}" aria-label="选择通知 ${n.id}"></td>
-                    <td><c:out value="${n.bizType}"/></td>
-                    <td><c:out value="${n.title}"/></td>
-                    <td><c:out value="${n.content}"/></td>
+                    <td><c:out value="${n.bizTypeLabel}"/></td>
+                    <td>
+                        <details class="sz-notice-detail">
+                            <summary><c:out value="${n.title}"/></summary>
+                            <p class="sz-notice-body"><c:out value="${n.content}"/></p>
+                        </details>
+                    </td>
+                    <td class="sz-notice-preview"><c:out value="${n.content}"/></td>
                     <td class="sz-no-wrap"><fmt:formatDate value="${n.createTime}" pattern="yyyy-MM-dd HH:mm"/></td>
                     <td>
                         <c:choose>

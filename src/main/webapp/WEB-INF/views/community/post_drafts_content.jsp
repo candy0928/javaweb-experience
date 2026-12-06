@@ -37,8 +37,8 @@
                 <tr>
                     <c:if test="${draftBox}"><td><input type="checkbox" data-list-row value="<c:out value='${item.id}'/>" aria-label="选择草稿 <c:out value='${item.id}'/>"></td></c:if>
                     <td><c:out value="${item.title}"/></td><td><c:out value="${item.categoryLabel}"/></td>
-                    <td><c:out value="${item.statusLabel}"/><c:if test="${item.status eq 'REJECTED' and not empty item.reviewOpinion}">
-                        <p>退回原因：<c:out value="${item.reviewOpinion}"/></p>
+                    <td><c:out value="${item.statusLabel}"/><c:if test="${(item.status eq 'REJECTED' or item.status eq 'OFFLINE') and not empty item.reviewOpinion}">
+                        <p>${item.status eq 'OFFLINE' ? '下架原因' : '退回原因'}：<c:out value="${item.reviewOpinion}"/></p>
                     </c:if></td>
                     <td>
                         <c:if test="${canPost and (item.status eq 'DRAFT' or item.status eq 'REJECTED')}">

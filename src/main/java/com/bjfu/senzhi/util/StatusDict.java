@@ -123,6 +123,17 @@ public final class StatusDict {
                 "IN_PROGRESS", "处理中", "NEED_SUPPLEMENT", "待补充",
                 "ANSWERED", "已答复", "CLOSED", "已关闭"));
         d.put(REPLY_TYPE, dict("ANSWER", "正式答复", "ASK_SUPPLEMENT", "要求补充"));
+        d.put("NOTIFY", dict(
+                "TASK_ASSIGN", "任务分派",
+                "SUPPLEMENT", "需补充材料",
+                "SUPPLEMENT_DONE", "已补充材料",
+                "REPLY", "专家已答复",
+                "REVIEW_RETURN", "审核退回",
+                "EXPERT_AUDIT", "专家认证审核",
+                "EXPERT_ASSIGN", "专家问题分派",
+                "EXPERT_CLOSE", "专家问题关闭",
+                "EXPERT_REAUDIT", "专家复审",
+                "REPORT_HANDLE", "举报处理"));
 
         d.put(KNOWLEDGE_ENTITY_TYPE, dict("HABITAT", "生境", "FOOD", "食物",
                 "BEHAVIOR", "行为", "REGION", "地区", "OTHER", "其他"));
