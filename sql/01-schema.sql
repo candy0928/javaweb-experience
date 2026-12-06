@@ -359,7 +359,7 @@ CREATE TABLE IF NOT EXISTS expert_reply (
 
 -- 新增，不在基线内：expert_question_supplement（C08），只增不改、无deleted。
 -- 本表不含 deleted，删除策略见 批量删除规范.md 5.2（并见5.1/5.3）。
--- 五字段结构已获复核；附件拟用QUESTION_SUPPLEMENT，仍需成员2确认，不在本表存附件ID串。
+-- 五字段结构已获复核；附件统一用 QUESTION 关联（问题与补充材料同类型），不在本表存附件ID串。
 CREATE TABLE IF NOT EXISTS expert_question_supplement (
   id          BIGINT   NOT NULL AUTO_INCREMENT,
   question_id BIGINT   NOT NULL,
@@ -859,7 +859,7 @@ CREATE TABLE IF NOT EXISTS file_info (
 CREATE TABLE IF NOT EXISTS file_relation (
   id BIGINT NOT NULL AUTO_INCREMENT COMMENT '主键',
   file_id BIGINT NOT NULL COMMENT '逻辑引用file_info.id',
-  biz_type VARCHAR(30) NOT NULL COMMENT '业务类型；IDENTIFY_TASK/QUESTION_SUPPLEMENT等具体值待确认',
+  biz_type VARCHAR(30) NOT NULL COMMENT '业务类型：IDENTIFY_TASK/QUESTION/EXPERT_PROOF/POST/OBSERVATION；问题与补充材料统一用 QUESTION',
   biz_id BIGINT NOT NULL COMMENT '对应业务对象ID',
   create_by BIGINT NULL DEFAULT NULL COMMENT '服务端记录创建人',
   create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP COMMENT '数据库创建时间',
@@ -869,7 +869,7 @@ CREATE TABLE IF NOT EXISTS file_relation (
   PRIMARY KEY (id),
   UNIQUE KEY uk_m2_file_biz (file_id, biz_type, biz_id),
   KEY idx_m2_relation_biz (biz_type, biz_id, deleted)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='文件业务关联（待跨模块确认biz_type）';
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='文件业务关联（biz_type 统一口径见列注释）';
 
 -- 图片与音频共用识别任务（本轮不创建识别任务）
 -- 删除：仅本人且不存在任何identify_result时UPDATE deleted=1；有结果拒绝：已有识别结果，不能删除。

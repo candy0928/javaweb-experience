@@ -33,4 +33,43 @@
         <include refid="publicObservationWhere"/>
           AND o.id = #{id}
     </select>
+
+    <select id="selectSpeciesBrief" resultType="java.util.LinkedHashMap">
+        SELECT id, name_cn AS nameCn, name_latin AS nameLatin, habitat, protection_level AS protectionLevel
+        FROM species
+        WHERE id = #{speciesId} AND deleted = 0
+    </select>
+
+    <select id="selectMedia" resultType="java.util.LinkedHashMap">
+        SELECT so.sample_id AS sampleId, f.id AS fileId, f.media_type AS mediaType,
+               f.file_type AS fileType, f.original_name AS originalName
+        FROM sample_observation so
+        JOIN species_sample ss ON ss.id = so.sample_id AND ss.deleted = 0
+        JOIN file_info f ON f.id = ss.file_id AND f.deleted = 0
+        WHERE so.deleted = 0 AND so.observation_id = #{observationId}
+          AND f.file_type IN ('image/jpeg','image/png','audio/mpeg','audio/wav')
+        ORDER BY f.media_type ASC, f.id ASC
+        LIMIT 12
+    </select>
+
+    <select id="selectPublicMediaFile" resultType="java.util.LinkedHashMap">
+        SELECT f.id AS fileId
+        FROM sample_observation so
+        JOIN observation o ON o.id = so.observation_id AND o.deleted = 0
+        JOIN species_sample ss ON ss.id = so.sample_id AND ss.deleted = 0
+        JOIN file_info f ON f.id = ss.file_id AND f.deleted = 0
+        WHERE so.deleted = 0
+          AND so.observation_id = #{observationId}
+          AND so.sample_id = #{sampleId}
+          AND o.status = 'APPROVED' AND o.public_scope = 'PUBLIC'
+        LIMIT 1
+    </select>
+
+    <select id="selectFile" resultType="com.bjfu.senzhi.entity.identify.FileInfo">
+        SELECT id, server_path AS serverPath, file_type AS fileType, media_type AS mediaType,
+               file_size AS fileSize, original_name AS originalName
+        FROM file_info
+        WHERE id = #{fileId} AND deleted = 0
+    </select>
+
 </mapper>

@@ -64,10 +64,10 @@ final class KnowledgeGraphRenderer {
             int x = (int) (CENTER_X + RADIUS_X * Math.cos(angle));
             int y = (int) (CENTER_Y + RADIUS_Y * Math.sin(angle));
             appendEdge(svg, CENTER_X, CENTER_Y, x, y, rel.getRelationTypeLabel());
-            appendNode(svg, x, y, sideType, sideId, sideName, ctx, false);
+            appendNode(svg, x, y, sideType, sideId, sideName, ctx, false, center.getId());
             shown++;
         }
-        appendNode(svg, CENTER_X, CENTER_Y, "SPECIES", center.getId(), center.getNameCn(), ctx, true);
+        appendNode(svg, CENTER_X, CENTER_Y, "SPECIES", center.getId(), center.getNameCn(), ctx, true, center.getId());
         svg.append("</svg>");
         return svg.toString();
     }
@@ -83,7 +83,7 @@ final class KnowledgeGraphRenderer {
     }
 
     private static void appendNode(StringBuilder svg, int x, int y, String type, Long id,
-                                   String name, String ctx, boolean isCenter) {
+                                   String name, String ctx, boolean isCenter, Long centerSpeciesId) {
         String label = (name == null || name.isEmpty()) ? "（已删除/未知）" : name;
         int left = x - NODE_W / 2;
         int top = y - NODE_H / 2;
@@ -95,7 +95,7 @@ final class KnowledgeGraphRenderer {
                 hint = "查看物种详情";
             } else if ("OBSERVATION".equals(type)) {
                 // 公开观察列表（游客可看；只含 APPROVED + PUBLIC，隐藏精确坐标）
-                href = ctx + "/observations";
+                href = ctx + "/observations?speciesId=" + centerSpeciesId;
                 hint = "查看公开观察列表";
             }
         }

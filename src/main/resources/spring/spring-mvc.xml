@@ -59,7 +59,9 @@
             <mvc:exclude-mapping path="/index"/>             <!-- 首页别名 -->
             <mvc:exclude-mapping path="/qa/public"/>                  <!-- 已公开问答（游客可看） -->
             <mvc:exclude-mapping path="/qa/public/*"/>
-            <mvc:exclude-mapping path="/observations"/>          <!-- 公开观察列表（任务书 3(3)） -->
+            <mvc:exclude-mapping path="/observations"/>
+            <mvc:exclude-mapping path="/observations/**"/>          <!-- 公开观察的样本媒体 -->
+          <!-- 公开观察列表（任务书 3(3)） -->
             <mvc:exclude-mapping path="/announcements"/>          <!-- 前台公告页（游客可看） -->
             <mvc:exclude-mapping path="/preview/**"/>            <!-- 游客预览页 -->
             <mvc:exclude-mapping path="/science"/>             <!-- 科普频道（游客可看） -->
