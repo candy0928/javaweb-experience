@@ -4,7 +4,6 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/m5-question.css">
 <div class="m5-question"><section class="sz-panel">
-<c:url var="mine" value="/expert/cert/mine"/><a href="${mine}">我的申请</a>
 <c:if test="${not empty successMessage}"><p role="status"><c:out value="${successMessage}"/></p></c:if>
 <p>本轮仅审核他人的待审申请，不提供自审、通过后修改、资格撤销及撤销角色入口。每轮审核后通知申请人，当前状态以申请页为准。</p>
 <c:url var="review" value="/expert/cert/review"/><form method="get" action="${review}"><label for="status">认证状态</label>
