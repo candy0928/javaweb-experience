@@ -31,7 +31,7 @@
         <textarea id="content" name="content" rows="8" class="sz-editor-text" required><c:out value="${draft.content}"/></textarea>
 
         <input type="hidden" id="postUploadCsrf" value="<c:out value='${uploadCsrf}'/>">
-        <div class="sz-post-images" data-upload-url="${ctx}/api/file/upload" data-image-base="${ctx}/community/post/${draft.id}/image/">
+        <div class="sz-post-images" <c:if test="${not empty draft.id}">data-edit-id="${draft.id}"</c:if> data-upload-url="${ctx}/api/file/upload" data-image-base="${ctx}/community/post/${draft.id}/image/" data-file-base="${ctx}/api/file/">
             <label>图片（最多 6 张，JPG/PNG）
                 <input type="file" id="postImageInput" accept="image/*" multiple>
             </label>
@@ -64,13 +64,15 @@
         var csrf = document.getElementById('postUploadCsrf').value;
         var uploadUrl = list.closest('[data-upload-url]').getAttribute('data-upload-url');
         var imageBase = list.closest('[data-image-base]').getAttribute('data-image-base');
+        var fileBase = list.closest('[data-file-base]').getAttribute('data-file-base');
         function count() { return list.querySelectorAll('figure').length; }
         function addImage(fileId) {
             var figure = document.createElement('figure');
             figure.className = 'sz-post-image-item';
             figure.setAttribute('data-file-id', fileId);
             var img = document.createElement('img');
-            img.src = imageBase + fileId;
+            // 新帖还没保存时没有帖子ID：预览直接走本人文件的读取接口
+            img.src = (list.closest('[data-edit-id]') ? imageBase : fileBase) + fileId + (list.closest('[data-edit-id]') ? '' : '/content');
             img.alt = '帖子图片';
             var button = document.createElement('button');
             button.type = 'button';
