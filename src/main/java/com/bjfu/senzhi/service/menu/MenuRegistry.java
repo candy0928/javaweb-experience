@@ -161,6 +161,10 @@ public class MenuRegistry {
             if (allowed && adminOnly && isBusinessEntry(def.key)) {
                 allowed = false;      // 识图/知音/问答/社区/收藏是业务入口，管理员不需要
             }
+            // 作业人员的「我的观察」与「野外任务」指向同一处，合并只保留「野外任务」
+            if (allowed && fieldWorker && "myObservations".equals(def.key)) {
+                allowed = false;
+            }
             // 「专家认证」只给还没当专家的普通用户：专家/作业人员/管理员都不需要申请
             if (allowed && "attr".equals(def.key)
                     && (all || expert || orgManager || fieldWorker || owned.contains("ROLE_GRANT"))) {
