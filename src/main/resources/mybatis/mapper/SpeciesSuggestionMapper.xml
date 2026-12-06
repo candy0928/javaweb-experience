@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.SpeciesSuggestionMapper">
+
+    <sql id="columns">
+        s.*, sp.name_cn AS species_name, sp.name_latin AS species_latin,
+        e.real_name AS expert_name, r.real_name AS reviewer_name
+    </sql>
+    <sql id="joins">
+        FROM species_suggestion s
+        JOIN species sp ON sp.id = s.species_id
+        LEFT JOIN sys_user e ON e.id = s.expert_id
+        LEFT JOIN sys_user r ON r.id = s.reviewer_id
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO species_suggestion(species_id, expert_id, field_code, suggested_value, reason, status)
+        VALUES(#{speciesId}, #{expertId}, #{fieldCode}, #{suggestedValue}, #{reason}, 'PENDING')
+    </insert>
+
+    <select id="countMine" resultType="long">
+        SELECT COUNT(*) FROM species_suggestion s WHERE s.expert_id = #{expertId}
+        <if test="status != null and status != ''">AND s.status = #{status}</if>
+    </select>
+    <select id="listMine" resultType="com.bjfu.senzhi.entity.SpeciesSuggestion">
+        SELECT <include refid="columns"/> <include refid="joins"/>
+        WHERE s.expert_id = #{expertId}
+        <if test="status != null and status != ''">AND s.status = #{status}</if>
+        ORDER BY s.create_time DESC, s.id DESC LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM species_suggestion s
+        <where><if test="status != null and status != ''">s.status = #{status}</if></where>
+    </select>
+    <select id="listAll" resultType="com.bjfu.senzhi.entity.SpeciesSuggestion">
+        SELECT <include refid="columns"/> <include refid="joins"/>
+        <where><if test="status != null and status != ''">s.status = #{status}</if></where>
+        ORDER BY FIELD(s.status,'PENDING','APPROVED','REJECTED'), s.create_time DESC, s.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="find" resultType="com.bjfu.senzhi.entity.SpeciesSuggestion">
+        SELECT <include refid="columns"/> <include refid="joins"/> WHERE s.id = #{id}
+    </select>
+
+    <update id="review">
+        UPDATE species_suggestion
+        SET status = #{status}, reviewer_id = #{reviewerId}, review_note = #{reviewNote}, review_time = NOW()
+        WHERE id = #{id} AND status = 'PENDING'
+    </update>
+
+    <update id="updateSpeciesField">
+        UPDATE species SET ${column} = #{value}, update_time = NOW() WHERE id = #{speciesId}
+    </update>
+
+    <select id="speciesOptions" resultType="java.util.LinkedHashMap">
+        SELECT id, name_cn AS nameCn, name_latin AS nameLatin FROM species
+        WHERE audit_status IN ('APPROVED','PUBLISHED') ORDER BY name_cn LIMIT 500
+    </select>
+</mapper>

@@ -89,6 +89,7 @@ public class MenuRegistry {
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
         // 任务书 8(1)：分类、物种资料、知识关系、科普内容、公告（框架已建，内容待接入）
         list.add(new Def("speciesMgr",  "物种资料", "/admin/species/manage",     "SPECIES_MANAGE",  G_KNOWLEDGE));
+        list.add(new Def("speciesSuggestReview","物种建议审核","/admin/suggestion/list","SPECIES_MANAGE", G_KNOWLEDGE));
         list.add(new Def("taxonMgr",    "分类目录", "/admin/taxon/manage",       "SPECIES_MANAGE",  G_KNOWLEDGE));
         list.add(new Def("knowledgeMgr", "知识关系", "/admin/knowledge/manage",   "SPECIES_MANAGE",  G_KNOWLEDGE));
         list.add(new Def("scienceMgr",  "科普内容", "/admin/science/manage",     "CONTENT_PUBLISH", G_KNOWLEDGE));
@@ -101,7 +102,7 @@ public class MenuRegistry {
         list.add(new Def("myPosts",     "我的社区分享", "/community/post/mine",  null, G_MINE));
         // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
         list.add(new Def("verifyTodo",    "待我鉴定",   "/expert/question/verify","VERIFY",         E_WORK));
-        list.add(new Def("speciesSuggest","物种知识建议","/todo/species-suggest", "SPECIES_SUGGEST", E_BUILD));
+        list.add(new Def("speciesSuggest","物种知识建议","/expert/suggestion",     "SPECIES_SUGGEST", E_BUILD));
         list.add(new Def("myObservations","我的观察",    "/field/observations",   null,             G_MINE));
         list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));
         list.add(new Def("exportStats",   "成果统计与导出","/todo/export",        "EXPORT",         G_SURVEY));
