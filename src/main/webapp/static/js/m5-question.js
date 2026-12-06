@@ -1,7 +1,14 @@
 (function () {
     'use strict';
     document.querySelectorAll('[data-question-submit]').forEach(function (form) {
-        form.addEventListener('submit', function () {
+        form.addEventListener('submit', function (event) {
+            var pending = document.querySelector('[data-m5-upload] [data-m5-upload-input]');
+            if (pending && pending.files && pending.files.length) {
+                event.preventDefault();
+                var pendingStatus = document.querySelector('[data-m5-upload] [data-m5-upload-status]');
+                if (pendingStatus) pendingStatus.textContent = '请先点“上传附件”完成上传，再提交。';
+                return;
+            }
             form.querySelectorAll('button[type="submit"]').forEach(function (button) { button.disabled = true; });
             var loading = form.querySelector('[data-question-loading]');
             if (loading) loading.hidden = false;

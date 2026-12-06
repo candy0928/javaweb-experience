@@ -31,6 +31,8 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     @Autowired private com.bjfu.senzhi.mapper.ChatMessageMapper sourceMessages;
     @Autowired private com.bjfu.senzhi.mapper.qa.ExpertQuestionSourceMapper identifySources;
     @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
+    /** 只读附件列表（成员2 公共 Service）；用 ObjectProvider 延迟解析，避免与授权策略形成构造期循环。 */
+    @Autowired(required=false) private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.FileAccessService> attachmentReads;
     @Autowired private com.bjfu.senzhi.service.qa.StaticSpeciesCards speciesCards;
 
     private Long actor() {
@@ -164,9 +166,23 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
             if(fileId==null || fileId<1)throw new BizException(422,"附件编号无效");
             filesToBind.add(fileId);
         }
-        // 上限暂定 10（待组长最终确认）；按去重后的数量计数，含来源文件。
-        if(filesToBind.size()>MAX_ATTACHMENTS)throw new BizException(422,"附件最多"+MAX_ATTACHMENTS+"个");
+        // 上限 10 按“单问题累计”判定（组长 2026-12-06 确认）：已有关系 ∪ 本次去重集合。
+        java.util.Set<Long> existing=existingAttachmentIds(questionId,actor);
+        int total=existing.size();
+        for(Long fileId:filesToBind)if(!existing.contains(fileId))total++;
+        if(total>MAX_ATTACHMENTS)throw new BizException(422,"附件最多"+MAX_ATTACHMENTS+"个");
         for(Long fileId:filesToBind)files.bind(fileId,"QUESTION",questionId,actor);
+    }
+    /** 读该问题当前有效附件（成员2 公共只读接口，不碰文件表）；无读服务时按空集降级。 */
+    private java.util.Set<Long> existingAttachmentIds(Long questionId,Long actor){
+        java.util.Set<Long> ids=new java.util.HashSet<Long>();
+        if(attachmentReads==null)return ids;
+        com.bjfu.senzhi.service.identify.FileAccessService access=attachmentReads.getIfAvailable();
+        if(access==null)return ids;
+        for(com.bjfu.senzhi.dto.identify.RelatedFileView view:access.listRelated(actor,"QUESTION",questionId)){
+            if(view!=null && view.getFileId()!=null)ids.add(view.getFileId());
+        }
+        return ids;
     }
     /** from_chat_msg_id 只承载BOT消息；IDENTIFY来源改由历史原因保留结果/物种/文件编号，不新增表列。 */
     private String provenance(ExpertQuestionPrefill source){

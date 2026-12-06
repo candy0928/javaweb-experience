@@ -13,6 +13,7 @@ import com.bjfu.senzhi.service.impl.ExpertQuestionServiceImpl;
 import com.bjfu.senzhi.service.qa.StaticSpeciesCards;
 import org.junit.*;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionSynchronizationManager;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
@@ -32,6 +33,7 @@ public class ExpertQuestionAttachmentBindTest {
     private final List<String> boundTypes=new ArrayList<String>();
     private final List<Long> boundBizIds=new ArrayList<Long>();
     private final List<Long> boundActors=new ArrayList<Long>();
+    private final List<String> events=new ArrayList<String>();
     private boolean bindFails;
     private int metadataChecks,writes,historyRecords;
     private ExpertQuestion question;
@@ -62,7 +64,7 @@ public class ExpertQuestionAttachmentBindTest {
             if("metadataMine".equals(m.getName())){metadataChecks++;return null;}
             if("bind".equals(m.getName())){
                 if(bindFails)throw new BizException(404,"文件不存在或无权访问");
-                bound.add((Long)a[0]);boundTypes.add((String)a[1]);boundBizIds.add((Long)a[2]);boundActors.add((Long)a[3]);
+                events.add("bind");bound.add((Long)a[0]);boundTypes.add((String)a[1]);boundBizIds.add((Long)a[2]);boundActors.add((Long)a[3]);
                 return 1L;
             }
             throw new AssertionError(m.getName());
@@ -73,12 +75,14 @@ public class ExpertQuestionAttachmentBindTest {
                 case "insert":writes++;ExpertQuestion q=(ExpertQuestion)a[0];q.setId(QUESTION_ID);return 1;
                 case "lock":return question;
                 case "historyVersion":return 2L;
-                case "insertSupplement":return 1;
+                case "insertSupplement":events.add("insertSupplement");return 1;
+                case "transition":events.add("transition");return 1;
+                case "rounds":return 1;
                 default:throw new AssertionError(m.getName());
             }
         }));
         field("history",proxy(BizHistoryService.class,(p,m,a)->{
-            if("record".equals(m.getName()))historyRecords++;
+            if("record".equals(m.getName())){events.add("history");historyRecords++;}
             return null;
         }));
     }
@@ -147,5 +151,43 @@ public class ExpertQuestionAttachmentBindTest {
             }
         }
         fail("未找到重载 "+name+"/"+parameterCount);
+    }
+    @Test public void exactlyTenDistinctFilesAreBound(){
+        List<Long> extras=new ArrayList<Long>();
+        for(long id=1;id<=10;id++)extras.add(id);
+        create(extras);
+        assertEquals(10,bound.size());
+    }
+
+    @Test public void duplicatesCountAfterDeduplication(){
+        create(Arrays.asList(1L,1L,2L,3L,4L,5L,6L,7L,8L,9L,10L,9L));
+        assertEquals(10,bound.size());
+        assertEquals(Arrays.asList(1L,2L,3L,4L,5L,6L,7L,8L,9L,10L),bound);
+    }
+
+    @Test public void supplementInsertsThenBindsThenTransitions(){
+        TransactionSynchronizationManager.initSynchronization();
+        try{
+            service.supplement(21L,"补充正文",Arrays.asList(SOURCE_FILE));
+        }finally{
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+        assertEquals(Arrays.asList("insertSupplement","bind","transition","history"),events);
+        assertEquals(Arrays.asList(SOURCE_FILE),bound);
+        assertEquals(Arrays.asList("QUESTION"),boundTypes);
+        assertEquals(Arrays.asList(21L),boundBizIds);
+        assertEquals(Arrays.asList(ACTOR),boundActors);
+    }
+
+    @Test public void supplementBindFailureStopsBeforeTransition(){
+        bindFails=true;
+        TransactionSynchronizationManager.initSynchronization();
+        try{
+            denied(404,()->service.supplement(21L,"补充正文",Arrays.asList(SOURCE_FILE)));
+        }finally{
+            TransactionSynchronizationManager.clearSynchronization();
+        }
+        assertEquals(Arrays.asList("insertSupplement"),events);
+        assertEquals(0,historyRecords);
     }
 }

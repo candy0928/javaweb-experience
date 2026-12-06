@@ -1,6 +1,7 @@
 package com.bjfu.senzhi.service;
 
 import com.bjfu.senzhi.controller.qa.ExpertQuestionController;
+import com.bjfu.senzhi.dto.ExpertQuestionPrefill;
 import com.bjfu.senzhi.dto.identify.RelatedFileView;
 import com.bjfu.senzhi.entity.ExpertQuestion;
 import com.bjfu.senzhi.entity.SysUser;
@@ -96,5 +97,21 @@ public class ExpertQuestionControllerTest {
         });
         try{controllerWith(q,access).detail(9L,request,new ExtendedModelMap());fail();}
         catch(BizException expected){assertEquals(404,expected.getCode());}
+    }
+    private ExpertQuestionController controllerWithPrefill()throws Exception{
+        ExpertQuestionController c=new ExpertQuestionController();
+        ExpertQuestionService service=(ExpertQuestionService)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{ExpertQuestionService.class},(p,m,a)->{
+            if("prefill".equals(m.getName()))return new ExpertQuestionPrefill(null,null,null,null,null,null,null);
+            if(m.getReturnType()==boolean.class)return false;
+            return null;
+        });
+        inject(c,"service",service);return c;
+    }
+    @Test public void newQuestionReusesM2UploadCsrf()throws Exception{
+        attributes.put("m2FileUploadCsrf","fixed-token");
+        ExtendedModelMap model=new ExtendedModelMap();
+        controllerWithPrefill().newQuestion(null,null,null,null,null,request,model);
+        assertEquals("fixed-token",model.get("uploadCsrf"));
+        assertEquals("fixed-token",attributes.get("m2FileUploadCsrf"));
     }
 }
