@@ -7,7 +7,7 @@
   'use strict';
   var root, lastFocus;
   // 游客点到这些前缀的链接时，不跳转而是弹出登录框（任务书 3(1)：公开区只读）
-  var PROTECTED = ['/qa', '/expert', '/field', '/admin', '/notice', '/home', '/my'];
+  var PROTECTED = ['/qa', '/field', '/admin', '/notice', '/home', '/my'];
 
   var TITLES = {
     login: ['登录', '登录后可上传识别、记录观察、参与社区'],

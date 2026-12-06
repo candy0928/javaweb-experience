@@ -11,7 +11,7 @@
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261206d">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
-    <script src="${ctx}/static/js/auth-dialog.js?v=20261206g" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261206h" defer></script>
     <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
