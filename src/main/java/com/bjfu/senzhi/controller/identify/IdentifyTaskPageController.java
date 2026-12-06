@@ -22,7 +22,13 @@ public class IdentifyTaskPageController {
  @SuppressWarnings("unchecked") private void common(Model model,HttpServletRequest request){
      // 游客可以"看"识图页（上传与创建仍要求登录）：不抛 401，只标记访客模式
      boolean guest = com.bjfu.senzhi.util.CurrentUser.get() == null;
-     if (!guest) pages.requireActor();
+     if (!guest) {
+         try { pages.requireActor(); }
+         catch (com.bjfu.senzhi.exception.BizException denied) {
+             // 已登录但无识图权限（如系统管理员）：同样降级为只读浏览，不给错误页
+             if (denied.getCode() == 401 || denied.getCode() == 403) guest = true; else throw denied;
+         }
+     }
      model.addAttribute("guestMode", guest);
      if (!guest) model.addAttribute("uploadCsrf",csrf(request));
      model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));

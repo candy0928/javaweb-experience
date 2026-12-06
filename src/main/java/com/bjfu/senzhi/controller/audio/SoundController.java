@@ -29,12 +29,17 @@ public class SoundController {
                           HttpServletRequest request, Model model) {
         // 游客可以"看"知音页（上传与创建仍要求登录）
         boolean guest = com.bjfu.senzhi.util.CurrentUser.get() == null;
+        if (!guest) {
+            try { sound.requireActor(); }
+            catch (BizException denied) {
+                if (denied.getCode() == 401 || denied.getCode() == 403) guest = true; else throw denied;
+            }
+        }
         model.addAttribute("guestMode", guest);
         if (guest) {
             model.addAttribute("workbenchPermissions", java.util.Collections.singletonMap("IDENTIFY", Boolean.FALSE));
             return "audio/task_new";
         }
-        sound.requireActor();
         if (fileId != null) model.addAttribute("uploadedFile", sound.audioFile(fileId));
         HttpSession session = request.getSession();
         synchronized (session) {
