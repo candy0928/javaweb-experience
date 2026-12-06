@@ -68,12 +68,8 @@ public class MenuRegistry {
         list.add(new Def("overview","系统概览",   "/admin/overview",         "SUPER_ADMIN", null));
         list.add(new Def("notice",  "站内通知",   "/notice/list",            null, G_MINE));
         list.add(new Def("profile", "个人中心",   "/profile",                null, G_MINE));
-        list.add(new Def("qa",      "智能问答",   "/qa/session/list",        null, G_DISCOVER));
-        list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null, G_EXPERT));
-        list.add(new Def("identify","识图",       "/identify/file/list",     null, G_DISCOVER));
-        list.add(new Def("audio",   "知音 · 声音辨识", "/audio/task/new",       "IDENTIFY", G_DISCOVER));
-        list.add(new Def("community","社区交流",  "/community/post/list",    null, G_COMMUNITY));
-        list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null, G_EXPERT));
+        list.add(new Def("expertQ", "专家问题",   "/expert/question/list",   null, G_MINE));
+        list.add(new Def("attr",    "专家认证",   "/expert/cert/mine",       null, G_MINE));
         list.add(new Def("area",    "作业区",     "/area/list",              "AREA", G_SURVEY));
         // 成员7：样点（作业区的组成部分，共用 AREA 权限码，不另造新码）
         list.add(new Def("site",    "样点",       "/admin/site/list",        "AREA", G_SURVEY));
@@ -85,7 +81,7 @@ public class MenuRegistry {
         list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT", G_SURVEY));
         list.add(new Def("field",   "野外任务",   "/field/task",             "TASK_EXEC", G_SURVEY));
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT", G_EXPERT));
-        list.add(new Def("postAudit","内容审核与举报", "/admin/community/post/list", "CONTENT_AUDIT", G_COMMUNITY));
+        list.add(new Def("postAudit","内容审核与举报", "/admin/community/post/list", "CONTENT_AUDIT", G_KNOWLEDGE));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
         // 任务书 8(1)：分类、物种资料、知识关系、科普内容、公告（框架已建，内容待接入）
         list.add(new Def("speciesMgr",  "物种资料", "/admin/species/manage",     "SPECIES_MANAGE",  G_KNOWLEDGE));
@@ -101,7 +97,6 @@ public class MenuRegistry {
         list.add(new Def("myQuestions", "我的提问",    "/qa/session/list",      null, G_MINE));
         list.add(new Def("myPosts",     "我的社区分享", "/community/post/mine",  null, G_MINE));
         // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
-        list.add(new Def("verifyTodo",    "待我鉴定",   "/expert/question/verify","VERIFY",         E_WORK));
         list.add(new Def("speciesSuggest","物种知识建议","/expert/suggestion",     "SPECIES_SUGGEST", E_BUILD));
         list.add(new Def("myObservations","我的观察",    "/field/observations",   null,             G_MINE));
         list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));
@@ -112,7 +107,7 @@ public class MenuRegistry {
 
     /** 侧边栏分组显示顺序（"我的"放最后） */
     public static java.util.List<String> groupOrder() {
-        return java.util.Arrays.asList(G_MINE, G_DISCOVER, G_COMMUNITY, G_EXPERT, G_SURVEY, G_KNOWLEDGE, G_SYS);
+        return java.util.Arrays.asList(G_MINE, E_BUILD, G_SURVEY, G_KNOWLEDGE, G_SYS, G_EXPERT);
     }
 
     /** 按角色给出分组顺序：系统管理员用另一套分组名 */
@@ -127,11 +122,11 @@ public class MenuRegistry {
         }
         boolean expert = owned.contains("VERIFY") || owned.contains("EXPERT_REPLY");
         if (expert) {
-            return java.util.Arrays.asList(G_MINE, E_WORK, E_BUILD, G_COMMUNITY, G_DISCOVER);
+            return java.util.Arrays.asList(G_MINE, E_BUILD);
         }
         boolean orgManager = !expert && owned.contains("TASK_MANAGE");
         if (orgManager) {
-            return java.util.Arrays.asList(G_MINE, O_ORG, G_SURVEY, G_COMMUNITY);
+            return java.util.Arrays.asList(G_MINE, O_ORG, G_SURVEY);
         }
         return groupOrder();
     }
@@ -198,7 +193,7 @@ public class MenuRegistry {
      * <p>这类入口是"我的待办/我的记录"，不属于通用能力，所以超管的 {@code *} 也不应展开它们。</p>
      */
     private static boolean roleScopeMatches(String key, boolean isExpert, boolean isWorker, boolean isOrgManager) {
-        if ("verifyTodo".equals(key) || "speciesSuggest".equals(key)) {
+        if ("speciesSuggest".equals(key)) {
             return isExpert;
         }
         // 我的观察是"本人的记录"，任何登录用户都能看自己的（服务层按数据范围过滤）
@@ -227,7 +222,6 @@ public class MenuRegistry {
 
     /** 专家的归组：专家工作 / 物种共建 / 自然社区 / 发现与识别 / 我的 */
     private static String expertGroupOf(Def def) {
-        if ("expertQ".equals(def.key) || "verifyTodo".equals(def.key)) return E_WORK;
         if ("speciesSuggest".equals(def.key)) return E_BUILD;
         return def.group;
     }
