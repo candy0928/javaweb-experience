@@ -1512,3 +1512,71 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
 .sz-preview-qa h2 { margin: 0 0 8px; font-size: 22px; }
 .sz-preview-qa .sz-qa-item h3 { margin: 0 0 6px; font-size: 18px; }
 .sz-preview-qa .sz-qa-list { margin-top: 12px; }
+
+/* 识图/知音公共浏览壳（2026-12-06） */
+body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* 识图/知音共用步骤条（2026-12-06） */
+.sz-flow-steps {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 28px;
+    margin: 14px 0 20px;
+    padding: 0;
+    list-style: none;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+.sz-flow-steps li { display: flex; align-items: center; gap: 8px; }
+.sz-flow-steps li span {
+    display: inline-grid;
+    place-items: center;
+    width: 24px; height: 24px;
+    border-radius: 50%;
+    background: var(--color-soft);
+    color: var(--color-primary-dark);
+    font-size: 12px; font-weight: 600;
+}
+
+/* 「我的识别」内部标签：识别历史 | 我的文件（2026-12-06） */
+.m2-tabs {
+    display: flex;
+    gap: 8px;
+    margin: 0 0 20px;
+    border-bottom: 1px solid var(--color-border);
+}
+.m2-tabs a {
+    padding: 10px 18px;
+    border-radius: 10px 10px 0 0;
+    color: var(--color-muted);
+    text-decoration: none;
+    font-size: 15px;
+    border-bottom: 2px solid transparent;
+    margin-bottom: -1px;
+}
+.m2-tabs a:hover { color: var(--color-primary); background: var(--color-soft); }
+.m2-tabs a.is-active {
+    color: var(--color-primary-dark);
+    font-weight: 650;
+    border-bottom-color: var(--color-primary);
+    background: var(--color-card);
+}
+
+/* 模块子导航当前项高亮（2026-12-06） */
+.m2-subnav a.is-current {
+    background: var(--color-soft);
+    border-color: var(--color-primary);
+    color: var(--color-primary-dark);
+    font-weight: 650;
+}
+
+/* 游客浏览提示（2026-12-06） */
+.sz-alert-info {
+    padding: 14px 16px;
+    border-radius: 8px;
+    border-left: 3px solid var(--color-primary);
+    background: var(--color-soft);
+    color: var(--color-primary-dark);
+    font-size: 14px;
+    line-height: 1.8;
+}

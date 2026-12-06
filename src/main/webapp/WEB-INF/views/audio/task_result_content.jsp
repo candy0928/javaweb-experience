@@ -2,6 +2,8 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<c:set var="navModule" value="audio" scope="request"/>
+<jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/>
 <section class="sz-panel sz-sound-result">
     <header class="sz-panel-heading"><div><p class="sz-eyebrow">本次声音辨识</p><h2><c:out value="${sound.statusLabel}"/></h2></div><c:if test="${sound.simulated}"><span class="sz-badge sz-badge-success">模拟结果</span></c:if></header>
     <p class="sz-sound-task-number">任务编号 <c:out value="${sound.taskNo}"/></p>

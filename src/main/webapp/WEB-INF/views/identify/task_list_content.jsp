@@ -2,7 +2,13 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<section class="m2-page"><jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/>
+<section class="m2-page"><c:if test="${not requestScope.shellPublic}">
+<nav class="m2-tabs" aria-label="我的识别">
+    <a class="is-active" href="${ctx}/identify/task/list">识别历史</a>
+    <a href="${ctx}/identify/file/list">我的文件</a>
+</nav>
+</c:if>
+<jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/>
 <section class="sz-panel" id="m2-history" data-m2-list data-can-delete="${workbenchPermissions['IDENTIFY']}" data-delete-url="${ctx}/api/identify/task/batchDelete" data-object-label="识别任务" data-csrf="<c:out value='${uploadCsrf}'/>" data-owner-id="${loginUser.id}" data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 <div class="m2-title-row"><div><p class="sz-eyebrow">属于你的识别记录</p><h2>我的识别历史</h2></div><a class="sz-button sz-button-primary" href="${ctx}/identify/task/new">新建图片任务</a></div>
 <p class="m2-muted">包含本人图片与声音任务。有识别结果的任务不能删除；删除不影响原始文件。</p>

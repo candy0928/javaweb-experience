@@ -19,12 +19,19 @@ public class IdentifyTaskPageController {
  @Autowired public IdentifyTaskPageController(IdentifyPageService pages){this.pages=pages;}
  private String csrf(HttpServletRequest r){HttpSession s=r.getSession();synchronized(s){Object v=s.getAttribute(IdentifyFileController.SESSION_CSRF);if(v==null){v=UUID.randomUUID().toString();s.setAttribute(IdentifyFileController.SESSION_CSRF,v);}return v.toString();}}
  @SuppressWarnings("unchecked") private Map<String,Submission> submissions(HttpSession s){Object v=s.getAttribute(NONCES);if(!(v instanceof Map)){v=new LinkedHashMap<String,Submission>();s.setAttribute(NONCES,v);}return (Map<String,Submission>)v;}
- @SuppressWarnings("unchecked") private void common(Model model,HttpServletRequest request){pages.requireActor();model.addAttribute("uploadCsrf",csrf(request));model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));Object old=model.asMap().get("workbenchPermissions");Map<String,Boolean> permissions=old instanceof Map?new LinkedHashMap<>((Map<String,Boolean>)old):new LinkedHashMap<>();permissions.put("IDENTIFY",true);model.addAttribute("workbenchPermissions",permissions);}
+ @SuppressWarnings("unchecked") private void common(Model model,HttpServletRequest request){
+     // 游客可以"看"识图页（上传与创建仍要求登录）：不抛 401，只标记访客模式
+     boolean guest = com.bjfu.senzhi.util.CurrentUser.get() == null;
+     if (!guest) pages.requireActor();
+     model.addAttribute("guestMode", guest);
+     if (!guest) model.addAttribute("uploadCsrf",csrf(request));
+     model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
+     Object old=model.asMap().get("workbenchPermissions");Map<String,Boolean> permissions=old instanceof Map?new LinkedHashMap<>((Map<String,Boolean>)old):new LinkedHashMap<>();permissions.put("IDENTIFY",!guest);model.addAttribute("workbenchPermissions",permissions);}
  @GetMapping("/identify/task")
  public String resumeExpiredSubmission(){return "redirect:/identify/task/new?recover=1";}
  @GetMapping("/identify/task/new")
  public String createPage(@RequestParam(value="taskType",defaultValue="ANIMAL_ID")String type,@RequestParam(value="fileId",required=false)Long fileId,HttpServletRequest request,Model model){
-  common(model,request);pages.validateType(type);model.addAttribute("selectedType",type);if(species!=null)model.addAttribute("individualSpecies",species.page(null,null,null,new PageQuery(1,100)).getList());if(files!=null)model.addAttribute("referenceFiles",files.pageMine(com.bjfu.senzhi.util.CurrentUser.id(),new PageQuery(1,100)).getList());if(fileId!=null)model.addAttribute("uploadedFile",pages.image(fileId));
+  common(model,request);pages.validateType(type);model.addAttribute("selectedType",type);if(!Boolean.TRUE.equals(model.asMap().get("guestMode"))){if(species!=null)model.addAttribute("individualSpecies",species.page(null,null,null,new PageQuery(1,100)).getList());if(files!=null)model.addAttribute("referenceFiles",files.pageMine(com.bjfu.senzhi.util.CurrentUser.id(),new PageQuery(1,100)).getList());if(fileId!=null)model.addAttribute("uploadedFile",pages.image(fileId));}
   HttpSession session=request.getSession();synchronized(session){Map<String,Submission> all=submissions(session);while(all.size()>=32)all.remove(all.keySet().iterator().next());String nonce=UUID.randomUUID().toString();all.put(nonce,new Submission());model.addAttribute("submissionToken",nonce);}return "identify/task_new";
  }
  public String create(String type,Long fileId,String token,String nonce,HttpServletRequest request){return createWithReference(type,fileId,token,nonce,null,null,request);}

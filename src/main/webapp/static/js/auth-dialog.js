@@ -87,7 +87,17 @@
     root = q('#sz-auth');
     if (!root) return;
 
-    document.addEventListener('click', function (e) {
+    // 游客锁区：点任意按钮/表单一律弹居中登录框（2026-12-06）
+  document.addEventListener('click', function (e) {
+    var lock = e.target.closest('[data-guest-lock="true"]');
+    if (!lock) { return; }
+    if (e.target.closest('[data-auth-open], a[href*="/login"]')) { return; }
+    e.preventDefault();
+    e.stopPropagation();
+    open('login');
+  }, true);
+
+  document.addEventListener('click', function (e) {
       var trigger = e.target.closest('a[href$="/login"], a[href*="/login?"], [data-auth-open]');
       if (trigger && !trigger.hasAttribute('data-auth-close')) {
         e.preventDefault();

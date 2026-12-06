@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <!DOCTYPE html>
 <html lang="zh-CN">
@@ -10,11 +11,12 @@
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261205b">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
 </head>
-<body class="sz-workbench">
+<c:set var="publicShell" value="${requestScope.shellPublic}"/>
+<body class="sz-workbench<c:if test="${publicShell}"> sz-no-sidebar</c:if>">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <jsp:include page="/WEB-INF/views/common/workbench-topbar.jsp"/>
 <div class="sz-workbench-grid">
-    <jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/>
+    <c:if test="${not publicShell}"><jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/></c:if>
     <main class="sz-main" id="main-content" tabindex="-1">
         <nav class="sz-breadcrumb" aria-label="面包屑">
             <a href="${ctx}/">公开首页</a><span aria-hidden="true">/</span>
@@ -36,5 +38,9 @@
         </c:choose>
     </main>
 </div>
+<c:if test="${empty loginUser}">
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261206e" defer></script>
+    <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
+</c:if>
 </body>
 </html>

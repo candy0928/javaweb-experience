@@ -57,6 +57,8 @@
             <!-- 公开区：游客可浏览（任务书 3(1)「游客可浏览公开信息」） -->
             <mvc:exclude-mapping path="/"/>                  <!-- 公开首页 -->
             <mvc:exclude-mapping path="/index"/>             <!-- 首页别名 -->
+            <mvc:exclude-mapping path="/identify/task/new"/>        <!-- 识图创建页：游客可预览 -->
+            <mvc:exclude-mapping path="/audio/task/new"/>           <!-- 知音创建页：游客可预览 -->
             <mvc:exclude-mapping path="/qa/public"/>                  <!-- 已公开问答（游客可看） -->
             <mvc:exclude-mapping path="/qa/public/*"/>
             <mvc:exclude-mapping path="/observations"/>

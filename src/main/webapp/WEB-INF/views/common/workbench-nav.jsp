@@ -5,7 +5,7 @@
 <aside class="sz-sidebar" aria-label="工作台导航">
     <p class="sz-sidebar-caption">工作空间</p>
     <nav aria-label="功能菜单" data-nav-root>
-        <a class="sz-nav-item ${requestScope.workbenchActive == 'home' ? 'is-active' : ''}" href="${ctx}/home"
+        <a class="sz-nav-item ${requestScope.workbenchActive == 'home' ? 'is-active' : ''}" href="${ctx}/home?shell=workbench"
            <c:if test="${requestScope.workbenchActive == 'home'}">aria-current="page"</c:if>>我的工作台</a>
 
         <%-- 概览置顶单列：超管的入口，不藏在分组里 --%>
@@ -38,7 +38,7 @@
                         <c:if test="${menu.allowed and menu.group eq g and menu.key ne 'overview'}">
                             <c:url var="menuUrl" value="${menu.path}"/>
                             <a class="sz-nav-item ${menu.key == workbenchActive ? 'is-active' : ''}"
-                               href="<c:out value='${menuUrl}'/>"
+                               href="<c:out value='${menuUrl}'/>?shell=workbench"
                                <c:if test="${menu.key == workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
                         </c:if>
                     </c:forEach>

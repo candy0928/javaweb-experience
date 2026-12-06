@@ -57,9 +57,39 @@ public class IdentifyFileController {
     }
     @GetMapping("/identify/file/list")
     public String page(@RequestParam(value="pageNum",defaultValue="1")int pageNum,
-                       @RequestParam(value="pageSize",defaultValue="10")int pageSize,@RequestParam(value="keyword",required=false)String keyword,HttpServletRequest r,Model model){
-        Long actor=actor(r);model(model,r);model.addAttribute("listFilters",Collections.singletonMap("keyword",keyword==null?"":keyword));model.addAttribute("page",search.files(new PageQuery(pageNum,pageSize),keyword));
+                       @RequestParam(value="pageSize",defaultValue="10")int pageSize,
+                       @RequestParam(value="keyword",required=false)String keyword,
+                       @RequestParam(value="mediaType",required=false)String mediaType,
+                       @RequestParam(value="fileType",required=false)String fileType,
+                       HttpServletRequest r,Model model){
+        actor(r);model(model,r);
+        // 类型与格式筛选：只接受白名单，避免把任意值拼进 SQL
+        String media = mediaFilter(mediaType);
+        String format = formatFilter(fileType);
+        // 类型与格式冲突时以类型为准（选"图片"却选 MP3 时忽略格式，避免空列表）
+        if (media != null && format != null
+                && !("IMAGE".equals(media) ? format.startsWith("image/") : format.startsWith("audio/"))) {
+            format = null;
+        }
+        java.util.Map<String,String> filters=new java.util.LinkedHashMap<String,String>();
+        filters.put("keyword",keyword==null?"":keyword);
+        filters.put("mediaType",media==null?"":media);
+        filters.put("fileType",format==null?"":format);
+        model.addAttribute("listFilters",filters);
+        model.addAttribute("mediaType",filters.get("mediaType"));
+        model.addAttribute("fileType",filters.get("fileType"));
+        model.addAttribute("page",search.files(new PageQuery(pageNum,pageSize),keyword,media,format));
         return "identify/file_list";
+    }
+
+    /** 介质白名单：IMAGE / AUDIO */
+    private static String mediaFilter(String value){
+        return Arrays.asList("IMAGE","AUDIO").contains(value)?value:null;
+    }
+
+    /** 格式白名单：图片与音频各两种 */
+    private static String formatFilter(String value){
+        return Arrays.asList("image/jpeg","image/png","audio/mpeg","audio/wav").contains(value)?value:null;
     }
     @GetMapping("/api/file/list") @ResponseBody
     public Result<PageResult<FileView>> list(@RequestParam(value="pageNum",defaultValue="1")int pageNum,
