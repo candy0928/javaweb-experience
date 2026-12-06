@@ -56,9 +56,17 @@ public class SpeciesSuggestionService {
 
     @Transactional(rollbackFor = Exception.class)
     public Long submit(Long speciesId, String fieldCode, String value, String reason) {
+        return submit(speciesId, null, fieldCode, value, reason);
+    }
+
+    @Transactional(rollbackFor = Exception.class)
+    public Long submit(Long speciesId, String speciesName, String fieldCode, String value, String reason) {
         Long expert = actor();
         if (!canSuggest()) throw new BizException(403, "没有提交物种建议的权限");
-        if (speciesId == null || speciesId <= 0) throw new BizException(422, "请选择物种");
+        if ((speciesId == null || speciesId <= 0) && speciesName != null && !speciesName.trim().isEmpty()) {
+            speciesId = mapper.idByName(speciesName.trim());
+        }
+        if (speciesId == null || speciesId <= 0) throw new BizException(422, "请填写或选择物种（名称需与图鉴一致）");
         if (fieldCode == null || !COLUMNS.containsKey(fieldCode)) throw new BizException(422, "请选择建议的字段");
         String v = value == null ? "" : value.trim();
         if (v.length() < 2) throw new BizException(422, "建议内容至少 2 个字");

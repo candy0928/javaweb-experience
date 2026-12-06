@@ -53,12 +53,13 @@ public class SpeciesSuggestionController {
 
     @PostMapping("/expert/suggestion")
     public String submit(@RequestParam(value = "speciesId", required = false) Long speciesId,
+                         @RequestParam(value = "speciesName", required = false) String speciesName,
                          @RequestParam(value = "fieldCode", required = false) String fieldCode,
                          @RequestParam(value = "suggestedValue", required = false) String suggestedValue,
                          @RequestParam(value = "reason", required = false) String reason,
                          HttpServletRequest request) {
         SpeciesRequest.verifyCsrf(request);
-        service.submit(speciesId, fieldCode, suggestedValue, reason);
+        service.submit(speciesId, speciesName, fieldCode, suggestedValue, reason);
         return "redirect:/expert/suggestion?ok=1";
     }
 

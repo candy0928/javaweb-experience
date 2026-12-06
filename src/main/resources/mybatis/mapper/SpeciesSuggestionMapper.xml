@@ -54,6 +54,13 @@
         UPDATE species SET ${column} = #{value}, update_time = NOW() WHERE id = #{speciesId}
     </update>
 
+    <select id="idByName" resultType="java.lang.Long">
+        SELECT id FROM species
+        WHERE audit_status IN ('APPROVED','PUBLISHED')
+          AND (name_cn = #{name} OR CONCAT(name_cn, ' · ', IFNULL(name_latin,'')) = #{name})
+        ORDER BY id LIMIT 1
+    </select>
+
     <select id="speciesOptions" resultType="java.util.LinkedHashMap">
         SELECT id, name_cn AS nameCn, name_latin AS nameLatin FROM species
         WHERE audit_status IN ('APPROVED','PUBLISHED') ORDER BY name_cn LIMIT 500

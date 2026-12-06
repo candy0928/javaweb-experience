@@ -13,12 +13,15 @@
     <form method="post" action="${ctx}/expert/suggestion" class="m2-form">
         <input type="hidden" name="csrfToken" value="${csrfToken}">
         <label>物种
-            <select class="sz-field" name="speciesId" required>
-                <option value="">请选择物种</option>
+            <input class="sz-field" name="speciesName" list="speciesOptions" required
+                   placeholder="输入中文名或学名，如：银杏 / Ginkgo biloba" autocomplete="off">
+            <datalist id="speciesOptions">
                 <c:forEach items="${species}" var="s">
-                    <option value="${s.id}"><c:out value="${s.nameCn}"/><c:if test="${not empty s.nameLatin}"> · <c:out value="${s.nameLatin}"/></c:if></option>
+                    <option value="<c:out value='${s.nameCn}'/>"><c:if test="${not empty s.nameLatin}"><c:out value="${s.nameLatin}"/></c:if></option>
+                    <c:if test="${not empty s.nameLatin}"><option value="<c:out value='${s.nameCn}'/> · <c:out value='${s.nameLatin}'/>"></option></c:if>
                 </c:forEach>
-            </select>
+            </datalist>
+            <small class="m2-muted">可自己输入名称（与图鉴中的中文名或学名一致即可）；输入时会出现候选。</small>
         </label>
         <label>字段
             <select class="sz-field" name="fieldCode" required>

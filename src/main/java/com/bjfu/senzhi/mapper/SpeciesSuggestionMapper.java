@@ -19,4 +19,5 @@ public interface SpeciesSuggestionMapper {
     int updateSpeciesField(@Param("speciesId") Long speciesId, @Param("column") String column,
                            @Param("value") String value);
     List<Map<String, Object>> speciesOptions();
+    Long idByName(@Param("name") String name);
 }
