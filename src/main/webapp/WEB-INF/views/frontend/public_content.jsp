@@ -18,8 +18,9 @@
     </div>
     <div class="sz-feature-grid">
         <%-- 游客点需要登录的入口先看预览页；登录用户直接进功能页 --%>
-        <c:set var="identifyEntry" value="${empty loginUser ? ctx.concat('/preview/identify') : ctx.concat('/identify/file/list')}"/>
-        <c:set var="audioEntry" value="${empty loginUser ? ctx.concat('/preview/audio') : ctx.concat('/audio/task/new')}"/>
+        <%-- 识图/知音对所有人（含游客）都进真实识别页，操作时才要求登录 --%>
+        <c:set var="identifyEntry" value="${ctx}/identify/task/new?shell=public"/>
+        <c:set var="audioEntry" value="${ctx}/audio/task/new?shell=public"/>
         <c:set var="qaEntry" value="${empty loginUser ? ctx.concat('/preview/qa') : ctx.concat('/qa/session/list')}"/>
         <a class="sz-feature" href="${identifyEntry}"><span class="sz-feature-index">01 / 影像</span><h3>识图</h3><p>用一张照片，寻找物种的名字。</p><span class="sz-feature-more">记录影像线索 <span aria-hidden="true">↗</span></span></a>
         <a class="sz-feature" href="${audioEntry}"><span class="sz-feature-index">02 / 声音</span><h3>知音</h3><p>让听见的声音，成为新的发现。</p><span class="sz-feature-more">开始声音辨识 <span aria-hidden="true">↗</span></span></a>
