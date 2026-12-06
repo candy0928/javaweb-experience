@@ -24,7 +24,7 @@ public class PublicNavigationAdvice {
             menu("atlas","知识","/species/list"),
             menu("qa","知道","/qa/session/list"),
             menu("community","自然社区","/community/posts"),
-            menu("expertQ","专家问答","/expert/question/list"),
+            menu("expertQ","专家问答","/expert/question/hub"),
             menu("field","野外作业","/field/task"));
     }
     @ModelAttribute

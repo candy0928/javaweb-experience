@@ -4,12 +4,13 @@
 <link rel="stylesheet" href="${ctx}/static/css/m5-question.css">
 <div class="m5-question m5-question-list-page">
 <c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
-<section class="sz-panel"><h2>提出问题</h2><p>提交后，管理员会为你安排专家。请勿填写无关的个人信息。</p>
+<%-- 工作台只保留记录列表；提问走顶部导航的专家问答页或物种详情-专家求证 --%>
+<c:if test="${false}"><section class="sz-panel"><h2>提出问题</h2><p>提交后，管理员会为你安排专家。请勿填写无关的个人信息。</p>
 <c:url var="create" value="/expert/question/create"/>
 <form action="${create}" method="post" data-question-submit>
 <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>"><input type="hidden" name="formToken" value="<c:out value='${formToken}'/>">
 <label>标题<input class="sz-field" name="title" required maxlength="200"></label><label>专业方向<input class="sz-field" name="direction" maxlength="50"></label><label>背景说明<textarea class="sz-field" name="background" maxlength="4000" rows="4"></textarea></label><button class="sz-button sz-button-primary" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
-</form></section>
+</form></section></c:if>
 <c:set var="listBasePath" value="/expert/question/list" scope="request"/>
 <section id="m5-question-list" class="sz-panel sz-list-ui" data-list-ui data-object-label="专家问题" data-can-delete="false" data-delete-url="" data-delete-reason="当前不提供删除入口" data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 <h2>问题列表</h2><form action="${ctx}/expert/question/list" method="get" data-list-filter>

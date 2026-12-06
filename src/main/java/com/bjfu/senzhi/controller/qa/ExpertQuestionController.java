@@ -21,6 +21,7 @@ import java.util.*;
 @RequestMapping("/expert/question")
 public class ExpertQuestionController {
     @Autowired private ExpertQuestionService service;
+    @Autowired private com.bjfu.senzhi.mapper.PublicQaMapper publicQaMapper;
     private static final String CSRF="m5QuestionCsrf",FORMS="m5QuestionForms";
     private String token(HttpServletRequest request){HttpSession s=request.getSession();synchronized(s){if(s.getAttribute(CSRF)==null)s.setAttribute(CSRF,UUID.randomUUID().toString());return (String)s.getAttribute(CSRF);}}
     private void verify(HttpServletRequest request,String csrf){HttpSession s=request.getSession(false);if(s==null || csrf==null || !csrf.equals(s.getAttribute(CSRF)))throw new BizException(403,"页面已失效，请刷新");}
@@ -29,7 +30,25 @@ public class ExpertQuestionController {
         model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
     }
     @ExceptionHandler(BizException.class) public ModelAndView error(BizException e){ModelAndView v=new ModelAndView("error");v.addObject("code",e.getCode());v.addObject("message",e.getMessage());v.setStatus(HttpStatus.valueOf(e.getCode()));return v;}
-    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="scope",defaultValue="mine") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+    /** 顶部导航进入的公开页：介绍 + 已公开问答（游客可看） */
+    @RequestMapping(value="/hub",method=RequestMethod.GET)
+    public String hub(HttpServletRequest request,Model model){
+        model.addAttribute("publicQuestions",publicQaMapper.selectPublic(5));
+        model.addAttribute("publicTitle","专家问答");
+        model.addAttribute("publicActive","expertQ");
+        return "qa/question_hub";
+    }
+
+    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="shell",required=false) String shell,@RequestParam(value="scope",defaultValue="mine") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+        // 顶部导航进入（shell=public）：公开页——介绍 + 已公开问答；工作台只保留记录列表
+        Object shellFlag=request.getAttribute("shellPublic");
+        if(Boolean.TRUE.equals(shellFlag) || "public".equals(shell)){
+            view(request,model);
+            model.addAttribute("publicQuestions",publicQaMapper.selectPublic(5));
+            model.addAttribute("publicTitle","专家问答");
+            model.addAttribute("publicActive","expertQ");
+            return "qa/question_hub";
+        }
         model.addAttribute("page",service.page(scope,status,new PageQuery(pageNum,pageSize)));view(request,model);
         model.addAttribute("scope",scope);model.addAttribute("status",status);model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
         Map<String,String> filters=new LinkedHashMap<>();filters.put("scope",scope);filters.put("status",status);model.addAttribute("listFilters",filters);
