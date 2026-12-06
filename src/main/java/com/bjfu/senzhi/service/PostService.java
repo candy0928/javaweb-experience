@@ -27,6 +27,8 @@ public interface PostService {
     com.bjfu.senzhi.entity.PostRevision pendingRevision(Long postId);
     /** 作者本人读取任意状态的帖子（编辑页用）。 */
     Post ownedByAuthor(Long authorId, Long postId);
+    /** 待审修订里引用的图片 ID（审核预览用）。 */
+    java.util.List<Long> pendingRevisionImageIds(Long postId);
     PageResult<Post> pageOwned(Long authorId, PageQuery query);
     PageResult<Post> pageOwned(Long authorId, String status, PageQuery query);
     PageResult<Post> pageOwned(Long authorId, String status, String keyword, PageQuery query);

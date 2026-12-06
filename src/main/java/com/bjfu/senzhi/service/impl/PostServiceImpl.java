@@ -508,6 +508,23 @@ public class PostServiceImpl implements PostService {
 
     @Override
     @Transactional(readOnly = true)
+    public java.util.List<Long> pendingRevisionImageIds(Long postId) {
+        com.bjfu.senzhi.entity.PostRevision revision = postRevisionMapper.findPending(postId);
+        java.util.List<Long> ids = new java.util.ArrayList<Long>();
+        if (revision == null || revision.getImageIds() == null || revision.getImageIds().trim().isEmpty()) {
+            return ids;
+        }
+        for (String part : revision.getImageIds().split(",")) {
+            try {
+                long value = Long.parseLong(part.trim());
+                if (value > 0) ids.add(value);
+            } catch (NumberFormatException ignored) { }
+        }
+        return ids;
+    }
+
+    @Override
+    @Transactional(readOnly = true)
     public Post ownedByAuthor(Long authorId, Long postId) {
         requireUser(authorId);
         requirePostId(postId);

@@ -120,6 +120,17 @@ public class PostController {
                        @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                        HttpServletRequest request, Model model) {
         owned(status, keyword, pageNum, pageSize, "/community/post/mine", request, model);
+        Object pageObj = model.asMap().get("page");
+        if (pageObj instanceof com.bjfu.senzhi.dto.PageResult) {
+            java.util.Map<Long, Long> thumbs = new java.util.LinkedHashMap<Long, Long>();
+            for (Object row : ((com.bjfu.senzhi.dto.PageResult<?>) pageObj).getList()) {
+                if (row instanceof Post) {
+                    java.util.List<Long> ids = posts.imageFileIds(((Post) row).getId());
+                    if (!ids.isEmpty()) thumbs.put(((Post) row).getId(), ids.get(0));
+                }
+            }
+            model.addAttribute("postThumbs", thumbs);
+        }
         return "community/post_mine";
     }
 
@@ -147,8 +158,23 @@ public class PostController {
         Long pid = parseId(postId);
         Long fid = parseId(fileId);
         Long uploader = posts.imageUploader(pid, fid);
+        boolean revisionImage = false;
         if (uploader == null) {
-            throw new BizException(404, "图片不存在");
+            // 可能是待审修订里的新图：只有作者与审核人员能预览
+            if (posts.pendingRevisionImageIds(pid).contains(fid)) {
+                Long current = com.bjfu.senzhi.util.CurrentUser.id();
+                boolean isReviewer = current != null && roles.hasFunc(current, "CONTENT_AUDIT");
+                Post owner = null;
+                try {
+                    owner = current == null ? null : posts.ownedByAuthor(current, pid);
+                } catch (RuntimeException notOwner) { }
+                if (owner == null && !isReviewer) {
+                    throw new BizException(404, "图片不存在");
+                }
+                revisionImage = true;   // 图片归属者稍后按 file_info 反查
+            } else {
+                throw new BizException(404, "图片不存在");
+            }
         }
         boolean published;
         try {
@@ -162,11 +188,15 @@ public class PostController {
         if (!published && !(viewer != null && (viewer.equals(uploader) || reviewer))) {
             throw new BizException(404, "图片不存在");
         }
-        com.bjfu.senzhi.entity.identify.FileInfo info = files.metadataOfOwner(uploader, fid);
+        com.bjfu.senzhi.entity.identify.FileInfo info = revisionImage || uploader == null
+                ? files.metadataAny(fid)
+                : files.metadataOfOwner(uploader, fid);
         if (!"IMAGE".equals(info.getMediaType())) {
             throw new BizException(415, "只支持图片");
         }
-        try (java.io.InputStream in = files.openOfOwner(uploader, fid)) {
+        try (java.io.InputStream in = revisionImage || uploader == null
+                ? files.openAny(fid)
+                : files.openOfOwner(uploader, fid)) {
             response.setContentType(info.getFileType());
             response.setContentLengthLong(info.getFileSize());
             response.setHeader("X-Content-Type-Options", "nosniff");

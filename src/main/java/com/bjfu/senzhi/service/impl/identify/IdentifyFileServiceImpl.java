@@ -75,6 +75,13 @@ public class IdentifyFileServiceImpl implements IdentifyFileService {
         return f;
     }
     @Override public InputStream openOfOwner(Long ownerId,Long id)throws IOException {return Files.newInputStream(storage.ownedPath(metadataOfOwner(ownerId,id)));}
+    @Override public FileInfo metadataAny(Long id) {
+        if(id==null||id<1)throw new BizException(422,"无效的文件编号");
+        FileInfo f=mapper.findAny(id);
+        if(f==null)throw new BizException(404,"文件不存在");
+        return f;
+    }
+    @Override public InputStream openAny(Long id)throws IOException {return Files.newInputStream(storage.ownedPath(metadataAny(id)));}
     @Override public long maxImageBytes(){return storage.getMaxBytes();}
     private String businessType(String type, Long bizId) {
         if(bizId==null||bizId<1)throw new BizException(422,"业务对象编号无效");

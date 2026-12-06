@@ -38,6 +38,9 @@
         SELECT <include refid="columns"/> FROM file_info
         WHERE id=#{id} AND uploader_id=#{ownerId} AND deleted=0
     </select>
+    <select id="findAny" resultMap="fileMap">
+        SELECT <include refid="columns"/> FROM file_info WHERE id=#{id} AND deleted=0
+    </select>
     <resultMap id="relationMap" type="com.bjfu.senzhi.entity.identify.FileRelation">
         <id column="id" property="id"/><result column="file_id" property="fileId"/>
         <result column="biz_type" property="bizType"/><result column="biz_id" property="bizId"/>

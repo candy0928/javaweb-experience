@@ -36,6 +36,7 @@
             <c:forEach items="${page.list}" var="item">
                 <tr>
                     <c:if test="${draftBox}"><td><input type="checkbox" data-list-row value="<c:out value='${item.id}'/>" aria-label="选择草稿 <c:out value='${item.id}'/>"></td></c:if>
+                    <td><c:if test="${not empty postThumbs[item.id]}"><c:url var="thumbUrl" value="/community/post/${item.id}/image/${postThumbs[item.id]}"/><img class="sz-post-thumb" src="<c:out value='${thumbUrl}'/>" alt="帖子图片"></c:if></td>
                     <td><c:out value="${item.title}"/></td><td><c:out value="${item.categoryLabel}"/></td>
                     <td><c:out value="${item.statusLabel}"/><c:if test="${item.status eq 'REVISION_REVIEW'}"><p>修订审核中，公开页面仍显示原版本</p></c:if>
                       <c:if test="${(item.status eq 'REJECTED' or item.status eq 'OFFLINE') and not empty item.reviewOpinion}">
