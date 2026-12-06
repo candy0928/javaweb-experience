@@ -37,6 +37,12 @@ public class MenuRegistry {
         }
     }
 
+    /** 注册用户工作台左栏保留的入口（其余从顶部导航进入） */
+    private static final java.util.Set<String> PLAIN_USER_KEYS =
+            new java.util.HashSet<String>(java.util.Arrays.asList(
+                    "notice", "profile", "favorites", "myIdentify", "myObservations",
+                    "myPosts", "myQuestions", "attr", "expertQ"));
+
     /** 分组标题：按任务书 4(3) 的八类能力归位，避免 21 项平铺 */
     private static final String G_MINE = "我的";
     private static final String G_DISCOVER = "发现与识别";
@@ -89,10 +95,14 @@ public class MenuRegistry {
         list.add(new Def("announceMgr", "公告",     "/admin/announcement/manage","CONTENT_PUBLISH", G_KNOWLEDGE));
         // 成员4：我的收藏（登录即可，无权限码；图鉴收藏的入口）
         list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
+        // 2026-12-06 注册用户工作台收口：识图/知音等从顶部导航进入，左栏只放"我的"记录
+        list.add(new Def("myIdentify",  "我的识别",    "/identify/task/list",   null, G_MINE));
+        list.add(new Def("myQuestions", "我的提问",    "/qa/session/list",      null, G_MINE));
+        list.add(new Def("myPosts",     "我的社区分享", "/community/post/mine",  null, G_MINE));
         // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
         list.add(new Def("verifyTodo",    "待我鉴定",   "/todo/verify",          "VERIFY",         E_WORK));
         list.add(new Def("speciesSuggest","物种知识建议","/todo/species-suggest", "SPECIES_SUGGEST", E_BUILD));
-        list.add(new Def("myObservations","我的观察记录","/todo/observations",    "OBSERVE_FIELD",  G_SURVEY));
+        list.add(new Def("myObservations","我的观察",    "/field/observations",   null,             G_MINE));
         list.add(new Def("taskManage",    "任务分派",   "/todo/task-manage",     "TASK_MANAGE",    G_SURVEY));
         list.add(new Def("exportStats",   "成果统计与导出","/todo/export",        "EXPORT",         G_SURVEY));
         list.add(new Def("members",       "成员管理",   "/admin/org/member/list",  "ORG_MEMBER",     O_ORG));
@@ -166,9 +176,15 @@ public class MenuRegistry {
             if (allowed && !roleScopeMatches(def.key, isExpertRole, isWorkerRole, isOrgManagerRole)) {
                 allowed = false;      // 角色专属工作台入口，别的角色（含超管）不显示
             }
+            // 注册用户（无特殊角色）：工作台左栏只放"我的"记录，识图/知音等走顶部导航
+            boolean plainUser = !all && !adminOnly && !expert && !orgManager && !fieldWorker;
+            if (allowed && plainUser && !PLAIN_USER_KEYS.contains(def.key)) {
+                allowed = false;
+            }
             String group = adminOnly ? adminGroupOf(def)
                     : expert ? expertGroupOf(def)
                     : orgManager ? orgManagerGroupOf(def)
+                    : plainUser ? G_MINE
                     : def.group;
             result.add(new MenuItem(def.key, def.label, def.path, allowed, group));
         }
@@ -184,8 +200,9 @@ public class MenuRegistry {
         if ("verifyTodo".equals(key) || "speciesSuggest".equals(key)) {
             return isExpert;
         }
+        // 我的观察是"本人的记录"，任何登录用户都能看自己的（服务层按数据范围过滤）
         if ("myObservations".equals(key)) {
-            return isWorker;
+            return true;
         }
         if ("taskManage".equals(key) || "exportStats".equals(key) || "members".equals(key)) {
             return isOrgManager;
@@ -196,7 +213,9 @@ public class MenuRegistry {
     /** 面向普通用户的业务入口（系统管理员不做这些；超管保留，任务书要求他可进所有模块） */
     private static boolean isBusinessEntry(String key) {
         return "identify".equals(key) || "audio".equals(key) || "qa".equals(key)
-                || "community".equals(key) || "favorites".equals(key);
+                || "community".equals(key) || "favorites".equals(key)
+                || "myIdentify".equals(key) || "myQuestions".equals(key)
+                || "myPosts".equals(key) || "myObservations".equals(key);
     }
 
     /** 单位管理者不需要的普通用户入口 */
