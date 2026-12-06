@@ -1612,3 +1612,14 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: minm
 .sz-notice-detail[open] summary { font-weight: 650; }
 .sz-notice-body { margin: 8px 0 0; line-height: 1.9; color: var(--color-text); max-width: 640px; }
 .sz-notice-preview { color: var(--color-muted); max-width: 320px; }
+
+/* 帖子图片（2026-12-07） */
+.sz-post-image-grid { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 10px; }
+.sz-post-image-item { position: relative; margin: 0; width: 140px; }
+.sz-post-image-item img { width: 140px; height: 105px; object-fit: cover; border-radius: 8px; border: 1px solid var(--color-border); }
+.sz-post-image-remove { position: absolute; right: 4px; bottom: 4px; font-size: 12px; padding: 2px 8px; border-radius: 6px; border: none; background: rgba(0,0,0,.6); color: #fff; cursor: pointer; }
+
+/* 帖子图片画廊（详情页） */
+.sz-post-image-gallery { margin: 14px 0 18px; }
+.sz-post-image-gallery .sz-post-image-item { width: 200px; }
+.sz-post-image-gallery .sz-post-image-item img { width: 200px; height: 150px; }

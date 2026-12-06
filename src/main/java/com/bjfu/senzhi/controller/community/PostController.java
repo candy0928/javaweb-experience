@@ -40,10 +40,13 @@ public class PostController {
     private static final String PUBLIC_PATH = "/community/posts";
     private final PostService posts;
     private final RoleService roles;
+    private final com.bjfu.senzhi.service.identify.IdentifyFileService files;
 
-    public PostController(PostService posts, RoleService roles) {
+    public PostController(PostService posts, RoleService roles,
+                          com.bjfu.senzhi.service.identify.IdentifyFileService files) {
         this.posts = posts;
         this.roles = roles;
+        this.files = files;
     }
 
     @InitBinder("draft")
@@ -118,12 +121,52 @@ public class PostController {
         return Result.ok();
     }
 
+    /** 帖子图片：已发布帖对所有人可见；未发布仅上传者本人与审核人员可见。 */
+    @GetMapping("/community/post/{postId}/image/{fileId}")
+    public void postImage(@PathVariable("postId") String postId, @PathVariable("fileId") String fileId,
+                          HttpServletRequest request, HttpServletResponse response) throws java.io.IOException {
+        Long pid = parseId(postId);
+        Long fid = parseId(fileId);
+        Long uploader = posts.imageUploader(pid, fid);
+        if (uploader == null) {
+            throw new BizException(404, "图片不存在");
+        }
+        boolean published;
+        try {
+            posts.getPublished(pid);
+            published = true;
+        } catch (RuntimeException notPublished) {
+            published = false;
+        }
+        Long viewer = com.bjfu.senzhi.util.CurrentUser.id();   // 游客为 null：已发布帖的图片允许匿名读取
+        boolean reviewer = viewer != null && roles.hasFunc(viewer, "CONTENT_AUDIT");
+        if (!published && !(viewer != null && (viewer.equals(uploader) || reviewer))) {
+            throw new BizException(404, "图片不存在");
+        }
+        com.bjfu.senzhi.entity.identify.FileInfo info = files.metadataOfOwner(uploader, fid);
+        if (!"IMAGE".equals(info.getMediaType())) {
+            throw new BizException(415, "只支持图片");
+        }
+        try (java.io.InputStream in = files.openOfOwner(uploader, fid)) {
+            response.setContentType(info.getFileType());
+            response.setContentLengthLong(info.getFileSize());
+            response.setHeader("X-Content-Type-Options", "nosniff");
+            response.setHeader("Cache-Control", "private, max-age=60");
+            response.setHeader("Content-Disposition", "inline");
+            byte[] buffer = new byte[8192];
+            int n;
+            while ((n = in.read(buffer)) != -1) response.getOutputStream().write(buffer, 0, n);
+        }
+    }
+
     @PostMapping("/community/post/save")
-    public String saveForm(@ModelAttribute("draft") PostDraftRequest draft, HttpServletRequest request,
+    public String saveForm(@ModelAttribute("draft") PostDraftRequest draft,
+                           @RequestParam(value = "imageFileId", required = false) java.util.List<Long> imageFileIds,
+                           HttpServletRequest request,
                            Model model, RedirectAttributes redirect) {
         verifyCsrf(request);
         try {
-            Post saved = save(draft);
+            Post saved = save(draft, imageFileIds);
             redirect.addFlashAttribute("notice", "REJECTED".equals(saved.getStatus()) ? "补正已保存" : "草稿已保存");
         } catch (BizException e) {
             if (e.getCode() != 422) {
@@ -275,6 +318,7 @@ public class PostController {
         filters(model, null, listCategory, term.codePointCount(0, term.length()) <= 200 ? term : null);
         publicNavigation(model, page.getPageNum(), page.getPageSize());
         model.addAttribute("post", post);
+        model.addAttribute("postImages", posts.imageFileIds(post.getId()));
         model.addAttribute("activeCategory", post.getCategory());
         model.addAttribute("comments", detail.getComments());
         model.addAttribute("liked", detail.isLiked());
@@ -317,7 +361,9 @@ public class PostController {
 
     @GetMapping("/admin/community/post/{id}")
     public String reviewDetail(@PathVariable("id") String id, HttpServletRequest request, Model model) {
-        model.addAttribute("post", posts.getForReview(actor(), parseId(id)));
+        com.bjfu.senzhi.entity.Post reviewPost = posts.getForReview(actor(), parseId(id));
+        model.addAttribute("post", reviewPost);
+        model.addAttribute("postImages", posts.imageFileIds(reviewPost.getId()));
         model.addAttribute("csrfToken", csrf(request));
         return "community/post_review_detail";
     }
@@ -408,6 +454,15 @@ public class PostController {
     }
 
     private void prepareEditor(HttpServletRequest request, Model model, PostDraftRequest draft) {
+        javax.servlet.http.HttpSession session = request.getSession();
+        synchronized (session) {
+            Object token = session.getAttribute(com.bjfu.senzhi.controller.identify.IdentifyFileController.SESSION_CSRF);
+            if (token == null) {
+                token = java.util.UUID.randomUUID().toString();
+                session.setAttribute(com.bjfu.senzhi.controller.identify.IdentifyFileController.SESSION_CSRF, token);
+            }
+            model.addAttribute("uploadCsrf", token.toString());
+        }
         model.addAttribute("draft", draft);
         communityNavigation(model, draft.getId() == null ? "new" : "edit", true, true);
         if (!model.containsAttribute("editorTitle")) {
@@ -418,6 +473,9 @@ public class PostController {
     }
 
     private void editorState(Model model, Post post) {
+        if (post != null && post.getId() != null) {
+            model.addAttribute("postImages", posts.imageFileIds(post.getId()));
+        }
         boolean correcting = "REJECTED".equals(post.getStatus());
         model.addAttribute("correcting", correcting);
         model.addAttribute("editorTitle", correcting ? "退回补正" : "编辑草稿");
@@ -431,11 +489,15 @@ public class PostController {
     }
 
     private Post save(PostDraftRequest draft) {
+        return save(draft, null);
+    }
+
+    private Post save(PostDraftRequest draft, java.util.List<Long> imageFileIds) {
         if (draft == null) {
             throw new BizException(422, "请填写草稿内容");
         }
         Long id = draft.getId() == null ? null : parseId(draft.getId());
-        return posts.saveEditable(actor(), id, draft.getCategory(), draft.getTitle(), draft.getContent());
+        return posts.saveEditable(actor(), id, draft.getCategory(), draft.getTitle(), draft.getContent(), imageFileIds);
     }
 
 

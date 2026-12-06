@@ -17,6 +17,15 @@
         <p class="community-meta"><span><c:out value="${post.authorName}" default="社区用户"/></span>
             <span><fmt:formatDate value="${post.publishTime}" pattern="yyyy-MM-dd HH:mm"/></span></p>
     </header>
+    <c:if test="${not empty postImages}">
+        <div class="sz-post-image-grid sz-post-image-gallery">
+            <c:forEach items="${postImages}" var="fid">
+                <figure class="sz-post-image-item">
+                    <img src="${ctx}/community/post/${post.id}/image/${fid}" alt="帖子图片" loading="lazy">
+                </figure>
+            </c:forEach>
+        </div>
+    </c:if>
     <div class="community-prose community-post-body"><c:out value="${post.content}"/></div>
     <div class="community-actions">
     <p>点赞 <span data-community-like-count><c:out value="${post.likeCount}"/></span></p>

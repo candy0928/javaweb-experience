@@ -42,13 +42,19 @@ public class PostServiceImpl implements PostService {
     private static final int MAX_TITLE_CHARACTERS = 200;
     private static final int MAX_CONTENT_BYTES = 65_535;
     private final PostMapper postMapper;
+    private final com.bjfu.senzhi.mapper.PostImageMapper postImageMapper;
+    private final com.bjfu.senzhi.service.identify.IdentifyFileService fileService;
     private final BizHistoryService history;
     private final RoleService roles;
     private final NotifyService notifications;
 
     public PostServiceImpl(PostMapper postMapper, BizHistoryService history, RoleService roles,
-                           NotifyService notifications) {
+                           NotifyService notifications,
+                           com.bjfu.senzhi.mapper.PostImageMapper postImageMapper,
+                           com.bjfu.senzhi.service.identify.IdentifyFileService fileService) {
         this.postMapper = postMapper;
+        this.postImageMapper = postImageMapper;
+        this.fileService = fileService;
         this.history = history;
         this.roles = roles;
         this.notifications = notifications;
@@ -69,6 +75,13 @@ public class PostServiceImpl implements PostService {
     @Override
     @Transactional(isolation = Isolation.READ_COMMITTED)
     public Post saveEditable(Long authorId, Long postId, String category, String title, String content) {
+        return saveEditable(authorId, postId, category, title, content, null);
+    }
+
+    @Override
+    @Transactional(isolation = Isolation.READ_COMMITTED)
+    public Post saveEditable(Long authorId, Long postId, String category, String title, String content,
+                             java.util.List<Long> imageFileIds) {
         requireWritePermission(authorId, "POST");
         if (!StatusDict.isValid(StatusDict.POST_CATEGORY, category)) {
             throw new BizException(422, "请选择有效的帖子分类");
@@ -98,6 +111,7 @@ public class PostServiceImpl implements PostService {
             if (postMapper.updateDraft(draft) != 1) {
                 throw new BizException(409, "帖子状态已变化，请刷新后重试");
             }
+            if (imageFileIds != null) replaceImages(authorId, draft.getId(), imageFileIds);
             return draft;
         }
         draft.setStatus("DRAFT");
@@ -106,6 +120,7 @@ public class PostServiceImpl implements PostService {
             throw new BizException(500, "草稿保存失败，请重试");
         }
         history.record(BizHistoryService.OBJ_POST, draft.getId(), null, "DRAFT", "USER", null);
+        if (imageFileIds != null) replaceImages(authorId, draft.getId(), imageFileIds);
         return draft;
     }
 
@@ -399,6 +414,34 @@ public class PostServiceImpl implements PostService {
                 }
             }
         });
+    }
+
+    /** 校验图片属于作者本人且为图像，然后整体替换本帖图片（最多 6 张）。 */
+    private void replaceImages(Long authorId, Long postId, java.util.List<Long> imageFileIds) {
+        java.util.List<Long> cleaned = new java.util.ArrayList<Long>();
+        for (Long fileId : imageFileIds) {
+            if (fileId != null && fileId > 0 && !cleaned.contains(fileId)) cleaned.add(fileId);
+        }
+        if (cleaned.size() > 6) throw new BizException(422, "最多上传 6 张图片");
+        for (Long fileId : cleaned) {
+            com.bjfu.senzhi.entity.identify.FileInfo info = fileService.metadataMine(authorId, fileId);
+            if (!"IMAGE".equals(info.getMediaType())) throw new BizException(422, "帖子图片只支持图像文件");
+        }
+        postImageMapper.deleteByPost(postId);
+        int sort = 0;
+        for (Long fileId : cleaned) postImageMapper.insert(postId, fileId, authorId, sort++);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public java.util.List<Long> imageFileIds(Long postId) {
+        return postId == null ? java.util.Collections.<Long>emptyList() : postImageMapper.listFileIds(postId);
+    }
+
+    @Override
+    @Transactional(readOnly = true)
+    public Long imageUploader(Long postId, Long fileId) {
+        return postImageMapper.uploaderOf(postId, fileId);
     }
 
     private Post requireEditable(Post candidate) {

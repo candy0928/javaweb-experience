@@ -29,6 +29,22 @@
         <input id="title" name="title" type="text" value="<c:out value="${draft.title}"/>" required>
         <label for="content">正文</label>
         <textarea id="content" name="content" rows="8" class="sz-editor-text" required><c:out value="${draft.content}"/></textarea>
+
+        <input type="hidden" id="postUploadCsrf" value="<c:out value='${uploadCsrf}'/>">
+        <div class="sz-post-images" data-upload-url="${ctx}/api/file/upload" data-image-base="${ctx}/community/post/${draft.id}/image/">
+            <label>图片（最多 6 张，JPG/PNG）
+                <input type="file" id="postImageInput" accept="image/*" multiple>
+            </label>
+            <p class="m2-muted" id="postImageHint">选择图片后会自动上传；上传完成即出现在下方。</p>
+            <div class="sz-post-image-grid" id="postImageList">
+                <c:forEach items="${postImages}" var="fid">
+                    <figure class="sz-post-image-item" data-file-id="${fid}">
+                        <img src="${ctx}/community/post/${draft.id}/image/${fid}" alt="帖子图片">
+                        <button type="button" class="sz-post-image-remove" data-remove-image>移除</button>
+                    </figure>
+                </c:forEach>
+            </div>
+        </div>
         <button type="submit"><c:out value="${correcting ? '保存补正' : '保存草稿'}"/></button>
     </form>
     <c:if test="${not empty draft.id}">
@@ -39,3 +55,66 @@
         </form>
     </c:if>
 </section>
+<script>
+    (function () {
+        var input = document.getElementById('postImageInput');
+        if (!input) { return; }
+        var list = document.getElementById('postImageList');
+        var hint = document.getElementById('postImageHint');
+        var csrf = document.getElementById('postUploadCsrf').value;
+        var uploadUrl = list.closest('[data-upload-url]').getAttribute('data-upload-url');
+        var imageBase = list.closest('[data-image-base]').getAttribute('data-image-base');
+        function count() { return list.querySelectorAll('figure').length; }
+        function addImage(fileId) {
+            var figure = document.createElement('figure');
+            figure.className = 'sz-post-image-item';
+            figure.setAttribute('data-file-id', fileId);
+            var img = document.createElement('img');
+            img.src = imageBase + fileId;
+            img.alt = '帖子图片';
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'sz-post-image-remove';
+            button.textContent = '移除';
+            figure.appendChild(img);
+            figure.appendChild(button);
+            list.appendChild(figure);
+        }
+        list.addEventListener('click', function (event) {
+            var button = event.target.closest('[data-remove-image]');
+            if (!button) { return; }
+            button.closest('figure').remove();
+        });
+        input.addEventListener('change', function () {
+            var files = Array.prototype.slice.call(input.files || []);
+            files.forEach(function (file) {
+                if (count() >= 6) { hint.textContent = '最多 6 张图片'; return; }
+                var data = new FormData();
+                data.append('file', file);
+                hint.textContent = '正在上传 ' + file.name + '…';
+                fetch(uploadUrl, {method: 'POST', body: data, headers: {'X-CSRF-Token': csrf}, credentials: 'same-origin'})
+                    .then(function (response) { return response.json(); })
+                    .then(function (json) {
+                        var view = json && (json.data || json);
+                        if (!view || !view.fileId) { throw new Error((json && json.message) || '上传失败'); }
+                        addImage(view.fileId);
+                        hint.textContent = '已上传 ' + count() + ' 张';
+                    })
+                    .catch(function (error) { hint.textContent = '上传失败：' + error.message; });
+            });
+            input.value = '';
+        });
+        // 提交前把图片 ID 转成表单字段
+        var form = input.closest('form');
+        form.addEventListener('submit', function () {
+            form.querySelectorAll('input[name="imageFileId"]').forEach(function (node) { node.remove(); });
+            list.querySelectorAll('figure').forEach(function (figure) {
+                var hidden = document.createElement('input');
+                hidden.type = 'hidden';
+                hidden.name = 'imageFileId';
+                hidden.value = figure.getAttribute('data-file-id');
+                form.appendChild(hidden);
+            });
+        });
+    })();
+</script>

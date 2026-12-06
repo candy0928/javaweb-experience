@@ -12,6 +12,15 @@
     </header>
     <section class="community-review-section">
         <h2>帖子正文</h2>
+        <c:if test="${not empty postImages}">
+            <div class="sz-post-image-grid sz-post-image-gallery">
+                <c:forEach items="${postImages}" var="fid">
+                    <figure class="sz-post-image-item">
+                        <img src="${ctx}/community/post/${post.id}/image/${fid}" alt="帖子图片" loading="lazy">
+                    </figure>
+                </c:forEach>
+            </div>
+        </c:if>
         <div class="community-prose"><c:out value="${post.content}"/></div>
     </section>
     <c:if test="${not empty post.reviewOpinion}">

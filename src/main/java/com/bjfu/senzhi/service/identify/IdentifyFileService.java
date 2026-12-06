@@ -17,6 +17,9 @@ public interface IdentifyFileService {
     PageResult<FileView> pageMine(Long actorId, PageQuery query);
     FileInfo metadataMine(Long actorId, Long id);
     InputStream openMine(Long actorId, Long id) throws IOException;
+    /** 按文件归属者读取（调用方已完成业务授权）：不依赖当前登录态，供公开帖图片等场景使用。 */
+    FileInfo metadataOfOwner(Long ownerId, Long id);
+    InputStream openOfOwner(Long ownerId, Long id) throws IOException;
     long maxImageBytes();
     /** 调用方先完成业务对象授权。本方法只检查登录、operatorId一致及文件本人归属。返回原关联ID，重复/恢复均幂等。独立事务死锁最多尝试3次，已有外层事务不做局部重试。 */
     Long bind(Long fileId, String bizType, Long bizId, Long operatorId);

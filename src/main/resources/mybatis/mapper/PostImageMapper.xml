@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.PostImageMapper">
+    <delete id="deleteByPost">DELETE FROM post_image WHERE post_id = #{postId}</delete>
+    <insert id="insert">
+        INSERT INTO post_image(post_id, file_id, uploader_id, sort_no) VALUES(#{postId}, #{fileId}, #{uploaderId}, #{sortNo})
+    </insert>
+    <select id="uploaderOf" resultType="java.lang.Long">
+        SELECT uploader_id FROM post_image WHERE post_id = #{postId} AND file_id = #{fileId} LIMIT 1
+    </select>
+    <select id="listFileIds" resultType="java.lang.Long">
+        SELECT file_id FROM post_image WHERE post_id = #{postId} ORDER BY sort_no, id
+    </select>
+</mapper>
