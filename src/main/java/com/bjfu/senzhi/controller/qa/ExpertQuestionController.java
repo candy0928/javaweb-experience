@@ -39,7 +39,11 @@ public class ExpertQuestionController {
         return "qa/question_hub";
     }
 
-    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="shell",required=false) String shell,@RequestParam(value="scope",defaultValue="mine") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+    @RequestMapping(value="/list",method=RequestMethod.GET) public String list(@RequestParam(value="shell",required=false) String shell,@RequestParam(value="scope",defaultValue="") String scope,@RequestParam(value="status",defaultValue="") String status,@RequestParam(value="pageNum",defaultValue="1") int pageNum,@RequestParam(value="pageSize",defaultValue="10") int pageSize,HttpServletRequest request,Model model){
+        // 默认范围按权限决定：有分派/关闭权限的账号默认看"全部管理"，普通用户看"我的问题"
+        if(scope==null || scope.trim().isEmpty()){
+            scope=(service.canDispatch()||service.canClose())?"manage":"mine";
+        }
         // 顶部导航进入（shell=public）：公开页——介绍 + 已公开问答；工作台只保留记录列表
         Object shellFlag=request.getAttribute("shellPublic");
         if(Boolean.TRUE.equals(shellFlag) || "public".equals(shell)){

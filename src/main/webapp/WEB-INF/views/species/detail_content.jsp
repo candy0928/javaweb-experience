@@ -140,6 +140,10 @@
                 <span class="sz-species-action-title">识图</span>
                 <span class="sz-species-action-desc">上传照片，核对它是不是这个物种</span>
             </a>
+            <a class="sz-species-action" href="${ctx}/audio/task/new?shell=public">
+                <span class="sz-species-action-title">识音</span>
+                <span class="sz-species-action-desc">上传一段鸣声，先辨识再入档</span>
+            </a>
             <a class="sz-species-action" href="${ctx}/qa/session/list">
                 <span class="sz-species-action-title">智能问答</span>
                 <span class="sz-species-action-desc">围绕该物种提问，回答带知识来源</span>
