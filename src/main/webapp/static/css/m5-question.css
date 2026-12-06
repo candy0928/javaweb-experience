@@ -16,3 +16,16 @@
     .m5-question-list-page { grid-template-columns: minmax(0, 1fr); }
     .m5-question-list-page > .sz-panel { min-width: 0; }
 }
+
+.m5-question .m5-attachment-upload { display: grid; gap: var(--space-sm); margin-top: var(--space-md); }
+.m5-question .m5-attachment-upload h3 { margin: 0; }
+.m5-question .m5-attachment-hint { color: var(--color-text); opacity: .72; }
+.m5-question .m5-attachment-status { min-height: 1.2em; }
+.m5-question .m5-attachment-list { display: grid; gap: var(--space-sm); margin: 0; padding-left: var(--space-lg); }
+.m5-question .m5-attachment-list li { overflow-wrap: anywhere; }
+
+.m5-question .m5-attachments { display: grid; gap: var(--space-md); }
+.m5-question .m5-attachments figure { margin: 0; display: grid; gap: var(--space-sm); }
+.m5-question .m5-attachments img,
+.m5-question .m5-attachments audio { max-width: 100%; height: auto; }
+.m5-question .m5-attachments figcaption { color: var(--color-text); opacity: .72; }

@@ -13,6 +13,8 @@ public interface ExpertQuestionService {
     boolean canAsk();
     com.bjfu.senzhi.dto.ExpertQuestionPrefill prefill(String sourceType,Long sourceId,Long speciesId,Long fileId,String title);
     Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId);
+    /** 创建问题时同一事务绑定附件；attachmentFileIds 与来源文件合并去重后按 fileId 升序绑定。 */
+    Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId,java.util.List<Long> attachmentFileIds);
     PageResult<ExpertQuestion> page(String scope,String status,PageQuery query);
     ExpertQuestion detail(Long id);
     void assign(Long id,Long expertId);
@@ -30,10 +32,14 @@ public interface ExpertQuestionService {
     List<SysUser> eligibleExperts();
     void requestSupplement(Long id,String content);
     void supplement(Long id,String content);
+    /** 补充材料保存与附件绑定同一事务；附件同样使用 QUESTION + expert_question.id。 */
+    void supplement(Long id,String content,java.util.List<Long> attachmentFileIds);
     void answer(Long id,String content);
     void close(Long id,String reason);
     List<ExpertReply> replies(Long id);
     List<ExpertQuestionSupplement> supplements(Long id);
     /** Web写入口在同一事务内验证历史版本，防止旧表单跨轮次重放。 */
     void execute(Long id,String action,Long expertId,String content,Long expectedVersion);
+    /** 补充材料动作带附件；版本校验仍在动作执行（含绑定）之前。 */
+    void execute(Long id,String action,Long expertId,String content,Long expectedVersion,java.util.List<Long> attachmentFileIds);
 }

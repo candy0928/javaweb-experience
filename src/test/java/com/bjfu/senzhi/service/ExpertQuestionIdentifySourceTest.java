@@ -19,6 +19,7 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.*;
 import java.math.BigDecimal;
+import java.util.*;
 import static org.junit.Assert.*;
 
 /**
@@ -31,6 +32,7 @@ public class ExpertQuestionIdentifySourceTest {
     private ExpertQuestionServiceImpl service;
     private boolean askAllowed=true, fileOwned=true;
     private int identifyReads,fileChecks,writes,sourceLocks;
+    private final List<Object[]> binds=new ArrayList<Object[]>();
     private ExpertQuestion saved;
     private String historyReason;
 
@@ -66,9 +68,13 @@ public class ExpertQuestionIdentifySourceTest {
         }));
         field("speciesCards",new StaticSpeciesCards());
         field("files",proxy(IdentifyFileService.class,(p,m,a)->{
-            assertEquals("metadataMine",m.getName());assertEquals(Long.valueOf(ACTOR),a[0]);fileChecks++;
-            if(!fileOwned || !Long.valueOf(FILE_ID).equals(a[1]))throw new BizException(404,"文件不存在或无权访问");
-            return null;
+            if("metadataMine".equals(m.getName())){
+                assertEquals(Long.valueOf(ACTOR),a[0]);fileChecks++;
+                if(!fileOwned || !Long.valueOf(FILE_ID).equals(a[1]))throw new BizException(404,"文件不存在或无权访问");
+                return null;
+            }
+            if("bind".equals(m.getName())){binds.add(a);return 1L;}
+            throw new AssertionError(m.getName());
         }));
         field("mapper",proxy(ExpertQuestionMapper.class,(p,m,a)->{
             if(m.getName().equals("lockUser"))return ACTOR;
@@ -92,6 +98,7 @@ public class ExpertQuestionIdentifySourceTest {
         assertEquals(Long.valueOf(12),saved.getFromChatMsgId());
         assertEquals(1,sourceLocks);
         assertTrue(historyReason.contains("BOT消息转专家，消息ID=12"));
+        assertEquals(0,binds.size());
     }
 
     // 2. IDENTIFY 正常预填：物种名、任务、置信度、说明全部来自真实记录。
@@ -123,6 +130,8 @@ public class ExpertQuestionIdentifySourceTest {
         assertTrue(historyReason.contains("物种ID=1"));
         assertTrue(historyReason.contains("文件ID=9"));
         assertEquals(1,writes);
+        assertEquals(1,binds.size());
+        assertEquals(Arrays.asList(FILE_ID,"QUESTION",22L,ACTOR),Arrays.asList(binds.get(0)));
     }
 
     // 4. 不存在的识别结果（含他人结果、已删除/任务未成功，SQL侧统一过滤为查不到）。
@@ -133,6 +142,7 @@ public class ExpertQuestionIdentifySourceTest {
         login(OTHER_USER);
         denied(404,()->service.createFromSource("标题","","","IDENTIFY",RESULT_ID,SPECIES_ID,FILE_ID));
         assertEquals(0,writes);
+        assertEquals(0,binds.size());
     }
 
     // 5. speciesId 与识别结果不一致：拒绝且不落库。
@@ -154,6 +164,7 @@ public class ExpertQuestionIdentifySourceTest {
         fileOwned=false;
         denied(404,()->service.createFromSource("标题","","","IDENTIFY",RESULT_ID,SPECIES_ID,FILE_ID));
         assertEquals(0,writes);
+        assertEquals(0,binds.size());
     }
 
     // 8. 无ASK权限：403且不读取来源。
@@ -185,6 +196,7 @@ public class ExpertQuestionIdentifySourceTest {
         service.createFromSource("第一次","","","IDENTIFY",RESULT_ID,SPECIES_ID,FILE_ID);
         service.createFromSource("第二次","","","IDENTIFY",RESULT_ID,SPECIES_ID,FILE_ID);
         assertEquals(2,writes);
+        assertEquals(2,binds.size());
         assertNull(saved.getFromChatMsgId());
     }
 }

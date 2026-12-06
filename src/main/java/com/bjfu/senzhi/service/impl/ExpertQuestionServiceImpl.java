@@ -21,6 +21,8 @@ import java.util.*;
 @Service
 public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     private static final Logger log=LoggerFactory.getLogger(ExpertQuestionServiceImpl.class);
+    /** 单问题附件上限；暂定 10，待组长最终确认。 */
+    private static final int MAX_ATTACHMENTS=10;
     @Autowired private ExpertQuestionMapper mapper;
     @Autowired private RoleService roles;
     @Autowired private RoleMapper actorLocks;
@@ -134,12 +136,15 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     }
     @Transactional(readOnly=true) public boolean canAsk(){return roles.hasFunc(actor(),"ASK");}
     @Transactional public Long create(String title,String direction,String background){
-        return saveQuestion(title,direction,background,null,null,null,null);
+        return saveQuestion(title,direction,background,null,null,null,null,Collections.<Long>emptyList());
     }
     @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId){
-        return saveQuestion(title,direction,background,sourceType,sourceId,speciesId,fileId);
+        return createFromSource(title,direction,background,sourceType,sourceId,speciesId,fileId,null);
     }
-    private Long saveQuestion(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId){
+    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
+        return saveQuestion(title,direction,background,sourceType,sourceId,speciesId,fileId,attachmentFileIds);
+    }
+    private Long saveQuestion(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
         Long id=actor();if(!roles.hasFunc(id,"ASK"))throw new BizException(403,"没有提问权限");
         String t=text(title,200,true),d=text(direction,50,false),b=text(background,4000,false);
         if(mapper.lockUser(id)==null)throw new BizException(403,"账号不可用");
@@ -147,7 +152,21 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         ExpertQuestionPrefill source=validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
         ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId("CHAT_MESSAGE".equals(source.getSourceType())?source.getSourceId():null);
         if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
+        // 同一事务内绑定：来源文件取自 validatedSource 的服务端真值，不接受前端改写。
+        bindAttachments(q.getId(),source.getFileId(),attachmentFileIds,id);
         history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),provenance(source));return q.getId();
+    }
+    /** 附件绑定唯一入口：类型固定 QUESTION、bizId=问题ID、TreeSet 升序去重；异常向外抛出，由外层事务整体回滚。 */
+    private void bindAttachments(Long questionId,Long sourceFileId,List<Long> attachmentFileIds,Long actor){
+        TreeSet<Long> filesToBind=new TreeSet<Long>();
+        if(sourceFileId!=null)filesToBind.add(sourceFileId);
+        if(attachmentFileIds!=null)for(Long fileId:attachmentFileIds){
+            if(fileId==null || fileId<1)throw new BizException(422,"附件编号无效");
+            filesToBind.add(fileId);
+        }
+        // 上限暂定 10（待组长最终确认）；按去重后的数量计数，含来源文件。
+        if(filesToBind.size()>MAX_ATTACHMENTS)throw new BizException(422,"附件最多"+MAX_ATTACHMENTS+"个");
+        for(Long fileId:filesToBind)files.bind(fileId,"QUESTION",questionId,actor);
     }
     /** from_chat_msg_id 只承载BOT消息；IDENTIFY来源改由历史原因保留结果/物种/文件编号，不新增表列。 */
     private String provenance(ExpertQuestionPrefill source){
@@ -194,9 +213,14 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_SUPPLEMENT,id,"SUPPLEMENT#"+id+"#S"+n,"专家请求补充材料");
     }
     @Transactional public void supplement(Long id,String content){
+        supplement(id,content,null);
+    }
+    @Transactional public void supplement(Long id,String content,List<Long> attachmentFileIds){
         Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);
         if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");state(q,"NEED_SUPPLEMENT");
         ExpertQuestionSupplement s=new ExpertQuestionSupplement();s.setQuestionId(id);s.setAuthorId(user);s.setContent(value);if(mapper.insertSupplement(s)!=1)throw new IllegalStateException("补充保存失败");
+        // 补充材料与附件绑定同一事务：失败会连同补充正文一起回滚。
+        bindAttachments(id,null,attachmentFileIds,user);
         change(q,"IN_PROGRESS",q.getExpertId(),"提问者补充");int n=round(q,"NEED_SUPPLEMENT","IN_PROGRESS");
         notifyAfterCommit(q.getExpertId(),NotifyService.BIZ_SUPPLEMENT_DONE,id,"SUPPLEMENT_DONE#"+id+"#S"+n,"提问者已补充材料");
     }
@@ -212,6 +236,9 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         if(!owner)notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_EXPERT_CLOSE,id,"EXPERT_CLOSE#"+id,"管理员已关闭专家问题");
     }
     @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion){
+        execute(id,action,expertId,content,expectedVersion,null);
+    }
+    @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion,List<Long> attachmentFileIds){
         Long user=actor();lockWriteActor(user,action);ExpertQuestion q=locked(id);
         switch(action){
             case "ASSIGN":if(!canDispatch())throw new BizException(403,"没有分派权限");break;
@@ -226,7 +253,7 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
             case "ACCEPT":accept(id);break;
             case "REJECT":reject(id,content);break;
             case "REQUEST":requestSupplement(id,content);break;
-            case "SUPPLEMENT":supplement(id,content);break;
+            case "SUPPLEMENT":supplement(id,content,attachmentFileIds);break;
             case "ANSWER":answer(id,content);break;
             case "CLOSE":close(id,content);break;
             default:throw new IllegalStateException("未知操作");
