@@ -49,7 +49,7 @@
                 </c:forEach>
             </div>
         </div>
-        <button type="submit"><c:out value="${correcting ? '保存补正' : '保存草稿'}"/></button>
+        <button type="submit"><c:out value="${revisionMode ? '保存并提交审核' : (correcting ? '保存补正' : '保存草稿')}"/></button>
     </form>
     <c:if test="${not empty draft.id}">
         <c:url var="submitUrl" value="/community/post/${draft.id}/submit"/>
