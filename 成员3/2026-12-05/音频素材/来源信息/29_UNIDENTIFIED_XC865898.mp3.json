@@ -11,7 +11,7 @@
   "source": "https://xeno-canto.org/865898",
   "duration_source_seconds": 20,
   "source_title": "XC865898 &middot; Field Cricket &middot; Gryllus campestris",
-  "modifications": "录音站官方播放器提供的MP3转码；本地仅改名，未剪辑、未变速、未合成",
+  "modifications": "录音站官方播放器提供的MP3转码；本地仅改名，未剪辑、未变速、未合成；2026-12-06仅前置ID3v2.4标题／原作者／许可与来源标签，原MP3有效载荷逐字节未变",
   "source_taxon": "Gryllus campestris",
   "source_common_name": "Field Cricket",
   "business_status": "UNIDENTIFIED",
@@ -21,6 +21,24 @@
   "file_id": null,
   "media_type": "AUDIO",
   "file_name": "29_UNIDENTIFIED_XC865898.mp3",
-  "bytes": 826514,
-  "sha256": "8022251ad5902d84ece60ebf8cf7fed7695daea7f3cf49c250739c0f7331380a"
+  "bytes": 826714,
+  "sha256": "4a2896bd17f9231b7cd87354d659e08fede6b421386e619538bc8db312a443c5",
+  "duration_seconds": 20.662854166666666,
+  "channels": 2,
+  "decode_sample_rate": 48000,
+  "peak": 0.5552924871444702,
+  "rms": 0.0638802062956541,
+  "validation": "大小≤10MB；新增ID3标签后有效载荷逐字节相同；播放与项目校验器复验见12月6日记录",
+  "id3_patch": {
+    "file_name": "29_UNIDENTIFIED_XC865898.mp3",
+    "version": "ID3v2.4.0",
+    "old_sha256": "8022251ad5902d84ece60ebf8cf7fed7695daea7f3cf49c250739c0f7331380a",
+    "new_sha256": "4a2896bd17f9231b7cd87354d659e08fede6b421386e619538bc8db312a443c5",
+    "old_bytes": 826514,
+    "new_bytes": 826714,
+    "added_tag_bytes": 200,
+    "unchanged_payload_sha256": "8022251ad5902d84ece60ebf8cf7fed7695daea7f3cf49c250739c0f7331380a",
+    "verification": "去掉新增ID3标签后的全部字节与1764392原文件逐字节相等；未重编码、未剪辑",
+    "date": "2026-12-06"
+  }
 }

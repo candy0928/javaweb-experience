@@ -2,10 +2,10 @@
   "files": 30,
   "identified": 26,
   "unidentified": 4,
-  "total_bytes": 42706687,
+  "total_bytes": 42707917,
   "maximum_bytes": 4944300,
   "total_seconds": 1526.739645833333,
-  "file_id_status": "待统一环境正式上传后回填",
+  "file_id_status": "组长已反馈24份上传成功；本次修复6份待重传，统一环境真实file_id尚未反馈，不伪造回填",
   "species": {
     "红隼": 9,
     "环颈雉": 4,
@@ -15,5 +15,13 @@
     "灰喜鹊": 3,
     "待鉴定虫鸣": 4
   },
-  "validation": "30份SHA256逐份复核、无重复、≤10MB；此前浏览器解码及非静音通过"
+  "validation": "30份SHA256逐份复核、无重复、≤10MB；此前浏览器解码及非静音通过",
+  "id3_fix": {
+    "date": "2026-12-06",
+    "files": 6,
+    "payload_unchanged": true,
+    "other_24_files_unchanged": true,
+    "actual_validator": "原6份415；修复后30份文件头及MIME均通过",
+    "browser_pcm_identical": true
+  }
 }
