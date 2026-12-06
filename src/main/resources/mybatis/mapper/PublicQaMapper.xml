@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.PublicQaMapper">
+
+    <sql id="publicQaColumns">
+        q.id, q.title, q.background, q.question_no AS questionNo,
+        DATE_FORMAT(MAX(r.create_time), '%Y-%m-%d') AS answeredDate,
+        COUNT(r.id) AS replyCount,
+        (SELECT e.content FROM expert_reply e WHERE e.question_id = q.id ORDER BY e.id ASC LIMIT 1) AS firstReply,
+        (SELECT u.real_name FROM sys_user u WHERE u.id = q.expert_id) AS expertName,
+        (SELECT u.real_name FROM sys_user u WHERE u.id = q.asker_id) AS askerName
+    </sql>
+
+    <select id="selectPublic" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="publicQaColumns"/>
+        FROM expert_question q
+        JOIN expert_reply r ON r.question_id = q.id
+        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status = 'ANSWERED'
+        GROUP BY q.id
+        ORDER BY MAX(r.create_time) DESC, q.id DESC
+        LIMIT #{limit}
+    </select>
+
+    <select id="selectPublicById" resultType="java.util.LinkedHashMap">
+        SELECT <include refid="publicQaColumns"/>
+        FROM expert_question q
+        JOIN expert_reply r ON r.question_id = q.id
+        WHERE q.deleted = 0 AND q.is_public = 1 AND q.status = 'ANSWERED' AND q.id = #{id}
+        GROUP BY q.id
+    </select>
+</mapper>

@@ -117,6 +117,7 @@
             </c:choose>
             <%-- 提出你的问题：指向专家问答；游客先看预览页 --%>
             <c:set var="askEntry" value="${empty loginUser ? ctx.concat('/preview/expertQ') : ctx.concat('/expert/question/list')}"/>
+            <a class="sz-text-link" href="${ctx}/qa/public">浏览已公开问答 →</a>
             <a class="sz-text-link" href="${askEntry}">提出你的问题 →</a>
         </article>
     </div>

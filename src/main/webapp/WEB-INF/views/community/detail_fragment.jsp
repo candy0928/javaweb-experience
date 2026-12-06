@@ -20,15 +20,23 @@
     <div class="community-prose community-post-body"><c:out value="${post.content}"/></div>
     <div class="community-actions">
     <p>点赞 <span data-community-like-count><c:out value="${post.likeCount}"/></span></p>
-    <c:if test="${canInteract}">
-        <c:url var="likeUrl" value="/api/post/${post.id}/like"/>
-        <form method="post" action="<c:out value='${likeUrl}'/>" data-community-action="like">
-            <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-            <input type="hidden" name="liked" value="${not liked}">
-            <button class="sz-button" type="submit"><c:out value="${liked ? '取消点赞' : '点赞'}"/></button>
-            <p role="status"></p>
-        </form>
-    </c:if>
+    <c:choose>
+        <c:when test="${canInteract}">
+            <c:url var="likeUrl" value="/api/post/${post.id}/like"/>
+            <form method="post" action="<c:out value='${likeUrl}'/>" data-community-action="like">
+                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                <input type="hidden" name="liked" value="${not liked}">
+                <button class="sz-button" type="submit"><c:out value="${liked ? '取消点赞' : '点赞'}"/></button>
+                <p role="status"></p>
+            </form>
+        </c:when>
+        <c:otherwise>
+            <%-- 游客：按钮可见但锁住，点击弹登录 --%>
+            <button class="sz-button sz-button-locked" type="button" data-auth-open="login"
+                    aria-disabled="true" title="登录后可点赞">点赞</button>
+            <span class="sz-locked-hint">登录后可点赞</span>
+        </c:otherwise>
+    </c:choose>
     </div>
     <c:if test="${canReport}">
         <c:url var="report" value="/community/posts/${post.id}/report"/>
@@ -71,15 +79,29 @@
                 </c:if>
             </nav>
         </c:if>
-        <c:if test="${canInteract}">
-            <c:url var="commentUrl" value="/api/post/${post.id}/comment"/>
-            <form class="community-form" method="post" action="<c:out value='${commentUrl}'/>" data-community-action="comment">
-                <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
-                <label for="post-comment-content">发表评论（最多 1000 字符）</label>
-                <textarea class="sz-field" id="post-comment-content" name="content" rows="3" maxlength="2000" required></textarea>
-                <button class="sz-button sz-button-primary" type="submit">发表评论</button>
-                <p role="status"></p>
-            </form>
-        </c:if>
+        <c:choose>
+            <c:when test="${canInteract}">
+                <c:url var="commentUrl" value="/api/post/${post.id}/comment"/>
+                <form class="community-form" method="post" action="<c:out value='${commentUrl}'/>" data-community-action="comment">
+                    <input type="hidden" name="csrfToken" value="<c:out value='${csrfToken}'/>">
+                    <label for="post-comment-content">发表评论（最多 1000 字符）</label>
+                    <textarea class="sz-field" id="post-comment-content" name="content" rows="3" maxlength="2000" required></textarea>
+                    <button class="sz-button sz-button-primary" type="submit">发表评论</button>
+                    <p role="status"></p>
+                </form>
+            </c:when>
+            <c:otherwise>
+                <%-- 游客：评论框可见但置灰锁住 --%>
+                <div class="community-form sz-guest-locked">
+                    <label for="post-comment-content-guest">发表评论（最多 1000 字符）</label>
+                    <textarea class="sz-field" id="post-comment-content-guest" rows="3"
+                              placeholder="登录后可发表评论" disabled aria-disabled="true"></textarea>
+                    <div class="sz-guest-locked-actions">
+                        <button class="sz-button sz-button-primary" type="button" data-auth-open="login">登录后发表评论</button>
+                        <span class="sz-locked-hint">登录后即可点赞、评论与举报</span>
+                    </div>
+                </div>
+            </c:otherwise>
+        </c:choose>
     </section>
 </article>

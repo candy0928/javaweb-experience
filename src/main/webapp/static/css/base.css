@@ -1434,3 +1434,46 @@ body.sz-workbench .sz-breadcrumb a:hover { color: var(--color-primary); }
 .sz-observation-meta { margin: 0; padding: 0; list-style: none; display: flex; flex-wrap: wrap; gap: 8px 20px; font-size: 14px; color: var(--color-text); }
 .sz-observation-meta a { color: var(--color-primary); text-decoration: none; }
 .sz-observation-desc { margin: 10px 0 0; font-size: 14px; line-height: 1.85; color: var(--color-muted); }
+
+/* 游客锁定态（2026-12-06）：按钮/输入框可见但不可用，点击引导登录 */
+.sz-button-locked {
+    opacity: .55;
+    cursor: not-allowed;
+    filter: grayscale(.35);
+}
+.sz-button-locked:hover { opacity: .65; }
+.sz-locked-hint {
+    display: inline-block;
+    margin-left: 10px;
+    font-size: 13px;
+    color: var(--color-muted);
+}
+.sz-guest-locked textarea[disabled] {
+    background: var(--color-bg);
+    color: var(--color-muted);
+    cursor: not-allowed;
+}
+.sz-guest-locked-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-top: 10px;
+}
+
+/* 已公开问答（2026-12-06） */
+.sz-qa-list { display: grid; gap: 14px; margin-top: 22px; max-width: 900px; }
+.sz-qa-item {
+    padding: 20px 22px;
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    background: var(--color-card);
+}
+.sz-qa-item h2 { margin: 0 0 8px; font-size: 20px; }
+.sz-qa-item h2 a { color: var(--color-text); text-decoration: none; }
+.sz-qa-item h2 a:hover { color: var(--color-primary); }
+.sz-qa-meta { margin: 0 0 10px; font-size: 13px; color: var(--color-muted); }
+.sz-qa-excerpt { margin: 0 0 12px; font-size: 15px; line-height: 1.9; color: var(--color-text); }
+.sz-qa-block { margin-top: 22px; padding: 20px 22px; border: 1px solid var(--color-border); border-radius: var(--radius); background: var(--color-card); }
+.sz-qa-block h2 { margin: 0 0 10px; font-size: 17px; }
+.sz-qa-block p { margin: 0; font-size: 15px; line-height: 2; }
