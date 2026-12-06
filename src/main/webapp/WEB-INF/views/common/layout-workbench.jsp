@@ -39,7 +39,7 @@
     </main>
 </div>
 <c:if test="${empty loginUser}">
-    <script src="${ctx}/static/js/auth-dialog.js?v=20261206f" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261206g" defer></script>
     <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
 </c:if>
 </body>

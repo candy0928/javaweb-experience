@@ -94,9 +94,8 @@
     if (e.target.closest('[data-auth-open], a[href*="/login"]')) { return; }
     e.preventDefault();
     e.stopPropagation();
-    var ctx = (root && root.getAttribute('data-context')) || '';
-    var back = window.location.pathname + window.location.search;
-    window.location.assign(ctx + '/login?redirect=' + encodeURIComponent(back));
+    // 就在当前页弹登录框，登录成功后停留在本页（不跳回首页）
+    open('login');
   }, true);
 
   document.addEventListener('click', function (e) {
