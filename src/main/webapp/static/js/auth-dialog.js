@@ -7,7 +7,7 @@
   'use strict';
   var root, lastFocus;
   // 游客点到这些前缀的链接时，不跳转而是弹出登录框（任务书 3(1)：公开区只读）
-  var PROTECTED = ['/identify', '/audio', '/qa', '/expert', '/field', '/admin', '/notice', '/home', '/my'];
+  var PROTECTED = ['/qa', '/expert', '/field', '/admin', '/notice', '/home', '/my'];
 
   var TITLES = {
     login: ['登录', '登录后可上传识别、记录观察、参与社区'],
@@ -94,7 +94,9 @@
     if (e.target.closest('[data-auth-open], a[href*="/login"]')) { return; }
     e.preventDefault();
     e.stopPropagation();
-    open('login');
+    var ctx = (root && root.getAttribute('data-context')) || '';
+    var back = window.location.pathname + window.location.search;
+    window.location.assign(ctx + '/login?redirect=' + encodeURIComponent(back));
   }, true);
 
   document.addEventListener('click', function (e) {
