@@ -131,4 +131,27 @@
             </c:otherwise>
         </c:choose>
     </section>
+
+    <%-- 任务书 1(1)：物种详情关联收藏、识别、智能问答与专家求证 --%>
+    <section class="sz-species-actions" aria-label="关联入口">
+        <h2>接下来可以做什么</h2>
+        <div class="sz-species-action-grid">
+            <a class="sz-species-action" href="${ctx}/identify/task/new?shell=public">
+                <span class="sz-species-action-title">识图</span>
+                <span class="sz-species-action-desc">上传照片，核对它是不是这个物种</span>
+            </a>
+            <a class="sz-species-action" href="${ctx}/qa/session/list">
+                <span class="sz-species-action-title">智能问答</span>
+                <span class="sz-species-action-desc">围绕该物种提问，回答带知识来源</span>
+            </a>
+            <a class="sz-species-action" href="${ctx}/expert/question/new?speciesId=${species.id}">
+                <span class="sz-species-action-title">专家求证</span>
+                <span class="sz-species-action-desc">拿不准的特征交给专家看一眼</span>
+            </a>
+            <a class="sz-species-action" href="${ctx}/my/favorites">
+                <span class="sz-species-action-title">我的收藏</span>
+                <span class="sz-species-action-desc">查看已收藏的物种档案</span>
+            </a>
+        </div>
+    </section>
 </section>
