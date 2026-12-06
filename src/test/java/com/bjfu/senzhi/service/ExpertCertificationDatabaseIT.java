@@ -39,6 +39,7 @@ public class ExpertCertificationDatabaseIT {
         assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13365/"+database+"?"));
         context=new ClassPathXmlApplicationContext("spring/spring-context.xml");
         jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolated(context.getBean(DataSource.class));
         assertEquals(Integer.valueOf(13365),jdbc.queryForObject("SELECT @@port",Integer.class));
         assertEquals(database,jdbc.queryForObject("SELECT DATABASE()",String.class));
         assertTrue(jdbc.queryForObject("SELECT @@datadir",String.class).contains("Codex"));

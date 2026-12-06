@@ -52,6 +52,7 @@ public class ExpertQuestionIdentifyDatabaseIT {
         assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13367/"+db+"?"));
         context=new ClassPathXmlApplicationContext("spring/spring-context.xml");
         jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolated(context.getBean(DataSource.class));
         assertEquals(Integer.valueOf(13367),jdbc.queryForObject("SELECT @@port",Integer.class));
         assertEquals(db,jdbc.queryForObject("SELECT DATABASE()",String.class));
         assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM expert_question",Integer.class));

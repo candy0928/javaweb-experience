@@ -24,7 +24,10 @@ public class FieldDatabaseTest {
     static FieldTaskService service;static FieldMapper db;static boolean historyFails;static boolean areaActive=true;
     @Configuration @EnableTransactionManagement
     public static class Config {
-        @Bean public DataSource dataSource(){return new DriverManagerDataSource(System.getProperty("m8.test.jdbcUrl"),"root",System.getProperty("m8.test.password"));}
+        @Bean public DataSource dataSource(){
+            com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolatedUrl(System.getProperty("m8.test.jdbcUrl"));
+            return new DriverManagerDataSource(System.getProperty("m8.test.jdbcUrl"),"root",System.getProperty("m8.test.password"));
+        }
         @Bean public PlatformTransactionManager transactionManager(){return new DataSourceTransactionManager(dataSource());}
         @Bean public SqlSessionFactory factory()throws Exception{
             SqlSessionFactoryBean f=new SqlSessionFactoryBean();f.setDataSource(dataSource());

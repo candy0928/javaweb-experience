@@ -33,6 +33,7 @@ public class ExpertQuestionDatabaseIT {
         Properties local=new Properties();try(java.io.InputStream in=ExpertQuestionDatabaseIT.class.getResourceAsStream("/jdbc.properties.local")){assertNotNull(in);local.load(in);}
         assertTrue(local.getProperty("jdbc.url").startsWith("jdbc:mysql://127.0.0.1:13365/"+db+"?"));
         context=new ClassPathXmlApplicationContext("spring/spring-context.xml");jdbc=new JdbcTemplate(context.getBean(DataSource.class));
+        com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolated(context.getBean(DataSource.class));
         assertEquals(Integer.valueOf(13365),jdbc.queryForObject("SELECT @@port",Integer.class));assertEquals(db,jdbc.queryForObject("SELECT DATABASE()",String.class));assertTrue(jdbc.queryForObject("SELECT @@datadir",String.class).contains("Codex"));
         assertEquals(Integer.valueOf(0),jdbc.queryForObject("SELECT COUNT(*) FROM expert_question",Integer.class));
         service=context.getBean(ExpertQuestionService.class);assertTrue(service instanceof Advised);target=((Advised)service).getTargetSource().getTarget();history=context.getBean(BizHistoryService.class);notifications=context.getBean(NotifyService.class);
