@@ -22,6 +22,6 @@
 </tbody></table></div>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 <div class="sz-state sz-state-error" role="alert" hidden data-list-error>加载失败，请刷新重试。</div><div class="sz-state sz-state-loading" role="status" hidden data-list-loading>正在加载…</div>
-</section><script src="${ctx}/static/js/m5-question.js" defer></script>
+</section><script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
 
 </div>

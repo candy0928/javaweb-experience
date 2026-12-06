@@ -78,4 +78,10 @@
         }).then(function () { setBusy(false); });
     }
     if (button) button.addEventListener('click', upload);
+    if (input) input.addEventListener('change', function () { if (input.files && input.files.length) upload(); });
+    var clear = block.querySelector('[data-m5-upload-clear]');
+    if (clear) clear.addEventListener('click', function () {
+        if (input) input.value = '';
+        if (status) status.textContent = '';
+    });
 }());

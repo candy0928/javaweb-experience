@@ -14,7 +14,7 @@
 <h3>补充附件（可选，最多 10 个，图片或音频）</h3>
 <p class="m5-attachment-hint">附件与问题在同一事务内绑定；上传完成前不能提交。</p>
 <label>选择文件<input type="file" accept="image/jpeg,image/png,audio/mpeg,audio/wav" data-m5-upload-input></label>
-<button type="button" class="sz-button" data-m5-upload-button>上传附件</button>
+<button type="button" class="sz-button" data-m5-upload-button>上传附件</button><button type="button" class="sz-button" data-m5-upload-clear>移除已选</button>
 <p class="m5-attachment-status" data-m5-upload-status role="status"></p>
 <ul class="m5-attachment-list" data-m5-upload-list></ul>
 </div>
@@ -33,5 +33,5 @@
 <button class="sz-button sz-button-primary" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
 </form>
 <c:url var="list" value="/expert/question/list"/><a href="${list}">返回我的专家问题</a>
-<script src="${ctx}/static/js/m5-question.js" defer></script>
+<script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
 </section>
