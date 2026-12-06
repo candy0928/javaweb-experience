@@ -21,7 +21,7 @@ import java.util.*;
 @Service
 public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     private static final Logger log=LoggerFactory.getLogger(ExpertQuestionServiceImpl.class);
-    /** 单问题附件上限；暂定 10，待组长最终确认。 */
+    /** 单问题附件上限 10（组长 2026-12-06 确认；含原始识别图片，按去重后的文件数量计算）。 */
     private static final int MAX_ATTACHMENTS=10;
     @Autowired private ExpertQuestionMapper mapper;
     @Autowired private RoleService roles;
