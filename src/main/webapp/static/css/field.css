@@ -28,3 +28,10 @@
 .m8-workbench-content section { margin-block:20px; overflow-x:auto; }
 
 .m8-workbench-content fieldset { min-width:0; max-width:100%; box-sizing:border-box; }
+
+/* 任务地图：所选分区参考边界（不可编辑，仅提示可画范围） */
+#fieldMap .area-boundary { fill:none; stroke:#c58b2f; stroke-width:2; stroke-dasharray:8 5; cursor:pointer; }
+
+/* 样线绘制中的实时预览 */
+#lineMapDraft, #fieldMap .line-draft { fill:none; stroke:#c58b2f; stroke-width:2; stroke-dasharray:6 4; }
+#fieldMap circle.line-draft { fill:#c58b2f; stroke:#fff; }

@@ -133,15 +133,20 @@
     const d = await request(`${context}/field/api/task?id=${encodeURIComponent(section.dataset.mapTask)}`);
     const svg = $('#fieldMap'), info = $('#mapInfo'), ns = 'http://www.w3.org/2000/svg';
     const boundary = d.task.boundaryJson ? JSON.parse(d.task.boundaryJson) : [];
+    const areaBoundary = d.areaBoundary ? JSON.parse(d.areaBoundary) : [];
     const lines = d.lines.map(l => ({ ...l, points: JSON.parse(l.coordinatesJson) }));
     const points = [...d.points.map(p => ({ ...p, label: p.name, kind: 'plan' })), ...d.checks.map(c => ({ ...c, label: `核验#${c.id} ${c.statusLabel}`, kind: 'check' }))];
-    const coords = [...boundary, ...lines.flatMap(l => l.points), ...points.map(p => [p.longitude,p.latitude])];
+    const coords = [...boundary, ...areaBoundary, ...lines.flatMap(l => l.points), ...points.map(p => [p.longitude,p.latitude])];
     if (!coords.length) { info.textContent = '暂无空间数据。先填写计划点/边界，保存后地图会同步显示。'; return; }
     let minX=Math.min(...coords.map(p=>p[0])), maxX=Math.max(...coords.map(p=>p[0])), minY=Math.min(...coords.map(p=>p[1])), maxY=Math.max(...coords.map(p=>p[1]));
     let dx=Math.max(maxX-minX,0.001),dy=Math.max(maxY-minY,0.001);
     const project = p => [40+(p[0]-minX)/dx*720,410-(p[1]-minY)/dy*370];
     const unproject = p => [minX+(p[0]-40)/720*dx,minY+(410-p[1])/370*dy];
     const node = (tag, attributes, text) => { const n=document.createElementNS(ns,tag);Object.entries(attributes).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;svg.appendChild(n);return n; };
+    if(areaBoundary.length){const ref=node('polygon',{points:areaBoundary.map(p=>project(p).join(',')).join(' '),class:'area-boundary'});
+      const rangeText=()=>{const xs=areaBoundary.map(p=>p[0]),ys=areaBoundary.map(p=>p[1]);
+        return `所选分区范围：经度 ${Math.min(...xs).toFixed(6)} ~ ${Math.max(...xs).toFixed(6)}，纬度 ${Math.min(...ys).toFixed(6)} ~ ${Math.max(...ys).toFixed(6)}（WGS84，虚线内为应画范围）`;};
+      ref.addEventListener('click',()=>{info.textContent=rangeText();});}
     if(boundary.length)node('polygon',{points:boundary.map(p=>project(p).join(',')).join(' '),class:'boundary'});
     lines.forEach(l=>{const n=node('polyline',{points:l.points.map(p=>project(p).join(',')).join(' '),class:'line'});n.addEventListener('click',()=>info.textContent=l.name);});
     const planForm=$('form[action$=\"/field/point/save\"]');let draggedPoint=null;
@@ -151,7 +156,9 @@
         const field=$('form[action$="/field/check"] select[name=pointId]');if(field&&p.kind==='plan')field.value=p.id;};n.addEventListener('click',e=>{e.stopPropagation();show();});n.addEventListener('keydown',e=>{if(e.key==='Enter')show();});node('text',{x:x+8,y:y-8},p.label);});
     let lineMode=false,lineCoords=[];
     $('#drawLine')?.addEventListener('click',()=>{lineMode=true;lineCoords=[];info.textContent='点击地图依次添加样线顶点，完成后在样线表单保存。';});
-    $('#undoLine')?.addEventListener('click',()=>{lineCoords.pop();const field=$('textarea[name=coordinatesJson]');if(field)field.value=JSON.stringify(lineCoords);});
+    $('#undoLine')?.addEventListener('click',()=>{lineCoords.pop();const field=$('textarea[name=coordinatesJson]');if(field)field.value=JSON.stringify(lineCoords);
+      svg.querySelectorAll('.line-draft').forEach(n=>n.remove());
+      if(lineCoords.length>1)node('polyline',{points:lineCoords.map(p=>project(p).join(',')).join(' '),class:'line line-draft'});});
     let box=[0,0,800,450],down=null,moved=false;
     const render=()=>svg.setAttribute('viewBox',box.join(' '));
     const zoom=scale=>{const w=box[2]/scale,h=box[3]/scale;if(w<40||w>8000)return;box=[box[0]+(box[2]-w)/2,box[1]+(box[3]-h)/2,w,h];render();};
@@ -168,10 +175,18 @@
     svg.addEventListener('click',e=>{
       if(moved||d.task.status!=='DRAFT')return;
       const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const local=pt.matrixTransform(svg.getScreenCTM().inverse());const [lon,lat]=unproject([local.x,local.y]);
-      if(lineMode){lineCoords.push([Number(lon.toFixed(6)),Number(lat.toFixed(6))]);$('textarea[name=coordinatesJson]').value=JSON.stringify(lineCoords);info.textContent='已选'+lineCoords.length+'个样线顶点，请填写名称后保存。';return;}
+      if(lineMode){lineCoords.push([Number(lon.toFixed(6)),Number(lat.toFixed(6))]);$('textarea[name=coordinatesJson]').value=JSON.stringify(lineCoords);
+        svg.querySelectorAll('.line-draft').forEach(n=>n.remove());
+        if(lineCoords.length>1)node('polyline',{points:lineCoords.map(p=>project(p).join(',')).join(' '),class:'line line-draft'});
+        lineCoords.forEach(p=>{const q=project(p);node('circle',{cx:q[0],cy:q[1],r:4,class:'line-draft'});});
+        info.textContent='已选'+lineCoords.length+'个样线顶点，请填写名称后保存。';return;}
       const form=$('form[action$="/field/point/save"]');if(form){form.elements.longitude.value=lon.toFixed(6);form.elements.latitude.value=lat.toFixed(6);info.textContent='坐标已填入计划点表单，填写名称和顺序号后保存。';}
     });
-    info.textContent=`数据库空间视图：${d.points.length} 个计划点，${d.lines.length} 条样线，${d.checks.length} 条定位核验。`;
+    let hint=`数据库空间视图：${d.points.length} 个计划点，${d.lines.length} 条样线，${d.checks.length} 条定位核验。`;
+    if(areaBoundary.length){const xs=areaBoundary.map(p=>p[0]),ys=areaBoundary.map(p=>p[1]);
+      hint+=` 分区范围：经度 ${Math.min(...xs).toFixed(4)}~${Math.max(...xs).toFixed(4)}，纬度 ${Math.min(...ys).toFixed(4)}~${Math.max(...ys).toFixed(4)}（金色虚线内为应画范围）。`;}
+    else{hint+=' 该任务未绑定分区，地图上没有参考范围。';}
+    info.textContent=hint;
   }
 })();
 

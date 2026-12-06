@@ -125,6 +125,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     @Transactional(readOnly=true)
     public Map<String,Object> detail(Long id,Long u){
         FieldTask t=get(id,u);Map<String,Object> d=new LinkedHashMap<>();d.put("task",t);
+        // 任务未单独画范围时，把所选分区/作业区的边界一并返回，供地图显示参考范围
+        try {
+            if (t.getWorkAreaId() != null) {
+                FieldIntegration.Area area = integration().area(t.getWorkAreaId(), t.getSurveySiteId(), t.getProjectId(), u);
+                if (area != null && area.boundaryJson != null) d.put("areaBoundary", area.boundaryJson);
+            }
+        } catch (RuntimeException ignored) { }
         d.put("points",db.listTaskPlanPoint(id,t.getPlanVersion()));d.put("lines",db.listTaskPlanLine(id,t.getPlanVersion()));
         d.put("checks",db.listPointCheck(id,null));d.put("observations",db.listObservation(id,null));
         d.put("flights",db.listTaskFlightLog(id,null));d.put("acceptances",db.listTaskAcceptance(id,null));
