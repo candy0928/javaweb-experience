@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css">
 <%-- 识别模块子导航：图片识别与音频识别共用一个壳，当前模块由 navModule 指定 --%>
 <c:if test="${requestScope.shellPublic}">
-<nav class="m2-subnav" aria-label="识别模块导航">
+<nav class="m2-subnav" aria-label="识别模块导航" data-guest-lock="${guestMode}">
 <c:choose>
     <c:when test="${requestScope.navModule eq 'audio'}">
         <a class="is-current" href="${ctx}/audio/task/new">音频识别</a>
@@ -14,9 +14,10 @@
         <a href="${ctx}/identify/task/new">图片辨识 ↗</a>
     </c:when>
     <c:otherwise>
-        <c:if test="${workbenchPermissions['IDENTIFY']}"><a class="is-current" href="${ctx}/identify/task/new">图片识别</a><a href="${ctx}/identify/task/list">识别历史</a></c:if>
+        <a class="is-current" href="${ctx}/identify/task/new">图片识别</a>
+        <a href="${ctx}/identify/task/list">识别历史</a>
         <a href="${ctx}/identify/file/list">我的文件</a>
-        <c:if test="${workbenchPermissions['IDENTIFY']}"><a href="${ctx}/audio/task/new">声音辨识 ↗</a></c:if>
+        <a href="${ctx}/audio/task/new">声音辨识 ↗</a>
     </c:otherwise>
 </c:choose>
 </nav>
