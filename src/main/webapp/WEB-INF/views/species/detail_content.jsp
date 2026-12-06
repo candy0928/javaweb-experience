@@ -3,7 +3,7 @@
 <%-- 片段3：物种详情（成员4 交付；URL：/species/{id}?fragment=1；物种详情 = 图鉴右栏状态B） --%>
 <%-- 返回列表时带上所属分类节点：任务书 3(2) 要求"从物种详情返回时保留目录展开状态和选中位置" --%>
 <c:url var="backToList" value="/species/list">
-    <c:if test="${not empty species.taxonNodeId}"><c:param name="taxonId" value="${species.taxonNodeId}"/></c:if>
+    <c:if test="${not empty taxonIdForBack}"><c:param name="taxonId" value="${taxonIdForBack}"/></c:if>
 </c:url>
 <a class="sz-text-link" data-md-back href="<c:out value='${backToList}'/>">← 返回物种列表</a>
 <section class="sz-panel" data-atlas-species-view>

@@ -154,6 +154,8 @@ public class SpeciesController {
                 ? java.util.Collections.<TaxonNode>emptyList()
                 : taxonService.pathOf(species.getTaxonNodeId());
         model.addAttribute("species", species);
+        // 从详情返回列表时带回所属分类节点，保留左树展开与高亮（任务书 4(2)）
+        model.addAttribute("taxonIdForBack", species.getTaxonNodeId());
         model.addAttribute("imageCount", imageCount);   // 没有样本也要显示 0，不能省略
         model.addAttribute("audioCount", audioCount);
         model.addAttribute("relations", relations);

@@ -48,3 +48,32 @@ ${treeHtml}
 
     })();
 </script>
+
+<script>
+    // 返回列表时把选中的分类节点滚到可视区（保留"选中位置"，任务书 4(2)）
+    (function () {
+        var aside = document.querySelector('.sz-master-aside, .sz-taxonomy');
+        var tree = document.querySelector('[data-atlas-tree]');
+        if (!aside || !tree) { return; }
+        var key = 'senzhi:tree-scroll:' + location.pathname + (location.search || '');
+        function activeNode() {
+            return tree.querySelector('.sz-taxon-leaf.is-active, .sz-taxon-leaf[aria-current], summary .sz-taxon-link[aria-current], summary:has(.is-active)');
+        }
+        function saveScroll() {
+            try { sessionStorage.setItem(key, String(aside.scrollTop)); } catch (ignored) { }
+        }
+        function restore() {
+            var node = activeNode();
+            if (node && node.scrollIntoView) {
+                try { node.scrollIntoView({block: 'center'}); } catch (ignored) { node.scrollIntoView(); }
+            } else {
+                var saved = null;
+                try { saved = sessionStorage.getItem(key); } catch (ignored) { }
+                if (saved) { aside.scrollTop = parseInt(saved, 10) || 0; }
+            }
+        }
+        window.addEventListener('load', restore);
+        aside.addEventListener('scroll', saveScroll, {passive: true});
+        window.addEventListener('pagehide', saveScroll);
+    })();
+</script>
