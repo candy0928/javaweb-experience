@@ -74,8 +74,24 @@ public interface SurveyProjectMapper {
 
     /* ==================== 引用检查 ==================== */
 
-    /** 该项目下未删除的野外任务数量 */
+    /** 该项目下未删除的野外任务数量（含已完成/已取消，删除项目时用） */
     int countTasks(@Param("projectId") Long projectId);
+
+    /**
+     * 该项目下<b>在途</b>任务数量（不含 COMPLETED / CANCELLED），停用项目时用。
+     *
+     * <p>停用只影响"还能不能新建任务"，已完成的历史成果不该把项目永久锁死；
+     * 删除项目才需要连历史任务一起拦。</p>
+     */
+    int countActiveTasks(@Param("projectId") Long projectId);
+
+    /**
+     * 某作业区<b>及其分区</b>被未删除野外任务引用的数量，用于解除项目-区域绑定前的保护。
+     *
+     * <p>成员8 的口径是任务 {@code work_area_id} 可以直接引用 ZONE，所以只查
+     * {@code work_area_id = areaId} 会漏掉挂在分区上的任务。</p>
+     */
+    int countTasksByArea(@Param("areaId") Long areaId);
 
     /** 该项目绑定的作业区数量（只算未删除的） */
     int countAreas(@Param("projectId") Long projectId);

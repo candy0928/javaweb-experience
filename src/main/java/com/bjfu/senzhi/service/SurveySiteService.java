@@ -24,7 +24,14 @@ import java.util.List;
  */
 public interface SurveySiteService {
 
-    PageResult<SurveySite> page(PageQuery query, Long orgId, Long areaId, String keyword);
+    /**
+     * 样点列表（分页）。
+     *
+     * @param scopeOrgId 数据范围，null=全量（超管）、非空=只看该单位；由 Controller 从
+     *                   {@code DataScopeService.readScope} 取，与下面的筛选参数分开
+     * @param orgId      列表上"按单位筛选"，普通用户传了也只会在自己范围内生效
+     */
+    PageResult<SurveySite> page(PageQuery query, Long scopeOrgId, Long orgId, Long areaId, String keyword);
 
     SurveySite detail(Long id);
 

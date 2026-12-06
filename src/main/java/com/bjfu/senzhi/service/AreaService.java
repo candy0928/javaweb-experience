@@ -19,14 +19,19 @@ import java.util.List;
  */
 public interface AreaService {
 
-    /** 区域列表（分页） */
-    PageResult<WorkArea> page(PageQuery query);
+    /**
+     * 区域列表（分页）。
+     *
+     * @param orgId 数据范围，null=全量（超管）、非空=只看该单位；由 Controller 从
+     *              {@code DataScopeService.readScope} 取，服务层不再判断角色
+     */
+    PageResult<WorkArea> page(PageQuery query, Long orgId);
 
     /** 全部区域/分区（地图页一次性取，数据量小，不做分页） */
     List<WorkArea> listAll();
 
-    /** 下拉框：可选项目 */
-    List<WorkArea> projectOptions();
+    /** 下拉框：可选项目，orgId 非空时只列本单位项目 */
+    List<WorkArea> projectOptions(Long orgId);
 
     /**
      * 新建区域：校验 → 生成编码 → 算面积 → 落库 → 写版本记录。

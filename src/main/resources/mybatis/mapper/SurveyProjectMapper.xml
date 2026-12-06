@@ -205,6 +205,22 @@
         SELECT COUNT(*) FROM field_task WHERE project_id = #{projectId} AND deleted = 0
     </select>
 
+    <!-- 停用项目只拦在途任务：已完成/已取消的任务是历史成果，不该让项目永远停不了 -->
+    <select id="countActiveTasks" resultType="int">
+        SELECT COUNT(*) FROM field_task
+        WHERE project_id = #{projectId}
+          AND deleted = 0
+          AND status NOT IN ('COMPLETED', 'CANCELLED')
+    </select>
+
+    <!-- 跨模块只读：成员8 的任务表，本模块不改它。任务可挂在 AREA 或 ZONE 上，两层都要数 -->
+    <select id="countTasksByArea" resultType="int">
+        SELECT COUNT(*) FROM field_task t
+        WHERE t.deleted = 0
+          AND (t.work_area_id = #{areaId}
+               OR t.work_area_id IN (SELECT z.id FROM work_area z WHERE z.parent_id = #{areaId}))
+    </select>
+
     <select id="countAreas" resultType="int">
         SELECT COUNT(*) FROM project_area pa
         JOIN work_area a ON a.id = pa.area_id AND a.deleted = 0

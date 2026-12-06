@@ -22,13 +22,15 @@ public interface SurveySiteMapper {
      * @param areaId  可空，按作业区过滤
      * @param keyword 可空，按编号 / 名称模糊匹配
      */
-    List<SurveySite> selectPage(@Param("orgId") Long orgId,
+    List<SurveySite> selectPage(@Param("scopeOrgId") Long scopeOrgId,
+                                @Param("orgId") Long orgId,
                                 @Param("areaId") Long areaId,
                                 @Param("keyword") String keyword,
                                 @Param("offset") int offset,
                                 @Param("limit") int limit);
 
-    int countAll(@Param("orgId") Long orgId,
+    int countAll(@Param("scopeOrgId") Long scopeOrgId,
+                 @Param("orgId") Long orgId,
                  @Param("areaId") Long areaId,
                  @Param("keyword") String keyword);
 
@@ -56,6 +58,14 @@ public interface SurveySiteMapper {
 
     /** 观察记录引用数（决定能不能删样点） */
     int countObservations(@Param("siteId") Long siteId);
+
+    /**
+     * 野外任务引用数（未删除），决定能不能删样点。
+     *
+     * <p>任务已经关联了样点、但还没产生观察记录时，删样点会让任务的
+     * {@code survey_site_id} 指向一条已删除的行，所以这一条必须单独查。</p>
+     */
+    int countFieldTasks(@Param("siteId") Long siteId);
 
     /**
      * 点是否落在该区域内（GPS 上报与保存前的空间校验）。

@@ -582,7 +582,11 @@
             // 分区：归属由服务端从父区继承，这里不传 orgId/projectId，免得传错被拦
             payload.parentId = parseInt(PARENT_ID, 10);
         } else {
-            payload.orgId = parseInt(getVal('orgId'), 10) || 1;
+            // 单位由后端按数据范围下发：单位管理者是隐藏域（只有本单位），超管是下拉。
+            // 拿不到就直接拦，不要兜底成 1——兜底会把区域建到别的单位去。
+            var orgIdVal = parseInt(getVal('orgId'), 10);
+            if (!orgIdVal) { alert('没能确定所属单位，请刷新页面后重试'); return; }
+            payload.orgId = orgIdVal;
             payload.projectId = getVal('projectId') ? parseInt(getVal('projectId'), 10) : null;
         }
         if (MODE === 'edit') {
