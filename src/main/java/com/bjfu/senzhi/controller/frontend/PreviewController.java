@@ -2,6 +2,8 @@ package com.bjfu.senzhi.controller.frontend;
 
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.util.CurrentUser;
+import com.bjfu.senzhi.mapper.PublicQaMapper;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +23,9 @@ import java.util.Map;
  */
 @Controller
 public class PreviewController {
+
+    @Autowired
+    private PublicQaMapper publicQaMapper;
 
     /** 模块 key → 页面文案；key 与公开导航的 menu.key 保持一致 */
     private static final Map<String, String[]> MODULES;
@@ -57,6 +62,10 @@ public class PreviewController {
         model.addAttribute("previewLead", meta[1]);
         model.addAttribute("previewPoints", meta[2].split(" · "));
         model.addAttribute("previewTarget", meta[3]);
+        // 专家问答预览页同时展示「已公开问答」（任务书 5(4)）
+        if ("expertQ".equals(module)) {
+            model.addAttribute("publicQuestions", publicQaMapper.selectPublic(3));
+        }
         return "frontend/preview";
     }
 }

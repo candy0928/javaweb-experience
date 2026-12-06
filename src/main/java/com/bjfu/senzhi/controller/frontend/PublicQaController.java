@@ -22,12 +22,9 @@ public class PublicQaController {
     private PublicQaMapper publicQaMapper;
 
     @GetMapping("/qa/public")
-    public String list(Model model) {
-        List<Map<String, Object>> rows = publicQaMapper.selectPublic(50);
-        model.addAttribute("publicTitle", "已公开问答");
-        model.addAttribute("publicActive", "qa");
-        model.addAttribute("questions", rows);
-        return "frontend/qa_public_page";
+    public String list() {
+        // 2026-12-06 起公开问答合并到「专家问答」页面，保留旧地址做重定向
+        return "redirect:/expert/question/list";
     }
 
     @GetMapping("/qa/public/{id}")

@@ -118,7 +118,7 @@
             <%-- 提出你的问题：指向专家问答；游客先看预览页 --%>
             <%-- 游客点「提出你的问题」直接进登录页，登录后回到专家问题列表 --%>
             <c:set var="askEntry" value="${empty loginUser ? ctx.concat('/login?redirect=%2Fexpert%2Fquestion%2Flist') : ctx.concat('/expert/question/list')}"/>
-            <a class="sz-text-link" href="${ctx}/qa/public">浏览已公开问答 →</a>
+            <a class="sz-text-link" href="${ctx}/preview/expertQ">浏览已公开问答 →</a>
             <a class="sz-text-link" href="${askEntry}">提出你的问题 →</a>
         </article>
     </div>

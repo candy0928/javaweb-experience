@@ -8,7 +8,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261205c">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261206d">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261204c" defer></script>
@@ -92,7 +92,6 @@
             <a href="#about">平台简介</a>
             <a href="${ctx}/science">科普内容</a>
             <a href="${ctx}/announcements">平台公告</a>
-            <a href="${ctx}/observations">公众观察</a>
             <a href="${ctx}/hello">系统状态</a>
         </nav>
     </div>
