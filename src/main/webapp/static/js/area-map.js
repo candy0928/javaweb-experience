@@ -48,6 +48,13 @@
     var useLeaflet = !!window.L;
     var map = null, layerGroup = null, graticuleLayer = null, canvas = null, cctx = null;
 
+    /**
+     * 是否有未保存的改动：拖完顶点、手输完坐标一刷新就全丢，演示时最容易翻车。
+     * 只用来在关页面/刷新时提醒，不参与提交逻辑。
+     */
+    var dirty = false;
+    function markDirty() { dirty = true; }
+
     /* ==================== 几何工具 ==================== */
 
     function metersPerLng(lat) {
@@ -303,6 +310,9 @@
             }
         }
 
+        if (state.type === 'CIRCLE' || state.points.length) {
+            markDirty();   // 只有真的改了图形才标脏；空图形只移动视野不算改动
+        }
         render();
         syncCenterInputs(true);
         warnCenter('已定位到 ' + target[0].toFixed(6) + '°E, ' + target[1].toFixed(6) + '°N' +
@@ -346,6 +356,7 @@
         } else {
             state.points.push([lng, lat]);
         }
+        markDirty();
         render();
     }
 
@@ -359,6 +370,7 @@
         } else if (state.points.length) {
             state.points.pop();
         }
+        markDirty();
         render();
     }
 
@@ -367,6 +379,7 @@
         state.center = null;
         state.radiusM = 0;
         state.rectFirst = null;
+        markDirty();
         render();
     }
 
@@ -389,6 +402,7 @@
      */
     function moveVertex(idx, lng, lat, live) {
         if (lng < -180 || lng > 180 || lat < -90 || lat > 90) { return; }
+        markDirty();
         if (state.type === 'RECTANGLE' && state.points.length === 4) {
             var opp = state.points[(idx + 2) % 4];
             state.points = [
@@ -1005,6 +1019,11 @@
 
         var geojson = toGeoJson(pts);
         if (!geojson) { alert('边界数据生成失败，请重新绘制'); return; }
+        // 前端先拦一道"退化图形"，省一次往返；服务端用同一个 1 ㎡ 阈值再判（前端可绕过）
+        if (state.type !== 'CIRCLE' && areaOf(pts) < 1) {
+            alert('这几个点几乎在一条直线上，围不出有效面积，请把点拉开重画');
+            return;
+        }
 
         var c = (state.type === 'CIRCLE') ? state.center : centerOf(pts);
         var payload = {
@@ -1053,6 +1072,7 @@
                 return;
             }
             if (res.code === 0) {
+                dirty = false;   // 已经落库，离开页面不用再提醒
                 var head = (MODE === 'edit') ? '修改已保存：'
                          : (isZone ? '分区已创建：' : '保存成功：');
                 alert(head + res.data.areaCode + '　' + res.data.areaName +
@@ -1088,6 +1108,14 @@
         if (latEl) { latEl.addEventListener('change', applyCenterInput); }
         document.getElementById('btnSave').addEventListener('click', save);
     })();
+
+    // 有未保存改动时离开页面先提醒：拖了半天顶点、手输完坐标，一刷新就全丢
+    window.addEventListener('beforeunload', function (e) {
+        if (!dirty) { return; }
+        e.preventDefault();
+        e.returnValue = '还没保存，确定离开？';
+        return e.returnValue;
+    });
 
     if (useLeaflet) {
         try {
