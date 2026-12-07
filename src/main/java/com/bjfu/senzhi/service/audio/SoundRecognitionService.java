@@ -21,6 +21,8 @@ import org.springframework.stereotype.Service;
 @Service
 public class SoundRecognitionService {
     private static final Logger log = LoggerFactory.getLogger(SoundRecognitionService.class);
+    // 固定的模拟分数，用来走通保存和展示流程，不是对音频运行模型算出的概率。
+    private static final BigDecimal SIMULATED_CONFIDENCE = new BigDecimal("0.8500");
     private final IdentifyTaskService tasks;
     private final IdentifyFileService files;
     private final RoleService roles;
@@ -51,7 +53,7 @@ public class SoundRecognitionService {
         try {
             tasks.markProcessing(id);
             // 可重复的模拟：物种服务未接入前保存待鉴定结果，不编造物种ID或名称。
-            tasks.saveResult(id, null, BigDecimal.ZERO, "SIMULATED");
+            tasks.saveResult(id, null, SIMULATED_CONFIDENCE, "SIMULATED");
         } catch (RuntimeException failure) {
             log.warn("声音模拟处理未完成 taskId={}", id);
             try { tasks.markFailed(id); }

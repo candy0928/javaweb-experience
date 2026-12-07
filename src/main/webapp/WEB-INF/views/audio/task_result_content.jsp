@@ -10,7 +10,18 @@
     <c:choose>
         <c:when test="${sound.status == 'SUCCESS' and sound.hasResult}">
             <div class="sz-sound-conclusion"><p class="sz-eyebrow"><c:out value="${sound.sourceLabel}"/></p><h1>待鉴定</h1><p>音频与本次任务已保存。当前模拟接口未关联可验证的物种，不据此作出物种判断。</p></div>
-            <dl class="sz-profile-fields"><div><dt>结果编号</dt><dd><c:out value="${sound.resultId}"/></dd></div><div><dt>候选物种</dt><dd>尚未关联</dd></div><div><dt>置信度</dt><dd>未提供物种判断；保存占位值0，不代表真实模型置信度。</dd></div></dl>
+            <dl class="sz-profile-fields">
+                <div><dt>结果编号</dt><dd><c:out value="${sound.resultId}"/></dd></div>
+                <div><dt>候选物种</dt><dd>尚未关联</dd></div>
+                <div><dt>置信度</dt><dd data-sound-confidence>
+                    <%-- 读取后台保存的 score，0 到 1 转成百分比；0 也要显示，不能当成没有值。 --%>
+                    <c:choose>
+                        <c:when test="${sound.confidence != null}"><strong><fmt:formatNumber value="${sound.confidence}" type="percent" minFractionDigits="1" maxFractionDigits="1"/></strong><c:if test="${sound.simulated}">（模拟值）</c:if></c:when>
+                        <c:otherwise>未提供</c:otherwise>
+                    </c:choose>
+                </dd></div>
+            </dl>
+            <c:if test="${sound.simulated}"><p class="m2-muted">置信度为模拟流程数据，不是真实模型输出，也不代表对某个物种的判断。历史任务的 0.0% 为当时保存的占位值。</p></c:if>
         </c:when>
         <c:when test="${sound.status == 'FAILED'}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${sound.errorReason}"/>。可以使用下方入口重新创建任务。</div></c:when>
         <c:otherwise><div class="sz-state sz-state-loading" role="status">任务尚未完成，请刷新页面核对状态；不要重复提交原表单。</div></c:otherwise>
