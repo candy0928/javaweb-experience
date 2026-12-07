@@ -41,6 +41,13 @@ public class AreaServiceImpl implements AreaService {
     /** 地球长半轴（米），用于把经纬度换算成平面米制做面积估算 */
     private static final double EARTH_RADIUS_M = 6378137.0;
 
+    /**
+     * 面积下限（平方米）：小于 1 ㎡ 视为"围不出面"的退化图形。
+     * 取 1 而不是更大，是为了不误伤真正的小样地（10m×10m=100㎡ 远大于阈值），
+     * 同时能挡住"三点几乎共线"这种面积≈0 的脏数据。
+     */
+    private static final double MIN_AREA_M2 = 1.0;
+
     @Autowired
     private AreaMapper areaMapper;
 
@@ -543,7 +550,15 @@ public class AreaServiceImpl implements AreaService {
         }
 
         // ③ 面积：服务端算，不信任前端传值（前端传的只当预览）
-        form.setAreaSize(points.size() >= 3 ? computeArea(points) : null);
+        double areaSize = (points.size() >= 3) ? computeArea(points) : 0;
+        // 面积下限：三个点几乎在一条直线上时面积趋近 0。这种"退化图形"能存进库，
+        // 但列表里显示 0.00 公顷、成员8 拿去画任务范围等于没有范围，属于脏数据，必须挡在入口。
+        if (areaSize < MIN_AREA_M2) {
+            throw new BizException(422,
+                    "这块地围不出有效面积（" + String.format(java.util.Locale.US, "%.2f", areaSize)
+                            + " ㎡）：顶点几乎在一条直线上，请把点拉开、重新围出一个面");
+        }
+        form.setAreaSize(areaSize);
         return points;
     }
 
