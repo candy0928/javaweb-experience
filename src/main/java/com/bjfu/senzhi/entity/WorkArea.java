@@ -112,6 +112,16 @@ public class WorkArea {
      * 这里每次读列表时现算，代价是几十次正则匹配，可以忽略。</p>
      */
     private double[] bbox() {
+        // 圆形：权威参数是「圆心 + 半径」，boundary_geojson 只是服务端生成的渲染快照。
+        // 老数据里存在用错误公式算出来的快照（半径大 57 倍，坐标能落到 191°E / 90.9°N），
+        // 这种快照不能采信，否则列表里这颗圆的经纬度范围会离谱。
+        if ("CIRCLE".equals(boundaryType)) {
+            double[] c = circleBbox();
+            if (c != null) {
+                return c;
+            }
+        }
+
         double minLng = Double.MAX_VALUE, maxLng = -Double.MAX_VALUE;
         double minLat = Double.MAX_VALUE, maxLat = -Double.MAX_VALUE;
         boolean any = false;
@@ -133,18 +143,22 @@ public class WorkArea {
             }
         }
 
-        // 圆形理论上也存了 64 边形 GeoJSON；万一老数据只有圆心+半径，用它兜底
-        if (!any && centerLng != null && centerLat != null && radiusM != null && radiusM > 0) {
-            double dLat = radiusM / 111320.0;
-            double dLng = radiusM / (111320.0 * Math.cos(Math.toRadians(centerLat)));
-            minLng = centerLng - dLng;
-            maxLng = centerLng + dLng;
-            minLat = centerLat - dLat;
-            maxLat = centerLat + dLat;
-            any = true;
+        // 其他类型但没存 GeoJSON：有圆心+半径就用它兜底
+        if (!any) {
+            return circleBbox();
         }
 
-        return any ? new double[]{minLng, maxLng, minLat, maxLat} : null;
+        return new double[]{minLng, maxLng, minLat, maxLat};
+    }
+
+    /** 由圆心 + 半径推经纬度范围（米 → 度：纬度按 111320 m/度，经度再除 cos 纬度） */
+    private double[] circleBbox() {
+        if (centerLng == null || centerLat == null || radiusM == null || radiusM <= 0) {
+            return null;
+        }
+        double dLat = radiusM / 111320.0;
+        double dLng = radiusM / (111320.0 * Math.cos(Math.toRadians(centerLat)));
+        return new double[]{centerLng - dLng, centerLng + dLng, centerLat - dLat, centerLat + dLat};
     }
 
     /** 经度范围文本，如 {@code 115.49010~115.51230°E}；没有边界时返回 "-" */
