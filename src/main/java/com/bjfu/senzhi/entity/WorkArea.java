@@ -93,6 +93,78 @@ public class WorkArea {
         return String.format("%.2f 公顷", areaSize / 10000.0);
     }
 
+    /* ==================== 经纬度范围（按边界现算，不入库） ==================== */
+
+    /**
+     * 从 boundary_geojson 文本里抠 {@code [经度,纬度]} 数对的正则。
+     *
+     * <p>为什么不引入 JSON 解析器：这里只需要"有哪些顶点"，不需要理解层级，
+     * 和 AreaServiceImpl 里校验顶点用的是同一套写法，口径一致。</p>
+     */
+    private static final java.util.regex.Pattern LNG_LAT_PAIR =
+            java.util.regex.Pattern.compile("(-?\\d+(?:\\.\\d+)?)\\s*,\\s*(-?\\d+(?:\\.\\d+)?)");
+
+    /**
+     * 算边界的外包矩形（minLng, maxLng, minLat, maxLat），算不出返回 null。
+     *
+     * <p>为什么加在实体里而不是加数据库字段：范围完全能从边界推出来，
+     * 落成列就是冗余数据，一旦编辑边界忘了同步就会和真值对不上。
+     * 这里每次读列表时现算，代价是几十次正则匹配，可以忽略。</p>
+     */
+    private double[] bbox() {
+        double minLng = Double.MAX_VALUE, maxLng = -Double.MAX_VALUE;
+        double minLat = Double.MAX_VALUE, maxLat = -Double.MAX_VALUE;
+        boolean any = false;
+
+        if (boundaryGeojson != null && boundaryGeojson.length() > 0) {
+            java.util.regex.Matcher m = LNG_LAT_PAIR.matcher(boundaryGeojson);
+            while (m.find()) {
+                double lng = Double.parseDouble(m.group(1));
+                double lat = Double.parseDouble(m.group(2));
+                // 坐标顺序写反时会出现"纬度 >90"，这种点直接跳过，不要污染范围
+                if (Math.abs(lng) > 180 || Math.abs(lat) > 90) {
+                    continue;
+                }
+                any = true;
+                if (lng < minLng) { minLng = lng; }
+                if (lng > maxLng) { maxLng = lng; }
+                if (lat < minLat) { minLat = lat; }
+                if (lat > maxLat) { maxLat = lat; }
+            }
+        }
+
+        // 圆形理论上也存了 64 边形 GeoJSON；万一老数据只有圆心+半径，用它兜底
+        if (!any && centerLng != null && centerLat != null && radiusM != null && radiusM > 0) {
+            double dLat = radiusM / 111320.0;
+            double dLng = radiusM / (111320.0 * Math.cos(Math.toRadians(centerLat)));
+            minLng = centerLng - dLng;
+            maxLng = centerLng + dLng;
+            minLat = centerLat - dLat;
+            maxLat = centerLat + dLat;
+            any = true;
+        }
+
+        return any ? new double[]{minLng, maxLng, minLat, maxLat} : null;
+    }
+
+    /** 经度范围文本，如 {@code 115.49010~115.51230°E}；没有边界时返回 "-" */
+    public String getLngRangeText() {
+        double[] b = bbox();
+        if (b == null) {
+            return "-";
+        }
+        return String.format(java.util.Locale.US, "%.5f~%.5f°E", b[0], b[1]);
+    }
+
+    /** 纬度范围文本，如 {@code 40.51020~40.52780°N}；没有边界时返回 "-" */
+    public String getLatRangeText() {
+        double[] b = bbox();
+        if (b == null) {
+            return "-";
+        }
+        return String.format(java.util.Locale.US, "%.5f~%.5f°N", b[2], b[3]);
+    }
+
     /* ==================== getter / setter ==================== */
 
     public Long getId() {

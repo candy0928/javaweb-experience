@@ -27,6 +27,7 @@
             <th>名称</th>
             <th>层级</th>
             <th>边界</th>
+            <th title="由边界坐标算出的外包矩形，供画任务范围/样点时对位">经纬度范围</th>
             <th>所属单位</th>
             <th>所属项目</th>
             <th>面积</th>
@@ -49,6 +50,10 @@
                 </td>
                 <td><c:out value="${a.nodeTypeLabel}"/></td>
                 <td><c:out value="${a.boundaryTypeLabel}"/></td>
+                <td class="sz-coord-cell">
+                    <c:out value="${a.lngRangeText}"/><br>
+                    <c:out value="${a.latRangeText}"/>
+                </td>
                 <td>单位 <c:out value="${a.orgId}"/></td>
                 <td>
                     <c:choose>
@@ -84,7 +89,7 @@
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="13" class="sz-state sz-state-empty">暂无作业区，去「新建区域」画一个</td></tr>
+            <tr><td colspan="14" class="sz-state sz-state-empty">暂无作业区，去「新建区域」画一个</td></tr>
         </c:if>
         </tbody>
     </table></div>

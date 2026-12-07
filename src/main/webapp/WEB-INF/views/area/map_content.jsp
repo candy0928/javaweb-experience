@@ -107,12 +107,37 @@
                 <label style="margin:0"><input type="radio" name="boundaryType" value="CIRCLE"> 圆形</label>
             </div>
 
+            <%--
+              中心经纬度输入框：任务书 7(2) 要求"桌面端和移动端都支持手工输入经纬度"。
+              之前的页面只能在地图上点，坐标偏几十米就只能重画；这里支持手输 6 位小数，
+              改数字地图跟着走，地图上画/拖之后数字也回填（双向同步）。
+              注意：手输的是"中心点"，圆形=圆心；多边形/矩形=整体平移，形状不变。
+            --%>
+            <label>中心经度 / 纬度（WGS84，可手工输入）</label>
+            <div class="coord-row">
+                <input type="number" id="centerLng" step="0.000001" min="-180" max="180"
+                       inputmode="decimal" placeholder="经度 115.494000">
+                <input type="number" id="centerLat" step="0.000001" min="-90" max="90"
+                       inputmode="decimal" placeholder="纬度 40.517000">
+            </div>
+            <div class="btn-row coord-row">
+                <button class="btn" id="btnCenterApply" type="button"
+                        title="按输入的中心点定位；已画出图形时会整体平移过去">按坐标定位</button>
+                <button class="btn" id="btnCenterReset" type="button"
+                        title="放弃输入框里的改动，恢复成当前图形实际的中心">重置</button>
+            </div>
+            <div class="mode-tip" id="centerTip">手输后点「按坐标定位」；在地图上点/拖顶点，数字会自动回填</div>
+
             <div class="stat" id="stat">尚未开始绘制</div>
+            <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
+            <div class="stat stat-coord" id="rangeStat">经纬度范围：尚未形成边界</div>
+            <div class="mode-tip" id="coordTip">光标位置：把鼠标移到地图上即可读取经纬度</div>
             <div class="mode-tip" id="modeTip"></div>
 
             <div class="btn-row">
                 <button class="btn" id="btnUndo" type="button">撤销上一个点</button>
                 <button class="btn" id="btnClear" type="button">清空</button>
+                <button class="btn" id="btnCopyRange" type="button" title="把当前边界的经纬度范围复制到剪贴板，可直接发给画任务范围的人">复制经纬度范围</button>
             </div>
             <div class="btn-row">
                 <button class="btn btn-primary" id="btnSave" type="button">${mode == 'edit' ? '保存修改' : (mode == 'zone' ? '保存分区' : '保存区域')}</button>
