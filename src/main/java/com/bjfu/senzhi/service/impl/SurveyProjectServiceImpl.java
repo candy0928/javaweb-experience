@@ -127,14 +127,53 @@ public class SurveyProjectServiceImpl implements SurveyProjectService {
         form.setProjectCode(code);
         form.setUpdateBy(operatorId);
 
+        // 解绑保护：被移出项目的区域（含其分区）如果已经被野外任务引用，拒绝解绑。
+        // 成员8 验收时按 project_area 的有效绑定核验任务，绑定一断，在途任务和历史验收
+        // 都会失去项目依据，所以这里必须拦在改库之前。
+        List<Long> oldAreaIds = old.getAreaIds() == null
+                ? new ArrayList<Long>() : old.getAreaIds();
+        List<Long> newAreaIds = form.getAreaIds() == null
+                ? new ArrayList<Long>() : form.getAreaIds();
+        java.util.Set<Long> keep = new java.util.HashSet<Long>();
+        for (Long a : newAreaIds) {
+            if (a != null) {
+                keep.add(a);
+            }
+        }
+        List<String> blocked = new ArrayList<String>();
+        List<Long> removed = new ArrayList<Long>();
+        for (Long areaId : oldAreaIds) {
+            if (areaId == null || keep.contains(areaId)) {
+                continue;
+            }
+            removed.add(areaId);
+            int tasks = projectMapper.countTasksByArea(areaId);
+            if (tasks > 0) {
+                blocked.add("作业区 id=" + areaId + " 下还有 " + tasks + " 个野外任务");
+            }
+        }
+        if (!blocked.isEmpty()) {
+            StringBuilder sb = new StringBuilder();
+            for (String s : blocked) {
+                if (sb.length() > 0) {
+                    sb.append("；");
+                }
+                sb.append(s);
+            }
+            throw new BizException(409, "以下区域已被野外任务引用，不能解除与项目的绑定："
+                    + sb + "。请先在「野外任务」里处理，或保留该绑定");
+        }
+
         int rows = projectMapper.update(form);
         if (rows == 0) {
             throw new BizException(409, "保存失败：该项目已被删除，请刷新列表后重试");
         }
 
         // 区域关系以页面提交为准：先全解绑，再按新勾选重建（同一事务内）
+        // 注意：deleteProjectAreas 是逻辑删，删完 selectAreaIds 就查不到旧行了，
+        // 所以"清 work_area 冗余主项目"必须用删之前取到的 removed，不能事后再查一次。
         projectMapper.deleteProjectAreas(form.getId(), operatorId);
-        for (Long areaId : projectMapper.selectAreaIds(form.getId())) {
+        for (Long areaId : removed) {
             projectMapper.clearAreaMainProject(areaId, form.getId());
         }
         bindAreas(form.getId(), form.getAreaIds(), operatorId);
@@ -156,10 +195,12 @@ public class SurveyProjectServiceImpl implements SurveyProjectService {
             throw new BizException(409, "当前已是「" + old.getStatusLabel() + "」，无需重复操作");
         }
         if ("INACTIVE".equals(status)) {
-            int tasks = projectMapper.countTasks(id);
+            // 只拦在途任务。提交前是"撤回或结项后再停用"，但原来统计的是全部未删除任务，
+            // 已经结项的任务仍会计数，提示语和实现自相矛盾（成员8 对接清单 P2 提的就是这条）。
+            int tasks = projectMapper.countActiveTasks(id);
             if (tasks > 0) {
                 throw new BizException(409, "该项目下还有 " + tasks
-                        + " 个野外任务，请先在「野外任务」里处理（撤回或结项）后再停用项目");
+                        + " 个在途任务（未完成或未取消），请先在「野外任务」里结项或取消后再停用项目");
             }
         }
         int rows = projectMapper.updateStatus(id, status, operatorId);

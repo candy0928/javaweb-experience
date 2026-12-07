@@ -4,10 +4,13 @@ import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.Result;
+import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.AreaService;
+import com.bjfu.senzhi.service.DataScopeService;
+import com.bjfu.senzhi.service.OrgService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.BatchDeleteRunner;
 import org.slf4j.Logger;
@@ -22,6 +25,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
@@ -76,6 +80,14 @@ public class AreaController {
     @Autowired
     private RoleService roleService;
 
+    /** 数据范围：单位管理者只能看/改本单位（任务书 91 行） */
+    @Autowired
+    private DataScopeService dataScopeService;
+
+    /** 表单里的单位下拉：只用来给超管列出全部单位，成员1 的单位模块 */
+    @Autowired
+    private OrgService orgService;
+
     /** 区域列表页 */
     @RequestMapping(value = "/area/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
@@ -84,12 +96,15 @@ public class AreaController {
         // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp）。漏了这一道的话，
         // 普通用户手输 URL 就能看到全部作业区，菜单隐藏挡不住。
         requireFunc(request, PERM_AREA);
+        // 第二道：范围。null=全量（超管），非空=本单位
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
         PageQuery query = new PageQuery(pageNum, pageSize);
-        PageResult<WorkArea> page = areaService.page(query);
+        PageResult<WorkArea> page = areaService.page(query, scopeOrgId);
         model.addAttribute("page", page);
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         // 按钮显隐：只影响显示，接口里还会再校验一次
         model.addAttribute("canManage", canManage(request));
+        model.addAttribute("scopeOrgId", scopeOrgId);
         return "area/list";
     }
 
@@ -97,7 +112,10 @@ public class AreaController {
     @RequestMapping(value = "/area/map", method = RequestMethod.GET)
     public String map(Model model, HttpServletRequest request) {
         requireFunc(request, PERM_AREA);
-        model.addAttribute("projects", areaService.projectOptions());
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
+        model.addAttribute("projects", areaService.projectOptions(scopeOrgId));
+        model.addAttribute("orgOptions", orgOptions(scopeOrgId));
+        model.addAttribute("scopeOrgId", scopeOrgId);
         model.addAttribute("mode", "new");
         return "area/map";
     }
@@ -110,9 +128,14 @@ public class AreaController {
         if (id == null) {
             return "redirect:/area/list";
         }
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
         WorkArea area = areaService.detail(id);
+        // 目标校验：拿他单位的 id 直接改 URL 也进不来
+        dataScopeService.requireSameOrg(currentUserId(request), area.getOrgId());
         model.addAttribute("area", area);
-        model.addAttribute("projects", areaService.projectOptions());
+        model.addAttribute("projects", areaService.projectOptions(scopeOrgId));
+        model.addAttribute("orgOptions", orgOptions(scopeOrgId));
+        model.addAttribute("scopeOrgId", scopeOrgId);
         model.addAttribute("mode", "edit");
         return "area/map";
     }
@@ -123,6 +146,8 @@ public class AreaController {
     public Result<WorkArea> save(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_AREA);
+            // 归属校验：只能建到本单位（超管/系统管理员不限）。前端下拉可被改，必须服务端判
+            dataScopeService.requireSubmitOrg(currentUserId(request), form == null ? null : form.getOrgId());
             WorkArea saved = areaService.create(form, currentUserId(request));
             return Result.ok(saved);
         } catch (BizException e) {
@@ -140,7 +165,15 @@ public class AreaController {
     public Result<WorkArea> update(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_AREA);
-            WorkArea saved = areaService.update(form, currentUserId(request));
+            Long userId = currentUserId(request);
+            // 目标校验按"库里的真实归属"判，不信请求里的 orgId；顺便禁止借编辑把作业区挪到别的单位
+            WorkArea origin = areaService.detail(form == null ? null : form.getId());
+            dataScopeService.requireSameOrg(userId, origin.getOrgId());
+            if (form.getOrgId() != null && !form.getOrgId().equals(origin.getOrgId())) {
+                throw new BizException(422, "不能修改作业区所属单位，如需调整请新建后停用原作业区");
+            }
+            form.setOrgId(origin.getOrgId());
+            WorkArea saved = areaService.update(form, userId);
             return Result.ok(saved);
         } catch (BizException e) {
             log.info("编辑作业区失败（业务）：{}", e.getMessage());
@@ -185,6 +218,8 @@ public class AreaController {
             @Override
             public String deleteOne(Long id) {
                 try {
+                    // 逐条判范围：一条越权不影响其他条，原因进 failList
+                    dataScopeService.requireSameOrg(operatorId, areaService.detail(id).getOrgId());
                     areaService.remove(id, operatorId);
                     return null;
                 } catch (BizException e) {
@@ -206,7 +241,9 @@ public class AreaController {
                                          HttpServletRequest request) {
         try {
             requireFunc(request, PERM_AREA);
-            return Result.ok(areaService.changeStatus(id, status, currentUserId(request)));
+            Long userId = currentUserId(request);
+            dataScopeService.requireSameOrg(userId, areaService.detail(id).getOrgId());
+            return Result.ok(areaService.changeStatus(id, status, userId));
         } catch (BizException e) {
             log.info("作业区启停失败（业务）：{}", e.getMessage());
             return Result.fail(e.getCode(), e.getMessage());
@@ -230,6 +267,8 @@ public class AreaController {
             return "redirect:/area/list";
         }
         WorkArea parent = areaService.detail(parentId);
+        // 目标校验：只能在自家区域下建分区
+        dataScopeService.requireSameOrg(currentUserId(request), parent.getOrgId());
         if (!"AREA".equals(parent.getNodeType())) {
             // 分区下面不能再建分区，直接回列表
             return "redirect:/area/list";
@@ -240,7 +279,8 @@ public class AreaController {
         }
         model.addAttribute("parent", parent);
         model.addAttribute("mode", "zone");
-        model.addAttribute("projects", areaService.projectOptions());
+        // 分区继承父区归属，projects 按父区所属单位过滤
+        model.addAttribute("projects", areaService.projectOptions(parent.getOrgId()));
         return "area/map";
     }
 
@@ -257,6 +297,13 @@ public class AreaController {
     public Result<WorkArea> saveZone(@RequestBody WorkArea form, HttpServletRequest request) {
         try {
             requireFunc(request, PERM_AREA);
+            if (form == null || form.getParentId() == null) {
+                throw new BizException(422, "请先选择上级区域");
+            }
+            // 分区归属必须等于父区归属：先按父区真实 orgId 判范围，再强制继承，避免挂到别单位
+            WorkArea parent = areaService.detail(form.getParentId());
+            dataScopeService.requireSameOrg(currentUserId(request), parent.getOrgId());
+            form.setOrgId(parent.getOrgId());
             return Result.ok(areaService.createZone(form, currentUserId(request)));
         } catch (BizException e) {
             log.info("新建分区失败（业务）：{}", e.getMessage());
@@ -278,6 +325,11 @@ public class AreaController {
                                         HttpServletRequest request) {
         try {
             requireFunc(request, PERM_AREA);
+            if (parentId == null) {
+                return Result.ok(new ArrayList<WorkArea>());
+            }
+            // 父区不在本单位范围 → 直接 403，避免"换 parentId 拉别单位分区"
+            dataScopeService.requireSameOrg(currentUserId(request), areaService.detail(parentId).getOrgId());
             return Result.ok(areaService.listZones(parentId));
         } catch (BizException e) {
             return Result.fail(e.getCode(), e.getMessage());
@@ -288,6 +340,15 @@ public class AreaController {
     }
 
     /* ==================== 内部工具 ==================== */
+
+    /**
+     * 表单里的单位下拉：单位管理者只给本单位一条，超管/系统管理员给全部启用单位。
+     *
+     * <p>页面据此把下拉渲染成"单条只读"，避免出现"能选、选了又被服务端拒"的错觉。</p>
+     */
+    private List<SysOrg> orgOptions(Long scopeOrgId) {
+        return orgService.page(new PageQuery(1, 100), scopeOrgId, null, "ACTIVE").getList();
+    }
 
     /** 是否有作业区管理权限（超级管理员的 * 也算） */
     private boolean canManage(HttpServletRequest request) {

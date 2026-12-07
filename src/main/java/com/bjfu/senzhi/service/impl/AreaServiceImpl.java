@@ -48,10 +48,10 @@ public class AreaServiceImpl implements AreaService {
     private BizHistoryService bizHistoryService;
 
     @Override
-    public PageResult<WorkArea> page(PageQuery query) {
+    public PageResult<WorkArea> page(PageQuery query, Long orgId) {
         PageQuery q = (query == null) ? new PageQuery() : query;
-        int total = areaMapper.countAll();
-        List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize());
+        int total = areaMapper.countAll(orgId);
+        List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize(), orgId);
         return PageResult.of(total, q, list);
     }
 
@@ -61,8 +61,8 @@ public class AreaServiceImpl implements AreaService {
     }
 
     @Override
-    public List<WorkArea> projectOptions() {
-        return areaMapper.selectProjectOptions();
+    public List<WorkArea> projectOptions(Long orgId) {
+        return areaMapper.selectProjectOptions(orgId);
     }
 
     /**
@@ -211,6 +211,12 @@ public class AreaServiceImpl implements AreaService {
         int zones = areaMapper.countZones(id);
         if (zones > 0) {
             throw new BizException(409, "该区域下还有 " + zones + " 个分区，请先删除分区再删区域");
+        }
+
+        int sites = areaMapper.countSites(id);
+        if (sites > 0) {
+            throw new BizException(409, "该区域下还有 " + sites + " 个样点，请先删除样点；"
+                    + "如果要停止使用，请改成「停用」");
         }
 
         int tasks = areaMapper.countFieldTasks(id);

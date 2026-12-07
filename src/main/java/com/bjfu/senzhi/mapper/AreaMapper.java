@@ -13,11 +13,16 @@ import java.util.List;
  */
 public interface AreaMapper {
 
-    /** 分页查询作业区（区域在前，同层按 id 倒序，最新建的排最上面） */
-    List<WorkArea> selectPage(@Param("offset") int offset, @Param("limit") int limit);
+    /**
+     * 分页查询作业区（区域在前，同层按 id 倒序，最新建的排最上面）。
+     *
+     * @param orgId 数据范围：null=全量（超管），否则只查这个单位——由 {@code DataScopeService} 算出来，不信前端
+     */
+    List<WorkArea> selectPage(@Param("offset") int offset, @Param("limit") int limit,
+                              @Param("orgId") Long orgId);
 
-    /** 作业区总数（分页用） */
-    int countAll();
+    /** 作业区总数（分页用），与 {@link #selectPage} 同一套 orgId 条件 */
+    int countAll(@Param("orgId") Long orgId);
 
     /** 全部作业区（地图页一次性取，数据量小） */
     List<WorkArea> selectAll();
@@ -28,8 +33,8 @@ public interface AreaMapper {
     /** 当前最大 id，用于生成下一个区域编码 WA-xxx */
     Long selectMaxId();
 
-    /** 下拉框：可选项目（id + 名称） */
-    List<WorkArea> selectProjectOptions();
+    /** 下拉框：可选项目（id + 名称），orgId 非空时只列本单位的项目 */
+    List<WorkArea> selectProjectOptions(@Param("orgId") Long orgId);
 
     /** 编码是否已被占用（建区域前自检，中文提示比数据库唯一键报错友好） */
     int countByCode(@Param("areaCode") String areaCode);
@@ -59,6 +64,14 @@ public interface AreaMapper {
      * 真删掉区域，历史任务就断链了。</p>
      */
     int countFieldTasks(@Param("id") Long id);
+
+    /**
+     * 该作业区下的样点数量（未删）。
+     *
+     * <p>删区域前必须查这一项：《批量删除规范》里 {@code work_area} 是"有引用只能停用"，
+     * 样点是区域的下游数据，删了区域会让样点的 {@code area_id} 悬空。</p>
+     */
+    int countSites(@Param("id") Long id);
 
     /** 该区域下还有几个未删除的分区 */
     int countZones(@Param("parentId") Long parentId);
