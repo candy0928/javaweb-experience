@@ -53,6 +53,7 @@ public class FieldDatabaseTest {
             public void record(String type,Long id,String from,String to){record(type,id,from,to,null,null);}
         };}
         @Bean public FieldIntegration integration(){return new FieldIntegration(){
+            public void registerSamples(Observation observation) { /* File and sample services are external here. */ }
             public Area area(Long area,Long site,Long project,Long actor){Area a=new Area();a.orgId=1L;a.version="test-v1";a.active=areaActive;a.boundaryJson="[[116,40],[116.1,40],[116.1,40.1],[116,40.1],[116,40]]";return a;}
             public List<Long> managedOrganizations(Long u){return u==101?Arrays.asList(1L):Collections.<Long>emptyList();}
             public List<Long> executableAreas(Long u){return u==102?Arrays.asList(1L):Collections.<Long>emptyList();}

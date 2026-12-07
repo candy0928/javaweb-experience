@@ -13,6 +13,16 @@ import java.util.List;
  */
 public interface SampleMapper {
 
+    int insertFromObservation(@Param("speciesId") Long speciesId, @Param("fileId") Long fileId,
+                              @Param("mediaType") String mediaType, @Param("sourceType") String sourceType,
+                              @Param("observationId") Long observationId, @Param("creatorId") Long creatorId);
+
+    Long lockActiveSampleId(@Param("fileId") Long fileId);
+
+    List<SpeciesSample> listForObservation(@Param("observationId") Long observationId);
+
+    int linkObservation(@Param("sampleId") Long sampleId, @Param("observationId") Long observationId);
+
     long countPage(@Param("mediaType") String mediaType, @Param("sampleStatus") String sampleStatus,
                    @Param("speciesId") Long speciesId);
 

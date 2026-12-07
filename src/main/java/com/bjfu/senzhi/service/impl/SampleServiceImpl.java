@@ -8,6 +8,8 @@ import com.bjfu.senzhi.mapper.SampleMapper;
 import com.bjfu.senzhi.service.SampleService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Propagation;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.ArrayList;
 
@@ -16,6 +18,27 @@ public class SampleServiceImpl implements SampleService {
 
     @Autowired
     private SampleMapper sampleMapper;
+
+    @Override
+    @Transactional(propagation = Propagation.MANDATORY)
+    public void create(Long speciesId, Long fileId, String mediaType, String sourceType,
+                       Long observationId, Long creatorId) {
+        if (!"OBSERVATION".equals(sourceType) || fileId == null || observationId == null
+                || creatorId == null || !("IMAGE".equals(mediaType) || "AUDIO".equals(mediaType))) {
+            throw new BizException(422, "观察样本来源或附件无效");
+        }
+        sampleMapper.insertFromObservation(speciesId, fileId, mediaType, sourceType, observationId, creatorId);
+        // The file's unique sample row serializes concurrent links, including retries.
+        Long sampleId = sampleMapper.lockActiveSampleId(fileId);
+        if (sampleId != null) {
+            sampleMapper.linkObservation(sampleId, observationId);
+        }
+    }
+
+    @Override
+    public java.util.List<SpeciesSample> listForObservation(Long observationId) {
+        return sampleMapper.listForObservation(observationId);
+    }
 
     @Override
     public PageResult<SpeciesSample> page(String mediaType, String sampleStatus, Long speciesId,

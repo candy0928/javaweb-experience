@@ -6,11 +6,11 @@
  SELECT a.id,a.node_type AS nodeType,a.status AS areaStatus,a.org_id AS orgId,
  a.version_no AS versionNo,a.boundary_type AS boundaryType,a.boundary_geojson AS boundaryGeojson,
  a.center_lng AS longitude,a.center_lat AS latitude,a.radius_m AS radius,
- root.id AS rootAreaId,root.status AS parentStatus,root.version_no AS parentVersion
+ root.id AS rootAreaId,root.status AS parentStatus,root.version_no AS parentVersion,p.status AS projectStatus
  FROM work_area a JOIN work_area root ON root.id=CASE WHEN a.node_type='ZONE' THEN a.parent_id ELSE a.id END
  AND root.node_type='AREA' AND root.deleted=0 AND root.org_id=a.org_id
  JOIN sys_org o ON o.id=a.org_id AND o.deleted=0 AND o.status='ACTIVE'
- JOIN survey_project p ON p.id=#{project} AND p.org_id=a.org_id AND p.deleted=0 AND p.status='ACTIVE'
+ JOIN survey_project p ON p.id=#{project} AND p.org_id=a.org_id AND p.deleted=0
  WHERE a.id=#{id} AND a.deleted=0 AND a.node_type IN ('AREA','ZONE')
  AND EXISTS(SELECT 1 FROM project_area pa WHERE pa.area_id=root.id AND pa.project_id=p.id AND pa.deleted=0)
  </select>
@@ -28,5 +28,14 @@
  <select id="species" resultType="int">SELECT COUNT(*) FROM species WHERE id=#{id} AND deleted=0 AND audit_status='APPROVED'</select>
  <select id="speciesOptions" resultType="map">SELECT id,name_cn AS name FROM species WHERE deleted=0 AND audit_status='APPROVED' ORDER BY name_cn,id LIMIT 500</select>
  <select id="workers" resultType="map">SELECT DISTINCT u.id,u.real_name AS name FROM sys_user u JOIN sys_org_member m ON m.user_id=u.id AND m.org_id=#{org} AND m.deleted=0 AND m.status='ACTIVE' WHERE u.deleted=0 AND u.status='ENABLED' ORDER BY u.id</select>
+ <select id="identificationEvidence" resultType="map">
+ SELECT r.result_source AS resultSource, r.target_count AS targetCount,
+        (SELECT v.conclusion FROM verification v
+         WHERE v.deleted=0 AND v.object_type='IDENTIFY_RESULT' AND v.object_id=r.id
+         ORDER BY v.id DESC LIMIT 1) AS expertConclusion
+ FROM identify_result r
+ JOIN identify_task t ON t.id=r.task_id AND t.deleted=0 AND t.status='SUCCESS'
+ WHERE r.id=#{resultId} AND r.deleted=0 AND t.submitter_id=#{ownerId} AND t.file_id=#{fileId}
+ </select>
  <select id="identificationTask" resultType="long">SELECT t.id FROM identify_result r JOIN identify_task t ON t.id=r.task_id WHERE r.id=#{resultId} AND r.deleted=0 AND t.deleted=0 AND t.submitter_id=#{actor}</select>
 </mapper>

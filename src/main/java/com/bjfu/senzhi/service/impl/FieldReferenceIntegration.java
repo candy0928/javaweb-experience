@@ -24,7 +24,7 @@ public class FieldReferenceIntegration implements FieldIntegration {
   Long org=((Number)row.get("orgId")).longValue();
   if(!roles.hasRole(actor,"SUPER_ADMIN")&&!db.organizations(actor).contains(org))throw new BizException(403,"不在作业区所属单位内");
   if(site!=null&&db.site(site,id)==0)throw new BizException(422,"样点不属于该区域，或不在所选分区内");
-  Area a=new Area();a.orgId=org;a.active="ACTIVE".equals(row.get("areaStatus"))&&"ACTIVE".equals(row.get("parentStatus"));a.version=String.valueOf(row.get("versionNo"))+"/parent:"+row.get("parentVersion");
+  Area a=new Area();a.orgId=org;a.active="ACTIVE".equals(row.get("areaStatus"))&&"ACTIVE".equals(row.get("parentStatus"))&&"ACTIVE".equals(row.get("projectStatus"));a.version=String.valueOf(row.get("versionNo"))+"/parent:"+row.get("parentVersion");
   try {
    if("CIRCLE".equals(row.get("boundaryType"))) {
     double lon=((Number)row.get("longitude")).doubleValue(),lat=((Number)row.get("latitude")).doubleValue(),radius=((Number)row.get("radius")).doubleValue();
@@ -42,12 +42,43 @@ public class FieldReferenceIntegration implements FieldIntegration {
  public boolean speciesExists(Long id){return id!=null&&db.speciesTable()>0&&db.species(id)>0;}
  public List<Map<String,Object>> speciesOptions(){return db.speciesTable()>0?db.speciesOptions():Collections.<Map<String,Object>>emptyList();}
  public List<Map<String,Object>> workers(Long org){List<Map<String,Object>> result=new ArrayList<>();for(Map<String,Object> w:db.workers(org))if(roles.hasRole(((Number)w.get("id")).longValue(),"FIELD_WORKER"))result.add(w);return result;}
+ @Autowired private com.bjfu.senzhi.service.SampleService samples;
+
+ public void registerSamples(Observation observation) {
+  Long reviewer = com.bjfu.senzhi.util.CurrentUser.id();
+  for (com.bjfu.senzhi.dto.identify.RelatedFileView file :
+          fileAccess.getObject().listRelated(reviewer, "OBSERVATION", observation.getId())) {
+   String mediaType = file.getMediaType();
+   if ("IMAGE".equals(mediaType) || "AUDIO".equals(mediaType)) {
+    samples.create(observation.getSpeciesId(), file.getFileId(), mediaType, "OBSERVATION",
+            observation.getId(), observation.getUserId());
+   }
+  }
+ }
+
  public Media media(List<Observation> observations){
   Media m=new Media();Set<Long> seen=new HashSet<>();Long actor=com.bjfu.senzhi.util.CurrentUser.id();
   for(Observation o:observations){
-   for(com.bjfu.senzhi.dto.identify.RelatedFileView row:fileAccess.getObject().listRelated(actor,"OBSERVATION",o.getId())){
+   List<com.bjfu.senzhi.dto.identify.RelatedFileView> files =
+           fileAccess.getObject().listRelated(actor, "OBSERVATION", o.getId());
+   Map<Long, Long> sampleIds = new HashMap<>();
+   if (!files.isEmpty() && "APPROVED".equals(o.getStatus())) {
+    for (com.bjfu.senzhi.entity.SpeciesSample sample : samples.listForObservation(o.getId())) {
+     sampleIds.put(sample.getFileId(), sample.getId());
+    }
+   }
+   for (com.bjfu.senzhi.dto.identify.RelatedFileView row : files) {
     Long id=row.getFileId();if(!seen.add(id))continue;
     Map<String,Object> item=new LinkedHashMap<>();item.put("fileId",id);item.put("mediaType",row.getMediaType());item.put("previewPath","/api/file/biz/OBSERVATION/"+o.getId()+"/content?fileId="+id);
+    if ("IDENTIFY".equals(o.getSourceType()) && o.getSourceId() != null) {
+     Map<String, Object> evidence = db.identificationEvidence(o.getSourceId(), o.getUserId(), id);
+     if (evidence != null) {
+      item.putAll(evidence);
+     }
+    }
+    if (sampleIds.containsKey(id)) {
+     item.put("sampleId", sampleIds.get(id));
+    }
     m.items.add(item);if("IMAGE".equals(row.getMediaType()))m.images++;else if("AUDIO".equals(row.getMediaType()))m.audio++;
    }
   }return m;

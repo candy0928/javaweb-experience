@@ -9,6 +9,9 @@ public interface FieldReferenceMapper {
  List<Long> areas(@Param("user") Long user);
  int member(@Param("user") Long user,@Param("org") Long org,@Param("area") Long area);
  /** 只解析结果所属任务；授权仍由成员2正式服务完成。 */
+ Map<String,Object> identificationEvidence(@Param("resultId") Long resultId,
+                                            @Param("ownerId") Long ownerId,
+                                            @Param("fileId") Long fileId);
  Long identificationTask(@Param("resultId") Long resultId,@Param("actor") Long actor);
  int speciesTable();
  int species(@Param("id") Long id);

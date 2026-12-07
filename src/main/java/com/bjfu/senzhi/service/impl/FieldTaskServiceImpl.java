@@ -191,7 +191,7 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     private FieldIntegration.Area requireActiveArea(FieldTask t,Long u){
         FieldIntegration.Area area=integration().area(t.getWorkAreaId(),t.getSurveySiteId(),t.getProjectId(),u);
         need(area!=null&&area.orgId!=null,422,"区域/分区不存在、项目未绑定或归属无效");
-        need(area.active,409,"区域或父区域已停用，不能新建任务、计划点线或发布任务");
+        need(area.active,409,"项目、区域或父区域已停用，不能新建任务、计划点线或发布任务");
         return area;
     }
     private void publish(FieldTask t,Long u){
@@ -243,11 +243,13 @@ public class FieldTaskServiceImpl implements FieldTaskService {
         for(Observation o:obs)need(Arrays.asList("SUBMITTED","APPROVED").contains(o.getStatus()),422,"仍有草稿或需补正的观察");
         need(integration().media(obs).audio>=t.getMinAudio(),422,"音频材料不足");
         List<PointCheck> checks=db.listPointCheck(t.getId(),t.getPlanVersion());
+        List<double[]> boundary = t.getBoundaryJson() == null
+                ? null : FieldGeometry.points(t.getBoundaryJson(), true);
         for(TaskPlanPoint p:db.listTaskPlanPoint(t.getId(),t.getPlanVersion()))if(p.getRequiredFlag()==1){
             boolean reached=false,exception=false;List<Observation> pointObs=new ArrayList<>();
             for(PointCheck c:checks)if(p.getId().equals(c.getPointId())){reached|="ARRIVED".equals(c.getResult());exception|=c.getApprovedBy()!=null;}
             for(Observation o:obs)if(p.getId().equals(o.getPointId())
-                &&FieldGeometry.inside(FieldGeometry.points(t.getBoundaryJson(),true),o.getLongitude(),o.getLatitude())
+                && (boundary == null || FieldGeometry.inside(boundary, o.getLongitude(), o.getLatitude()))
                 &&FieldGeometry.distance(p.getLongitude(),p.getLatitude(),o.getLongitude(),o.getLatitude())<=p.getArrivalRadius())pointObs.add(o);
             need(exception||(reached&&integration().media(pointObs).images>=p.getMinPhotos()),422,"必到点 "+p.getName()+" 未核验到达或范围内照片不足，且无批准例外");
         }
@@ -298,7 +300,11 @@ public class FieldTaskServiceImpl implements FieldTaskService {
             evidence.remove("acceptances");evidence.remove("dependencies"); // 不递归复制旧验收快照。
             a.setEvidenceJson(encode(evidence));db.insertTaskAcceptance(a);
             for(Observation o:db.listObservation(id,t.getPlanVersion())){
-                String old=o.getStatus();o.setStatus("pass".equals(action)?"APPROVED":"CORRECTING");db.updateObservation(o);record("OBSERVATION",o.getId(),old,o.getStatus(),"ORG_MANAGER",reason);
+                String old=o.getStatus();o.setStatus("pass".equals(action)?"APPROVED":"CORRECTING");db.updateObservation(o);
+                if ("pass".equals(action)) {
+                    integration().registerSamples(o);
+                }
+                record("OBSERVATION",o.getId(),old,o.getStatus(),"ORG_MANAGER",reason);
             }
         }
         record("FIELD_TASK",id,before,after,FieldRules.executorAction(action)?"FIELD_WORKER":superuser(u)?"SUPER_ADMIN":"ORG_MANAGER",reason);

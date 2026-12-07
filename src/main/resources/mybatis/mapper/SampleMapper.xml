@@ -3,6 +3,48 @@
         "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.SampleMapper">
 
+    <insert id="insertFromObservation">
+        INSERT INTO species_sample (file_id, species_id, media_type, sample_status, source_type,
+            observation_id, task_id, work_area_id, org_id, collect_time, audit_status, creator_id, create_by)
+        SELECT f.id, o.species_id, f.media_type,
+            CASE WHEN o.species_id IS NULL THEN 'UNIDENTIFIED' ELSE 'IDENTIFIED' END,
+            #{sourceType}, o.id, o.task_id, o.work_area_id, o.org_id, o.observed_at,
+            'APPROVED', o.user_id, o.user_id
+        FROM observation o
+        JOIN file_relation r ON r.biz_type = 'OBSERVATION' AND r.biz_id = o.id AND r.deleted = 0
+        JOIN file_info f ON f.id = r.file_id AND f.deleted = 0
+        WHERE o.id = #{observationId} AND o.deleted = 0 AND o.status = 'APPROVED'
+          AND o.user_id = #{creatorId} AND o.species_id &lt;=&gt; #{speciesId,jdbcType=BIGINT}
+          AND f.id = #{fileId} AND f.media_type = #{mediaType} AND f.uploader_id = o.user_id
+        ON DUPLICATE KEY UPDATE file_id = species_sample.file_id
+    </insert>
+
+    <select id="lockActiveSampleId" resultType="long">
+        SELECT id FROM species_sample WHERE file_id = #{fileId} AND deleted = 0 FOR UPDATE
+    </select>
+
+    <insert id="linkObservation">
+        INSERT INTO sample_observation (sample_id, observation_id, user_id, observed_at, content, create_by)
+        SELECT ss.id, o.id, o.user_id, o.observed_at, LEFT(o.description, 1000), o.user_id
+        FROM species_sample ss
+        JOIN file_info f ON f.id = ss.file_id AND f.deleted = 0
+        JOIN file_relation r ON r.file_id = f.id AND r.biz_type = 'OBSERVATION' AND r.deleted = 0
+        JOIN observation o ON o.id = r.biz_id AND o.deleted = 0 AND o.status = 'APPROVED'
+        WHERE ss.id = #{sampleId} AND ss.deleted = 0
+          AND o.id = #{observationId} AND o.user_id = f.uploader_id
+          AND NOT EXISTS (
+              SELECT 1 FROM sample_observation so
+              WHERE so.sample_id = ss.id AND so.observation_id = o.id AND so.deleted = 0
+          )
+    </insert>
+
+    <select id="listForObservation" resultType="speciesSample">
+        SELECT DISTINCT ss.id, ss.file_id
+        FROM species_sample ss
+        JOIN sample_observation so ON so.sample_id = ss.id AND so.deleted = 0
+        WHERE ss.deleted = 0 AND so.observation_id = #{observationId}
+    </select>
+
     <sql id="pageFilter">
         ss.deleted = 0
         <if test="mediaType != null and mediaType != ''">AND ss.media_type = #{mediaType}</if>

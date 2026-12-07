@@ -20,6 +20,9 @@ public interface FieldIntegration {
     boolean speciesExists(Long speciesId);
     /** 只统计真实、有效且已关联该观察的原始媒体，不能相信前端传数量。 */
     Media media(List<Observation> observations);
+
+    /** 将已验收的观察附件登记为样本，参与任务验收事务。 */
+    void registerSamples(Observation observation);
     /** 校验识别结果属于该用户且允许转存；不能仅相信前端传sourceId。 */
     boolean maySaveIdentification(Long sourceId, Long actorId);
     default Long identificationFile(Long sourceId,Long actorId){throw new com.bjfu.senzhi.exception.BizException(503,"识别结果转存服务未就绪");}
