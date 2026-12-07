@@ -27,6 +27,7 @@
             <th>名称</th>
             <th>层级</th>
             <th>边界</th>
+            <th>经纬度范围</th>
             <th>所属单位</th>
             <th>所属项目</th>
             <th>面积</th>
@@ -49,6 +50,7 @@
                 </td>
                 <td><c:out value="${a.nodeTypeLabel}"/></td>
                 <td><c:out value="${a.boundaryTypeLabel}"/></td>
+                <td class="m2-nowrap"><c:out value="${empty a.boundaryRangeText ? '-' : a.boundaryRangeText}"/></td>
                 <td>单位 <c:out value="${a.orgId}"/></td>
                 <td>
                     <c:choose>

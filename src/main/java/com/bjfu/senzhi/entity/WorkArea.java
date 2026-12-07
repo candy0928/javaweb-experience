@@ -47,6 +47,8 @@ public class WorkArea {
     private Long updateBy;
     private Date updateTime;
     private Integer deleted;
+    /** 展示用：边界经纬度范围（由 boundaryGeojson 计算，不落库） */
+    private String boundaryRangeText;
 
     /** 变更原因（只写版本表，不入 work_area 表） */
     private String changeReason;
@@ -261,6 +263,14 @@ public class WorkArea {
 
     public void setUpdateTime(Date updateTime) {
         this.updateTime = updateTime;
+    }
+
+    public String getBoundaryRangeText() {
+        return boundaryRangeText;
+    }
+
+    public void setBoundaryRangeText(String boundaryRangeText) {
+        this.boundaryRangeText = boundaryRangeText;
     }
 
     public Integer getDeleted() {
