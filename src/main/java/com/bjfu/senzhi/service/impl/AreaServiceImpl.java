@@ -523,6 +523,13 @@ public class AreaServiceImpl implements AreaService {
             for (double[] p : points) {
                 checkLngLat(p[0], p[1]);
             }
+            // 自交校验：轮廓线与自身交叉（"8 字形"、"蝴蝶结"）在库里能存，
+            // 但面积、包含关系、分区边界全是错的，必须在这里挡掉。
+            // 放在服务端而不是只放前端：前端能绕过（Postman 直接发 GeoJSON）。
+            if (hasSelfIntersection(points)) {
+                throw new BizException(422,
+                        "边界轮廓存在自交（线与自身交叉），面积和所属关系都无法计算，请重新绘制");
+            }
             // 中心点没传就取顶点平均，方便列表 / 后续按距离排序
             if (form.getCenterLng() == null || form.getCenterLat() == null) {
                 double sx = 0, sy = 0;
@@ -601,6 +608,86 @@ public class AreaServiceImpl implements AreaService {
             sum += x1 * y2 - x2 * y1;
         }
         return Math.abs(sum) / 2.0;
+    }
+
+    /**
+     * 判断多边形轮廓是否自交（除相邻边共端点外的任意两条边相交即为自交）。
+     *
+     * <p>为什么不直接用 MySQL 的 {@code ST_IsValid}：那要多一次库往返，而且
+     * 建区域时父区还不存在，纯几何判断在 Java 里做完更快、也更好写单测。
+     * 顶点数在几十到几百量级，O(n²) 完全够用。</p>
+     */
+    private boolean hasSelfIntersection(List<double[]> pts) {
+        List<double[]> ring = new ArrayList<double[]>(pts);
+        // 去掉首尾重复的闭合点：闭合是 GeoJSON 的写法约定，不参与相交判断
+        if (ring.size() > 1) {
+            double[] first = ring.get(0);
+            double[] last = ring.get(ring.size() - 1);
+            if (Math.abs(first[0] - last[0]) < 1e-9 && Math.abs(first[1] - last[1]) < 1e-9) {
+                ring.remove(ring.size() - 1);
+            }
+        }
+        int n = ring.size();
+        if (n < 4) {
+            return false;   // 三角形不可能自交
+        }
+        for (int i = 0; i < n; i++) {
+            double[] a = ring.get(i);
+            double[] b = ring.get((i + 1) % n);
+            if (samePoint(a, b)) {
+                continue;
+            }
+            for (int j = i + 1; j < n; j++) {
+                // 相邻边共享端点，跳过（否则每个顶点都会被误判成自交）
+                if (j == (i + 1) % n || (j + 1) % n == i) {
+                    continue;
+                }
+                double[] c = ring.get(j);
+                double[] d = ring.get((j + 1) % n);
+                if (samePoint(c, d)) {
+                    continue;
+                }
+                if (segmentsCross(a, b, c, d)) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
+    private boolean samePoint(double[] p, double[] q) {
+        return Math.abs(p[0] - q[0]) < 1e-9 && Math.abs(p[1] - q[1]) < 1e-9;
+    }
+
+    /**
+     * 两条线段是否相交（含共线重叠）。标准"跨立 + 端点落在对方段上"判定。
+     */
+    private boolean segmentsCross(double[] p1, double[] p2, double[] p3, double[] p4) {
+        double d1 = cross(p3, p4, p1);
+        double d2 = cross(p3, p4, p2);
+        double d3 = cross(p1, p2, p3);
+        double d4 = cross(p1, p2, p4);
+        // 严格跨立：p1、p2 分居 p3p4 两侧，且 p3、p4 分居 p1p2 两侧
+        if (((d1 > 0 && d2 < 0) || (d1 < 0 && d2 > 0))
+                && ((d3 > 0 && d4 < 0) || (d3 < 0 && d4 > 0))) {
+            return true;
+        }
+        // 共线或端点触线：只要有一条边的端点落在另一条边上就算相交
+        return (Math.abs(d1) < 1e-12 && onSegment(p3, p4, p1))
+                || (Math.abs(d2) < 1e-12 && onSegment(p3, p4, p2))
+                || (Math.abs(d3) < 1e-12 && onSegment(p1, p2, p3))
+                || (Math.abs(d4) < 1e-12 && onSegment(p1, p2, p4));
+    }
+
+    /** 叉积 (b-a) × (c-a)，用符号判断点 c 在有向线段 ab 的哪一侧 */
+    private double cross(double[] a, double[] b, double[] c) {
+        return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+    }
+
+    /** 已知 p 与线段 ab 共线，判断 p 是否落在 a、b 之间 */
+    private boolean onSegment(double[] a, double[] b, double[] p) {
+        return Math.min(a[0], b[0]) - 1e-12 <= p[0] && p[0] <= Math.max(a[0], b[0]) + 1e-12
+                && Math.min(a[1], b[1]) - 1e-12 <= p[1] && p[1] <= Math.max(a[1], b[1]) + 1e-12;
     }
 
     private void checkLngLat(double lng, double lat) {

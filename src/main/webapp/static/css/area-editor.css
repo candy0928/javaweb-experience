@@ -20,3 +20,18 @@
     
 @media(max-width:900px){.sz-area-editor .map-wrap{flex-direction:column}.sz-area-editor .map-panel{width:100%;flex:auto} .sz-area-editor #map{width:100%;flex:auto;height:420px}}
 .sz-area-editor{min-width:0}.sz-area-editor h1{margin-bottom:var(--space-lg)}
+
+/* 经纬度范围读数：数字多、要能一眼比对，用等宽字体 + 允许换行 */
+.sz-area-editor .stat-coord{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12px;line-height:1.6;word-break:break-all}
+/* Leaflet 经纬网标注：divIcon 默认带白底方框，这里去掉 */
+.sz-graticule-label{background:transparent;border:0}
+/* 列表页"经纬度范围"列：两行数字，字小一点免得撑宽表格 */
+.sz-coord-cell{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:12px;line-height:1.5;white-space:nowrap;color:var(--color-muted)}
+
+/* ===== 中心经纬度输入（手工输入 + 双向同步） ===== */
+.sz-area-editor .coord-row{display:flex;gap:8px}
+.sz-area-editor .coord-row input{flex:1;min-width:0}
+.sz-area-editor .btn-row.coord-row{margin-top:8px}
+/* 可拖拽顶点：白心绿边小方块，提示"这里能抓" */
+.sz-vertex{background:#fff;border:2px solid #2f7d63;border-radius:2px;cursor:move;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sz-vertex-radius{background:#2f7d63;border-color:#1d5a45;border-radius:50%;cursor:ew-resize}

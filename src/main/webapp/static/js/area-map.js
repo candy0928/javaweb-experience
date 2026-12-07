@@ -16,6 +16,10 @@
     var mapEl = document.getElementById('map');
     var statEl = document.getElementById('stat');
     var tipEl = document.getElementById('modeTip');
+    var rangeEl = document.getElementById('rangeStat');
+    var coordEl = document.getElementById('coordTip');
+    var lngEl = document.getElementById('centerLng');
+    var latEl = document.getElementById('centerLat');
 
     /* 新建 / 编辑 / 新建分区：同一个页面三用，靠 body 上的 data-mode 区分 */
     var MODE = contextEl.getAttribute('data-mode') || 'new';
@@ -42,7 +46,7 @@
     };
 
     var useLeaflet = !!window.L;
-    var map = null, layerGroup = null, canvas = null, cctx = null;
+    var map = null, layerGroup = null, graticuleLayer = null, canvas = null, cctx = null;
 
     /* ==================== 几何工具 ==================== */
 
@@ -127,6 +131,190 @@
         return (m2 / 10000).toFixed(2) + ' 公顷';
     }
 
+    /* ==================== 经纬度范围与光标读数 ==================== */
+
+    /** 一组顶点 [lng,lat] 的外包矩形；空数组返回 null */
+    function bboxOf(pts) {
+        if (!pts || !pts.length) { return null; }
+        var b = {
+            minLng: pts[0][0], maxLng: pts[0][0],
+            minLat: pts[0][1], maxLat: pts[0][1]
+        };
+        for (var i = 1; i < pts.length; i++) {
+            if (pts[i][0] < b.minLng) { b.minLng = pts[i][0]; }
+            if (pts[i][0] > b.maxLng) { b.maxLng = pts[i][0]; }
+            if (pts[i][1] < b.minLat) { b.minLat = pts[i][1]; }
+            if (pts[i][1] > b.maxLat) { b.maxLat = pts[i][1]; }
+        }
+        return b;
+    }
+
+    /** 范围文案：经纬度 + 实际尺寸（米制），别人拿这个范围就能去画任务范围了 */
+    function fmtRange(b) {
+        if (!b) { return '-'; }
+        var midLat = (b.minLat + b.maxLat) / 2;
+        var wM = (b.maxLng - b.minLng) * metersPerLng(midLat);
+        var hM = (b.maxLat - b.minLat) * M_PER_LAT;
+        var size = (wM >= 1000 || hM >= 1000)
+            ? (wM / 1000).toFixed(2) + ' × ' + (hM / 1000).toFixed(2) + ' 公里'
+            : wM.toFixed(0) + ' × ' + hM.toFixed(0) + ' 米';
+        return b.minLng.toFixed(5) + '~' + b.maxLng.toFixed(5) + '°E　' +
+               b.minLat.toFixed(5) + '~' + b.maxLat.toFixed(5) + '°N（' + size + '）';
+    }
+
+    /**
+     * 把范围写到左侧面板。
+     *
+     * 分区模式下额外显示所属区域的范围——成员8 反馈"选了分区却不知道分区在哪、
+     * 画任务范围只能盲画"，根因就是页面上从来没把这块地的经纬度写出来。
+     */
+    function updateRange() {
+        if (!rangeEl) { return; }
+        var txt = '当前边界：' + fmtRange(bboxOf(currentPoints()));
+        if (isZone && parentOutline.length >= 3) {
+            txt += '　｜　所属区域：' + fmtRange(bboxOf(parentOutline));
+        }
+        rangeEl.textContent = txt;
+    }
+
+    /** 光标实时经纬度：画的时候能看着数走，不用凭感觉点 */
+    function updateCoord(lng, lat) {
+        if (!coordEl || !isFinite(lng) || !isFinite(lat)) { return; }
+        coordEl.textContent = '光标位置：' + lng.toFixed(6) + '°E, ' + lat.toFixed(6) + '°N';
+    }
+
+    /** 把范围文本复制走：成员8 画任务范围时要的正是这几个数 */
+    function copyRange() {
+        var b = bboxOf(currentPoints());
+        if (!b) { alert('还没画出边界，没有范围可复制'); return; }
+        var txt = '经度 ' + b.minLng.toFixed(5) + '~' + b.maxLng.toFixed(5) + '°E，' +
+                  '纬度 ' + b.minLat.toFixed(5) + '~' + b.maxLat.toFixed(5) + '°N';
+        var done = function () { alert('已复制：\n' + txt); };
+        var fallback = function () {
+            // 内网 http 下 navigator.clipboard 可能不可用，退回 textarea + execCommand
+            var ta = document.createElement('textarea');
+            ta.value = txt;
+            ta.style.position = 'fixed';
+            ta.style.left = '-9999px';
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand('copy'); done(); } catch (e) { alert(txt); }
+            document.body.removeChild(ta);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(txt).then(done, fallback);
+        } else {
+            fallback();
+        }
+    }
+
+    /* ==================== 中心经纬度（数字 ↔ 地图 双向同步） ==================== */
+
+    /** 当前图形的中心：圆形取圆心；多边形/矩形取顶点平均（与服务端 centerOf 同算法） */
+    function currentCenter() {
+        if (state.type === 'CIRCLE') { return state.center; }
+        return centerOf(state.points);
+    }
+
+    /**
+     * 地图 → 数字：画完、拖完、清空后把中心回填到输入框。
+     * 用户正在输入框里打字时不覆盖（否则光标会被抢走）。
+     */
+    function syncCenterInputs(force) {
+        if (!lngEl || !latEl) { return; }
+        var typing = (document.activeElement === lngEl || document.activeElement === latEl);
+        if (typing && !force) { return; }
+        var c = currentCenter();
+        if (!c) {
+            if (!typing || force) { lngEl.value = ''; latEl.value = ''; }
+            return;
+        }
+        lngEl.value = c[0].toFixed(6);
+        latEl.value = c[1].toFixed(6);
+    }
+
+    function warnCenter(msg) {
+        var tip = document.getElementById('centerTip');
+        if (tip) { tip.textContent = msg; }
+    }
+
+    /** 把多边形/矩形整体平移，使中心落到 target；任一点越界就整单放弃 */
+    function shiftPoints(target) {
+        var c = centerOf(state.points);
+        if (!c) { return false; }
+        var dx = target[0] - c[0], dy = target[1] - c[1], moved = [], i;
+        for (i = 0; i < state.points.length; i++) {
+            var p = state.points[i];
+            var q = [p[0] + dx, p[1] + dy];
+            if (q[0] < -180 || q[0] > 180 || q[1] < -90 || q[1] > 90) { return false; }
+            moved.push([round6(q[0]), round6(q[1])]);
+        }
+        state.points = moved;
+        if (state.rectFirst) {
+            // 矩形只点下一个角的情况：第一角跟着平移，第二下点击仍然成立
+            state.rectFirst = [round6(state.rectFirst[0] + dx), round6(state.rectFirst[1] + dy)];
+        }
+        return true;
+    }
+
+    /** 数字 → 地图：手输中心点后定位。圆形改圆心、多边形/矩形整体平移、空图形只移视野 */
+    function applyCenterInput() {
+        if (!lngEl || !latEl) { return; }
+        var lng = parseFloat(lngEl.value), lat = parseFloat(latEl.value);
+        if (isNaN(lng) || isNaN(lat)) {
+            alert('请把经度和纬度都填上（十进制度，如 115.494000 / 40.517000）');
+            syncCenterInputs(true);
+            return;
+        }
+        if (lng < -180 || lng > 180) {
+            alert('经度超出范围：应在 -180 ~ 180 之间，当前 ' + lng);
+            syncCenterInputs(true);
+            return;
+        }
+        if (lat < -90 || lat > 90) {
+            alert('纬度超出范围：应在 -90 ~ 90 之间，当前 ' + lat);
+            syncCenterInputs(true);
+            return;
+        }
+        // 6 位小数 ≈ 0.1 米，和数据库 DECIMAL(10,6) 对齐；多给的位直接四舍五入
+        var target = [round6(lng), round6(lat)];
+
+        if (state.type === 'CIRCLE') {
+            state.center = target;   // 半径保留：圆心搬家 = 圆整体平移
+        } else if (state.points.length >= 3) {
+            if (!shiftPoints(target)) {
+                alert('平移后会有顶点超出经纬度允许范围，已取消。请换个中心点或缩小图形。');
+                syncCenterInputs(true);
+                return;
+            }
+        } else if (state.points.length === 1) {
+            state.points = [target];
+            if (state.type === 'RECTANGLE') { state.rectFirst = target; }
+        }
+
+        if (useLeaflet && map) {
+            map.panTo(ll(target));
+            if (!state.points.length && !state.center) { map.setView(ll(target), map.getZoom()); }
+        } else if (!useLeaflet) {
+            // 内置画板视野固定在北京周边，落在视野外的点要明确提示，别让用户以为没生效
+            if (target[0] < BBOX.minLng || target[0] > BBOX.maxLng ||
+                target[1] < BBOX.minLat || target[1] > BBOX.maxLat) {
+                warnCenter('⚠ 该坐标不在内置画板视野（115.2~116.8°E / 39.6~40.8°N）内，画板上看不到');
+            }
+        }
+
+        render();
+        syncCenterInputs(true);
+        warnCenter('已定位到 ' + target[0].toFixed(6) + '°E, ' + target[1].toFixed(6) + '°N' +
+                   (state.type === 'CIRCLE' ? '（圆心已移动，半径不变）' : ''));
+    }
+
+    /** 重置：放弃输入框里的改动，恢复成图形真实中心 */
+    function resetCenterInput() {
+        syncCenterInputs(true);
+        warnCenter('已恢复为当前图形的实际中心');
+    }
+
     /* ==================== 取点 ==================== */
 
     function addPoint(lng, lat) {
@@ -187,6 +375,103 @@
     function render() {
         if (useLeaflet) { renderLeaflet(); } else { renderCanvas(); }
         updateStat();
+        updateRange();
+        syncCenterInputs(false);   // 地图 → 数字：画完/拖完/清空后中心自动回填
+    }
+
+    /* 拖拽时只改几何、不重建图层（重建会把正在拖的 marker 一起删掉，拖动会断） */
+    var dragShape = { line: null, poly: null, circle: null };
+    var vertexMarkers = [];
+
+    /**
+     * 顶点/圆心被拖动 → 改 state → 就地更新线面 → 刷新读数。
+     * 矩形特殊：拖一个角，对角不动，另外两个角跟着对齐，保证仍是轴对齐矩形。
+     */
+    function moveVertex(idx, lng, lat, live) {
+        if (lng < -180 || lng > 180 || lat < -90 || lat > 90) { return; }
+        if (state.type === 'RECTANGLE' && state.points.length === 4) {
+            var opp = state.points[(idx + 2) % 4];
+            state.points = [
+                [opp[0], opp[1]],
+                [round6(lng), opp[1]],
+                [round6(lng), round6(lat)],
+                [opp[0], round6(lat)]
+            ];
+        } else {
+            state.points[idx] = [round6(lng), round6(lat)];
+        }
+        updateStat();
+        updateRange();
+        syncCenterInputs(false);
+        if (!live) { return; }
+        if (useLeaflet) {
+            if (dragShape.line) { dragShape.line.setLatLngs(llRing(state.points)); }
+            if (dragShape.poly) { dragShape.poly.setLatLngs(llRing(state.points)); }
+            for (var k = 0; k < vertexMarkers.length && k < state.points.length; k++) {
+                if (k !== idx) { vertexMarkers[k].setLatLng(ll(state.points[k])); }
+            }
+        } else {
+            renderCanvas();   // 内置画板没有图层对象，整体重绘最省事
+        }
+    }
+
+    /** 可拖拽的顶点标记：方块比小圆点更明确"这里能抓" */
+    function vertexIcon(extraClass) {
+        return L.divIcon({
+            className: 'sz-vertex' + (extraClass ? ' ' + extraClass : ''),
+            iconSize: [12, 12], iconAnchor: [6, 6]
+        });
+    }
+
+    function makeVertexMarker(idx) {
+        var m = L.marker(ll(state.points[idx]), {
+            draggable: true, keyboard: false, title: '按住拖动可调整顶点',
+            icon: vertexIcon()
+        }).addTo(layerGroup);
+        m.on('drag', function (e) {
+            var p = e.target.getLatLng();
+            moveVertex(idx, p.lng, p.lat, true);
+        });
+        m.on('dragend', function () {
+            render();
+            warnCenter('顶点已拖动，面积和中心已重算；确认无误再保存');
+        });
+        return m;
+    }
+
+    /** 圆形的两个把手：圆心（拖动=整体平移）、东侧把手（拖动=改半径） */
+    function makeCircleHandles() {
+        if (!state.center) { return; }
+        var c = L.marker(ll(state.center), {
+            draggable: true, keyboard: false, title: '按住拖动可移动圆心',
+            icon: vertexIcon()
+        }).addTo(layerGroup);
+        c.on('drag', function (e) {
+            var p = e.target.getLatLng();
+            if (p.lng < -180 || p.lng > 180 || p.lat < -90 || p.lat > 90) { return; }
+            state.center = [round6(p.lng), round6(p.lat)];
+            if (dragShape.circle) { dragShape.circle.setLatLng(ll(state.center)); }
+            updateStat();
+            updateRange();
+            syncCenterInputs(false);
+        });
+        c.on('dragend', function () { render(); });
+
+        if (state.radiusM > 0) {
+            var edge = [state.center[0] + state.radiusM / metersPerLng(state.center[1]), state.center[1]];
+            var h = L.marker(ll(edge), {
+                draggable: true, keyboard: false, title: '按住拖动可调整半径',
+                icon: vertexIcon('sz-vertex-radius')
+            }).addTo(layerGroup);
+            h.on('drag', function (e) {
+                var p = e.target.getLatLng();
+                state.radiusM = distM(state.center, [p.lng, p.lat]);
+                if (dragShape.circle) { dragShape.circle.setRadius(state.radiusM); }
+                updateStat();
+                updateRange();
+            });
+            h.on('dragend', function () { render(); });
+        }
     }
 
     function updateStat() {
@@ -252,36 +537,35 @@
             if (window.console) { console.error('[分区] 父区参考框绘制失败', e); }
         }
 
+        dragShape.line = null;
+        dragShape.poly = null;
+        dragShape.circle = null;
+        vertexMarkers = [];
+
         if (state.type === 'CIRCLE') {
             if (state.center) {
                 if (state.radiusM > 0) {
-                    L.circle(ll(state.center), {
+                    dragShape.circle = L.circle(ll(state.center), {
                         radius: state.radiusM, color: '#2f7d63', weight: 2,
                         fillColor: '#2f7d63', fillOpacity: .18, interactive: false
                     }).addTo(layerGroup);
-                    L.circleMarker(ll(state.center), {
-                        radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
-                    }).addTo(layerGroup);
-                } else {
-                    L.circleMarker(ll(state.center), {
-                        radius: 5, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
-                    }).addTo(layerGroup);
                 }
+                // 圆心把手（拖动 = 整体平移）+ 东侧半径把手（拖动 = 改半径）
+                makeCircleHandles();
             }
         } else {
             if (state.points.length >= 2) {
-                L.polyline(llRing(state.points), { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
+                dragShape.line = L.polyline(llRing(state.points), { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
             }
             if (state.points.length >= 3) {
-                L.polygon(llRing(state.points), {
+                dragShape.poly = L.polygon(llRing(state.points), {
                     color: '#2f7d63', weight: 2, fillColor: '#2f7d63',
                     fillOpacity: .18, interactive: false
                 }).addTo(layerGroup);
             }
+            // 顶点改成可拖拽标记：任务书 7(2)(3) 要求"拖动顶点核对边界"
             for (var i = 0; i < state.points.length; i++) {
-                L.circleMarker(ll(state.points[i]), {
-                    radius: 4, color: '#2f7d63', fillColor: '#fff', fillOpacity: 1, interactive: false
-                }).addTo(layerGroup);
+                vertexMarkers.push(makeVertexMarker(i));
             }
         }
     }
@@ -390,6 +674,62 @@
 
     /* ==================== 初始化 ==================== */
 
+    /* ---------- 经纬网（graticule）----------
+     * 在线地图本身不带经纬线，只能看到底色图，画完不知道自己在哪一格。
+     * 这里自己按当前视野算一组 经线/纬线 + 度数标注，跟着缩放和拖动重画。
+     */
+
+    /** 取一个"好看"的间隔：1/2/5 × 10^n，让视野里大约出现 target 条线 */
+    function niceStep(span, target) {
+        var raw = span / target;
+        if (!(raw > 0)) { return 0.01; }
+        var pow = Math.pow(10, Math.floor(Math.log(raw) / Math.LN10));
+        var steps = [1, 2, 5, 10], i;
+        for (i = 0; i < steps.length; i++) {
+            if (raw <= steps[i] * pow) { return steps[i] * pow; }
+        }
+        return 10 * pow;
+    }
+
+    /** 度数标注（小方块白底，压在地图上也看得清） */
+    function graticuleLabel(lng, lat, text) {
+        var html = '<span style="display:inline-block;padding:1px 3px;border-radius:2px;' +
+                   'background:rgba(255,255,255,.8);color:#41695c;font-size:11px;' +
+                   'line-height:1.2;white-space:nowrap">' + text + '</span>';
+        L.marker([lat, lng], {
+            icon: L.divIcon({ className: 'sz-graticule-label', html: html, iconSize: null, iconAnchor: [0, 0] }),
+            interactive: false,
+            keyboard: false
+        }).addTo(graticuleLayer);
+    }
+
+    function drawGraticule() {
+        if (!useLeaflet || !map || !graticuleLayer) { return; }
+        graticuleLayer.clearLayers();
+
+        var b = map.getBounds();
+        var west = b.getWest(), east = b.getEast(), south = b.getSouth(), north = b.getNorth();
+        var lngStep = niceStep(east - west, 6);
+        var latStep = niceStep(north - south, 6);
+        // 越放大间隔越小，小数位跟着变，否则会出现两条线都标"115.5"
+        var lngDigits = lngStep < 0.001 ? 4 : (lngStep < 0.01 ? 3 : 2);
+        var latDigits = latStep < 0.001 ? 4 : (latStep < 0.01 ? 3 : 2);
+        var style = { color: '#5b7a6e', weight: 0.8, opacity: 0.5, dashArray: '4 4', interactive: false };
+
+        var v, i;
+        // 经线：竖线，标注放视野底部
+        for (v = Math.ceil(west / lngStep) * lngStep; v <= east + 1e-9; v += lngStep) {
+            L.polyline([[south, v], [north, v]], style).addTo(graticuleLayer);
+            // 标注放在距底边 3% 处：贴边会被地图容器裁掉一半，看着像没画
+            graticuleLabel(v, south + (north - south) * 0.03, v.toFixed(lngDigits) + '°E');
+        }
+        // 纬线：横线，标注放视野左侧
+        for (v = Math.ceil(south / latStep) * latStep; v <= north + 1e-9; v += latStep) {
+            L.polyline([[v, west], [v, east]], style).addTo(graticuleLayer);
+            graticuleLabel(west + (east - west) * 0.008, v, v.toFixed(latDigits) + '°N');
+        }
+    }
+
     function initLeaflet() {
         map = L.map('map', { zoomControl: true }).setView([40.15, 116.10], 10);
         L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
@@ -397,10 +737,18 @@
             maxZoom: 18,
             attribution: '底图 © 高德地图'
         }).addTo(map);
+        // 先建经纬网、再建图形层：保证线在底图之上、画的边界仍压在最上面
+        graticuleLayer = L.layerGroup().addTo(map);
         layerGroup = L.layerGroup().addTo(map);
         map.on('click', function (e) {
             addPoint(e.latlng.lng, e.latlng.lat);
         });
+        map.on('mousemove', function (e) {
+            updateCoord(e.latlng.lng, e.latlng.lat);
+        });
+        // 视野变了就要重算间隔，否则缩放到街道级时线会挤成一团
+        map.on('moveend zoomend', drawGraticule);
+        drawGraticule();
     }
 
     function initCanvas() {
@@ -418,7 +766,86 @@
         window.addEventListener('resize', resize);
         resize();
 
+        /*
+         * 内置画板上的拖拽：canvas 没有图层对象，只能"按下位置附近有没有顶点"来判断拖谁。
+         * 命中 9px 内算拖拽，否则算取点——这样点空白处仍然是加点，抓顶点才移动。
+         */
+        var drag = { kind: '', index: -1, moved: false, hit: false };
+
+        function hitVertex(px, py) {
+            var pts = state.points;
+            for (var i = 0; i < pts.length; i++) {
+                var v = toPx(pts[i][0], pts[i][1]);
+                if (Math.abs(v[0] - px) <= 9 && Math.abs(v[1] - py) <= 9) { return i; }
+            }
+            return -1;
+        }
+
+        function circleHandleAt(px, py) {
+            if (!state.center) { return ''; }
+            var c = toPx(state.center[0], state.center[1]);
+            if (Math.abs(c[0] - px) <= 9 && Math.abs(c[1] - py) <= 9) { return 'center'; }
+            if (state.radiusM > 0) {
+                var ex = state.center[0] + state.radiusM / metersPerLng(state.center[1]);
+                var h = toPx(ex, state.center[1]);
+                if (Math.abs(h[0] - px) <= 9 && Math.abs(h[1] - py) <= 9) { return 'radius'; }
+            }
+            return '';
+        }
+
+        canvas.addEventListener('mousedown', function (e) {
+            var r = canvas.getBoundingClientRect();
+            var px = e.clientX - r.left, py = e.clientY - r.top;
+            drag.moved = false;
+            drag.hit = false;
+            drag.kind = '';
+            drag.index = -1;
+            if (state.type === 'CIRCLE') {
+                var kind = circleHandleAt(px, py);
+                if (kind) { drag.kind = kind; drag.hit = true; }
+                return;
+            }
+            var idx = hitVertex(px, py);
+            if (idx >= 0) { drag.kind = 'vertex'; drag.index = idx; drag.hit = true; }
+        });
+
+        canvas.addEventListener('mousemove', function (e) {
+            var r = canvas.getBoundingClientRect();
+            var px = e.clientX - r.left, py = e.clientY - r.top;
+            if (!drag.kind) {
+                updateCoord(toLngLat(px, py)[0], toLngLat(px, py)[1]);
+                return;
+            }
+            var p = toLngLat(px, py);
+            drag.moved = true;
+            if (drag.kind === 'vertex') {
+                moveVertex(drag.index, p[0], p[1], true);
+            } else if (drag.kind === 'center') {
+                state.center = [round6(p[0]), round6(p[1])];
+                renderCanvas();
+                updateStat();
+                updateRange();
+                syncCenterInputs(false);
+            } else if (drag.kind === 'radius') {
+                state.radiusM = distM(state.center, p);
+                renderCanvas();
+                updateStat();
+                updateRange();
+            }
+        });
+
+        function endDrag() {
+            if (!drag.kind) { return; }
+            drag.kind = '';
+            drag.index = -1;
+            render();   // 拖动过程只重绘画布，松手后再走一次完整 render（刷新范围/中心输入框）
+        }
+        canvas.addEventListener('mouseup', endDrag);
+        window.addEventListener('mouseup', endDrag);
+
         canvas.addEventListener('click', function (e) {
+            if (drag.moved) { drag.moved = false; return; }   // 刚拖过顶点，别再顺手加一个点
+            if (drag.hit) { drag.hit = false; return; }       // 点在顶点上：只选中，不加点
             var r = canvas.getBoundingClientRect();
             var p = toLngLat(e.clientX - r.left, e.clientY - r.top);
             addPoint(p[0], p[1]);
@@ -431,11 +858,11 @@
             prefix = '⚠ 没有取到所属区域的边界，地图上看不到参考范围（可能是父区未绘制边界）。' + prefix;
         }
         if (state.type === 'POLYGON') {
-            tipEl.textContent = prefix + '多边形：在地图上依次点击取点，至少 3 个，点「保存' + (isZone ? '分区' : '区域') + '」提交。';
+            tipEl.textContent = prefix + '多边形：在地图上依次点击取点，至少 3 个；画好后可以拖动顶点微调，也可以在上面手工输入中心经纬度。';
         } else if (state.type === 'RECTANGLE') {
-            tipEl.textContent = prefix + '矩形：点两下，第一下确定一个角，第二下确定对角。';
+            tipEl.textContent = prefix + '矩形：点两下，第一下确定一个角，第二下确定对角；画好后拖动角点可以改大小。';
         } else {
-            tipEl.textContent = prefix + '圆形：点一下定圆心，第二下决定半径；半径画好后可以点「撤销」重画。';
+            tipEl.textContent = prefix + '圆形：点一下定圆心，第二下决定半径；半径画好后可以拖圆心平移、拖东侧的把手改半径。';
         }
     }
 
@@ -498,6 +925,15 @@
 
         render();
         updateTip();
+
+        // 编辑模式：把视野对准已有边界，否则打开页面看到的是默认的北京全景，找不到自己那块地
+        if (useLeaflet && map) {
+            var fit = bboxOf(currentPoints());
+            if (fit) {
+                map.fitBounds(L.latLngBounds([fit.minLat, fit.minLng], [fit.maxLat, fit.maxLng]).pad(0.4));
+                drawGraticule();
+            }
+        }
     }
 
     /* ==================== 分区模式：回填父区轮廓 ==================== */
@@ -540,6 +976,7 @@
         if (bounds) {
             // pad(0.6)：父区只占视野中间一块，四周留出画图空间
             map.fitBounds(bounds.pad(0.6));
+            drawGraticule();   // fitBounds 会改视野，经纬网要按新视野重算一遍间隔
         }
     }
 
@@ -641,6 +1078,14 @@
         }
         document.getElementById('btnUndo').addEventListener('click', undo);
         document.getElementById('btnClear').addEventListener('click', clearAll);
+        document.getElementById('btnCopyRange').addEventListener('click', copyRange);
+        // 中心经纬度：点按钮或输入框回车（number 输入的 change 在回车/失焦时触发）
+        var applyBtn = document.getElementById('btnCenterApply');
+        if (applyBtn) { applyBtn.addEventListener('click', applyCenterInput); }
+        var resetBtn = document.getElementById('btnCenterReset');
+        if (resetBtn) { resetBtn.addEventListener('click', resetCenterInput); }
+        if (lngEl) { lngEl.addEventListener('change', applyCenterInput); }
+        if (latEl) { latEl.addEventListener('change', applyCenterInput); }
         document.getElementById('btnSave').addEventListener('click', save);
     })();
 
