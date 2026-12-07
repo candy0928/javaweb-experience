@@ -151,6 +151,7 @@ public class IdentifyFileServiceTest {
         public int insert(FileInfo f){insertCalls++;if(failInsert)throw new IllegalStateException("database unavailable");if(zeroInsert)return 0;f.setId((long)rows.size()+1);f.setDeleted(0);rows.put(f.getId(),f);return 1;}
         public long countOwned(Long owner){return rows.values().stream().filter(f->owner.equals(f.getUploaderId())&&f.getDeleted()==0).count();}
         public List<FileInfo> pageOwned(Long owner,int offset,int limit){return rows.values().stream().filter(f->owner.equals(f.getUploaderId())&&f.getDeleted()==0).sorted((a,b)->b.getId().compareTo(a.getId())).skip(offset).limit(limit).collect(Collectors.toList());}
+        public FileInfo findAny(Long id){return rows.get(id);}
         public FileInfo findOwned(Long id,Long owner){FileInfo f=rows.get(id);return f!=null&&owner.equals(f.getUploaderId())&&f.getDeleted()==0?f:null;}
         public FileInfo lockOwnedFile(Long id,Long owner){throw new UnsupportedOperationException("relation test mapper required");}
         public com.bjfu.senzhi.entity.identify.FileRelation findRelationForUpdate(Long id,String type,Long biz){throw new UnsupportedOperationException("relation test mapper required");}

@@ -13,6 +13,8 @@ import java.util.*;import java.math.BigDecimal;
 /** 仅页面编排；不重复实现上传/任务持久化，不查询物种表，不包围底层事务。 */
 @Service
 public class IdentifyPageService {
+ // 固定示例值，不衡量模型能力；仅在原始样本SHA及正式物种校验同时通过后使用。
+ private static final BigDecimal SIMULATED_SPECIES_SCORE = new BigDecimal("0.9500");
  private static final Logger log=LoggerFactory.getLogger(IdentifyPageService.class);
  public static final List<String> IMAGE_TYPES=Collections.unmodifiableList(Arrays.asList("ANIMAL_ID","PLANT_ID","INDIVIDUAL_MATCH","UAV_COUNT"));
  @Autowired(required=false) private IdentifyDemoSpecies demo;
@@ -36,7 +38,7 @@ public class IdentifyPageService {
    tasks.markProcessing(id);
    // 没有成员4正式查询能力与可靠演示映射时只保存待鉴定。0是存储占位，不是模型置信度。
    com.bjfu.senzhi.entity.Species matched=demo==null?null:demo.match(files.metadataMine(CurrentUser.id(),fileId),type);
-   tasks.saveResult(id,matched==null?null:matched.getId(),BigDecimal.ZERO,"SIMULATED");
+   tasks.saveResult(id,matched==null?null:matched.getId(),matched==null?BigDecimal.ZERO:SIMULATED_SPECIES_SCORE,"SIMULATED");
   }catch(RuntimeException failure){
    log.warn("图片模拟任务未完成 taskId={}",id);
    try{tasks.markFailed(id);}catch(RuntimeException stateFailure){log.warn("图片任务状态需要核对 taskId={}",id);}
