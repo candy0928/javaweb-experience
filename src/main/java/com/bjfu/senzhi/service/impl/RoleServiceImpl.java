@@ -73,22 +73,12 @@ public class RoleServiceImpl implements RoleService {
         if (userId == null || permCode == null || permCode.isEmpty()) {
             return false;
         }
-        List<String> flags = roleMapper.selectPermFlags(userId);
-        if (flags == null || flags.isEmpty()) {
-            return false;
+        // RBAC 五表：人员 → 身份 → 权限（sys_role_func / sys_func）；超管走 is_super
+        if (roleMapper.countSuperRole(userId) > 0) {
+            return true;
         }
-        for (String flagsOfRole : flags) {
-            if (flagsOfRole == null) {
-                continue;
-            }
-            for (String one : flagsOfRole.split(",")) {
-                String trimmed = one.trim();
-                if ("*".equals(trimmed) || permCode.equals(trimmed)) {
-                    return true;
-                }
-            }
-        }
-        return false;
+        List<String> codes = roleMapper.selectFuncCodes(userId);
+        return codes != null && codes.contains(permCode);
     }
 
     @Override
@@ -127,20 +117,13 @@ public class RoleServiceImpl implements RoleService {
         if (userId == null) {
             return result;
         }
-        List<String> flags = roleMapper.selectPermFlags(userId);
-        if (flags == null) {
+        if (roleMapper.countSuperRole(userId) > 0) {
+            result.add("*");
             return result;
         }
-        for (String flagsOfRole : flags) {
-            if (flagsOfRole == null) {
-                continue;
-            }
-            for (String one : flagsOfRole.split(",")) {
-                String trimmed = one.trim();
-                if (!trimmed.isEmpty()) {
-                    result.add(trimmed);
-                }
-            }
+        List<String> codes = roleMapper.selectFuncCodes(userId);
+        if (codes != null) {
+            result.addAll(codes);
         }
         return result;
     }

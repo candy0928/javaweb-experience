@@ -76,6 +76,7 @@ public class MenuRegistry {
         // 成员7：单位与成员管理（ORG_MEMBER 取自初始化数据里 ORG_MANAGER 角色的授权列表）
         list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER", G_SURVEY));
         // 成员7：调查项目（承担单位 + 负责人 + 作业区绑定），权限码沿用 ORG_MANAGER 授权里的 PROJECT
+        list.add(new Def("roleFunc", "身份与权限", "/admin/role/func/list",  "ROLE_GRANT", G_SYS));
         list.add(new Def("log",     "操作日志",   "/admin/log",              "LOG", G_SYS));
         list.add(new Def("config",  "接口配置",   "/admin/config",           "CONFIG", G_SYS));
         list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT", G_SURVEY));
@@ -118,6 +119,11 @@ public class MenuRegistry {
         java.util.Set<String> owned = roleService.allFuncs(loginUser.getId());
         boolean superAdmin = owned.contains("*") || owned.contains("SUPER_ADMIN");
         if (!superAdmin && owned.contains("USER_ADMIN")) {
+            // 双身份（如"用户+管理员"）：管理分组之外也显示「我的」业务记录
+            boolean adminWithBusiness = owned.contains("IDENTIFY") || owned.contains("POST") || owned.contains("ASK");
+            if (adminWithBusiness) {
+                return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_KNOWLEDGE, A_ORG, G_SYS, A_PERSONAL, G_MINE);
+            }
             return java.util.Arrays.asList(A_ACCOUNT, A_CONTENT, A_KNOWLEDGE, A_ORG, G_SYS, A_PERSONAL);
         }
         boolean expert = owned.contains("VERIFY") || owned.contains("EXPERT_REPLY");
@@ -158,8 +164,13 @@ public class MenuRegistry {
             if (allowed && "attr".equals(def.key) && (all || owned.contains("ROLE_GRANT"))) {
                 allowed = false;
             }
+            boolean adminWithBusiness = adminOnly
+                    && (owned.contains("IDENTIFY") || owned.contains("POST") || owned.contains("ASK"));
             if (allowed && adminOnly && isBusinessEntry(def.key)) {
-                allowed = false;      // 识图/知音/问答/社区/收藏是业务入口，管理员不需要
+                // 纯导航类业务入口由顶部导航承担；「我的」记录类入口对双身份账号保留
+                boolean myRecord = "myIdentify".equals(def.key) || "myQuestions".equals(def.key)
+                        || "myPosts".equals(def.key) || "myObservations".equals(def.key);
+                allowed = adminWithBusiness && myRecord;
             }
             // 作业人员的「我的观察」与「野外任务」指向同一处，合并只保留「野外任务」
             if (allowed && fieldWorker && "myObservations".equals(def.key)) {
@@ -181,7 +192,8 @@ public class MenuRegistry {
             if (allowed && plainUser && !PLAIN_USER_KEYS.contains(def.key)) {
                 allowed = false;
             }
-            String group = adminOnly ? adminGroupOf(def)
+            String group = adminOnly
+                    ? (adminWithBusiness && def.group != null && def.group.equals(G_MINE) ? G_MINE : adminGroupOf(def))
                     : expert ? expertGroupOf(def)
                     : orgManager ? orgManagerGroupOf(def)
                     : plainUser ? G_MINE

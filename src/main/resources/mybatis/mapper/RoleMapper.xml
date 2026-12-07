@@ -38,6 +38,20 @@
           AND r.perm_flags IS NOT NULL
     </select>
 
+    <select id="selectFuncCodes" resultType="java.lang.String">
+        SELECT DISTINCT f.func_code
+        FROM sys_user_role ur
+        JOIN sys_role_func rf ON rf.role_id = ur.role_id
+        JOIN sys_func f ON f.id = rf.func_id
+        WHERE ur.user_id = #{userId} AND ur.status = 'ACTIVE'
+    </select>
+
+    <select id="countSuperRole" resultType="int">
+        SELECT COUNT(*) FROM sys_user_role ur
+        JOIN sys_role r ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId} AND ur.status = 'ACTIVE' AND r.is_super = 1
+    </select>
+
     <select id="countUserRole" resultType="int">
         SELECT COUNT(*)
         FROM sys_user_role ur

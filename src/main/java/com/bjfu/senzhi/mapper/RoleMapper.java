@@ -17,6 +17,12 @@ public interface RoleMapper {
     /** 用户的有效功能权限串（多个角色用逗号拼接；超管为 *） */
     List<String> selectPermFlags(@Param("userId") Long userId);
 
+    /** RBAC 五表：按 人员-身份-权限 关联查询权限码。 */
+    List<String> selectFuncCodes(@Param("userId") Long userId);
+
+    /** 是否拥有超级管理员身份（is_super=1）。 */
+    int countSuperRole(@Param("userId") Long userId);
+
     /**
      * 锁定用户行（SELECT ... FOR UPDATE）。
      *
