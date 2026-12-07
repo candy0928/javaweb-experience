@@ -52,7 +52,6 @@ public class AreaServiceImpl implements AreaService {
         PageQuery q = (query == null) ? new PageQuery() : query;
         int total = areaMapper.countAll(orgId);
         List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize(), orgId);
-        for (WorkArea a : list) fillBoundaryRange(a);
         return PageResult.of(total, q, list);
     }
 
@@ -557,22 +556,6 @@ public class AreaServiceImpl implements AreaService {
      * <p>没有引入 JSON 解析器，用正则抽数对就够了——我们只需要"有哪些点"，
      * 不需要理解 GeoJSON 的层级结构。解析不出来返回空列表，由调用方统一报错。</p>
      */
-    /** 把边界的经纬度包围盒填到展示字段：列表里直接看到"经度 x~y，纬度 m~n"。 */
-    private void fillBoundaryRange(WorkArea area) {
-        if (area == null || area.getBoundaryGeojson() == null) return;
-        List<double[]> points = parsePoints(area.getBoundaryGeojson());
-        if (points.isEmpty()) return;
-        double minLng = Double.MAX_VALUE, maxLng = -Double.MAX_VALUE;
-        double minLat = Double.MAX_VALUE, maxLat = -Double.MAX_VALUE;
-        for (double[] p : points) {
-            minLng = Math.min(minLng, p[0]);
-            maxLng = Math.max(maxLng, p[0]);
-            minLat = Math.min(minLat, p[1]);
-            maxLat = Math.max(maxLat, p[1]);
-        }
-        area.setBoundaryRangeText(String.format("经度 %.4f~%.4f，纬度 %.4f~%.4f", minLng, maxLng, minLat, maxLat));
-    }
-
     private List<double[]> parsePoints(String geojson) {
         List<double[]> list = new ArrayList<double[]>();
         if (geojson == null || geojson.trim().isEmpty()) {
