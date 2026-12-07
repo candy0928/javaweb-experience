@@ -28,20 +28,20 @@
 
         <article class="sz-profile-card">
             <h2>修改密码</h2>
-            <form class="sz-form sz-form-narrow" method="post" action="${ctx}/profile/password">
-                <label class="sz-field">
-                    <span>原密码 <em>*</em></span>
-                    <input type="password" name="oldPassword" required autocomplete="current-password">
+            <form class="sz-password-form" method="post" action="${ctx}/profile/password">
+                <label class="sz-form-row">
+                    <span class="sz-form-label">原密码 <em>*</em></span>
+                    <input class="sz-field" type="password" name="oldPassword" required autocomplete="current-password" placeholder="请输入当前密码">
                 </label>
-                <label class="sz-field">
-                    <span>新密码 <em>*</em></span>
-                    <input type="password" name="newPassword" required minlength="6" maxlength="32"
+                <label class="sz-form-row">
+                    <span class="sz-form-label">新密码 <em>*</em></span>
+                    <input class="sz-field" type="password" name="newPassword" required minlength="6" maxlength="32"
                            autocomplete="new-password" placeholder="6-32 位，需包含字母和数字">
                 </label>
-                <label class="sz-field">
-                    <span>确认新密码 <em>*</em></span>
-                    <input type="password" name="confirmPassword" required minlength="6" maxlength="32"
-                           autocomplete="new-password">
+                <label class="sz-form-row">
+                    <span class="sz-form-label">确认新密码 <em>*</em></span>
+                    <input class="sz-field" type="password" name="confirmPassword" required minlength="6" maxlength="32"
+                           autocomplete="new-password" placeholder="再次输入新密码">
                 </label>
                 <div class="sz-form-actions">
                     <button type="submit" class="sz-button sz-button-primary">确认修改</button>

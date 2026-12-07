@@ -1626,3 +1626,12 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: minm
 
 /* 我的帖子缩略图 */
 .sz-post-thumb { width: 72px; height: 54px; object-fit: cover; border-radius: 6px; border: 1px solid var(--color-border); display: block; }
+
+/* 个人中心：修改密码表单（2026-12-07 重排版） */
+.sz-password-form { display: grid; gap: 16px; max-width: 460px; }
+.sz-form-row { display: grid; gap: 6px; }
+.sz-form-label { font-size: 14px; color: var(--color-muted); }
+.sz-form-label em { color: var(--color-danger); font-style: normal; }
+.sz-password-form .sz-field { height: 44px; font-size: 15px; }
+.sz-password-form .sz-form-actions { display: flex; gap: 10px; margin-top: 4px; }
+.sz-profile-card .sz-hint { margin-top: 14px; font-size: 13px; color: var(--color-muted); line-height: 1.8; }
