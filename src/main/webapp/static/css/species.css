@@ -98,7 +98,7 @@
 
 .sz-taxon-leaf.is-active,
 .sz-taxon-link.is-active {
-    background: rgba(46, 204, 113, 0.18);
+    background: rgba(95,179,161,0.18);
     font-weight: 600;
 }
 
@@ -113,7 +113,7 @@
 
 .sz-taxonomy-count {
     font-size: 12px;
-    color: rgba(46, 204, 113, 0.9);
+    color: rgba(95,179,161,0.9);
 }
 
 /* ---------- 列表 / 卡片 ---------- */
@@ -264,7 +264,7 @@
 
 .sz-graph-edge-label {
     font-size: 11px;
-    fill: rgba(46, 204, 113, 0.95);
+    fill: rgba(95,179,161,0.95);
 }
 
 .sz-graph-node rect {
@@ -278,8 +278,8 @@
 }
 
 .sz-graph-node-center rect {
-    fill: rgba(46, 204, 113, 0.35);
-    stroke: rgba(46, 204, 113, 0.8);
+    fill: rgba(95,179,161,0.35);
+    stroke: rgba(95,179,161,0.8);
 }
 
 .sz-graph-node-species rect {
@@ -361,8 +361,8 @@
 }
 
 .sz-relation-type {
-    border: 1px solid rgba(46, 204, 113, 0.5);
-    color: rgba(46, 204, 113, 1);
+    border: 1px solid rgba(95,179,161,0.5);
+    color: rgba(95,179,161,1);
     font-size: 12px;
     border-radius: 4px;
     padding: 0 6px;

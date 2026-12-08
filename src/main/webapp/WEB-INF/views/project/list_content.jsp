@@ -11,7 +11,7 @@
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>
     .sz-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; line-height: 18px; }
-    .sz-badge-ok { background: #e7f4ee; color: #2f7d63; }
+    .sz-badge-ok { background: #f1f1f1; color: #5fb3a1; }
     .sz-badge-muted { background: #eef1f3; color: #7b8a93; }
 </style>
 

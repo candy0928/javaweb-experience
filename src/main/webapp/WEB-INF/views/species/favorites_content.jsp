@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%-- 我的收藏（成员4 交付；登录可见；URL：/my/favorites，片段：?fragment=1） --%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css?v=20261208c">
 <section class="sz-panel">
     <header class="sz-species-heading">
         <div>

@@ -33,5 +33,5 @@
 .sz-area-editor .coord-row input{flex:1;min-width:0}
 .sz-area-editor .btn-row.coord-row{margin-top:8px}
 /* 可拖拽顶点：白心绿边小方块，提示"这里能抓" */
-.sz-vertex{background:#fff;border:2px solid #2f7d63;border-radius:2px;cursor:move;box-shadow:0 1px 3px rgba(0,0,0,.2)}
-.sz-vertex-radius{background:#2f7d63;border-color:#1d5a45;border-radius:50%;cursor:ew-resize}
+.sz-vertex{background:#fff;border:2px solid #5fb3a1;border-radius:2px;cursor:move;box-shadow:0 1px 3px rgba(0,0,0,.2)}
+.sz-vertex-radius{background:#5fb3a1;border-color:#4c4c4c;border-radius:50%;cursor:ew-resize}

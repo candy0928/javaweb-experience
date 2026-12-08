@@ -7,7 +7,7 @@
     <c:otherwise><c:set var="pageTitle" value="新建区域"/></c:otherwise>
 </c:choose>
 
-<link rel="stylesheet" href="${ctx}/static/css/area-editor.css">
+<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261208c">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="area-editor-context" class="sz-area-editor"  data-ctx="${ctx}" data-mode="${mode}"
@@ -148,4 +148,4 @@
         <div id="map"></div>
     </div>
 </div>
-<script src="${ctx}/static/js/area-map.js"></script>
+<script src="${ctx}/static/js/area-map.js?v=20261208c"></script>

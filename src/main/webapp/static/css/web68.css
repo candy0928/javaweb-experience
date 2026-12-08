@@ -1,19 +1,19 @@
 /* Web68 desktop geometry and palette, shared by the Senzhi web shells. */
 :root {
     --color-primary: #5fb3a1;
-    --color-primary-dark: #4a9e8c;
-    --color-soft: #e8f5f1;
-    --color-note: #e8f5f1;
+    --color-primary-dark: #5fb3a1;
+    --color-soft: #f2f2f2;
+    --color-note: #f2f2f2;
     --color-bg: #fff;
     --color-card: #fff;
     --color-text: #2d3436;
     --color-muted: #636e72;
     --color-border: #e9ecef;
-    --color-focus: #4a9e8c;
+    --color-focus: #5fb3a1;
     --color-forest-deep: #2d3436;
     --public-width: 1280px;
     --sidebar-width: 240px;
-    --web68-ink: #216357;
+    --web68-ink: #5fb3a1;
     --web68-gutter: 20px;
     --web68-gap: 30px;
 }
@@ -97,7 +97,7 @@ body.sz-public, body.sz-workbench, body.sz-public-home { padding-top: 0; }
     border: 0;
     border-radius: 50%;
     background: var(--color-primary);
-    color: #142e28;
+    color: #282828;
     cursor: pointer;
 }
 .sz-web68-search button:hover { background: var(--color-primary-dark); }
@@ -197,24 +197,58 @@ body.sz-public-home .sz-public-main > .sz-preview-strip { padding-inline: 0; }
     gap: 24px;
     min-height: 350px;
     padding: 40px;
+    color: #102d27;
     background: linear-gradient(135deg, #e8f5f1, #d4f0eb);
     border-radius: 20px;
 }
-.sz-web68-hero h1 {
-    margin-bottom: 10px;
-    font-size: clamp(26px, 2.9vw, 42px);
-    font-weight: 800;
-    line-height: 1.24;
+.sz-web68-hero-copy { min-width: 0; }
+.sz-web68-hero-image {
+    display: block;
+    width: 100%;
+    height: 270px;
+    object-fit: cover;
+    border-radius: 12px;
 }
-.sz-web68-hero p { margin: 0 0 25px; color: var(--color-muted); font-size: 16px; }
-.sz-web68-hero-image { display: block; width: 100%; height: 270px; border-radius: 12px; object-fit: cover; }
+.sz-web68-hero h1 {
+    margin-bottom: 16px;
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 800;
+    line-height: 1.3;
+}
+.sz-web68-hero p { max-width: 630px; margin: 0; font-size: 16px; line-height: 1.8; }
+.sz-web68-module-grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    gap: 14px;
+    margin: 20px 0 0;
+}
+.sz-web68-module-grid a {
+    grid-column: span 3;
+    display: grid;
+    align-content: center;
+    gap: 5px;
+    min-height: 92px;
+    padding: 14px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 8px;
+    color: var(--color-text);
+    text-decoration: none;
+}
+.sz-web68-module-grid a:nth-child(n+5) { grid-column: span 4; }
+.sz-web68-module-grid a:is(:hover, :focus-visible) {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+}
+.sz-web68-module-grid strong { font-size: 23px; line-height: 1.3; }
+.sz-web68-module-grid span { color: var(--color-muted); font-size: 16px; }
+
 .sz-public-home .sz-web68-home-content .sz-public-section { padding-block: 30px; }
-.sz-public-home .sz-web68-home-content :is(#ways,#science) { padding-top: 30px; }
+.sz-public-home .sz-web68-home-content #science { padding-top: 30px; }
 .sz-public-home .sz-web68-home-content .sz-about-section { margin-bottom: 10px; padding: 22px; }
 .sz-public-home .sz-web68-home-content .sz-ways-head { margin-bottom: 20px; }
-.sz-web68-home-content :is(.sz-feature,.sz-atlas-media,.sz-community-card,.sz-science-item) { border-color: var(--color-border); }
+.sz-web68-home-content :is(.sz-atlas-media,.sz-community-card,.sz-science-item) { border-color: var(--color-border); }
 
-.sz-button-primary, .sz-button-primary:hover { color: #102d27; }
+.sz-button-primary, .sz-button-primary:hover { color: #262626; }
 .sz-public-footer { background: #f8f9fa; border-top: 1px solid var(--color-border); color: var(--color-text); }
 .sz-public-footer :is(a, p, h4, strong) { color: var(--color-muted); }
 .sz-public-footer a:hover { color: var(--web68-ink); }
@@ -225,7 +259,7 @@ body.sz-public-home .sz-public-main > .sz-preview-strip { padding-inline: 0; }
 .sz-mobile-header .sz-web68-logo { width: 66px; height: 34px; }
 .sz-site-back { margin-bottom: 16px; }
 .sz-web68-frame.page-body { max-width: var(--public-width); padding: 30px var(--web68-gutter); }
-.sz-web68-frame .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: #102d27; }
+.sz-web68-frame .btn-primary { background: var(--color-primary); border-color: var(--color-primary); color: #262626; }
 .sz-status-page { display: block; }
 .sz-status-page .sz-status-card { margin: 30px auto; }
 @media (max-width: 1024px) {
@@ -243,8 +277,11 @@ body.sz-public-home .sz-public-main > .sz-preview-strip { padding-inline: 0; }
     .sz-web68-home-sidebar ul { display: flex; gap: 4px; overflow-x: auto; }
     .sz-web68-home-sidebar li { flex: none; }
     body.sz-workbench .sz-sidebar { max-height: 215px; overflow: auto; }
-    .sz-web68-hero { grid-template-columns: minmax(0, 1fr); gap: 20px; min-height: auto; padding: 22px; }
+    .sz-web68-hero { grid-template-columns: minmax(0, 1fr); min-height: auto; padding: 24px; }
     .sz-web68-hero-image { height: clamp(160px, 43vw, 250px); }
+    .sz-web68-module-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .sz-web68-module-grid a:nth-child(n) { grid-column: span 1; }
+    .sz-web68-module-grid a:last-child { grid-column: 1 / -1; }
     .page-body .map-wrap { flex-direction: column; }
     .page-body .map-wrap > * { width: 100%; }
 }

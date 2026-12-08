@@ -8,12 +8,12 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261206d">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261208c">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208f">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261206h" defer></script>
-    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css"></c:if>
+    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261208c"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
@@ -22,7 +22,7 @@
     <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
     <div class="sz-public-header-inner">
         <a class="sz-brand" href="<c:out value='${publicHomeUrl}'/>">
-            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44">
+            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
         </a>
         <jsp:include page="/WEB-INF/views/common/web68-search.jsp"/>
         <c:choose>
@@ -75,7 +75,7 @@
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
         <div class="sz-footer-brand">
-            <div class="sz-footer-logo"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44"></div>
+            <div class="sz-footer-logo"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></div>
             <p>野生动植物识别与知识服务平台。<br>让每一次发现，都成为认识自然的开始。</p>
         </div>
         <nav class="sz-footer-col" aria-label="探索">
@@ -93,7 +93,7 @@
         </nav>
         <nav class="sz-footer-col" aria-label="关于">
             <h4>关于</h4>
-            <a href="${ctx}/#about">平台简介</a>
+            <a href="${ctx}/#explore">平台简介</a>
             <a href="${ctx}/science">科普内容</a>
             <a href="${ctx}/announcements">平台公告</a>
             <a href="${ctx}/hello">系统状态</a>

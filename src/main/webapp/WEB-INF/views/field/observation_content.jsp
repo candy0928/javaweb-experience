@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <fmt:setTimeZone value="Asia/Shanghai"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/field.css">
+<link rel="stylesheet" href="${ctx}/static/css/field.css?v=20261208c">
 <script src="${ctx}/static/js/field.js" defer></script>
 <div class="container m8-workbench-content" data-context="${ctx}" data-user="${loginUser.id}"><p id="feedback" role="status" aria-live="polite"></p>
 <h1>现场观察</h1><c:if test="${not empty task}"><p><a href="${ctx}/field/task?id=${task.id}"><c:out value="${task.name}"/></a> · v<c:out value="${task.planVersion}"/></p></c:if><p class="hint">未知物种请填写“待鉴定”，物种ID留空。观察默认仅本人/授权任务人员可见。离线草稿只保留在当前标签页，恢复网络后手动提交；不要在公用设备上保存敏感位置。</p><fmt:formatDate var="observedText" value="${observation.observedAt}" pattern="yyyy-MM-dd'T'HH:mm"/>

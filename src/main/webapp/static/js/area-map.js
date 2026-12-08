@@ -560,8 +560,8 @@
             if (state.center) {
                 if (state.radiusM > 0) {
                     dragShape.circle = L.circle(ll(state.center), {
-                        radius: state.radiusM, color: '#2f7d63', weight: 2,
-                        fillColor: '#2f7d63', fillOpacity: .18, interactive: false
+                        radius: state.radiusM, color: '#5fb3a1', weight: 2,
+                        fillColor: '#5fb3a1', fillOpacity: .18, interactive: false
                     }).addTo(layerGroup);
                 }
                 // 圆心把手（拖动 = 整体平移）+ 东侧半径把手（拖动 = 改半径）
@@ -569,11 +569,11 @@
             }
         } else {
             if (state.points.length >= 2) {
-                dragShape.line = L.polyline(llRing(state.points), { color: '#2f7d63', weight: 2, interactive: false }).addTo(layerGroup);
+                dragShape.line = L.polyline(llRing(state.points), { color: '#5fb3a1', weight: 2, interactive: false }).addTo(layerGroup);
             }
             if (state.points.length >= 3) {
                 dragShape.poly = L.polygon(llRing(state.points), {
-                    color: '#2f7d63', weight: 2, fillColor: '#2f7d63',
+                    color: '#5fb3a1', weight: 2, fillColor: '#5fb3a1',
                     fillOpacity: .18, interactive: false
                 }).addTo(layerGroup);
             }
@@ -605,12 +605,12 @@
         cctx.clearRect(0, 0, w, h);
 
         // 底色 + 网格（每 0.2°，最后一行是图注）
-        cctx.fillStyle = '#eaf1ee';
+        cctx.fillStyle = '#efefef';
         cctx.fillRect(0, 0, w, h);
-        cctx.strokeStyle = '#cfe0d8';
+        cctx.strokeStyle = '#dcdcdc';
         cctx.lineWidth = 1;
         cctx.font = '11px sans-serif';
-        cctx.fillStyle = '#6b8378';
+        cctx.fillStyle = '#7d7d7d';
         var lngStep = 0.2, latStep = 0.2, i;
         for (i = BBOX.minLng; i <= BBOX.maxLng + 1e-9; i += lngStep) {
             var p = toPx(i, BBOX.minLat);
@@ -653,9 +653,9 @@
                 cctx.lineTo(t[0], t[1]);
             }
             cctx.closePath();
-            cctx.fillStyle = 'rgba(47,125,99,.20)';
+            cctx.fillStyle = 'rgba(95,179,161,.20)';
             cctx.fill();
-            cctx.strokeStyle = '#2f7d63';
+            cctx.strokeStyle = '#5fb3a1';
             cctx.lineWidth = 2;
             cctx.stroke();
         } else {
@@ -664,7 +664,7 @@
                 cctx.beginPath();
                 var a = toPx(pts[0][0], pts[0][1]), b = toPx(pts[1][0], pts[1][1]);
                 cctx.moveTo(a[0], a[1]); cctx.lineTo(b[0], b[1]);
-                cctx.strokeStyle = '#2f7d63'; cctx.lineWidth = 2; cctx.stroke();
+                cctx.strokeStyle = '#5fb3a1'; cctx.lineWidth = 2; cctx.stroke();
             }
         }
 
@@ -675,13 +675,13 @@
             cctx.arc(v[0], v[1], 4, 0, Math.PI * 2);
             cctx.fillStyle = '#fff';
             cctx.fill();
-            cctx.strokeStyle = '#2f7d63';
+            cctx.strokeStyle = '#5fb3a1';
             cctx.lineWidth = 2;
             cctx.stroke();
         }
 
         // 提示水印
-        cctx.fillStyle = 'rgba(47,93,81,.55)';
+        cctx.fillStyle = 'rgba(95,179,161,.55)';
         cctx.font = '13px sans-serif';
         cctx.fillText('内置画板（未能加载在线地图）· 点击取点 · 范围 115.2~116.8°E / 39.6~40.8°N', 10, 20);
     }
@@ -708,7 +708,7 @@
     /** 度数标注（小方块白底，压在地图上也看得清） */
     function graticuleLabel(lng, lat, text) {
         var html = '<span style="display:inline-block;padding:1px 3px;border-radius:2px;' +
-                   'background:rgba(255,255,255,.8);color:#41695c;font-size:11px;' +
+                   'background:rgba(255,255,255,.8);color:#5fb3a1;font-size:11px;' +
                    'line-height:1.2;white-space:nowrap">' + text + '</span>';
         L.marker([lat, lng], {
             icon: L.divIcon({ className: 'sz-graticule-label', html: html, iconSize: null, iconAnchor: [0, 0] }),
@@ -728,7 +728,7 @@
         // 越放大间隔越小，小数位跟着变，否则会出现两条线都标"115.5"
         var lngDigits = lngStep < 0.001 ? 4 : (lngStep < 0.01 ? 3 : 2);
         var latDigits = latStep < 0.001 ? 4 : (latStep < 0.01 ? 3 : 2);
-        var style = { color: '#5b7a6e', weight: 0.8, opacity: 0.5, dashArray: '4 4', interactive: false };
+        var style = { color: '#737373', weight: 0.8, opacity: 0.5, dashArray: '4 4', interactive: false };
 
         var v, i;
         // 经线：竖线，标注放视野底部

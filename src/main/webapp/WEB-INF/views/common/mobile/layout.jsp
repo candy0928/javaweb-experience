@@ -10,8 +10,8 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#5fb3a1">
     <title><c:out value="${mobileTitle}"/> · 森知移动端</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261208c">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208c">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js" defer></script>
     <script src="${ctx}/static/js/mobile-ui.js" defer></script>
@@ -25,7 +25,7 @@
     <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
     <header class="sz-mobile-header" data-mobile-background>
         <c:choose>
-            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44"></a></c:when>
+            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></a></c:when>
             <c:otherwise><a class="sz-mobile-back" href="<c:out value='${mobileHomeUrl}'/>" aria-label="返回移动首页">‹</a><h1><c:out value="${mobileTitle}"/></h1></c:otherwise>
         </c:choose>
         <button type="button" class="sz-button sz-mobile-menu-button" data-drawer-open="menu" aria-controls="mobile-drawer" aria-expanded="false" aria-label="打开功能菜单">菜单 <span aria-hidden="true">☰</span></button>

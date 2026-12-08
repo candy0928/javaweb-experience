@@ -40,7 +40,7 @@
     obj.bindTooltip(tooltipOf(area), { sticky: true });
     obj.on('click', function () { window.location.href = targetUrl(area.id); });
     if (String(area.id) === String(current)) {
-      obj.setStyle && obj.setStyle({ weight: 4, color: '#1f4d3d' });
+      obj.setStyle && obj.setStyle({ weight: 4, color: '#424242' });
     }
   }
 
@@ -54,13 +54,13 @@
     }
     if (geometry) {
       var layer = L.geoJSON(geometry, {
-        style: { color: '#2f6d5c', weight: 2, fillColor: '#2f6d5c', fillOpacity: 0.16 }
+        style: { color: '#5fb3a1', weight: 2, fillColor: '#5fb3a1', fillOpacity: 0.16 }
       }).addTo(map);
       bind(layer, area);
       try { bounds.push(layer.getBounds()); } catch (ignored) { }
     } else if (area.lng != null && area.lat != null) {
       var marker = L.circleMarker([Number(area.lat), Number(area.lng)], {
-        radius: 8, color: '#2f6d5c', weight: 2, fillColor: '#7fae9a', fillOpacity: 0.9
+        radius: 8, color: '#5fb3a1', weight: 2, fillColor: '#a3a3a3', fillOpacity: 0.9
       }).addTo(map);
       bind(marker, area);
       bounds.push(L.latLngBounds([Number(area.lat), Number(area.lng)],

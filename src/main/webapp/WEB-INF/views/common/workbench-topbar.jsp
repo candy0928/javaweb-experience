@@ -5,7 +5,7 @@
     <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
     <div class="sz-workbench-header-inner">
         <a class="sz-brand" href="${ctx}/home" aria-label="森知平台工作台首页">
-            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44">
+            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
         </a>
         <jsp:include page="/WEB-INF/views/common/web68-search.jsp"/>
         <div class="sz-topbar-account">

@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <fmt:setTimeZone value="Asia/Shanghai"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/field.css">
+<link rel="stylesheet" href="${ctx}/static/css/field.css?v=20261208c">
 <script src="${ctx}/static/js/field.js?v=20261207a" defer></script>
 <div class="container m8-workbench-content" data-context="${ctx}" data-user="${loginUser.id}"><p id="feedback" role="status" aria-live="polite"></p>
 <h1><c:out value="${task.name}"/></h1><c:if test="${empty task.orgId and canEditPlan}"><p class="hint">这条旧草稿缺少单位归属，请点击“编辑草稿”核对区域后重新保存，系统会自动恢复归属及操作按钮。</p></c:if><p><c:out value="${task.statusLabel}"/> · 计划 v<c:out value="${task.planVersion}"/> · 区域 <c:out value="${task.workAreaId}"/> · 执行人 <c:out value="${task.executorId}"/></p><p><c:out value="${task.objective}"/></p><p>材料要求：<c:out value="${task.requirements}"/></p><p><a href="${ctx}/field/task/export?id=${task.id}">导出任务成果 CSV</a><c:if test="${canCollect}"> · <a href="${ctx}/field/observation/edit?taskId=${task.id}">采集观察</a></c:if></p>

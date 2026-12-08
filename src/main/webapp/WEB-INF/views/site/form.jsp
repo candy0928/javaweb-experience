@@ -8,8 +8,8 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${pageTitle} · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/app.css">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
+    <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261208c">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208c">
     <!-- 底图：Leaflet + 高德瓦片（国内直连、无需 Key）；网络不通时地图区会给提示，坐标仍可手工填 -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -20,13 +20,13 @@
         .map-panel label { display: block; font-size: 13px; color: #4a5a63; margin: 12px 0 4px; }
         .map-panel input, .map-panel select, .map-panel textarea {
             width: 100%; padding: 8px 10px; border: 1px solid #cfd8e0; border-radius: 4px; font-size: 14px; box-sizing: border-box; }
-        #map { flex: 1; height: 560px; background: #dfe8e4; border-radius: 8px; }
+        #map { flex: 1; height: 560px; background: #e6e6e6; border-radius: 8px; }
         .btn { display: inline-block; padding: 8px 14px; border: 1px solid #cfd8e0; border-radius: 4px;
-               background: #fff; color: #2f7d63; text-decoration: none; font-size: 14px; cursor: pointer; }
-        .btn-primary { background: #2f7d63; border-color: #2f7d63; color: #fff; }
+               background: #fff; color: #5fb3a1; text-decoration: none; font-size: 14px; cursor: pointer; }
+        .btn-primary { background: #5fb3a1; border-color: #5fb3a1; color: #fff; }
         .btn-row { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
         .muted { color: #7b8a93; font-size: 12px; line-height: 1.6; }
-        .stat { margin-top: 10px; padding: 8px 10px; background: #eef4f2; border-radius: 4px; font-size: 13px; color: #2f5d51; }
+        .stat { margin-top: 10px; padding: 8px 10px; background: #f3f3f3; border-radius: 4px; font-size: 13px; color: #5fb3a1; }
         .err { margin-top: 10px; padding: 8px 10px; background: #fdecec; color: #a33; border-radius: 4px; font-size: 13px; display: none; }
     </style>
 </head>

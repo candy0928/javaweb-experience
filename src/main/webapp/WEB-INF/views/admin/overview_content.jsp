@@ -171,7 +171,7 @@
                     };
                 </script>
                 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-                <script src="${ctx}/static/js/overview-map.js"></script>
+                <script src="${ctx}/static/js/overview-map.js?v=20261208c"></script>
                 <p class="sz-ov-note">底图与作业区模块一致；区域边界来自数据库，可缩放、拖动，点击区域按该作业区筛选（地图、图表、明细同口径）。</p>
             </c:otherwise>
         </c:choose>
