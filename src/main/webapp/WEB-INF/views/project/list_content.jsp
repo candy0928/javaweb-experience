@@ -8,11 +8,12 @@
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'orgId': filterOrgId, 'status': filterStatus}}" scope="request"/>
 
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>
-    .sz-badge { display: inline-block; padding: 2px 8px; border-radius: 10px; font-size: 12px; line-height: 18px; }
-    .sz-badge-ok { background: #f1f1f1; color: #5fb3a1; }
-    .sz-badge-muted { background: #eef1f3; color: #7b8a93; }
+    .sz-badge { display: inline-block; padding: 2px 8px; border-radius: 8px; font-size: 12px; line-height: 18px; }
+    .sz-badge-ok { background: #e8f5f1; color: #102d27; }
+    .sz-badge-muted { background: #f2f5f4; color: #6b7a75; }
 </style>
 
 <section class="sz-panel sz-list-ui" id="project-list"
@@ -20,15 +21,21 @@
          data-status-url="${ctx}/api/project/status"
          data-delete-url="${ctx}/api/project/delete">
     <header class="sz-panel-heading">
-        <h2>调查项目</h2>
+        <div class="sz-heading-title">
+            <h2>调查项目</h2>
+            <c:if test="${not empty scopeOrgId}">
+                <details class="sz-tip">
+                    <summary aria-label="说明">i</summary>
+                    <div class="sz-tip-body">
+                        <p>当前账号是单位管理员，列表只显示本单位的项目，新建项目只能挂在本单位下。</p>
+                    </div>
+                </details>
+            </c:if>
+        </div>
         <c:if test="${canManage}">
             <a class="sz-button sz-button-primary" href="${ctx}/admin/project/new">新建项目</a>
         </c:if>
     </header>
-
-    <c:if test="${not empty scopeOrgId}">
-        <p class="sz-list-hint">当前账号是单位管理员，只显示本单位的项目；新建项目只能挂在本单位下。</p>
-    </c:if>
 
     <%-- 承担单位筛选：GET 直提，服务端渲染 --%>
     <form class="sz-list-filters" method="get" action="${ctx}/admin/project/list" role="search" aria-label="项目筛选">
@@ -157,7 +164,12 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty page.list}">
-                <tr><td colspan="10" class="sz-state sz-state-empty">没有符合条件的项目</td></tr>
+                <tr><td colspan="10" class="sz-state sz-state-empty">
+                    <c:choose>
+                        <c:when test="${not empty filterKeyword or not empty filterStatus or not empty filterOrgId}">没有符合条件的项目</c:when>
+                        <c:otherwise>暂无项目<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/project/new">新建项目</a></c:if></c:otherwise>
+                    </c:choose>
+                </td></tr>
             </c:if>
             </tbody>
         </table>

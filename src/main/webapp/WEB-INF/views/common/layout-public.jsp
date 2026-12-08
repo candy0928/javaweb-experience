@@ -10,6 +10,7 @@
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261208e">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208c">
+    <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208h">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261206h" defer></script>
@@ -24,7 +25,8 @@
         <a class="sz-brand" href="<c:out value='${publicHomeUrl}'/>">
             <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
         </a>
-        <jsp:include page="/WEB-INF/views/common/web68-search.jsp"/>
+        <%-- 顶部中间同样改为平台名称，与工作台顶栏保持一致；物种检索在图鉴页筛选栏里 --%>
+        <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
         <c:choose>
             <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
             <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
@@ -50,7 +52,8 @@
     </div></div>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
-    <c:if test="${requestScope.publicActive ne 'home'}"><div class="sz-web68-page"><jsp:include page="/WEB-INF/views/common/web68-side.jsp"/><div class="sz-web68-page-main"></c:if>
+    <%-- 公开前台只保留顶部导航：原来的"探索森知"左侧栏与顶栏条目高度重复，已移除（web68-side 不再渲染）。 --%>
+    <div class="sz-web68-page"><div class="sz-web68-page-main">
     <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
     <c:if test="${not empty requestScope.publicAside}">
         <div class="sz-master-detail" data-master-detail>
@@ -72,7 +75,7 @@
         <c:otherwise><div class="sz-state sz-state-empty">暂无公开内容</div></c:otherwise>
     </c:choose>
     </c:if>
-    <c:if test="${requestScope.publicActive ne 'home'}"></div></div></c:if>
+    </div></div>
 </main>
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">

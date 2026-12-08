@@ -1,0 +1,142 @@
+/* 成员7 页面统一视觉（单位 / 作业区 / 项目 / 样点）
+   依据组长 12-08 规范：主绿 #5FB3A1、浅薄荷绿 #E8F5F1、浅青绿 #D4F0EB、深墨绿 #102D27；
+   圆角统一 8–10px，主按钮薄荷绿实心、次按钮白底描边、表头浅灰行高统一。
+   只在本模块页面生效，不改 base.css。 */
+
+.sz-panel .sz-button,
+.sz-panel .sz-field,
+.sz-panel .sz-inline-select,
+.sz-area-editor .btn,
+.sz-area-editor .map-panel input,
+.sz-area-editor .map-panel select,
+.sz-area-editor .map-panel textarea,
+.sz-area-editor .stat,
+.sz-area-editor .map-panel {
+    border-radius: 8px;
+}
+
+/* 次按钮：白底描边，文字用深墨绿；悬停才上浅薄荷底 */
+.sz-panel .sz-button {
+    border: 1px solid #cfe4de;
+    background: #ffffff;
+    color: #102d27;
+}
+.sz-panel .sz-button:hover {
+    border-color: #5fb3a1;
+    background: #e8f5f1;
+    color: #102d27;
+}
+
+/* 主按钮：薄荷绿实心 */
+.sz-panel .sz-button-primary {
+    border-color: #5fb3a1;
+    background: #5fb3a1;
+    color: #ffffff;
+}
+.sz-panel .sz-button-primary:hover {
+    border-color: #53a493;
+    background: #53a493;
+    color: #ffffff;
+}
+
+/* 危险操作保持描边，不抢主按钮的视觉重量 */
+.sz-panel .sz-button-danger {
+    border-color: #efd2cb;
+    background: #ffffff;
+    color: #c0392b;
+}
+.sz-panel .sz-button-danger:hover {
+    border-color: #c0392b;
+    background: #fff3f0;
+}
+
+/* 禁用的按钮不能被上面的 hover 覆盖掉 */
+.sz-panel .sz-button:disabled,
+.sz-panel .sz-button[aria-disabled="true"] {
+    background: var(--color-bg);
+    border-color: var(--color-border);
+    color: var(--color-disabled);
+}
+
+/* 表头浅灰、行高统一，避免各行高度参差 */
+.sz-list-ui .sz-table th {
+    height: 40px;
+    padding-top: 0;
+    padding-bottom: 0;
+    background: #f3f5f4;
+    color: #5b6b66;
+    font-weight: 500;
+}
+.sz-list-ui .sz-table td { height: 48px; }
+.sz-list-ui .sz-table tbody tr:hover { background: #fafcfb; }
+
+/* 标题与 ⓘ 并排，不额外占一行 */
+.sz-panel-heading .sz-heading-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 2px;
+}
+.sz-panel-heading .sz-heading-title h2 { margin: 0; }
+
+/* ⓘ 说明气泡：默认只露一个图标，点开才展开。
+   用于"只有部分账号才需要知道"的规则说明，避免每块面板下面都挂一段灰字。 */
+.sz-tip {
+    display: inline-block;
+    position: relative;
+    margin-left: 4px;
+    vertical-align: middle;
+    font-weight: 400;
+}
+.sz-tip > summary {
+    list-style: none;
+    cursor: pointer;
+    display: grid;
+    place-items: center;
+    width: 18px;
+    height: 18px;
+    border: 1px solid #cfe4de;
+    border-radius: 50%;
+    background: #ffffff;
+    color: #5fb3a1;
+    font-size: 12px;
+    font-weight: 600;
+    line-height: 1;
+}
+.sz-tip > summary::-webkit-details-marker { display: none; }
+.sz-tip > summary:hover,
+.sz-tip[open] > summary { background: #e8f5f1; border-color: #5fb3a1; }
+.sz-tip-body {
+    position: absolute;
+    z-index: 20;
+    top: 26px;
+    left: 0;
+    width: 300px;
+    padding: 10px 12px;
+    border: 1px solid #d4f0eb;
+    border-radius: 10px;
+    background: #f4fbf9;
+    color: #102d27;
+    font-size: 12px;
+    line-height: 1.7;
+    text-align: left;
+    box-shadow: 0 6px 18px rgba(16, 45, 39, .12);
+}
+.sz-tip-body p { margin: 0 0 4px; }
+.sz-tip-body p:last-child { margin-bottom: 0; }
+.sz-tip-body b { font-weight: 600; }
+
+/* 空状态：一句话 + 一个按钮，不写引导长句 */
+.sz-state-empty .sz-button { margin-left: 10px; }
+
+/* 地图编辑页没有面板，模式标题与 ⓘ 自成一行。
+   页面主标题由 layout 的 h1 承担（"作业区 · 地图编辑"），这里降为 h2，避免一屏两个大标题。 */
+.sz-area-title {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: var(--space-md);
+}
+.sz-area-title h2 { margin: 0; font-size: 20px; font-weight: 650; }
+.sz-area-context { margin: 0 0 var(--space-lg); color: var(--color-muted); font-size: 13px; }

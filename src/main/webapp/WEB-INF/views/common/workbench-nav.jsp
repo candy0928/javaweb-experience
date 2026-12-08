@@ -3,6 +3,15 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <%-- 菜单按能力分组，组标题可折叠；当前页所在的组默认展开，展开状态记在浏览器里。 --%>
 <aside class="sz-sidebar" aria-label="工作台导航">
+    <%-- 管理端不渲染顶部条，品牌与账号都搬到侧栏：顶部品牌行、底部账号行 --%>
+    <c:if test="${requestScope.consoleMode}">
+        <div class="sz-console-brand">
+            <a href="${ctx}/home" aria-label="森知平台工作台首页">
+                <img src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="78" height="39">
+            </a>
+            <span class="sz-console-role">管理台</span>
+        </div>
+    </c:if>
     <p class="sz-sidebar-caption">工作空间</p>
     <nav aria-label="功能菜单" data-nav-root>
         <a class="sz-nav-item ${requestScope.workbenchActive == 'home' ? 'is-active' : ''}" href="${ctx}/home?shell=workbench"
@@ -46,7 +55,18 @@
             </c:if>
         </c:forEach>
     </nav>
-    <p class="sz-sidebar-footer">观察自然 · 记录发现</p>
+    <c:if test="${requestScope.consoleMode}">
+        <div class="sz-console-account">
+            <div class="sz-console-user"><c:out value="${loginUser.realName}"/></div>
+            <div class="sz-console-links">
+                <a href="${ctx}/">浏览首页</a>
+                <a href="${ctx}/logout">退出登录</a>
+            </div>
+        </div>
+    </c:if>
+    <c:if test="${not requestScope.consoleMode}">
+        <p class="sz-sidebar-footer">观察自然 · 记录发现</p>
+    </c:if>
 </aside>
 <script>
     /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */

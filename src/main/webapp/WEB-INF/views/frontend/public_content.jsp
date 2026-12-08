@@ -4,21 +4,6 @@
 <c:if test="${requestScope.publicPreview}"><div class="sz-preview-strip"><span class="sz-badge sz-badge-success">首页 · 界面联调</span><span>此处为开发预览，正式首页位于站点入口。</span><a href="${ctx}/">打开正式首页 →</a></div></c:if>
 <c:if test="${homeDataError}"><p class="sz-alert sz-alert-error" role="alert">部分公开内容暂不可用，请稍后重试。</p></c:if>
 <div class="sz-web68-home-grid">
-    <aside class="sz-web68-home-sidebar" aria-labelledby="web68-category-title">
-        <h2 id="web68-category-title">探索森知</h2>
-        <ul>
-            <li><a href="${ctx}/" aria-current="page">平台首页</a></li>
-            <li><a href="${ctx}/identify/task/new?shell=public">识图</a></li>
-            <li><a href="${ctx}/audio/task/new?shell=public">知音</a></li>
-            <li><a href="${ctx}/species/list">物种图鉴</a></li>
-            <li><a href="${ctx}${empty loginUser ? '/preview/qa' : '/qa/session/list'}">知道</a></li>
-            <li><a href="${ctx}/community/posts">社区交流</a></li>
-            <li><a href="${ctx}${empty loginUser ? '/preview/expertQ' : '/expert/question/list'}">专家问答</a></li>
-            <li><a href="${ctx}${empty loginUser ? '/preview/field' : '/field/tasks'}">野外作业</a></li>
-            <li><a href="${ctx}/science">科普内容</a></li>
-            <li><a href="${ctx}/announcements">平台公告</a></li>
-        </ul>
-    </aside>
     <div class="sz-web68-home-content">
         <section class="sz-web68-hero" id="explore" aria-labelledby="explore-title">
             <div class="sz-web68-hero-copy">

@@ -7,19 +7,26 @@
 <c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
 
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
 <section class="sz-panel sz-list-ui" id="site-list"
          data-ctx="${ctx}"
          data-delete-url="${ctx}/api/site/delete">
     <header class="sz-panel-heading">
-        <h2>样点</h2>
+        <div class="sz-heading-title">
+            <h2>样点</h2>
+            <c:if test="${!canManage}">
+                <details class="sz-tip">
+                    <summary aria-label="说明">i</summary>
+                    <div class="sz-tip-body">
+                        <p>当前账号没有作业区权限（AREA），只能查看。</p>
+                    </div>
+                </details>
+            </c:if>
+        </div>
         <c:if test="${canManage}">
             <a class="sz-button sz-button-primary" href="${ctx}/admin/site/new">新建样点</a>
         </c:if>
     </header>
-
-    <c:if test="${!canManage}">
-        <p class="sz-list-hint">当前账号没有作业区权限（AREA），只能查看。</p>
-    </c:if>
 
     <%-- 区域筛选：直接 GET 提交，服务端渲染，不依赖 JS --%>
     <form class="sz-list-filters" method="get" action="${ctx}/admin/site/list" role="search" aria-label="样点筛选">
@@ -105,7 +112,12 @@
                 </tr>
             </c:forEach>
             <c:if test="${empty page.list}">
-                <tr><td colspan="11" class="sz-state sz-state-empty">没有符合条件的样点</td></tr>
+                <tr><td colspan="11" class="sz-state sz-state-empty">
+                    <c:choose>
+                        <c:when test="${not empty filterKeyword or not empty filterAreaId}">没有符合条件的样点</c:when>
+                        <c:otherwise>暂无样点<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/site/new">新建样点</a></c:if></c:otherwise>
+                    </c:choose>
+                </td></tr>
             </c:if>
             </tbody>
         </table>

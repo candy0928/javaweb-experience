@@ -8,17 +8,27 @@
 <c:set var="listKeywordLabel" value="名称/编号" scope="request"/>
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
 <section class="sz-panel sz-list-ui" id="org-list" data-ctx="${ctx}" data-status-url="${ctx}/api/org/status">
-    <header class="sz-panel-heading"><h2>调查单位</h2>
+    <header class="sz-panel-heading">
+        <div class="sz-heading-title">
+            <h2>调查单位</h2>
+            <%-- 数据范围只对单位管理员有影响，收进 ⓘ，不占正文 --%>
+            <c:if test="${not empty scopeOrgId}">
+                <details class="sz-tip">
+                    <summary aria-label="说明">i</summary>
+                    <div class="sz-tip-body">
+                        <p>当前账号是单位管理员，列表只显示本单位。</p>
+                        <p>新建单位由超级管理员操作。</p>
+                    </div>
+                </details>
+            </c:if>
+        </div>
         <%-- 新建单位只有超级管理员能做（单位管理者只能维护本单位） --%>
         <c:if test="${canCreate}">
             <a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a>
         </c:if>
     </header>
-
-    <c:if test="${not empty scopeOrgId}">
-        <p class="sz-list-hint">当前账号是单位管理员，只显示本单位的数据；新建单位请找超级管理员。</p>
-    </c:if>
 
     <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="filters"/></jsp:include>
 
@@ -78,10 +88,10 @@
             <c:if test="${empty page.list}">
                 <c:choose>
                     <c:when test="${not empty filterKeyword or not empty filterStatus}">
-                        <tr><td colspan="9" class="sz-state sz-state-empty">没有符合条件的单位，换个关键词或点「重置」</td></tr>
+                        <tr><td colspan="9" class="sz-state sz-state-empty">没有符合条件的单位</td></tr>
                     </c:when>
                     <c:otherwise>
-                        <tr><td colspan="9" class="sz-state sz-state-empty">暂无单位<c:if test="${canCreate}">，点右上角「新建单位」添加一个</c:if></td></tr>
+                        <tr><td colspan="9" class="sz-state sz-state-empty">暂无单位<c:if test="${canCreate}"><a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a></c:if></td></tr>
                     </c:otherwise>
                 </c:choose>
             </c:if>

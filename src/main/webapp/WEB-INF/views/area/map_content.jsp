@@ -8,6 +8,7 @@
 </c:choose>
 
 <link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261208c">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="area-editor-context" class="sz-area-editor"  data-ctx="${ctx}" data-mode="${mode}"
@@ -30,21 +31,32 @@
       data-parent-lng="${parent.centerLng}"
       data-parent-lat="${parent.centerLat}"
       data-parent-radius="${parent.radiusM}">
-    <h1>${pageTitle} — 在地图上画边界</h1>
+    <div class="sz-area-title">
+        <h2>${pageTitle}</h2>
+        <c:if test="${mode == 'edit'}">
+            <details class="sz-tip">
+                <summary aria-label="版本说明">i</summary>
+                <div class="sz-tip-body">
+                    <p>保存后版本号自动加一，旧边界仍留在版本表里，可回溯。</p>
+                </div>
+            </details>
+        </c:if>
+        <c:if test="${mode == 'zone'}">
+            <details class="sz-tip">
+                <summary aria-label="分区规则说明">i</summary>
+                <div class="sz-tip-body">
+                    <p>地图上浅色区域是所属区域的范围，分区必须画在它里面，服务端会再校验一次。</p>
+                    <p>编码保存时自动生成，如 <code><c:out value="${parent.areaCode}"/>-Z3</code>。</p>
+                </div>
+            </details>
+        </c:if>
+    </div>
+
     <c:if test="${mode == 'edit'}">
-        <p class="muted">
-            正在编辑 <code><c:out value="${area.areaCode}"/></code>
-            <c:out value="${area.areaName}"/>：当前第 <c:out value="${area.versionNo}"/> 版，
-            保存后自动升为第 <c:out value="${area.versionNo + 1}"/> 版，旧边界仍留在版本表里。
-        </p>
+        <p class="sz-area-context"><code><c:out value="${area.areaCode}"/></code> <c:out value="${area.areaName}"/> · 第 <c:out value="${area.versionNo}"/> 版</p>
     </c:if>
     <c:if test="${mode == 'zone'}">
-        <p class="muted">
-            正在为 <code><c:out value="${parent.areaCode}"/></code>
-            <c:out value="${parent.areaName}"/> 新建分区：
-            地图上<span style="color:#c0392b">浅色区域是所属区域的范围</span>，分区必须画在它里面，
-            服务端会用 ST_Contains 再校验一次。编码保存时自动生成（如 <code>${parent.areaCode}-Z3</code>）。
-        </p>
+        <p class="sz-area-context">所属 <code><c:out value="${parent.areaCode}"/></code> <c:out value="${parent.areaName}"/></p>
     </c:if>
 
     <div class="map-wrap">
@@ -126,11 +138,11 @@
                 <button class="btn" id="btnCenterReset" type="button"
                         title="放弃输入框里的改动，恢复成当前图形实际的中心">重置</button>
             </div>
-            <div class="mode-tip" id="centerTip">手输后点「按坐标定位」；在地图上点/拖顶点，数字会自动回填</div>
+            <div class="mode-tip" id="centerTip">地图上点或拖顶点，数字会自动回填</div>
 
             <div class="stat" id="stat">尚未开始绘制</div>
             <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
-            <div class="stat stat-coord" id="rangeStat">经纬度范围：尚未形成边界</div>
+            <div class="stat stat-coord" id="rangeStat">经纬度范围 暂无</div>
             <div class="mode-tip" id="coordTip">光标位置：把鼠标移到地图上即可读取经纬度</div>
             <div class="mode-tip" id="modeTip"></div>
 

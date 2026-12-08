@@ -3,6 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="listBasePath" value="/area/list" scope="request"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
 <section class="sz-panel sz-list-ui" id="area-list"
          data-list-ui
          data-object-label="作业区"
@@ -12,7 +13,7 @@
          data-delete-impact="按《批量删除规范》：有分区或已被野外任务引用的作业区不能删除，只能停用；边界版本记录会保留。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 <header class="sz-panel-heading"><h2>区域与分区</h2>
-    <c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域 · 地图绘制</a></c:if>
+    <c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域</a></c:if>
 </header>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="filters"/></jsp:include>
@@ -89,7 +90,7 @@
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="14" class="sz-state sz-state-empty">暂无作业区，去「新建区域」画一个</td></tr>
+            <tr><td colspan="14" class="sz-state sz-state-empty">暂无作业区<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域</a></c:if></td></tr>
         </c:if>
         </tbody>
     </table></div>

@@ -9,10 +9,11 @@
 (function () {
     'use strict';
 
-    var body = document.body;
-    var CTX = body.getAttribute('data-ctx') || '';
-    var MODE = body.getAttribute('data-mode') || 'new';
-    var SITE_ID = body.getAttribute('data-site-id') || '';
+    /* data-* 挂在 #site-form 容器上：页面壳（顶部栏 / 侧边栏）由公共布局渲染，body 不再承载业务参数 */
+    var root = document.getElementById('site-form') || document.body;
+    var CTX = root.getAttribute('data-ctx') || '';
+    var MODE = root.getAttribute('data-mode') || 'new';
+    var SITE_ID = root.getAttribute('data-site-id') || '';
 
     var areaSelect = document.getElementById('areaSelect');
     var nameInput = document.getElementById('siteName');
@@ -124,13 +125,13 @@
     }
 
     if (areaSelect) {
-        var preset = body.getAttribute('data-site-area');
+        var preset = root.getAttribute('data-site-area');
         if (preset) { areaSelect.value = preset; }
         areaSelect.addEventListener('change', function () { drawArea(areaSelect.value); });
     }
 
     if (sourceSelect) {
-        var presetSource = body.getAttribute('data-site-source');
+        var presetSource = root.getAttribute('data-site-source');
         if (presetSource) { sourceSelect.value = presetSource; }
     }
 

@@ -1,0 +1,183 @@
+/* 壳层分拆：游客 / 注册用户只留顶部导航；管理员 / 超管只留左侧栏。
+   只在本文件的规则生效，不改 base.css 的任何一条，便于群里回退。 */
+
+/* ---------- 注册用户：顶部导航单壳 ---------- */
+body.sz-topbar-only .sz-workbench-grid {
+    grid-template-columns: minmax(0, 1fr);
+}
+body.sz-topbar-only .sz-main {
+    padding: 28px clamp(16px, 4vw, 48px) 48px;
+}
+body.sz-topbar-only .sz-main > * { max-width: 1180px; }
+body.sz-topbar-only .sz-breadcrumb { margin-top: 4px; }
+
+/* 顶部「我的」下拉：普通用户的所有入口都收在这里 */
+.sz-account-menu {
+    position: relative;
+    display: inline-block;
+}
+.sz-account-menu > summary {
+    list-style: none;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 12px;
+    border: 1px solid #cfe4de;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #102d27;
+    font-size: 14px;
+    line-height: 1.4;
+}
+.sz-account-menu > summary::-webkit-details-marker { display: none; }
+.sz-account-menu > summary:hover,
+.sz-account-menu[open] > summary {
+    background: #e8f5f1;
+    border-color: #5fb3a1;
+}
+.sz-account-menu-caret { color: #5fb3a1; font-size: 12px; }
+.sz-account-menu-body {
+    position: absolute;
+    z-index: 30;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 200px;
+    padding: 6px;
+    border: 1px solid #d4f0eb;
+    border-radius: 10px;
+    background: #ffffff;
+    box-shadow: 0 10px 26px rgba(16, 45, 39, .14);
+}
+.sz-account-menu-body a {
+    display: block;
+    padding: 8px 10px;
+    border-radius: 8px;
+    color: #102d27;
+    font-size: 14px;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.sz-account-menu-body a:hover { background: #e8f5f1; }
+.sz-account-menu-body hr {
+    margin: 6px 4px;
+    border: 0;
+    border-top: 1px solid #eef4f2;
+}
+
+/* ---------- 管理员 / 超管：左侧栏单壳（不渲染顶部条） ---------- */
+body.sz-console .sz-workbench-grid {
+    min-height: 100vh;
+    grid-template-columns: 248px minmax(0, 1fr);
+}
+body.sz-console .sz-sidebar {
+    position: sticky;
+    top: 0;
+    max-height: 100vh;
+    overflow-y: auto;
+    padding-top: 18px;
+}
+body.sz-console .sz-main {
+    padding: 28px 40px 56px 32px;
+}
+
+/* 侧栏顶部的品牌行：替代原来顶部条上的 logo */
+.sz-console-brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 var(--space-md) var(--space-md);
+    margin-bottom: var(--space-md);
+    border-bottom: 1px solid var(--color-border);
+}
+.sz-console-brand img { width: 78px; height: 39px; display: block; }
+.sz-console-brand .sz-console-role {
+    display: block;
+    color: var(--color-muted);
+    font-size: 11px;
+    letter-spacing: .08em;
+}
+
+/* 侧栏底部：浏览首页 / 当前账号 / 退出，替代顶部条右侧那一串 */
+.sz-console-account {
+    margin-top: auto;
+    padding: var(--space-lg) var(--space-md) 0;
+    border-top: 1px solid var(--color-border);
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+}
+.sz-console-account .sz-console-user {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    color: var(--color-text);
+    font-weight: 600;
+}
+.sz-console-account .sz-console-links {
+    display: flex;
+    gap: 14px;
+    flex-wrap: wrap;
+}
+.sz-console-account .sz-console-links a {
+    color: var(--color-muted);
+    text-decoration: none;
+}
+.sz-console-account .sz-console-links a:hover { color: #5fb3a1; }
+
+@media (max-width: 900px) {
+    body.sz-console .sz-workbench-grid { grid-template-columns: minmax(0, 1fr); }
+    body.sz-console .sz-sidebar { position: static; max-height: none; }
+    body.sz-console .sz-main { padding: 16px 16px 40px; }
+}
+
+/* ---------- 三栏页（物种图鉴）：跟随同一套壳 ---------- */
+/* 注册用户没有工作台侧栏，三栏收成"分类目录 + 内容"两栏 */
+body.sz-topbar-only .sz-atlas-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+    min-height: calc(100vh - 104px);
+}
+body.sz-topbar-only .sz-atlas-main { padding: 24px 32px 48px; }
+
+/* 管理端没有顶部条，三栏高度按整屏算 */
+body.sz-console .sz-atlas-grid {
+    grid-template-columns: 248px 280px minmax(0, 1fr);
+    min-height: 100vh;
+}
+body.sz-console .sz-atlas-main { padding: 24px 32px 48px; }
+
+@media (max-width: 900px) {
+    body.sz-topbar-only .sz-atlas-grid,
+    body.sz-console .sz-atlas-grid { grid-template-columns: minmax(0, 1fr); }
+    body.sz-console .sz-taxonomy { display: none; }
+}
+
+/* 顶部条中间：原来放物种搜索框的位置，改为平台名称 */
+.sz-header-title {
+    margin: 0;
+    text-align: center;
+    color: #102d27;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: .5px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+@media (max-width: 1180px) {
+    .sz-header-title { font-size: 16px; letter-spacing: 0; }
+}
+
+/* ---------- 公开前台（游客 / 注册用户）：只保留顶部导航 ---------- */
+/* 原来"探索森知"左侧栏与顶栏条目几乎逐条重复，已从 JSP 里删掉，这里把两列栅格收成单列 */
+body.sz-public .sz-web68-page,
+body.sz-public-home .sz-web68-page {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+}
+body.sz-public .sz-web68-page .sz-web68-page-main { min-width: 0; }
+body.sz-public .sz-web68-home-grid { grid-template-columns: minmax(0, 1fr); }
+/* 分类目录仍留在内容区左侧（那是图鉴的目录树，不是站点导航） */
+body.sz-public .sz-master-detail { margin-top: 0; }
