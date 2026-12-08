@@ -1655,3 +1655,19 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: 240p
 body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 30px 0 0 24px; background: #fff; }
 body.sz-workbench.sz-no-sidebar .sz-web68-side a { color: #555; }
 body.sz-workbench.sz-no-sidebar .sz-main { padding: 24px 24px 48px 8px; }
+
+/* 模块页左侧栏与首页完全一致（最终覆盖，2026-12-08） */
+.sz-web68-side h2 { margin: 0 0 15px; padding: 0; color: var(--color-primary); font-size: 18px; font-weight: 750; letter-spacing: 1px; }
+.sz-web68-side ul { list-style: none; margin: 0; padding: 0; }
+.sz-web68-side a { display: block; padding: 10px 15px; border-radius: 8px; color: var(--color-muted); font-size: 14px; text-decoration: none; }
+.sz-web68-side a:is(:hover, [aria-current]) { background: var(--color-soft); color: var(--color-text); font-weight: 700; }
+.sz-web68-page { max-width: var(--public-width); padding-inline: var(--web68-gutter, 24px); padding-block: 30px; gap: var(--web68-gap, 28px); }
+body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 30px 0 0; }
+body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
+body.sz-workbench.sz-no-sidebar .sz-workbench-grid { gap: var(--web68-gap, 28px); }
+
+/* 统一首页与模块页的容器度量（2026-12-08 最终） */
+.sz-web68-page { max-width: none; margin: 0; padding: 0; gap: var(--web68-gap, 30px); grid-template-columns: 240px minmax(0, 1fr); }
+body.sz-workbench.sz-no-sidebar .sz-workbench-grid { padding-block: 30px; gap: var(--web68-gap, 30px); }
+body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 0; }
+body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
