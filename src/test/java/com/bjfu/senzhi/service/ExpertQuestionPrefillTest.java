@@ -11,12 +11,14 @@ import org.junit.*;
 import org.springframework.web.context.request.*;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.*;
+import java.util.*;
 import static org.junit.Assert.*;
 
 public class ExpertQuestionPrefillTest {
     private ExpertQuestionServiceImpl service;
     private boolean visible=true,allowed=true;
     private int locks,reads,fileChecks,writes;
+    private final List<Object[]> binds=new ArrayList<Object[]>();
     private ExpertQuestion saved;
     private Object proxy(Class<?> type,InvocationHandler h){return Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{type},h);}
     private void field(String name,Object value)throws Exception{Field f=service.getClass().getDeclaredField(name);f.setAccessible(true);f.set(service,value);}
@@ -40,8 +42,13 @@ public class ExpertQuestionPrefillTest {
         }));
         field("speciesCards",new StaticSpeciesCards());
         field("files",proxy(IdentifyFileService.class,(p,m,a)->{
-            assertEquals("metadataMine",m.getName());assertEquals(Long.valueOf(3),a[0]);fileChecks++;
-            if(!Long.valueOf(9).equals(a[1]))throw new BizException(404,"文件不存在或无权访问");return null;
+            if("metadataMine".equals(m.getName())){
+                assertEquals(Long.valueOf(3),a[0]);fileChecks++;
+                if(!Long.valueOf(9).equals(a[1]))throw new BizException(404,"文件不存在或无权访问");
+                return null;
+            }
+            if("bind".equals(m.getName())){binds.add(a);return 1L;}
+            throw new AssertionError(m.getName());
         }));
         field("mapper",proxy(ExpertQuestionMapper.class,(p,m,a)->{
             if(m.getName().equals("lockUser"))return 3L;
@@ -69,7 +76,7 @@ public class ExpertQuestionPrefillTest {
         assertEquals(Long.valueOf(22),service.createFromSource("第二问标题","","","CHAT_MESSAGE",14L,null,null));
         assertEquals(Long.valueOf(14),saved.getFromChatMsgId());
     }
-    @Test public void onlyOwnerFileMetadataIsUsedOnGetAndPost(){service.prefill(null,null,null,9L,null);service.createFromSource("标题","","",null,null,null,9L);assertEquals(2,fileChecks);denied(404,()->service.prefill(null,null,null,10L,null));}
+    @Test public void onlyOwnerFileMetadataIsUsedOnGetAndPost(){service.prefill(null,null,null,9L,null);service.createFromSource("标题","","",null,null,null,9L);assertEquals(2,fileChecks);assertEquals(1,binds.size());assertEquals(Arrays.asList(9L,"QUESTION",22L,3L),Arrays.asList(binds.get(0)));denied(404,()->service.prefill(null,null,null,10L,null));}
     @Test public void unknownSpeciesDoesNotInventName(){assertNull(service.prefill(null,null,999999L,null,null).getSpeciesName());assertEquals("银杏",new StaticSpeciesCards().name(1L));}
     @Test public void invalidIdsAndTitleRejected(){denied(422,()->service.prefill("CHAT_MESSAGE",-1L,null,null,null));denied(422,()->service.prefill(null,null,-1L,null,null));denied(422,()->service.prefill(null,null,null,0L,null));denied(422,()->service.prefill(null,null,null,null,new String(new char[201]).replace('\0','x')));}
     @Test public void askPermissionAndLoginRequired(){allowed=false;denied(403,()->service.prefill(null,null,null,null,null));RequestContextHolder.resetRequestAttributes();denied(401,()->service.prefill(null,null,null,null,null));}

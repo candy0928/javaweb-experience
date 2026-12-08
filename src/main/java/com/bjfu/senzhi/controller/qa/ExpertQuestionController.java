@@ -22,12 +22,32 @@ import java.util.*;
 public class ExpertQuestionController {
     @Autowired private ExpertQuestionService service;
     @Autowired private com.bjfu.senzhi.mapper.PublicQaMapper publicQaMapper;
+    @Autowired private com.bjfu.senzhi.service.identify.FileAccessService fileAccess;
     private static final String CSRF="m5QuestionCsrf",FORMS="m5QuestionForms";
     private String token(HttpServletRequest request){HttpSession s=request.getSession();synchronized(s){if(s.getAttribute(CSRF)==null)s.setAttribute(CSRF,UUID.randomUUID().toString());return (String)s.getAttribute(CSRF);}}
     private void verify(HttpServletRequest request,String csrf){HttpSession s=request.getSession(false);if(s==null || csrf==null || !csrf.equals(s.getAttribute(CSRF)))throw new BizException(403,"页面已失效，请刷新");}
     @SuppressWarnings("unchecked") private Map<String,Long> forms(HttpSession s){if(s.getAttribute(FORMS)==null)s.setAttribute(FORMS,new LinkedHashMap<String,Long>());return (Map<String,Long>)s.getAttribute(FORMS);}
     private void view(HttpServletRequest request,Model model){
         model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
+    }
+    private String uploadCsrf(HttpServletRequest request){
+        HttpSession session=request.getSession();
+        synchronized(session){
+            Object token=session.getAttribute(com.bjfu.senzhi.controller.identify.IdentifyFileController.SESSION_CSRF);
+            if(token==null){token=UUID.randomUUID().toString();session.setAttribute(com.bjfu.senzhi.controller.identify.IdentifyFileController.SESSION_CSRF,token);}
+            return token.toString();
+        }
+    }
+    /** 逗号分隔的附件编号；空值返回空列表，非法格式或非正数一律 422。 */
+    private List<Long> attachmentIds(String raw){
+        if(raw==null || raw.trim().isEmpty())return Collections.emptyList();
+        List<Long> ids=new ArrayList<Long>();
+        for(String part:raw.split(",")){
+            String value=part.trim();if(value.isEmpty())continue;
+            try{long id=Long.parseLong(value);if(id<1)throw new NumberFormatException();ids.add(id);}
+            catch(NumberFormatException invalid){throw new BizException(422,"附件编号格式不正确");}
+        }
+        return ids;
     }
     @ExceptionHandler(BizException.class) public ModelAndView error(BizException e){ModelAndView v=new ModelAndView("error");v.addObject("code",e.getCode());v.addObject("message",e.getMessage());v.setStatus(HttpStatus.valueOf(e.getCode()));return v;}
     /** 专家工作台「待我鉴定」：分配给我的问题（默认全部状态，可按状态筛选） */
@@ -96,6 +116,7 @@ public class ExpertQuestionController {
             @RequestParam(value="title",required=false) String title,HttpServletRequest request,Model model){
         model.addAttribute("prefill",service.prefill(sourceType,sourceId,speciesId,fileId,title));
         view(request,model);
+        model.addAttribute("uploadCsrf",uploadCsrf(request));
         HttpSession session=request.getSession();
         synchronized(session){
             Map<String,Long> pending=forms(session);String nonce=UUID.randomUUID().toString();
@@ -113,6 +134,7 @@ public class ExpertQuestionController {
             @RequestParam(value="sourceId",required=false) Long sourceId,
             @RequestParam(value="speciesId",required=false) Long speciesId,
             @RequestParam(value="fileId",required=false) Long fileId,
+            @RequestParam(value="fileIds",required=false) String fileIds,
             @RequestParam(value="csrfToken",required=false) String csrf,
             @RequestParam(value="formToken",required=false) String nonce,HttpServletRequest request){
         verify(request,csrf);HttpSession session=request.getSession();Long id;
@@ -122,7 +144,7 @@ public class ExpertQuestionController {
             id=pending.get(key);
             if(id==null){
                 for(int attempt=0;attempt<3;attempt++){
-                    try{id=service.createFromSource(title,direction,background,sourceType,sourceId,speciesId,fileId);break;}
+                    try{id=service.createFromSource(title,direction,background,sourceType,sourceId,speciesId,fileId,attachmentIds(fileIds));break;}
                     catch(DuplicateKeyException error){if(error.getMessage()==null || !error.getMessage().contains("uk_eq_no"))throw error;}
                 }
                 if(id==null)throw new BizException(503,"问题编号生成冲突，请重试");
@@ -131,12 +153,13 @@ public class ExpertQuestionController {
         }
         return "redirect:/expert/question/"+id;
     }
-    @RequestMapping(value="/{id}",method=RequestMethod.GET) public String detail(@PathVariable("id") Long id,HttpServletRequest request,Model model){ExpertQuestion q=service.detail(id);model.addAttribute("question",q);model.addAttribute("replies",service.replies(id));model.addAttribute("supplements",service.supplements(id));view(request,model);if(service.canDispatch() && "UNASSIGNED".equals(q.getStatus()))model.addAttribute("experts",service.eligibleExpertsWithDirection());return "qa/question_detail";}
+    @RequestMapping(value="/{id}",method=RequestMethod.GET) public String detail(@PathVariable("id") Long id,HttpServletRequest request,Model model){ExpertQuestion q=service.detail(id);model.addAttribute("question",q);model.addAttribute("replies",service.replies(id));model.addAttribute("supplements",service.supplements(id));model.addAttribute("attachments",fileAccess.listRelated(CurrentUser.id(),"QUESTION",id));model.addAttribute("uploadCsrf",uploadCsrf(request));view(request,model);if(service.canDispatch() && "UNASSIGNED".equals(q.getStatus()))model.addAttribute("experts",service.eligibleExpertsWithDirection());return "qa/question_detail";}
+
     @RequestMapping(value="/{id}/assign",method=RequestMethod.POST) public String assign(@PathVariable("id") Long id,@RequestParam(value="expertId",required=false) Long expertId,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.execute(id,"ASSIGN",expertId,null,version);flash.addFlashAttribute("successMessage","已分派专家");return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/accept",method=RequestMethod.POST) public String accept(@PathVariable("id") Long id,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request,RedirectAttributes flash){verify(request,csrf);service.execute(id,"ACCEPT",null,null,version);flash.addFlashAttribute("successMessage","已接收问题");return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/reject",method=RequestMethod.POST) public String reject(@PathVariable("id") Long id,@RequestParam(value="reason",required=false) String reason,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"REJECT",null,reason,version);return "redirect:/expert/question/list?scope=assigned";}
     @RequestMapping(value="/{id}/request-supplement",method=RequestMethod.POST) public String request(@PathVariable("id") Long id,@RequestParam(value="content",required=false) String content,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"REQUEST",null,content,version);return "redirect:/expert/question/"+id;}
-    @RequestMapping(value="/{id}/supplement",method=RequestMethod.POST) public String supplement(@PathVariable("id") Long id,@RequestParam(value="content",required=false) String content,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"SUPPLEMENT",null,content,version);return "redirect:/expert/question/"+id;}
+    @RequestMapping(value="/{id}/supplement",method=RequestMethod.POST) public String supplement(@PathVariable("id") Long id,@RequestParam(value="content",required=false) String content,@RequestParam(value="fileIds",required=false) String fileIds,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"SUPPLEMENT",null,content,version,attachmentIds(fileIds));return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/answer",method=RequestMethod.POST) public String answer(@PathVariable("id") Long id,@RequestParam(value="content",required=false) String content,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"ANSWER",null,content,version);return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/public",method=RequestMethod.POST) public String setPublic(@PathVariable("id") Long id,@RequestParam(value="isPublic",required=false,defaultValue="0") String isPublic,@RequestParam(value="csrfToken",required=false) String csrf,HttpServletRequest request){verify(request,csrf);service.setPublic(id,"1".equals(isPublic));return "redirect:/expert/question/"+id;}
     @RequestMapping(value="/{id}/close",method=RequestMethod.POST) public String close(@PathVariable("id") Long id,@RequestParam(value="reason",required=false) String content,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="expectedVersion",required=false) Long version,HttpServletRequest request){verify(request,csrf);service.execute(id,"CLOSE",null,content,version);return "redirect:/expert/question/"+id;}
