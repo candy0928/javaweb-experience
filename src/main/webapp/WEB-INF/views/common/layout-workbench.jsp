@@ -18,6 +18,7 @@
 <jsp:include page="/WEB-INF/views/common/workbench-topbar.jsp"/>
 <div class="sz-workbench-grid">
     <c:if test="${not publicShell}"><jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/></c:if>
+      <c:if test="${publicShell}"><jsp:include page="/WEB-INF/views/common/web68-side.jsp"/></c:if>
     <main class="sz-main" id="main-content" tabindex="-1">
         <nav class="sz-breadcrumb" aria-label="面包屑">
             <a href="${ctx}/">公开首页</a><span aria-hidden="true">/</span>

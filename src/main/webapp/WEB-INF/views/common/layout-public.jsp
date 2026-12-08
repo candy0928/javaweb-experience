@@ -50,6 +50,7 @@
     </div></div>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
+    <c:if test="${requestScope.publicActive ne 'home'}"><div class="sz-web68-page"><jsp:include page="/WEB-INF/views/common/web68-side.jsp"/><div class="sz-web68-page-main"></c:if>
     <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
     <c:if test="${not empty requestScope.publicAside}">
         <div class="sz-master-detail" data-master-detail>
@@ -71,6 +72,7 @@
         <c:otherwise><div class="sz-state sz-state-empty">暂无公开内容</div></c:otherwise>
     </c:choose>
     </c:if>
+    <c:if test="${requestScope.publicActive ne 'home'}"></div></div></c:if>
 </main>
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
