@@ -29,6 +29,11 @@
                    placeholder="https://api.example.com/v1/identify">
         </label>
         <label class="sz-field">
+            <span>模型名</span>
+            <input type="text" name="modelName" value="<c:out value='${config.modelName}'/>" maxlength="60"
+                   placeholder="deepseek-chat（仅问答类接口需要）">
+        </label>
+        <label class="sz-field">
             <span>密钥</span>
             <input type="password" name="secretKey" maxlength="200" autocomplete="new-password"
                    placeholder="<c:out value='${config.secretConfigured ? \"已配置，留空表示不修改\" : \"尚未配置\"}'/>">

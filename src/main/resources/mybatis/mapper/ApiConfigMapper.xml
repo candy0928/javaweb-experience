@@ -8,6 +8,7 @@
         <result column="api_code" property="apiCode"/>
         <result column="api_name" property="apiName"/>
         <result column="base_url" property="baseUrl"/>
+        <result column="model_name" property="modelName"/>
         <result column="secret_key" property="secretKey"/>
         <result column="call_mode" property="callMode"/>
         <result column="status" property="status"/>
@@ -25,7 +26,7 @@
     </sql>
 
     <select id="selectPage" resultMap="apiConfigMap">
-        SELECT id, api_code, api_name, base_url, secret_key, call_mode, status, remark, create_time, deleted
+        SELECT id, api_code, api_name, base_url, model_name, secret_key, call_mode, status, remark, create_time, deleted
         FROM api_config
         <include refid="listWhere"/>
         ORDER BY id ASC
@@ -38,18 +39,18 @@
     </select>
 
     <select id="selectById" resultMap="apiConfigMap">
-        SELECT id, api_code, api_name, base_url, secret_key, call_mode, status, remark, create_time, deleted
+        SELECT id, api_code, api_name, base_url, model_name, secret_key, call_mode, status, remark, create_time, deleted
         FROM api_config WHERE id = #{id} AND deleted = 0
     </select>
 
     <select id="selectByCode" resultMap="apiConfigMap">
-        SELECT id, api_code, api_name, base_url, secret_key, call_mode, status, remark, create_time, deleted
+        SELECT id, api_code, api_name, base_url, model_name, secret_key, call_mode, status, remark, create_time, deleted
         FROM api_config WHERE api_code = #{apiCode} AND deleted = 0
     </select>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id">
-        INSERT INTO api_config (api_code, api_name, base_url, secret_key, call_mode, status, remark)
-        VALUES (#{apiCode}, #{apiName}, #{baseUrl}, #{secretKey}, #{callMode}, #{status}, #{remark})
+        INSERT INTO api_config (api_code, api_name, base_url, model_name, secret_key, call_mode, status, remark)
+        VALUES (#{apiCode}, #{apiName}, #{baseUrl}, #{modelName}, #{secretKey}, #{callMode}, #{status}, #{remark})
     </insert>
 
     <update id="update">
@@ -57,6 +58,7 @@
         <set>
             <if test="apiName != null">api_name = #{apiName},</if>
             <if test="baseUrl != null">base_url = #{baseUrl},</if>
+            <if test="modelName != null">model_name = #{modelName},</if>
             <if test="secretKey != null and secretKey != ''">secret_key = #{secretKey},</if>
             <if test="callMode != null">call_mode = #{callMode},</if>
             <if test="remark != null">remark = #{remark},</if>

@@ -18,6 +18,7 @@ public class ChatConversationServiceImpl implements ChatConversationService {
     @Autowired private ChatSessionMapper sessionMapper;
     @Autowired private ChatMessageMapper messageMapper;
     @Autowired private MockAnswerEngine answerEngine;
+    @Autowired(required = false) private com.bjfu.senzhi.service.qa.LlmChatClient llm;
     @Autowired private ChatKnowledgeSource knowledgeSource;
     private void identity(Long userId, Long sessionId) {
         if (userId==null || userId<=0) { throw new BizException(401,"请先登录"); }
@@ -56,13 +57,22 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         if (text.isEmpty() || text.length()>MAX_QUESTION_LENGTH) { throw new BizException(422,"问题需为1至2000个字符"); }
         // 锁本人有效会话，串行化同一会话的问答对；其他写入口也须先锁父行。
         requireSession(sessionMapper.lockOwned(sessionId,userId));
-        MockAnswerEngine.Answer answer=answerEngine.answer(text);
+        // 先做知识检索：既作为引用落库，也作为大模型上下文（轻量 RAG）
+        java.util.List<AnswerReference> verified = knowledgeSource.findVerifiedReferences(userId, text);
+        java.util.List<String> context = new java.util.ArrayList<String>();
+        for (AnswerReference ref : verified) {
+            if (ref != null && ref.getRefDesc() != null) context.add(ref.getRefDesc());
+        }
+        String llmAnswer = llm == null ? null : llm.ask(text, context);
+        MockAnswerEngine.Answer answer = llmAnswer == null
+                ? answerEngine.answer(text)
+                : new MockAnswerEngine.Answer("REMOTE_MODEL", llmAnswer);
         ChatMessage user=message(sessionId,"USER",text,null);
         save(user);
         ChatMessage bot=message(sessionId,"BOT",answer.content,answer.mode);
         save(bot);
         Set<String> referenceKeys=new HashSet<>();
-        for (AnswerReference ref:knowledgeSource.findVerifiedReferences(userId,text)) {
+        for (AnswerReference ref:verified) {
             if (ref==null || ref.getRefId()==null || ref.getRefId()<=0 || !StatusDict.isValid(StatusDict.REF_TYPE,ref.getRefType())) {
                 throw new IllegalStateException("来源适配器返回了无效引用");
             }

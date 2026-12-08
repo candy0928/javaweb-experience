@@ -13,6 +13,7 @@ public class ApiConfig {
     private String apiCode;
     private String apiName;
     private String baseUrl;
+    private String modelName;
     private String secretKey;
     private String callMode;
     private String status;
@@ -37,6 +38,9 @@ public class ApiConfig {
 
     public String getSecretKey() { return secretKey; }
     public void setSecretKey(String secretKey) { this.secretKey = secretKey; }
+
+    public String getModelName() { return modelName; }
+    public void setModelName(String modelName) { this.modelName = modelName; }
 
     public String getCallMode() { return callMode; }
     public void setCallMode(String callMode) { this.callMode = callMode; }
