@@ -3,14 +3,31 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:if test="${requestScope.publicPreview}"><div class="sz-preview-strip"><span class="sz-badge sz-badge-success">首页 · 界面联调</span><span>此处为开发预览，正式首页位于站点入口。</span><a href="${ctx}/">打开正式首页 →</a></div></c:if>
 <c:if test="${homeDataError}"><p class="sz-alert sz-alert-error" role="alert">部分公开内容暂不可用，请稍后重试。</p></c:if>
-<section class="sz-hero sz-hero-landscape" id="explore" aria-labelledby="explore-title">
-    <div class="sz-hero-copy">
-        <p class="sz-eyebrow">认识身边的每一种生命</p>
-        <h1 id="explore-title">从一片叶<br>到一整个自然世界</h1>
-        <p class="sz-hero-description">听一声鸟鸣，辨一片叶影。用影像与声音记录发现，<br class="sz-desktop-break">让好奇成为探索自然的起点。</p>
-        <div class="sz-hero-actions"><a class="sz-button sz-button-primary" href="#atlas">探索物种图鉴 <span aria-hidden="true">↓</span></a><a class="sz-text-link" href="#ways">发现森知的四种方式 <span aria-hidden="true">↓</span></a></div>
-    </div>
-</section>
+<div class="sz-web68-home-grid">
+    <aside class="sz-web68-home-sidebar" aria-labelledby="web68-category-title">
+        <h2 id="web68-category-title">探索森知</h2>
+        <ul>
+            <li><a href="${ctx}/" aria-current="page">平台首页</a></li>
+            <li><a href="${ctx}/identify/task/new?shell=public">识图</a></li>
+            <li><a href="${ctx}/audio/task/new?shell=public">知音</a></li>
+            <li><a href="${ctx}/species/list">物种图鉴</a></li>
+            <li><a href="${ctx}${empty loginUser ? '/preview/qa' : '/qa/session/list'}">知道</a></li>
+            <li><a href="${ctx}/community/posts">社区交流</a></li>
+            <li><a href="${ctx}${empty loginUser ? '/preview/expertQ' : '/expert/question/list'}">专家问答</a></li>
+            <li><a href="${ctx}${empty loginUser ? '/preview/field' : '/field/tasks'}">野外作业</a></li>
+            <li><a href="${ctx}/science">科普内容</a></li>
+            <li><a href="${ctx}/announcements">平台公告</a></li>
+        </ul>
+    </aside>
+    <div class="sz-web68-home-content">
+        <section class="sz-web68-hero" id="explore" aria-labelledby="explore-title">
+            <div class="sz-web68-hero-copy">
+                <h1 id="explore-title">森知野生动植物<br>识别与知识服务平台</h1>
+                <p>上传照片或录音辨识物种，查阅物种知识，记录观察并向专家求证。</p>
+                <a class="sz-button sz-button-primary" href="${ctx}/species/list">探索物种图鉴</a>
+            </div>
+            <img class="sz-web68-hero-image" src="${ctx}/static/img/forest-hero-generated.jpg" alt="森林中的野生动植物" fetchpriority="high">
+        </section>
 <section class="sz-public-section sz-ways" id="ways" aria-labelledby="ways-title">
     <div class="sz-ways-head">
         <h2 id="ways-title" class="sz-serif">用你的方式　走近自然</h2>
@@ -154,3 +171,5 @@
     </div>
 </section>
 <section class="sz-about-section" id="about"><div><p class="sz-eyebrow">关于森知</p><h2>好奇有方向，发现有记录。</h2></div><p>森知连接物种知识、公众观察与野外调查协作。<br>让知识有所依据，让观察留下线索，让自然得到尊重。</p></section>
+    </div>
+</div>

@@ -7,8 +7,10 @@
     <meta charset="UTF-8">
     <title>骨架自检 · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
 <header class="topbar">
     <strong>森知平台</strong>
     <span class="badge">骨架自检页</span>

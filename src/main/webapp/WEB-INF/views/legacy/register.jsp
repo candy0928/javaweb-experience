@@ -7,8 +7,10 @@
     <meta charset="UTF-8">
     <title>课程知识点示例 · Servlet + JDBC</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
 </head>
 <body>
+<jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
 <header class="topbar">
     <strong>森知平台</strong>
     <span class="badge">Servlet + JDBC 示例</span>

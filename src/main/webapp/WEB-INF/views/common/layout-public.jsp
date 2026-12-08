@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261206d">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261206h" defer></script>
@@ -18,11 +19,18 @@
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <header class="sz-public-header">
+    <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
     <div class="sz-public-header-inner">
         <a class="sz-brand" href="<c:out value='${publicHomeUrl}'/>">
-            <span class="sz-brand-mark" aria-hidden="true">森</span>
-            <span>森知<span class="sz-brand-caption">野生动植物知识服务平台</span></span>
+            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44">
         </a>
+        <jsp:include page="/WEB-INF/views/common/web68-search.jsp"/>
+        <c:choose>
+            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
+            <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
+        </c:choose>
+    </div>
+    <div class="sz-web68-nav-row"><div class="sz-web68-frame">
         <nav class="sz-public-nav" aria-label="公开前台导航">
             <c:forEach items="${requestScope.publicMenus}" var="menu">
                 <%-- 需要登录的模块：游客先看预览页，登录用户仍是真实页面 --%>
@@ -39,11 +47,7 @@
                    <c:if test="${menu.key == requestScope.publicActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
             </c:forEach>
         </nav>
-        <c:choose>
-            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
-            <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
-        </c:choose>
-    </div>
+    </div></div>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
     <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
@@ -71,7 +75,7 @@
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
         <div class="sz-footer-brand">
-            <div class="sz-footer-logo"><span class="sz-brand-mark" aria-hidden="true">森</span><strong>森知</strong></div>
+            <div class="sz-footer-logo"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg" alt="森知" width="88" height="44"></div>
             <p>野生动植物识别与知识服务平台。<br>让每一次发现，都成为认识自然的开始。</p>
         </div>
         <nav class="sz-footer-col" aria-label="探索">
@@ -89,7 +93,7 @@
         </nav>
         <nav class="sz-footer-col" aria-label="关于">
             <h4>关于</h4>
-            <a href="#about">平台简介</a>
+            <a href="${ctx}/#about">平台简介</a>
             <a href="${ctx}/science">科普内容</a>
             <a href="${ctx}/announcements">平台公告</a>
             <a href="${ctx}/hello">系统状态</a>
@@ -97,7 +101,7 @@
     </div>
     <div class="sz-public-footer-bottom">
         <p>© 2026 森知 · 北京林业大学 JavaWeb 课程设计</p>
-        <p>尊重自然 · 保护隐私 · 注明来源</p>
+        <p><a href="https://freetemplatego.com/">Template by FreeTemplateGo</a></p>
     </div>
 </footer>
 <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>

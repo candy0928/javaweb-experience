@@ -9,6 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>${pageTitle} · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
     <!-- 底图：Leaflet + 高德瓦片（国内直连、无需 Key）；网络不通时地图区会给提示，坐标仍可手工填 -->
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -35,15 +36,10 @@
       data-site-lng="${site.lng}"
       data-site-lat="${site.lat}"
       data-site-source="${empty site.locationSource ? 'MAP_PICK' : site.locationSource}">
-<header class="topbar">
-    <strong>森知平台</strong>
-    <span class="badge">样点 · ${mode == 'edit' ? '编辑' : '新建'}</span>
-    <span class="spacer"></span>
-    <span class="user-name"><c:out value="${loginUser.realName}"/></span>
-    <a href="${ctx}/admin/site/list" class="logout">返回列表</a>
-</header>
+<jsp:include page="/WEB-INF/views/common/workbench-topbar.jsp"/>
 
-<main class="page-body" style="padding:16px; max-width:none;">
+<main class="page-body sz-web68-frame">
+    <p class="sz-site-back"><a href="${ctx}/admin/site/list">返回样点列表</a></p>
     <div class="map-wrap">
         <div class="map-panel">
             <label>所属作业区</label>

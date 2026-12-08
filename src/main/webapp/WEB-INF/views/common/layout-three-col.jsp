@@ -8,6 +8,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.workbenchTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208a">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js" defer></script>
 </head>
