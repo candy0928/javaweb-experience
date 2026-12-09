@@ -29,10 +29,6 @@
         </c:choose>
     </aside>
     <main class="sz-main sz-atlas-main" id="main-content" tabindex="-1">
-        <nav class="sz-breadcrumb" aria-label="面包屑">
-            <a href="${ctx}/home">工作台</a><span aria-hidden="true">/</span>
-            <span><c:out value="${requestScope.workbenchTitle}"/></span>
-        </nav>
         <c:choose>
             <c:when test="${not empty requestScope.workbenchContent}"><jsp:include page="${requestScope.workbenchContent}"/></c:when>
             <c:otherwise><div class="sz-state sz-state-empty">请选择分类或物种</div></c:otherwise>
