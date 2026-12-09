@@ -11,7 +11,14 @@
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
-<section class="sz-panel sz-list-ui sz-list-page" id="org-list" data-ctx="${ctx}" data-status-url="${ctx}/api/org/status">
+<section class="sz-panel sz-list-ui sz-list-page" id="org-list"
+         data-list-ui
+         data-object-label="单位"
+         data-can-delete="false"
+         data-delete-url=""
+         data-delete-reason="单位不做删除：下面挂着成员、作业区和项目，删掉会破坏引用。停用即可，停用前要求本单位没有启用中的作业区。"
+         data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}"
+         data-ctx="${ctx}" data-status-url="${ctx}/api/org/status">
 
 <div class="sz-entry-cards">
     <%-- 新建单位只有超级管理员能做（单位管理者只能维护本单位） --%>
@@ -54,6 +61,7 @@
     <table class="sz-table sz-wide-table">
         <thead>
         <tr>
+            <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
             <th>ID</th>
             <th>单位编号</th>
             <th>单位名称</th>
@@ -68,6 +76,7 @@
         <tbody>
         <c:forEach items="${page.list}" var="o">
             <tr>
+                <td><input type="checkbox" data-list-row value="${o.id}" aria-label="选择单位${o.id}"></td>
                 <td><c:out value="${o.id}"/></td>
                 <td>
                     <c:choose>
@@ -105,10 +114,10 @@
         <c:if test="${empty page.list}">
             <c:choose>
                 <c:when test="${not empty filterKeyword or not empty filterStatus}">
-                    <tr><td colspan="9" class="sz-state sz-state-empty">没有符合条件的单位</td></tr>
+                    <tr><td colspan="10" class="sz-state sz-state-empty">没有符合条件的单位</td></tr>
                 </c:when>
                 <c:otherwise>
-                    <tr><td colspan="9" class="sz-state sz-state-empty">暂无单位<c:if test="${canCreate}"><a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a></c:if></td></tr>
+                    <tr><td colspan="10" class="sz-state sz-state-empty">暂无单位<c:if test="${canCreate}"><a class="sz-button sz-button-primary" href="${ctx}/admin/org/new">新建单位</a></c:if></td></tr>
                 </c:otherwise>
             </c:choose>
         </c:if>
@@ -116,6 +125,7 @@
     </table>
 </div>
 
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 <div class="sz-state sz-state-loading" role="status" hidden>正在加载列表…</div>
 <div class="sz-state sz-state-error" role="alert" hidden>列表加载失败，请刷新重试。</div>

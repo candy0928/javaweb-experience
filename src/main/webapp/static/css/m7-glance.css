@@ -291,14 +291,52 @@
     font-size: 16px;
 }
 
-/* 5) 底部工具条与分页：一行排开，不再各占一块 */
+/* 5) 底部工具条与分页：左侧「已选 N 项 + 批量删除」全用文字，右侧/下行是分页 */
 .sz-list-page .sz-list-toolbar {
-    margin: 14px 0 0;
-    padding: 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0;
+    padding: 12px 2px 14px;
     border-top: 1px solid #eef4f2;
     border-bottom: 0;
     background: none;
 }
+/* 表头已经有全选复选框，工具条里的「全选本页」不再重复一遍 */
+.sz-list-page .sz-list-toolbar .sz-checkbox-label { display: none; }
+.sz-list-page .sz-list-selection {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.sz-list-page .sz-selected-count { color: #6b7a75; font-size: 13.5px; }
+.sz-list-page .sz-selected-count strong { color: #102d27; font-weight: 700; }
+/* 取消选择 / 批量删除：文字链，不再画按钮 */
+.sz-list-page .sz-list-toolbar .sz-button,
+.sz-list-page .sz-list-toolbar .sz-button-danger {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #3d8b78;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sz-list-page .sz-list-toolbar .sz-button:hover:not(:disabled),
+.sz-list-page .sz-list-toolbar .sz-button-danger:hover:not(:disabled) {
+    background: none;
+    color: #102d27;
+    text-decoration: underline;
+}
+.sz-list-page .sz-list-toolbar .sz-button:disabled { color: #b9c8c3; cursor: default; }
+/* 底部不再摆一长句提示，原因在悬停与确认弹窗里给 */
+.sz-list-page .sz-list-toolbar .sz-list-hint { display: none; }
+.sz-list-page .sz-list-feedback { margin: 6px 0 0; }
 .sz-list-page .sz-pager {
     margin-top: 12px;
     border-top: 0;

@@ -37,10 +37,6 @@
     <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
 </p>
 
-<div id="list-selection">
-    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
-</div>
-
 <div class="sz-table-scroll" role="region" aria-label="列表，可横向滚动" tabindex="0"><table class="sz-table sz-wide-table">
     <thead>
     <tr>
@@ -101,6 +97,10 @@
     </c:if>
     </tbody>
 </table></div>
+
+<div id="list-selection">
+    <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
+</div>
 
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 <div class="sz-state sz-state-loading" role="status" hidden>正在加载列表…</div><div class="sz-state sz-state-error" role="alert" hidden>列表加载失败，请刷新重试。</div>

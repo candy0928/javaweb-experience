@@ -11,8 +11,15 @@
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="site-list"
+         data-list-ui
+         data-object-label="样点"
+         data-can-delete="${canManage}"
+         data-delete-url="${canManage ? ctx.concat('/api/site/batchDelete') : ''}"
+         data-delete-reason="${canManage ? '逐条校验：被观察记录引用过的样点会被拒绝删除。' : '当前账号没有样点管理权限（AREA），只能查看。'}"
+         data-delete-impact="按《批量删除规范》：被观察记录引用过的样点不能删除，失败记录会逐条列出原因。"
+         data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}"
          data-ctx="${ctx}"
-         data-delete-url="${ctx}/api/site/delete">
+         data-single-delete-url="${ctx}/api/site/delete">
 
 <div class="sz-entry-cards">
     <c:if test="${canManage}">
@@ -78,6 +85,7 @@
     <table class="sz-table sz-wide-table">
         <thead>
         <tr>
+            <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
             <th>编号</th>
             <th>样点名称</th>
             <th>所属区域</th>
@@ -90,6 +98,7 @@
         <tbody>
         <c:forEach items="${page.list}" var="s">
             <tr>
+                <td><input type="checkbox" data-list-row value="${s.id}" aria-label="选择样点${s.id}"></td>
                 <td><code><c:out value="${s.siteCode}"/></code></td>
                 <td><c:out value="${s.siteName}"/></td>
                 <td><c:out value="${s.areaName}"/></td>
@@ -122,7 +131,7 @@
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="7" class="sz-state sz-state-empty">
+            <tr><td colspan="8" class="sz-state sz-state-empty">
                 <c:choose>
                     <c:when test="${not empty filterKeyword or not empty filterAreaId}">没有符合条件的样点</c:when>
                     <c:otherwise>暂无样点<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/site/new">新建样点</a></c:if></c:otherwise>
@@ -133,6 +142,7 @@
     </table>
 </div>
 
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 <div class="sz-state sz-state-error" id="siteError" role="alert" hidden></div>
 </section>

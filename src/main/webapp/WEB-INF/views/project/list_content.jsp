@@ -19,9 +19,16 @@
 </style>
 
 <section class="sz-panel sz-list-ui sz-list-page" id="project-list"
+         data-list-ui
+         data-object-label="项目"
+         data-can-delete="${canManage}"
+         data-delete-url="${canManage ? ctx.concat('/api/project/batchDelete') : ''}"
+         data-delete-reason="${canManage ? '逐条校验：有野外任务的项目会被拒绝删除，可改用停用。' : '当前账号没有项目管理权限，只能查看。'}"
+         data-delete-impact="按《批量删除规范》：有野外任务的项目不能删除，失败记录会逐条列出原因。"
+         data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}"
          data-ctx="${ctx}"
          data-status-url="${ctx}/api/project/status"
-         data-delete-url="${ctx}/api/project/delete">
+         data-single-delete-url="${ctx}/api/project/delete">
 
 <div class="sz-entry-cards">
     <c:if test="${canManage}">
@@ -102,6 +109,7 @@
     <table class="sz-table sz-wide-table">
         <thead>
         <tr>
+            <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
             <th>项目编号</th>
             <th>项目名称</th>
             <th>承担单位</th>
@@ -117,6 +125,7 @@
         <tbody>
         <c:forEach items="${page.list}" var="p">
             <tr>
+                <td><input type="checkbox" data-list-row value="${p.id}" aria-label="选择项目${p.id}"></td>
                 <td><code><c:out value="${p.projectCode}"/></code></td>
                 <td><c:out value="${p.projectName}"/></td>
                 <td><c:out value="${p.orgName}"/></td>
@@ -175,7 +184,7 @@
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="10" class="sz-state sz-state-empty">
+            <tr><td colspan="11" class="sz-state sz-state-empty">
                 <c:choose>
                     <c:when test="${not empty filterKeyword or not empty filterStatus or not empty filterOrgId}">没有符合条件的项目</c:when>
                     <c:otherwise>暂无项目<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/project/new">新建项目</a></c:if></c:otherwise>
@@ -186,6 +195,7 @@
     </table>
 </div>
 
+<jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 <div class="sz-state sz-state-error" id="projectError" role="alert" hidden></div>
 </section>
