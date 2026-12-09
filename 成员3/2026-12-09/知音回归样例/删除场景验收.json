@@ -1,0 +1,25 @@
+{
+  "result": "PASS",
+  "environment": "本地独立演示库 senzhi_demo_4a9e3ee，Tomcat 2010",
+  "account": "superadmin",
+  "scope": "仅对本轮新建测试任务15、16、17进行操作，复用原音频，不执行物理删除SQL。",
+  "singleDelete": {
+    "taskId": 15,
+    "response": "删除成功 1 条，失败 0 条。",
+    "verified": ["确认弹窗", "仅一条任务逻辑删除", "保留关键词和每页条数", "筛选结果为空时回到有效页", "已选数量清零"]
+  },
+  "batchDelete": {
+    "taskIds": [16, 17],
+    "response": "删除成功 1 条，失败 1 条。",
+    "failures": [{"taskId": 17, "reason": "已有识别结果，不能删除"}],
+    "verified": ["确认弹窗显示2条", "逐条返回成功和失败", "删除后列表刷新", "选择清空", "带结果任务继续保留"]
+  },
+  "readOnlyDatabaseChecks": {
+    "task15": {"status": "FAILED", "deleted": 1, "resultCount": 0},
+    "task16": {"status": "FAILED", "deleted": 1, "resultCount": 0},
+    "task17": {"status": "SUCCESS", "deleted": 0, "resultCount": 1},
+    "file10": {"deleted": 0, "fileSize": 657813, "sha256": "a47128ec80bf1a66d2463a305d8bb997ed1e22e7cb50543843bbb0a8e22a55f1"},
+    "file11": {"deleted": 0, "fileSize": 8044, "sha256": "55818331141d97a3ae7187c210720d451e6feeec524d844cc67b2034f997ac04"}
+  },
+  "notes": "真实提交由浏览器页面调用成员2的POST接口完成，附带会话CSRF；SQL仅用于只读核验。编号仅属于此演示环境。"
+}

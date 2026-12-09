@@ -33,4 +33,4 @@
         <noscript><p class="sz-alert sz-alert-error">请启用 JavaScript 后上传音频，或从“我的文件”选择已上传音频继续。</p></noscript>
     </section>
 </div>
-<script src="${ctx}/static/js/audio/sound-task.js" defer></script>
+<script src="${ctx}/static/js/audio/sound-task.js?v=20261209e" defer></script>

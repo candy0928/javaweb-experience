@@ -4,5 +4,11 @@
     "scientific_name": "Parus minor",
     "original_name": "14_Parus_minor_XC1088253.mp3",
     "manifest": "成员3/2026-12-05/音频素材/素材清单.json"
+  },
+  {
+    "sha256": "55818331141d97a3ae7187c210720d451e6feeec524d844cc67b2034f997ac04",
+    "outcome": "FAILED",
+    "original_name": "模拟失败样例.wav",
+    "source": "项目自制440Hz合成测试音，仅用于模拟接口失败回归，不是自然录音"
   }
 ]

@@ -67,6 +67,14 @@
 .sz-audio-records .m2-status-FAILED { background: #fff0eb; color: #aa4c37; }
 .sz-audio-records .m2-status-PROCESSING { background: #eaf1fa; color: #456b9a; }
 .sz-audio-records .sz-list-selection { border-radius: 10px; }
+.sz-audio-records .sz-list-toolbar { margin: 18px 0 0; padding: 14px 16px; border-radius: 10px; background: #f6f9f7; }
+.sz-audio-records .sz-list-toolbar .sz-list-hint { flex-basis: 100%; margin: 4px 0 0; font-size: 12px; }
+.sz-audio-records .sz-audio-select { width: 48px; }
+.sz-audio-records .sz-audio-row-actions { display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 8px; white-space: nowrap; }
+.sz-audio-records .sz-audio-row-actions > .sz-button { flex-shrink: 0; }
+.sz-audio-records .sz-table td[data-label="类型"] { white-space: nowrap; }
+.sz-audio-records input[type=checkbox] { width: 18px; height: 18px; accent-color: #438f7e; cursor: pointer; }
+.sz-audio-records button:disabled { color: #8b9991; background: #f2f5f3; border-color: #e1e8e3; cursor: not-allowed; }
 .sz-audio a:focus-visible, .sz-audio button:focus-visible, .sz-audio input:focus-visible { outline: 3px solid #348672; outline-offset: 3px; }
 @media (max-width: 1100px) {
     .sz-audio-nav { gap: 14px; }
@@ -101,3 +109,22 @@
     .sz-audio-preview { padding: 20px 18px; margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) { .sz-audio-card { transition: none; } }
+@media (max-width: 600px) {
+    .sz-audio-records .sz-list-toolbar { padding: 12px; }
+    .sz-audio-records .sz-list-selection { flex-wrap: wrap; gap: 8px; }
+    .sz-audio-records .sz-list-selection .sz-button { padding: 7px 10px; min-height: 36px; }
+    .sz-audio-records .m2-table-scroll { overflow: visible; border: 0; }
+    .sz-audio-records .sz-table, .sz-audio-records .sz-table tbody { display: block; width: 100%; min-width: 0; }
+    .sz-audio-records .sz-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .sz-audio-records tr[data-sound-row] { display: grid; grid-template-columns: 24px minmax(0, 1fr); gap: 6px 8px; padding: 16px 12px; margin-bottom: 12px; border: 1px solid #e0e9e4; border-radius: 10px; }
+    .sz-audio-records tr[data-sound-row] td { display: grid; grid-template-columns: 76px minmax(0, 1fr); gap: 8px; grid-column: 2; padding: 2px 0; border: 0; overflow-wrap: anywhere; white-space: normal; font-size: 13px; }
+    .sz-audio-records tr[data-sound-row] td::before { content: attr(data-label); color: #71817a; font-size: 12px; }
+    .sz-audio-records tr[data-sound-row] td:first-child { grid-column: 1; grid-row: 1 / span 7; display: block; }
+    .sz-audio-records tr[data-sound-row] td:first-child::before { content: none; }
+    .sz-audio-records tr[data-sound-row] td > small { grid-column: 2; }
+    .sz-audio-records tr[data-sound-row] td[data-label="操作"] { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; padding-top: 8px; }
+    .sz-audio-records tr[data-sound-row] td[data-label="操作"]::before { display: none; }
+    .sz-audio-records tr[data-sound-row] td .m2-actions { flex-wrap: wrap; gap: 8px; }
+    .sz-audio-records .sz-table .sz-button { min-height: 36px; padding: 7px 10px; font-size: 12px; }
+    .sz-audio-records .sz-pager, .sz-audio-records .sz-page-sizes { flex-wrap: wrap; }
+}

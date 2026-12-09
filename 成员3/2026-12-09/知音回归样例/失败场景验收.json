@@ -1,0 +1,27 @@
+{
+  "result": "PASS",
+  "environment": "本地独立演示库 senzhi_demo_4a9e3ee，Tomcat 2010",
+  "account": "superadmin",
+  "sample": "模拟失败样例.wav",
+  "sampleSha256": "55818331141d97a3ae7187c210720d451e6feeec524d844cc67b2034f997ac04",
+  "taskId": 13,
+  "fileId": 11,
+  "resultUrl": "http://localhost:2010/senzhi/audio/task/13",
+  "database": {
+    "status": "FAILED",
+    "callMode": "SIMULATED",
+    "errorReason": "识别失败，请稍后重试",
+    "requestTime": "2026-12-09 22:27:54",
+    "finishTime": "2026-12-09 22:27:54",
+    "resultCount": 0
+  },
+  "checks": [
+    "真实浏览器提交已上传的合法WAV测试音",
+    "失败页显示失败原因和开始、完成时间",
+    "失败任务不能保存观察或提交专家提问",
+    "用此音频新建任务可回到预填原音频的创建页",
+    "识别历史展示任务13为失败，详情可以重新打开",
+    "只读SQL确认失败状态、原因、时间真实入库且未生成结果"
+  ],
+  "notes": "编号仅属于此演示环境。未修改任务11、12等旧记录，未提交任何删除请求。专用合成测试音固定复现失败，更换正常鸟鸣示例可验证成功。"
+}

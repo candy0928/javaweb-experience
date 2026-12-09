@@ -28,6 +28,7 @@ public class SoundDemoSpecies {
         for (JsonNode row : samples) {
             if (!row.path("sha256").asText().equalsIgnoreCase(file.getSha256())) continue;
             String latin = row.path("scientific_name").asText();
+            if (latin.isEmpty()) return null;
             try {
                 Species found = null;
                 // 只通过正式物种 Service 查当前环境ID，关键词命中后再核对完整学名。
@@ -41,6 +42,14 @@ public class SoundDemoSpecies {
             } catch (RuntimeException unavailable) { return null; }
         }
         return null;
+    }
+    public boolean isFailureSample(FileInfo file) {
+        if (file == null || !"AUDIO".equals(file.getMediaType()) || file.getSha256() == null) return false;
+        // 只有清单内专用合成测试音会触发失败，不按文件名判断，也不接受前端指定状态。
+        for (JsonNode row : samples) {
+            if ("FAILED".equals(row.path("outcome").asText()) && row.path("sha256").asText().equalsIgnoreCase(file.getSha256())) return true;
+        }
+        return false;
     }
     public Species valid(Long id) {
         if (id == null) return null;

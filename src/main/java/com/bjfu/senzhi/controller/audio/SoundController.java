@@ -69,7 +69,11 @@ public class SoundController {
     }
     @GetMapping("/{id}")
     public String result(@PathVariable("id") Long id, Model model) {
-        model.addAttribute("sound", sound.detail(id)); return "audio/task_result";
+        com.bjfu.senzhi.dto.audio.SoundTaskView task = sound.detail(id);
+        model.addAttribute("sound", task);
+        model.addAttribute("canSaveSoundObservation", sound.canSaveObservation(task));
+        model.addAttribute("canAskSoundExpert", sound.canAskExpert(task));
+        return "audio/task_result";
     }
     @ExceptionHandler(BizException.class)
     public ModelAndView failure(BizException failure) {

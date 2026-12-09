@@ -34,4 +34,10 @@ public class SoundDemoSpeciesTest {
     @Test public void pendingDeletedOrWrongCategorySpeciesIsNotReturned(){bird.setAuditStatus("PENDING");assertNull(demo.match(file));bird.setAuditStatus("APPROVED");bird.setDeleted(1);assertNull(demo.match(file));bird.setDeleted(0);bird.setCategory("PLANT");assertNull(demo.match(file));}
     @Test public void ambiguousSpeciesOrUnavailableServiceRemainsUnknown(){duplicate=true;assertNull(demo.match(file));duplicate=false;unavailable=true;assertNull(demo.match(file));}
     @Test public void partialLatinNameAndImageMetadataDoNotMatch(){bird.setNameLatin("Parus minor extra");assertNull(demo.match(file));bird.setNameLatin("Parus minor");file.setMediaType("IMAGE");assertNull(demo.match(file));}
+    @Test public void syntheticFailureSampleIsMatchedByBytesRatherThanFilename(){
+        assertFalse(demo.isFailureSample(file));
+        file.setSha256("55818331141d97a3ae7187c210720d451e6feeec524d844cc67b2034f997ac04");
+        assertTrue(demo.isFailureSample(file));assertNull(demo.match(file));
+        file.setMediaType("IMAGE");assertFalse(demo.isFailureSample(file));
+    }
 }

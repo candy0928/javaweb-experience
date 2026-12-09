@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/audio/sound-result.css?v=20261209b">
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-result.css?v=20261209e">
 <section class="sz-panel sz-sound-result">
     <header class="sz-panel-heading"><div><p class="sz-eyebrow">本次声音辨识</p><h2><c:out value="${sound.statusLabel}"/></h2></div><c:if test="${sound.simulated}"><span class="sz-badge sz-badge-success">模拟结果</span></c:if></header>
     <p class="sz-sound-task-number">任务编号 <c:out value="${sound.taskNo}"/></p>
@@ -29,6 +29,23 @@
         <c:otherwise><div class="sz-state sz-state-loading" role="status">任务尚未完成，请刷新页面核对状态；不要重复提交原表单。</div></c:otherwise>
     </c:choose>
     <section class="sz-sound-player"><strong><c:out value="${sound.file.originalName}"/></strong><audio controls preload="metadata" src="${ctx}<c:out value='${sound.file.url}'/>">浏览器不支持音频播放。</audio></section>
+    <details class="sz-sound-spectrum">
+        <summary>声谱示意<span>预生成示意数据</span></summary>
+        <figure><img src="${ctx}/static/img/audio/spectrogram-demo.svg" alt="项目自制合成信号声谱示意，横轴为时间，纵轴为频率，不代表本次录音的真实分析。"><figcaption>来源：项目自制合成信号示意，已预生成；不代表本次上传音频的真实声谱。</figcaption></figure>
+    </details>
     <dl class="sz-sound-times"><div><dt>任务类型</dt><dd><c:out value="${sound.taskTypeLabel}"/> / <c:out value="${sound.mediaTypeLabel}"/></dd></div><div><dt>开始时间</dt><dd><fmt:formatDate value="${sound.requestTime}" pattern="yyyy-MM-dd HH:mm:ss" timeZone="Asia/Shanghai"/></dd></div><div><dt>完成时间</dt><dd><fmt:formatDate value="${sound.finishTime}" pattern="yyyy-MM-dd HH:mm:ss" timeZone="Asia/Shanghai"/></dd></div></dl>
-    <div class="sz-sound-result-actions"><a class="sz-button sz-button-primary" href="${ctx}/audio/task/new">辨识新的音频</a><a class="sz-button" href="${ctx}/audio/task/new?fileId=${sound.file.fileId}">用此音频新建任务</a></div>
+    <footer class="sz-sound-action-bar">
+    <div class="sz-sound-followup" aria-label="声音结果后续操作">
+        <c:choose><c:when test="${canSaveSoundObservation}">
+            <%-- 只预填当前结果和原音频；实际保存由成员8的表单和Service完成，GET不写数据库。 --%>
+            <c:url var="soundObservationUrl" value="/field/observation/edit"><c:param name="sourceType" value="IDENTIFY"/><c:param name="sourceId" value="${sound.resultId}"/><c:param name="speciesId" value="${sound.speciesId}"/><c:param name="fileId" value="${sound.file.fileId}"/></c:url>
+            <a class="sz-button sz-button-primary" data-sound-save-observation href="<c:out value='${soundObservationUrl}'/>">保存声音观察</a>
+        </c:when><c:otherwise><button class="sz-button" type="button" disabled title="任务成功并确认物种后可保存观察">保存声音观察</button></c:otherwise></c:choose>
+        <c:choose><c:when test="${canAskSoundExpert}">
+            <c:url var="soundExpertUrl" value="/expert/question/new"><c:param name="sourceType" value="IDENTIFY"/><c:param name="sourceId" value="${sound.resultId}"/><c:if test="${not empty sound.speciesId}"><c:param name="speciesId" value="${sound.speciesId}"/></c:if><c:param name="fileId" value="${sound.file.fileId}"/></c:url>
+            <a class="sz-button" data-sound-ask-expert href="<c:out value='${soundExpertUrl}'/>">请专家复核</a>
+        </c:when><c:otherwise><button class="sz-button" type="button" disabled title="需要成功的识别结果和提问权限">请专家复核</button></c:otherwise></c:choose>
+    </div>
+    <nav class="sz-sound-result-actions" aria-label="继续辨识"><a href="${ctx}/audio/task/new">辨识新的音频</a><a href="${ctx}/audio/task/new?fileId=${sound.file.fileId}">用此音频新建任务</a></nav>
+    </footer>
 </section>

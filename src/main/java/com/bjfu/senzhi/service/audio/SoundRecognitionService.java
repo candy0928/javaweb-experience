@@ -53,8 +53,10 @@ public class SoundRecognitionService {
         Long id = tasks.createTask("SOUND_ID", "AUDIO", fileId);
         try {
             tasks.markProcessing(id);
+            FileInfo metadata = files.metadataMine(requireActor(), fileId);
+            if (demo != null && demo.isFailureSample(metadata)) throw new BizException(502, "模拟识别服务返回失败");
             // 只有已知录音指纹和正式物种同时核验通过才关联物种，其他录音仍待鉴定。
-            com.bjfu.senzhi.entity.Species matched = demo == null ? null : demo.match(files.metadataMine(requireActor(), fileId));
+            com.bjfu.senzhi.entity.Species matched = demo == null ? null : demo.match(metadata);
             tasks.saveResult(id, matched == null ? null : matched.getId(), SIMULATED_CONFIDENCE, "SIMULATED");
         } catch (RuntimeException failure) {
             log.warn("声音模拟处理未完成 taskId={}", id);
@@ -70,5 +72,15 @@ public class SoundRecognitionService {
             throw new BizException(404, "声音任务不存在或无权访问");
         Long speciesId = detail.results == null || detail.results.isEmpty() ? null : detail.results.get(0).speciesId;
         return new SoundTaskView(detail, audioFile(detail.task.fileId), demo == null ? null : demo.valid(speciesId));
+    }
+    public boolean canSaveObservation(SoundTaskView task) {
+        requireActor();
+        // 观察模块要求识别转存先确认有效物种；时间、地点等由用户在观察表单填写。
+        return "SUCCESS".equals(task.getStatus()) && task.isHasResult() && task.isHasSpecies();
+    }
+    public boolean canAskExpert(SoundTaskView task) {
+        Long actor = requireActor();
+        // 未鉴定录音同样可以交给专家，提问模块还会再次验证来源和附件归属。
+        return "SUCCESS".equals(task.getStatus()) && task.isHasResult() && roles.hasFunc(actor, "ASK");
     }
 }

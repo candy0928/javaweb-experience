@@ -22,13 +22,13 @@ import static org.junit.Assert.*;
 public class SoundRecognitionTest {
     SoundRecognitionService service; SoundController controller;
     FileInfo file; IdentifyTask task; IdentifyResult result;
-    boolean permission = true, foreignFile, failSave;
+    boolean permission = true, askPermission = true, foreignFile, failSave;
     int creations, failures; String type, media, source; Long species; BigDecimal score;
     HttpServletRequest request; final Map<String,Object> session = new HashMap<>();
     @Before public void setup() {
         file = new FileInfo(); file.setId(12L); file.setMediaType("AUDIO"); file.setFileType("audio/wav"); file.setFileSize(100L); file.setOriginalName("test.wav");
         task = new IdentifyTask(); task.id=8L; task.fileId=12L; task.taskType="SOUND_ID"; task.mediaType="AUDIO"; task.callMode="SIMULATED"; task.status="PENDING";
-        RoleService roles = proxy(RoleService.class, (name,args) -> "hasFunc".equals(name) && permission);
+        RoleService roles = proxy(RoleService.class, (name,args) -> "hasFunc".equals(name) && permission && (!"ASK".equals(args[1]) || askPermission));
         IdentifyFileService files = proxy(IdentifyFileService.class, (name,args) -> {
             if (foreignFile) throw new BizException(404,"文件不可见");
             assertEquals(Long.valueOf(7),args[0]); return file;
@@ -85,8 +85,20 @@ public class SoundRecognitionTest {
         file.setFileType("audio/mpeg");file.setSha256("a47128ec80bf1a66d2463a305d8bb997ed1e22e7cb50543843bbb0a8e22a55f1");
         service.createAndRecognize(12L);assertEquals(Long.valueOf(727),species);assertEquals("SIMULATED",source);
         SoundTaskView view=service.detail(8L);assertTrue(view.isHasSpecies());assertEquals("大山雀",view.getSpeciesName());assertEquals("Parus minor",view.getScientificName());assertEquals(new BigDecimal("0.8500"),view.getConfidence());
+        ExtendedModelMap model=new ExtendedModelMap();assertEquals("audio/task_result",controller.result(8L,model));assertEquals(true,model.get("canSaveSoundObservation"));assertEquals(true,model.get("canAskSoundExpert"));
     }
+    @Test public void unknownSpeciesCanAskExpertButCannotTransferObservation(){service.createAndRecognize(12L);SoundTaskView view=service.detail(8L);assertFalse(service.canSaveObservation(view));assertTrue(service.canAskExpert(view));}
+    @Test public void missingAskPermissionDisablesExpertActionWithoutBlockingResult(){service.createAndRecognize(12L);askPermission=false;ExtendedModelMap model=new ExtendedModelMap();assertEquals("audio/task_result",controller.result(8L,model));assertEquals(false,model.get("canAskSoundExpert"));}
+    @Test public void unfinishedOrFailedTaskCannotStartFollowupActions(){assertFalse(service.canSaveObservation(service.detail(8L)));assertFalse(service.canAskExpert(service.detail(8L)));failSave=true;service.createAndRecognize(12L);assertFalse(service.canSaveObservation(service.detail(8L)));assertFalse(service.canAskExpert(service.detail(8L)));}
     @Test public void saveFailureUsesOwnerFailureService(){failSave=true;assertEquals(Long.valueOf(8),service.createAndRecognize(12L));assertEquals(1,failures);assertEquals("FAILED",task.status);assertNull(result);}
+    @Test public void presetFailureSampleSavesFailedTaskAndCannotStartFollowupActions()throws Exception {
+        SpeciesService unavailable=proxy(SpeciesService.class,(name,args)->{throw new AssertionError("失败样例不应查询物种");});
+        java.lang.reflect.Field demo=SoundRecognitionService.class.getDeclaredField("demo");demo.setAccessible(true);demo.set(service,new com.bjfu.senzhi.service.audio.SoundDemoSpecies(unavailable));
+        file.setSha256("55818331141d97a3ae7187c210720d451e6feeec524d844cc67b2034f997ac04");
+        assertEquals(Long.valueOf(8),service.createAndRecognize(12L));assertEquals(1,creations);assertEquals(1,failures);assertNull(result);
+        ExtendedModelMap model=new ExtendedModelMap();assertEquals("audio/task_result",controller.result(8L,model));
+        assertEquals("FAILED",((SoundTaskView)model.get("sound")).getStatus());assertEquals(false,model.get("canSaveSoundObservation"));assertEquals(false,model.get("canAskSoundExpert"));
+    }
     @Test public void imageTaskNotExposedAsAudioDetail(){task.taskType="ANIMAL_ID";rejected(404,()->service.detail(8L));}
     @Test public void safeViewProvidesBeanPropertiesAndStatusDict(){service.createAndRecognize(12L);SoundTaskView view=service.detail(8L);assertTrue(view.isSimulated());assertEquals("模拟结果",view.getSourceLabel());assertEquals("成功",view.getStatusLabel());assertEquals("/api/file/12/content",view.getFile().getUrl());assertEquals(Long.valueOf(9),view.getResultId());}
     @Test public void missingCsrfCannotCreateTask(){ExtendedModelMap model=form();rejected(403,()->controller.create(12L,null,(String)model.get("submissionToken"),request));assertEquals(0,creations);}
