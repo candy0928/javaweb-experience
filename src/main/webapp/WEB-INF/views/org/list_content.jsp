@@ -34,7 +34,7 @@
     </a>
     <button type="button" class="sz-entry-card" data-filter-toggle aria-expanded="${(empty filterKeyword and empty filterStatus) ? 'false' : 'true'}">
         <span class="sz-entry-card-text">筛选查询</span>
-        <span class="sz-entry-card-blank" aria-hidden="true"></span>
+        <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-search.jpg" alt="" loading="lazy" width="118" height="70">
     </button>
 </div>
 
