@@ -290,6 +290,21 @@
     height: 42px;
     font-size: 16px;
 }
+/*
+ * 单位页的筛选是"外层 div + 内层公共 form"两层套着的：内层 form 不撑满就成了
+ * 一块只占内容宽度的卡片，右边空一大片。这里让内层吃掉外层整行，外层只留边框底。
+ */
+.sz-list-page .sz-list-filters > .sz-list-filters {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+/* 字段平分整行，输入框再吃满自己的字段宽度，右侧不留白 */
+.sz-list-page .sz-filter-field { flex: 1 1 220px; }
+.sz-list-page .sz-filter-field .sz-field { width: 100%; box-sizing: border-box; }
 
 /* 5) 底部工具条与分页：左侧「已选 N 项 + 批量删除」全用文字，右侧/下行是分页 */
 .sz-list-page .sz-list-toolbar {

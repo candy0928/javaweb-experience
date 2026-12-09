@@ -86,6 +86,22 @@ public class SurveySiteController {
         return "site/list";
     }
 
+    /**
+     * 样点区域地图：只读总览，把数据范围内所有样点画在一张图上。
+     *
+     * <p>和作业区的 /area/overview 是同一套做法，但看的是点要素而不是边界；
+     * 一次取 300 条够演示用，取不完就在页面上提示。</p>
+     */
+    @RequestMapping(value = "/admin/site/overview", method = RequestMethod.GET)
+    public String overview(Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_SITE);
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+        PageResult<SurveySite> page = siteService.page(new PageQuery(1, 300), scopeOrgId, null, null, null);
+        model.addAttribute("sites", page.getList());
+        model.addAttribute("siteTotal", page.getTotal());
+        return "site/overview";
+    }
+
     @RequestMapping(value = "/admin/site/new", method = RequestMethod.GET)
     public String create(@RequestParam(value = "areaId", required = false) Long areaId,
                          Model model, HttpServletRequest request) {

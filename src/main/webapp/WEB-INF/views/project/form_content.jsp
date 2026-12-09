@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
 <%-- 本页专用小样式：作业区多选排成两列，不动成员3 的 base.css --%>
 <style>
     .sz-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));

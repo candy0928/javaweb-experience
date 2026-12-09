@@ -285,3 +285,54 @@
 @media (max-width: 900px) {
     #overview-map { height: 420px; }
 }
+
+/* ===== 样点新建 / 编辑（复用作业区的三段式：顶部字段 → 地图 → 左右两卡） ===== */
+.area-editor-v2 .site-tip {
+    margin: 4px 0 0;
+    font-size: 12.5px;
+    line-height: 1.6;
+    color: #7a8b86;
+}
+/* 资料卡里的可编辑字段：标签在上、输入在下，和左边 meta-line 的"标签/值"视觉保持一致 */
+.area-editor-v2 .meta-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0 0 14px;
+    font-size: 13px;
+    color: #7a8b86;
+}
+.area-editor-v2 .meta-field input,
+.area-editor-v2 .meta-field textarea {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #dfe8e5;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    color: #102d27;
+    box-sizing: border-box;
+    font-family: inherit;
+}
+.area-editor-v2 .meta-field textarea { min-height: 84px; resize: vertical; }
+/* 取点结果：浅绿小条，和地图页右卡的资料行区分开，一眼能找到现在落在哪 */
+.area-editor-v2 .site-pick-stat {
+    margin-top: 16px;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: #e8f5f1;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #2f6f60;
+}
+.area-editor-v2 .site-err {
+    display: none;
+    margin-top: 10px;
+    padding: 9px 12px;
+    border-radius: 8px;
+    background: #fdecec;
+    color: #a33;
+    font-size: 13px;
+}
+

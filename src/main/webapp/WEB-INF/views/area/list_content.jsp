@@ -4,7 +4,10 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="listBasePath" value="/area/list" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209d">
+<c:set var="listFilterEnabled" value="true" scope="request"/>
+<c:set var="listKeywordLabel" value="名称/编码" scope="request"/>
+<c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="area-list"
          data-list-ui
@@ -26,12 +29,43 @@
         <span class="sz-entry-card-text">区域地图</span>
         <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-site.jpg" alt="" loading="lazy" width="118" height="70">
     </a>
+    <button type="button" class="sz-entry-card" data-filter-toggle
+            aria-expanded="${(empty filterKeyword and empty filterStatus) ? 'false' : 'true'}">
+        <span class="sz-entry-card-text">筛选查询</span>
+        <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-search.jpg" alt="" loading="lazy" width="118" height="70">
+    </button>
 </div>
 
 <p class="sz-list-stats">
     当前筛选结果：共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
     <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
 </p>
+
+<%-- 筛选：直接 GET 提交，服务端渲染，不依赖 JS；默认收起，点「筛选查询」展开 --%>
+<form class="sz-list-filters" method="get" action="${ctx}/area/list" role="search" aria-label="作业区筛选"
+      data-filter-panel ${(empty filterKeyword and empty filterStatus) ? 'hidden' : ''}>
+    <div class="sz-filter-field">
+        <label class="sz-search-label">名称/编码
+            <input class="sz-field" type="search" name="keyword" maxlength="50"
+                   value="<c:out value='${filterKeyword}'/>" placeholder="WA-… 或区域名称">
+        </label>
+    </div>
+    <div class="sz-filter-field">
+        <label class="sz-search-label">状态
+            <select class="sz-field" name="status">
+                <option value="">全部状态</option>
+                <option value="ACTIVE" ${filterStatus == 'ACTIVE' ? 'selected' : ''}>启用</option>
+                <option value="DISABLED" ${filterStatus == 'DISABLED' ? 'selected' : ''}>停用</option>
+            </select>
+        </label>
+    </div>
+    <input type="hidden" name="pageNum" value="1">
+    <input type="hidden" name="pageSize" value="${page.pageSize}">
+    <div class="sz-filter-actions">
+        <button type="submit" class="sz-button sz-button-primary">查询</button>
+        <a class="sz-button" href="${ctx}/area/list" data-list-reset>重置</a>
+    </div>
+</form>
 
 <div class="sz-table-scroll" role="region" aria-label="列表，可横向滚动" tabindex="0"><table class="sz-table sz-wide-table">
     <thead>

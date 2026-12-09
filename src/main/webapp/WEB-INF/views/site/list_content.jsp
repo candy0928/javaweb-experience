@@ -8,7 +8,7 @@
 <c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209d">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="site-list"
          data-list-ui
@@ -28,7 +28,7 @@
             <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-site.jpg" alt="" loading="lazy" width="118" height="70">
         </a>
     </c:if>
-    <a class="sz-entry-card" href="${ctx}/area/map">
+    <a class="sz-entry-card" href="${ctx}/admin/site/overview">
         <span class="sz-entry-card-text">区域地图</span>
         <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-area.jpg" alt="" loading="lazy" width="118" height="70">
     </a>

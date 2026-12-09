@@ -24,6 +24,22 @@ public interface AreaMapper {
     /** 作业区总数（分页用），与 {@link #selectPage} 同一套 orgId 条件 */
     int countAll(@Param("orgId") Long orgId);
 
+    /**
+     * 带筛选的分页查询：keyword 匹配名称/编码，status 精确匹配；空值表示不过滤。
+     *
+     * <p>单独开一个方法而不是给 selectPage 加参数：地图总览页、分区下拉都在调 selectPage，
+     * 加参数要改一堆调用点，还容易漏传。</p>
+     */
+    List<WorkArea> selectPageFiltered(@Param("offset") int offset, @Param("limit") int limit,
+                                      @Param("orgId") Long orgId,
+                                      @Param("keyword") String keyword,
+                                      @Param("status") String status);
+
+    /** 与 {@link #selectPageFiltered} 同一套条件的总数 */
+    int countFiltered(@Param("orgId") Long orgId,
+                      @Param("keyword") String keyword,
+                      @Param("status") String status);
+
     /** 全部作业区（地图页一次性取，数据量小） */
     List<WorkArea> selectAll();
 
