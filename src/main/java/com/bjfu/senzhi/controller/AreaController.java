@@ -108,6 +108,20 @@ public class AreaController {
         return "area/list";
     }
 
+    /** 区域地图：只读总览，把本数据范围内所有作业区/分区的边界画在同一张图上 */
+    @RequestMapping(value = "/area/overview", method = RequestMethod.GET)
+    public String overview(Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_AREA);
+        // 超管看全量、单位管理者只看本单位，和列表页同一套范围口径
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
+        // 课设数据量在几百条以内，一次取全量画图；超过 300 条时按 id 顺序截断，页面会提示
+        PageResult<WorkArea> page = areaService.page(new PageQuery(1, 300), scopeOrgId);
+        model.addAttribute("areas", page.getList());
+        model.addAttribute("areaTotal", page.getTotal());
+        model.addAttribute("scopeOrgId", scopeOrgId);
+        return "area/overview";
+    }
+
     /** 新建区域：地图绘制页 */
     @RequestMapping(value = "/area/map", method = RequestMethod.GET)
     public String map(Model model, HttpServletRequest request) {

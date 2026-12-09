@@ -37,10 +37,6 @@
             <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-project.jpg" alt="" loading="lazy" width="118" height="70">
         </a>
     </c:if>
-    <a class="sz-entry-card" href="${ctx}/field/tasks">
-        <span class="sz-entry-card-text">野外任务</span>
-        <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-site.jpg" alt="" loading="lazy" width="118" height="70">
-    </a>
     <button type="button" class="sz-entry-card" data-filter-toggle
             aria-expanded="${(empty filterKeyword and empty filterStatus and empty filterOrgId) ? 'false' : 'true'}">
         <span class="sz-entry-card-text">筛选查询</span>

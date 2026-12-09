@@ -349,3 +349,80 @@
     .sz-list-page .sz-wide-table { min-width: 720px; }
 }
 
+
+/* ===== 单位成员页（成员7）：表格/工具条沿用列表页，表单收成一行，说明只留一句 ===== */
+.sz-member-page { padding: 18px; }
+.sz-member-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+.sz-member-title h2 { margin: 0; font-size: 17px; font-weight: 600; color: #1f3833; }
+.sz-member-sub { margin: 6px 0 0; font-size: 13px; color: #7a8b86; }
+.sz-member-sub strong { color: #253a35; font-weight: 600; }
+.sz-member-sub code { color: #7a8b86; font-size: 12.5px; }
+.sz-link { font-size: 13px; color: #3d8b78; text-decoration: none; white-space: nowrap; }
+.sz-link:hover { color: #1f5c4e; text-decoration: underline; }
+
+.sz-member-add {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr 0.7fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+.sz-member-add .sz-field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: #3d4a46;
+}
+.sz-member-add-btn { min-height: 40px; white-space: nowrap; }
+
+.sz-member-table .sz-col-check { width: 44px; }
+.sz-member-table .sz-col-duty { width: 150px; }
+.sz-member-table .sz-col-state { width: 116px; }
+.sz-member-table .sz-col-time { width: 148px; }
+.sz-member-table .sz-col-actions { width: 130px; }
+.sz-member-table .sz-check-cell { width: 44px; text-align: left; }
+.sz-member-table .sz-member-name { font-weight: 600; color: #1f3833; line-height: 1.35; }
+.sz-member-table .sz-member-account { font-size: 12.5px; color: #8b9a95; line-height: 1.35; }
+.sz-member-table .sz-member-state { line-height: 1.35; }
+.sz-member-table .sz-member-substate { font-size: 12px; color: #8b9a95; line-height: 1.35; }
+.sz-member-table .sz-member-time { color: #6b7a75; white-space: nowrap; }
+/* 职务：默认看着像文字，点开才是下拉，避免整列表格被一排输入框切碎 */
+.sz-member-table .sz-inline-select {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    width: auto;
+    min-width: 96px;
+    font-size: 13.5px;
+    color: #253a35;
+}
+.sz-member-table .sz-inline-select:hover,
+.sz-member-table .sz-inline-select:focus { border: 0; background: #eef7f4; }
+
+.sz-member-toolbar { justify-content: space-between; }
+.sz-member-total { font-size: 13px; color: #7a8b86; }
+.sz-member-total strong { color: #253a35; }
+
+.sz-note {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eef7f4;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #4a5a55;
+}
+@media (max-width: 900px) {
+    .sz-member-add { grid-template-columns: minmax(0, 1fr); }
+    .sz-member-head { flex-direction: column; }
+}
+/* 成员页操作列比列表页窄一些（只有移出/重新加入） */
+.sz-member-page .sz-table .sz-actions-column { width: 130px; }

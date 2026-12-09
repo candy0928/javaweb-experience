@@ -215,3 +215,60 @@
     .area-editor-v2 .area-meta { grid-template-columns: minmax(0, 1fr); }
     .area-editor-v2 #map { height: 420px; }
 }
+
+/* ===== 区域地图总览（只读） ===== */
+.sz-area-overview {
+    padding: 18px 18px 16px;
+    border: 1px solid #e6eeeb;
+    border-radius: 10px;
+    background: #ffffff;
+    font-family: "Microsoft YaHei", "微软雅黑", -apple-system, "Segoe UI", sans-serif;
+}
+.sz-overview-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+.sz-overview-head h2 {
+    margin: 0;
+    font-size: 17px;
+    font-weight: 600;
+    color: #1f3833;
+}
+.sz-overview-sub {
+    margin: 6px 0 0;
+    font-size: 13px;
+    color: #7a8b86;
+}
+.sz-overview-sub strong { color: #253a35; font-weight: 600; }
+.sz-overview-missing { color: #8b9a95; }
+.sz-overview-head .btn { flex: none; }
+#overview-map {
+    height: 560px;
+    border: 1px solid #e6eeeb;
+    border-radius: 10px;
+    background: #f7fbfa;
+    position: relative;
+    overflow: hidden;
+}
+.sz-overview-hint {
+    margin: 10px 0 0;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #7a8b86;
+}
+.sz-area-pop { font-size: 13px; line-height: 1.6; min-width: 150px; }
+.sz-area-pop strong { display: block; margin-bottom: 4px; color: #1f3833; }
+.sz-area-pop p { margin: 2px 0; color: #4a5a55; }
+.sz-area-pop-link {
+    display: inline-block;
+    margin-top: 6px;
+    color: #3d8b78;
+    text-decoration: none;
+}
+.sz-area-pop-link:hover { color: #1f5c4e; text-decoration: underline; }
+@media (max-width: 900px) {
+    #overview-map { height: 420px; }
+}

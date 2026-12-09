@@ -22,7 +22,7 @@
             <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-area.jpg" alt="" loading="lazy" width="118" height="70">
         </a>
     </c:if>
-    <a class="sz-entry-card" href="${ctx}/area/map">
+    <a class="sz-entry-card" href="${ctx}/area/overview">
         <span class="sz-entry-card-text">区域地图</span>
         <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-site.jpg" alt="" loading="lazy" width="118" height="70">
     </a>
