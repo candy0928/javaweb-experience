@@ -45,9 +45,10 @@ public class IdentifyPageService {
   }
   return id;
  }
- public PageResult<Map<String,Object>> history(PageQuery page){return history(page,null);}
- public PageResult<Map<String,Object>> history(PageQuery page,String keyword){
-  requireActor();PageResult<IdentifyTask> input=search==null?tasks.pageMine(page):search.tasks(page==null?new PageQuery():page,keyword);List<Map<String,Object>> list=new ArrayList<>();
+ public PageResult<Map<String,Object>> history(PageQuery page){return history(page,null,(String)null);}
+ public PageResult<Map<String,Object>> history(PageQuery page,String keyword){return history(page,keyword,(String)null);}
+ public PageResult<Map<String,Object>> history(PageQuery page,String keyword,String mediaType){
+  requireActor();PageResult<IdentifyTask> input=search==null?tasks.pageMine(page):search.tasks(page==null?new PageQuery():page,keyword,mediaType);List<Map<String,Object>> list=new ArrayList<>();
   for(IdentifyTask t:input.getList())list.add(task(t));return new PageResult<>(input.getTotal(),input.getPageNum(),input.getPageSize(),list);
  }
  public Map<String,Object> detail(Long id){
