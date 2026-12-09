@@ -2,17 +2,19 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<c:set var="navModule" value="audio" scope="request"/>
-<jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/>
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-result.css?v=20261209b">
 <section class="sz-panel sz-sound-result">
     <header class="sz-panel-heading"><div><p class="sz-eyebrow">本次声音辨识</p><h2><c:out value="${sound.statusLabel}"/></h2></div><c:if test="${sound.simulated}"><span class="sz-badge sz-badge-success">模拟结果</span></c:if></header>
     <p class="sz-sound-task-number">任务编号 <c:out value="${sound.taskNo}"/></p>
     <c:choose>
         <c:when test="${sound.status == 'SUCCESS' and sound.hasResult}">
-            <div class="sz-sound-conclusion"><p class="sz-eyebrow"><c:out value="${sound.sourceLabel}"/></p><h1>待鉴定</h1><p>音频与本次任务已保存。当前模拟接口未关联可验证的物种，不据此作出物种判断。</p></div>
+            <div class="sz-sound-conclusion"><p class="sz-eyebrow"><c:out value="${sound.sourceLabel}"/></p>
+                <c:choose><c:when test="${sound.hasSpecies}"><h1><c:out value="${sound.speciesName}"/></h1><p><i><c:out value="${sound.scientificName}"/></i></p><p>已匹配到已知示例录音，并核验物种档案。这是文件指纹匹配的模拟结果，不是真实声音模型推理。</p></c:when>
+                <c:otherwise><h1>待鉴定</h1><p>音频与本次任务已保存，当前录音未匹配到可核验的模拟物种。</p></c:otherwise></c:choose>
+            </div>
             <dl class="sz-profile-fields">
                 <div><dt>结果编号</dt><dd><c:out value="${sound.resultId}"/></dd></div>
-                <div><dt>候选物种</dt><dd>尚未关联</dd></div>
+                <div><dt>候选物种</dt><dd><c:choose><c:when test="${sound.hasSpecies}"><a href="${ctx}/species/${sound.speciesId}"><c:out value="${sound.speciesName}"/></a></c:when><c:otherwise>尚未关联</c:otherwise></c:choose></dd></div>
                 <div><dt>置信度</dt><dd data-sound-confidence>
                     <%-- 读取后台保存的 score，0 到 1 转成百分比；0 也要显示，不能当成没有值。 --%>
                     <c:choose>

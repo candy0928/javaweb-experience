@@ -78,6 +78,14 @@ public class SoundRecognitionTest {
     @Test public void savedConfidenceIsReturnedToResultPage(){service.createAndRecognize(12L);SoundTaskView view=service.detail(8L);assertEquals(new BigDecimal("0.8500"),view.getConfidence());assertTrue(view.isSimulated());assertNull(view.getSpeciesId());}
     @Test public void historicalZeroConfidenceIsPreserved(){service.createAndRecognize(12L);result.score=BigDecimal.ZERO;assertEquals(BigDecimal.ZERO,service.detail(8L).getConfidence());}
     @Test public void missingConfidenceRemainsAbsent(){service.createAndRecognize(12L);result.score=null;assertNull(service.detail(8L).getConfidence());}
+    @Test public void knownAudioSavesSpeciesAndReturnsItsNameToResultPage()throws Exception {
+        com.bjfu.senzhi.entity.Species bird=new com.bjfu.senzhi.entity.Species();bird.setId(727L);bird.setNameCn("大山雀");bird.setNameLatin("Parus minor");bird.setCategory("ANIMAL");bird.setAuditStatus("APPROVED");bird.setDeleted(0);
+        SpeciesService speciesService=proxy(SpeciesService.class,(name,args)->"page".equals(name)?com.bjfu.senzhi.dto.PageResult.of(1,(com.bjfu.senzhi.dto.PageQuery)args[3],Collections.singletonList(bird)):bird);
+        java.lang.reflect.Field demo=SoundRecognitionService.class.getDeclaredField("demo");demo.setAccessible(true);demo.set(service,new com.bjfu.senzhi.service.audio.SoundDemoSpecies(speciesService));
+        file.setFileType("audio/mpeg");file.setSha256("a47128ec80bf1a66d2463a305d8bb997ed1e22e7cb50543843bbb0a8e22a55f1");
+        service.createAndRecognize(12L);assertEquals(Long.valueOf(727),species);assertEquals("SIMULATED",source);
+        SoundTaskView view=service.detail(8L);assertTrue(view.isHasSpecies());assertEquals("大山雀",view.getSpeciesName());assertEquals("Parus minor",view.getScientificName());assertEquals(new BigDecimal("0.8500"),view.getConfidence());
+    }
     @Test public void saveFailureUsesOwnerFailureService(){failSave=true;assertEquals(Long.valueOf(8),service.createAndRecognize(12L));assertEquals(1,failures);assertEquals("FAILED",task.status);assertNull(result);}
     @Test public void imageTaskNotExposedAsAudioDetail(){task.taskType="ANIMAL_ID";rejected(404,()->service.detail(8L));}
     @Test public void safeViewProvidesBeanPropertiesAndStatusDict(){service.createAndRecognize(12L);SoundTaskView view=service.detail(8L);assertTrue(view.isSimulated());assertEquals("模拟结果",view.getSourceLabel());assertEquals("成功",view.getStatusLabel());assertEquals("/api/file/12/content",view.getFile().getUrl());assertEquals(Long.valueOf(9),view.getResultId());}

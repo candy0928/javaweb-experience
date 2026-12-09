@@ -11,7 +11,12 @@ import java.util.Date;
 public class SoundTaskView {
     private final IdentifyTaskDetail detail;
     private final FileView file;
-    public SoundTaskView(IdentifyTaskDetail detail, FileView file) { this.detail = detail; this.file = file; }
+    private final com.bjfu.senzhi.entity.Species species;
+    public SoundTaskView(IdentifyTaskDetail detail, FileView file) { this(detail, file, null); }
+    public SoundTaskView(IdentifyTaskDetail detail, FileView file, com.bjfu.senzhi.entity.Species species) { this.detail = detail; this.file = file; this.species = species; }
+    public boolean isHasSpecies() { return species != null && species.getId().equals(getSpeciesId()); }
+    public String getSpeciesName() { return isHasSpecies() ? species.getNameCn() : null; }
+    public String getScientificName() { return isHasSpecies() ? species.getNameLatin() : null; }
     public Long getId() { return detail.task.id; }
     public String getTaskNo() { return detail.task.taskNo; }
     public String getStatus() { return detail.task.status; }
