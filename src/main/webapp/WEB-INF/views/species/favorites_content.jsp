@@ -3,9 +3,6 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%-- 我的收藏（成员4 交付；登录可见；URL：/my/favorites，片段：?fragment=1） --%>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css?v=20261209a">
-<%-- 左侧固定宽度工作台导航（与识图工作台一致），收藏内容整体向右压缩 --%>
-<div class="sz-favorites-shell">
-<jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/>
 <section class="sz-panel">
     <header class="sz-species-heading">
         <div>
@@ -51,4 +48,3 @@
 
     <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
 </section>
-</div>

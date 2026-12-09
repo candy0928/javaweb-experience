@@ -302,3 +302,29 @@
     outline-offset: 2px;
 }
 #postImageHint:empty { display: none; }
+
+/* 社区列表页调整（2026-12-09）：标题字号统一、搜索区成框、分类标签右上、去下划线 */
+.community-feed-header h1 { font-size: 30px; line-height: 1.4; }
+.community-filter-box {
+    background: #fff;
+    border: 1px solid var(--color-border);
+    border-radius: 12px;
+    padding: 16px 18px;
+    margin-bottom: 16px;
+}
+.community-filter-box + .community-filter-box { margin-top: 0; }
+.community-post-card { position: relative; padding-right: 110px; }
+.community-post-card > .sz-badge {
+    position: absolute;
+    top: 18px;
+    right: 18px;
+    margin: 0;
+}
+.community-posts a { text-decoration: none; }
+.community-posts a:hover { text-decoration: none; color: var(--color-primary-dark); }
+
+/* 社区搜索区：两个筛选框并排一行，关键词输入单独一行（2026-12-09） */
+.community-search-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.community-search-panel .community-filter-box { margin-bottom: 0; }
+.community-search-panel .community-search { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 900px) { .community-search-panel { grid-template-columns: minmax(0, 1fr); } }

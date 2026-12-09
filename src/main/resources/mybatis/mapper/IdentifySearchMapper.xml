@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifySearchMapper">
-<sql id="taskFilter">submitter_id=#{actor} AND deleted=0 AND LOCATE(#{keyword},CONCAT(id,' ',task_no,' ',task_type,' ',status,' ',CASE task_type WHEN 'ANIMAL_ID' THEN '动物识别' WHEN 'PLANT_ID' THEN '植物识别' WHEN 'INDIVIDUAL_MATCH' THEN '个体比对' WHEN 'UAV_COUNT' THEN '无人机计数' WHEN 'SOUND_ID' THEN '声音辨识' ELSE '' END,' ',CASE status WHEN 'PENDING' THEN '待处理' WHEN 'PROCESSING' THEN '处理中' WHEN 'SUCCESS' THEN '成功' WHEN 'FAILED' THEN '失败' ELSE '' END))&gt;0</sql>
+<sql id="taskFilter">submitter_id=#{actor} AND deleted=0
+    <if test="mediaType != null and mediaType != ''">AND media_type = #{mediaType}</if>
+    AND LOCATE(#{keyword},CONCAT(id,' ',task_no,' ',task_type,' ',status,' ',CASE task_type WHEN 'ANIMAL_ID' THEN '动物识别' WHEN 'PLANT_ID' THEN '植物识别' WHEN 'INDIVIDUAL_MATCH' THEN '个体比对' WHEN 'UAV_COUNT' THEN '无人机计数' WHEN 'SOUND_ID' THEN '声音辨识' ELSE '' END,' ',CASE status WHEN 'PENDING' THEN '待处理' WHEN 'PROCESSING' THEN '处理中' WHEN 'SUCCESS' THEN '成功' WHEN 'FAILED' THEN '失败' ELSE '' END))&gt;0</sql>
 <sql id="fileFilter">uploader_id=#{actor} AND deleted=0 AND LOCATE(#{keyword},original_name)&gt;0
   <if test="mediaType != null and mediaType != ''">AND media_type = #{mediaType}</if>
   <if test="fileType != null and fileType != ''">AND file_type = #{fileType}</if>

@@ -17,7 +17,7 @@
     <c:url var="listUrl" value="${listBasePath}"/>
     <section class="community-search-panel" aria-label="帖子筛选">
         <%-- 分类快捷入口只改变 category，并保留当前关键词和分页大小 --%>
-        <div class="community-filter-group">
+        <div class="community-filter-group community-filter-box">
             <h2 class="community-filter-heading">按类搜索</h2>
             <nav class="community-filter-options" aria-label="按分类搜索">
                 <c:url var="allCategoryUrl" value="${listBasePath}">
@@ -50,7 +50,7 @@
         </div>
 
         <%-- 保留原有六个关键词快捷筛选入口 --%>
-        <div class="community-filter-group">
+        <div class="community-filter-group community-filter-box">
             <h2 class="community-filter-heading">按关键词搜索</h2>
             <nav class="community-filter-options" aria-label="按关键词搜索">
                 <c:forTokens items="银杏,鸟类,样线,叶片,松科,鸣声" delims="," var="tag">

@@ -5,7 +5,9 @@
 <c:url var="drafts" value="/community/post/drafts"/>
 <c:url var="newPost" value="/community/post/new"/>
 <nav class="community-nav" aria-label="社区业务导航">
-    <a class="sz-button" href="<c:out value='${published}'/>"<c:if test="${communityNav eq 'public'}"> aria-current="page"</c:if>>社区帖子</a>
+    <c:if test="${communityNav ne 'public'}">
+        <a class="sz-button" href="<c:out value='${published}'/>">社区帖子</a>
+    </c:if>
     <c:if test="${canViewOwned}">
         <a class="sz-button" href="<c:out value='${mine}'/>"<c:if test="${communityNav eq 'mine'}"> aria-current="page"</c:if>>我的帖子</a>
     </c:if>

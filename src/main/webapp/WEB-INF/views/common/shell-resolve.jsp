@@ -18,6 +18,6 @@
     </c:if>
 </c:forEach>
 <c:set var="publicShell" value="${requestScope.shellPublic}" scope="request"/>
-<c:set var="consoleMode" value="${(not publicShell) and mgmtMenuCount > 0}" scope="request"/>
+<c:set var="consoleMode" value="${(requestScope.forceConsole or ((not publicShell) and mgmtMenuCount > 0))}" scope="request"/>
 <%-- 侧栏以外的所有情况都按"顶栏单壳"排版（含 ?shell=public 进来的流程页，它们不再渲染侧栏，必须收成单列） --%>
 <c:set var="topbarOnly" value="${not consoleMode}" scope="request"/>

@@ -1670,3 +1670,8 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { gap: var(--web68-gap, 28px)
 body.sz-workbench.sz-no-sidebar .sz-workbench-grid { padding-block: 30px; gap: var(--web68-gap, 30px); }
 body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 0; }
 body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
+
+
+/* 物种图鉴左栏固定：确保分类目录在桌面端保持吸顶（2026-12-09） */
+.sz-web68-page-main .sz-master-aside { position: sticky !important; top: 16px !important; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 900px) { .sz-web68-page-main .sz-master-aside { position: static !important; max-height: none; } }

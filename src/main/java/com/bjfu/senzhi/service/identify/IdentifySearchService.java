@@ -6,7 +6,8 @@ import com.bjfu.senzhi.dto.*;import com.bjfu.senzhi.dto.identify.*;import com.bj
  private Long actor(){Long id=CurrentUser.id();if(id==null)throw new BizException(401,"请先登录");return id;}
  private String key(String v){String s=v==null?"":v.trim();if(s.length()>80)throw new BizException(422,"关键词不能超过80字");return s;}
  private PageQuery query(PageQuery input,long total){PageQuery q=new PageQuery(input.getPageNum(),input.getPageSize());q.setPageNum((int)Math.min(q.getPageNum(),Math.max(1,(total+q.getPageSize()-1)/q.getPageSize())));if((long)(q.getPageNum()-1)*q.getPageSize()>Integer.MAX_VALUE)throw new BizException(422,"页码过大");return q;}
- public PageResult<IdentifyTask> tasks(PageQuery input,String word){Long user=actor();if(!roles.hasFunc(user,"IDENTIFY"))throw new BizException(403,"无识别权限");String k=key(word);long total=db.tasks(user,k);PageQuery q=query(input,total);return PageResult.of(total,q,db.taskPage(user,k,q.getOffset(),q.getPageSize()));}
+ public PageResult<IdentifyTask> tasks(PageQuery input,String word){return tasks(input,word,null);}
+ public PageResult<IdentifyTask> tasks(PageQuery input,String word,String mediaType){Long user=actor();if(!roles.hasFunc(user,"IDENTIFY"))throw new BizException(403,"无识别权限");String k=key(word);long total=db.tasks(user,k,mediaType);PageQuery q=query(input,total);return PageResult.of(total,q,db.taskPage(user,k,mediaType,q.getOffset(),q.getPageSize()));}
  public PageResult<FileView> files(PageQuery input,String word){return files(input,word,null,null);}
     public PageResult<FileView> files(PageQuery input,String word,String mediaType,String fileType){
         Long user=actor();String k=key(word);
