@@ -130,11 +130,12 @@
 .sz-workbench .m8-workbench-content .m8-detail-nav button,
 .sz-workbench .m8-workbench-content .m8-detail-button { width:auto; min-height:42px; padding:var(--space-sm) var(--space-lg); background:#e8f5f1; border-color:#e8f5f1; color:var(--color-primary-dark); }
 .sz-workbench .m8-workbench-content .m8-detail-nav [aria-pressed=true] { border-color:var(--color-primary); background:#d4f0eb; font-weight:700; }
-.m8-task-summary { margin:0 0 var(--space-lg); padding:var(--space-lg); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
-.m8-detail-map { margin:0 0 var(--space-lg); padding:var(--space-md); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
+.m8-task-summary, .m8-detail-map { margin:0 0 var(--space-lg); border:3px solid #d4f0eb; border-radius:var(--radius); }
+.m8-task-summary { padding:var(--space-lg); background:var(--color-card); }
+.m8-detail-map { padding:var(--space-md); background:#e8f5f1; }
 .m8-detail-map #fieldMap { display:block; margin-top:var(--space-sm); border:1px solid #d4f0eb; border-radius:var(--radius-sm); background:#fff; }
-#fieldMap .map-grid-line { stroke:#d9dedc; stroke-width:1; vector-effect:non-scaling-stroke; }
-#fieldMap .map-axis-label { fill:#66716d; font-size:10px; }
+#fieldMap .map-grid-line { stroke:#d9dedc; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
+#fieldMap .map-axis-label { fill:#59635f; font-size:14px; pointer-events:none; }
 .m8-workbench-content [data-detail-panel="points"],
 .m8-workbench-content [data-detail-panel="lines"],
 .m8-workbench-content [data-detail-panel="checks"] { padding:var(--space-md); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
@@ -145,16 +146,30 @@
 .m8-task-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 20px; }
 .m8-task-summary-grid p { display:grid; grid-template-columns:8em minmax(0,1fr); gap:8px; margin:0; font-size:calc(var(--font-base,14px) + 2px); }
 .m8-summary-actions { margin:var(--space-md) 0 0; }
-.m8-workbench-content #task-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--space-md); }
-.m8-workbench-content #task-actions > form { display:flex; flex-direction:column; align-items:stretch; margin:0; padding:var(--space-lg); background:#e8f5f1; border-radius:var(--radius); }
-.m8-workbench-content #task-actions label { width:100%; color:var(--color-text); font-size:calc(var(--font-base,14px) + 2px); }
-.m8-workbench-content #task-actions label input:not([type=hidden]), .m8-workbench-content #task-actions textarea { width:100%; }
-.m8-workbench-content #task-actions button { width:auto; align-self:flex-start; }
+.m8-workbench-content #task-actions { padding:var(--space-lg); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
+#task-actions > p { margin:0; }
+#task-actions > p + p { margin-top:var(--space-sm); }
+.m8-workbench-content #task-actions > form {
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--space-md);
+    margin:var(--space-md) 0 0; padding-top:var(--space-md); border-top:1px solid #d4f0eb;
+}
+#task-actions label { min-width:0; flex:1 1 min(100%, 18rem); color:var(--color-text); font-size:calc(var(--font-base,14px) + 2px); }
+#task-actions form > p { flex-basis:100%; margin:0; }
+#task-actions button { width:auto; align-self:flex-end; }
 .m8-map-controls { display:flex; flex-wrap:wrap; gap:8px; }
 .m8-map-controls button { margin:0; }
+.m8-workbench-content .m8-detail-table { min-width:0; table-layout:auto; }
+.m8-workbench-content .m8-detail-table th { padding:6px 8px; white-space:nowrap; }
 .m8-detail-table code { white-space:normal; overflow-wrap:anywhere; }
 .m8-detail-table td { vertical-align:top; }
 .m8-detail-table td form { margin:0; }
+#task-points details form label { font-size:calc(var(--font-base,14px) + 2px); }
+#task-points details form label :is(input,select) { font-size:var(--font-base,14px); }
+.m8-workbench-content #task-lines .m8-line-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--space-md); }
+#task-lines .m8-line-editor > label { min-width:0; }
+#task-lines .m8-line-editor :is(input:not([type=hidden]),textarea) { width:100%; height:64px; min-height:64px; box-sizing:border-box; }
+#task-lines .m8-line-editor textarea { resize:none; }
+.m8-line-editor-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:var(--space-sm); }
 .m8-workbench-content .m8-detail-table .m8-delete-button { width:auto; color:#6d7774; }
 .m8-workbench-content .m8-detail-table .m8-delete-button:hover { color:#53615d; border-color:#c9d4d0; }
 .m8-media-table-stack { display:grid; gap:var(--space-lg); }
@@ -169,9 +184,13 @@
 #editorMessage:empty { display:none; }
 
 @media(max-width:850px) {
-    .m8-range-layout, .m8-workbench-content #task-actions { grid-template-columns:minmax(0,1fr); }
+    .m8-range-layout { grid-template-columns:minmax(0,1fr); }
 }
 @media(max-width:600px) {
+    .m8-workbench-content #task-lines .m8-line-editor { grid-template-columns:minmax(0,1fr); }
+    .m8-workbench-content #task-actions > form { flex-direction:column; align-items:stretch; }
+    #task-actions label, #task-actions form > p { flex:none; }
+    #task-actions button { align-self:flex-start; }
     .m8-observation-actions .m8-action-card img { height:64px; }
     .sz-workbench .m8-workbench-content .m8-observation-filter,
     .m8-draft-fields { grid-template-columns:minmax(0,1fr); }
@@ -218,32 +237,33 @@
 #observationForm > .obs-right { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:stretch; }
 /* 模块：去灰线框、薄禾绿背景；用 div 而非 fieldset，便于把标题放进盒子内部；紧凑内边距与间距 */
 #observationForm .obs-module {
-    border:0; border-radius:10px; background:#e8f5f1; padding:10px 14px; margin:0; box-sizing:border-box;
-    min-width:0; display:flex; flex-direction:column; gap:8px;
+    border:0; border-radius:10px; background:#e8f5f1; padding:8px 12px; margin:0; box-sizing:border-box;
+    min-width:0; display:flex; flex-direction:column; gap:var(--gap);
 }
 /* 模块标题：写在盒子内部（不再用 fieldset legend，避免渲染在边框边缘）；间距由模块 gap 统一控制 */
 #observationForm .obs-module-title {
     margin:0; font-weight:700; color:#2d3436; font-size:calc(var(--font-base,14px) + 2px);
 }
-/* 模块内：字段名与输入框之间收紧（全局 label 为 flex column，默认无 gap，这里显式给 4px） */
-#observationForm .obs-module label { gap:4px; }
-/* 模块内：输入框降高——覆盖全局 min-height:2.6em 与 padding:12px，仅作用于模块，不影响主面板 */
-#observationForm .obs-module input:not([type=hidden]),
-#observationForm .obs-module select,
+/* 字段名与对应输入框保持紧凑 */
+#observationForm .obs-module label { flex:none; min-width:0; gap:3px; }
+/* 各区域的单行输入框和下拉框使用同一高度 */
+#observationForm :is(.obs-main-panel, .obs-module) :is(input:not([type=hidden]), select) {
+    box-sizing:border-box; height:50px;
+}
 #observationForm .obs-module textarea { min-height:0; padding:6px 10px; height:auto; }
 
-/* 位置模块：四个输入框单列（一行一个），与左模块一致；GPS 按钮在下方；紧凑间距 */
-#observationForm .obs-module .obs-location-fields {
-    display:grid; grid-template-columns:minmax(0,1fr); gap:8px; width:100%;
-}
-#observationForm .obs-module .obs-location-fields > label { min-width:0; }
+#observationForm .obs-module-fields,
+#observationForm #newIndividual:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap); }
 #observationForm .obs-module > button[data-gps] { width:100%; min-height:0; padding:6px 12px; }
 
+@media (max-width: 650px) {
+    #observationForm > .obs-right { grid-template-columns:minmax(0,1fr); }
+    #observationForm > .obs-top-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #observationForm .obs-top-actions button { padding-inline:8px; white-space:normal; }
+}
 @media (max-width: 500px) {
     #observationForm > .obs-main-panel,
-    #observationForm > .obs-right,
-    #observationForm > .obs-main-panel > .obs-textareas,
-    #observationForm .obs-module .obs-location-fields { grid-template-columns:minmax(0,1fr) !important; }
+    #observationForm > .obs-main-panel > .obs-textareas { grid-template-columns:minmax(0,1fr); }
 }
 /* 输入框上方的字段名调大两个字号，输入框内容保持原字号 */
 #observationForm label { font-size:calc(var(--font-base,14px) + 2px); }

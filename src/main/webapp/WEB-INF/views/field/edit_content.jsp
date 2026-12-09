@@ -5,7 +5,7 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <link rel="stylesheet" href="${ctx}/static/css/field.css?v=m8frontend10">
-<script src="${ctx}/static/js/field.js?v=m8frontend5" defer></script>
+<script src="${ctx}/static/js/field.js?v=m8frontend8" defer></script>
 <div class="container m8-workbench-content sz-module-content sz-panel m8-draft" data-context="${ctx}" data-user="${loginUser.id}">
     <p id="feedback" role="status" aria-live="polite"></p>
     <fmt:formatDate var="startText" value="${task.startTime}" pattern="yyyy-MM-dd'T'HH:mm"/>

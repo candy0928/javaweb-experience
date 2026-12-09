@@ -213,7 +213,7 @@
         areaRing = ring;
         fitBoundary([...areaRing, ...vertices]);
         drawBoundary();
-        areaMessage.textContent = '金色虚线为所选作业区 / 分区边界，请在虚线内绘制。';
+        areaMessage.textContent = '';
       } catch (error) {
         if (version !== areaVersion) return;
         areaKey = undefined;
@@ -281,23 +281,31 @@
     const points = [...d.points.map(p => ({ ...p, label: p.name, kind: 'plan' })), ...d.checks.map(c => ({ ...c, label: `核验#${c.id} ${c.statusLabel}`, kind: 'check' }))];
     const coords = [...boundary, ...areaBoundary, ...lines.flatMap(l => l.points), ...points.map(p => [p.longitude,p.latitude])];
     if (!coords.length) { info.textContent = '暂无空间数据。先填写计划点/边界，保存后地图会同步显示。'; return; }
-    let minX=Math.min(...coords.map(p=>p[0])), maxX=Math.max(...coords.map(p=>p[0])), minY=Math.min(...coords.map(p=>p[1])), maxY=Math.max(...coords.map(p=>p[1]));
-    let dx=Math.max(maxX-minX,0.001),dy=Math.max(maxY-minY,0.001);
-    const project = p => [40+(p[0]-minX)/dx*720,410-(p[1]-minY)/dy*370];
-    const unproject = p => [minX+(p[0]-40)/720*dx,minY+(410-p[1])/370*dy];
+    const minX=Math.min(...coords.map(p=>p[0])), maxX=Math.max(...coords.map(p=>p[0]));
+    const minY=Math.min(...coords.map(p=>p[1])), maxY=Math.max(...coords.map(p=>p[1]));
+    const dx=Math.max(maxX-minX,0.001), dy=Math.max(maxY-minY,0.001);
+    const left=76, top=45, width=690, height=345, bottom=top+height;
+    const project = p => [left+(p[0]-minX)/dx*width,bottom-(p[1]-minY)/dy*height];
+    const unproject = p => [minX+(p[0]-left)/width*dx,minY+(bottom-p[1])/height*dy];
     const node = (tag, attributes, text) => { const n=document.createElementNS(ns,tag);Object.entries(attributes).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;svg.appendChild(n);return n; };
+    const label = (x, y, anchor, text) => node('text', {x,y,'text-anchor':anchor,class:'map-axis-label'}, text);
+    label(left, 25, 'start', '北 ↑ · WGS84');
+    label(left, 441, 'start', '经度（°）');
+    label(left-8, 25, 'end', '纬度（°）');
+    for (let column=0; column<=10; column++) {
+      const x=left+column*width/10;
+      node('line',{x1:x,y1:top,x2:x,y2:bottom,class:'map-grid-line'});
+      if (column%2===0) label(x, 415, 'middle', (minX+column*dx/10).toFixed(4));
+    }
+    for (let row=0; row<=5; row++) {
+      const y=top+row*height/5;
+      node('line',{x1:left,y1:y,x2:left+width,y2:y,class:'map-grid-line'});
+      label(left-8, y+5, 'end', (minY+(1-row/5)*dy).toFixed(4));
+    }
     if(areaBoundary.length){const ref=node('polygon',{points:areaBoundary.map(p=>project(p).join(',')).join(' '),class:'area-boundary'});
       const rangeText=()=>{const xs=areaBoundary.map(p=>p[0]),ys=areaBoundary.map(p=>p[1]);
         return `所选分区范围：经度 ${Math.min(...xs).toFixed(6)} ~ ${Math.max(...xs).toFixed(6)}，纬度 ${Math.min(...ys).toFixed(6)} ~ ${Math.max(...ys).toFixed(6)}（WGS84）`;};
       ref.addEventListener('click',()=>{info.textContent=rangeText();});}
-    for(let tick=0;tick<=5;tick++){
-      const x=40+tick*720/5, y=40+tick*370/5;
-      const longitude=minX+tick*dx/5, latitude=maxY-tick*dy/5;
-      node('line',{x1:x,y1:40,x2:x,y2:410,class:'map-grid-line'});
-      node('line',{x1:40,y1:y,x2:760,y2:y,class:'map-grid-line'});
-      node('text',{x,y:435,'text-anchor':'middle',class:'map-axis-label'},longitude.toFixed(6));
-      node('text',{x:34,y:y+4,'text-anchor':'end',class:'map-axis-label'},latitude.toFixed(6));
-    }
     if(boundary.length)node('polygon',{points:boundary.map(p=>project(p).join(',')).join(' '),class:'boundary'});
     lines.forEach(l=>{const n=node('polyline',{points:l.points.map(p=>project(p).join(',')).join(' '),class:'line'});n.addEventListener('click',()=>info.textContent=l.name);});
     const planForm=$('form[action$=\"/field/point/save\"]');let draggedPoint=null;
