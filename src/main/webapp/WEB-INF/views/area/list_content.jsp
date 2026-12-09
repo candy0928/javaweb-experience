@@ -45,18 +45,12 @@
     <thead>
     <tr>
         <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
-        <th>ID</th>
-        <th>编码</th>
         <th>名称</th>
+        <th>编码</th>
         <th>层级</th>
-        <th>边界</th>
-        <th title="由边界坐标算出的外包矩形，供画任务范围/样点时对位">经纬度范围</th>
-        <th>所属单位</th>
         <th>所属项目</th>
         <th>面积</th>
         <th>状态</th>
-        <th>版本</th>
-        <th>创建时间</th>
         <th class="sz-actions-column">操作</th>
     </tr>
     </thead>
@@ -64,20 +58,13 @@
     <c:forEach items="${page.list}" var="a">
         <tr>
             <td><input type="checkbox" data-list-row value="${a.id}" aria-label="选择作业区编号${a.id}"></td>
-            <td><c:out value="${a.id}"/></td>
-            <td><code><c:out value="${a.areaCode}"/></code></td>
             <td>
                 <%-- 分区向右缩进，一眼能看出层级关系 --%>
                 <c:if test="${a.nodeType == 'ZONE'}">&nbsp;&nbsp;&nbsp;&nbsp;└ </c:if>
                 <c:out value="${a.areaName}"/>
             </td>
+            <td><code><c:out value="${a.areaCode}"/></code></td>
             <td><c:out value="${a.nodeTypeLabel}"/></td>
-            <td><c:out value="${a.boundaryTypeLabel}"/></td>
-            <td class="sz-coord-cell">
-                <c:out value="${a.lngRangeText}"/><br>
-                <c:out value="${a.latRangeText}"/>
-            </td>
-            <td>单位 <c:out value="${a.orgId}"/></td>
             <td>
                 <c:choose>
                     <c:when test="${empty a.projectName}">-</c:when>
@@ -86,8 +73,6 @@
             </td>
             <td><c:out value="${a.areaSizeText}"/></td>
             <td><c:out value="${a.statusLabel}"/></td>
-            <td>v<c:out value="${a.versionNo}"/></td>
-            <td><fmt:formatDate value="${a.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
             <td class="sz-actions-column">
                 <c:choose>
                     <c:when test="${canManage}">
@@ -112,7 +97,7 @@
         </tr>
     </c:forEach>
     <c:if test="${empty page.list}">
-        <tr><td colspan="14" class="sz-state sz-state-empty">暂无作业区<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域</a></c:if></td></tr>
+        <tr><td colspan="8" class="sz-state sz-state-empty">暂无作业区<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/area/map">新建区域</a></c:if></td></tr>
     </c:if>
     </tbody>
 </table></div>

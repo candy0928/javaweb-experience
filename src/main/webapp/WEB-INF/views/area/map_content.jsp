@@ -1,5 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" language="java" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:choose>
     <c:when test="${mode == 'edit'}"><c:set var="pageTitle" value="编辑区域"/></c:when>
@@ -54,6 +55,11 @@
 
     <c:if test="${mode == 'edit'}">
         <p class="sz-area-context"><code><c:out value="${area.areaCode}"/></code> <c:out value="${area.areaName}"/> · 第 <c:out value="${area.versionNo}"/> 版</p>
+        <p class="sz-area-context">
+            经度 <c:out value="${area.lngRangeText}"/> · 纬度 <c:out value="${area.latRangeText}"/>
+            · 面积 <c:out value="${area.areaSizeText}"/>
+            · 创建于 <fmt:formatDate value="${area.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/>
+        </p>
     </c:if>
     <c:if test="${mode == 'zone'}">
         <p class="sz-area-context">所属 <code><c:out value="${parent.areaCode}"/></code> <c:out value="${parent.areaName}"/></p>
