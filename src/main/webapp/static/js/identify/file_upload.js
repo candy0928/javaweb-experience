@@ -10,6 +10,7 @@
     event.preventDefault();
     const file = input.files[0];
     if (!file) { message.textContent = '请选择文件。'; return; }
+    if (form.dataset.audioOnly === 'true' && !/\.(mp3|wav)$/i.test(file.name)) { message.textContent = '这里只能上传 MP3 或 WAV 音频。'; return; }
     if (!/\.(jpe?g|png|mp3|wav)$/i.test(file.name)) { message.textContent = '仅支持 JPG、JPEG、PNG、MP3、WAV。'; return; }
     if (file.size === 0) { message.textContent = '不能上传空文件。'; return; }
     const audio = /\.(mp3|wav)$/i.test(file.name);

@@ -38,7 +38,7 @@
             <c:otherwise><div class="sz-state sz-state-empty">暂无内容</div></c:otherwise>
         </c:choose>
         <%-- 顶栏单壳（无侧栏）的工作台：看完这一页要接着走别的模块时，底部给一排快捷入口，不用绕回首页 --%>
-        <c:if test="${topbarOnly}">
+        <c:if test="${topbarOnly and not requestScope.hideWorkbenchQuickJump}">
             <nav class="sz-page-quick-jump" aria-label="模块快捷入口">
                 <span class="sz-page-quick-jump-label">继续浏览</span>
                 <c:forEach items="${requestScope.publicMenus}" var="qm">

@@ -16,7 +16,7 @@
         player.hidden = !file;
         if (!file) { audio.removeAttribute('src'); audio.load(); return; }
         filename.textContent = file.name; localUrl = URL.createObjectURL(file); audio.src = localUrl;
-        message('可以本地试听；上传成功后才会创建识别任务。');
+        message('');
     });
     audio.addEventListener('error', function () { var hint = root.querySelector('[data-sound-playback-hint]'); hint.textContent = '浏览器暂不能播放此音频，请尝试标准PCM WAV文件。'; });
     upload.addEventListener('submit', async function (event) {

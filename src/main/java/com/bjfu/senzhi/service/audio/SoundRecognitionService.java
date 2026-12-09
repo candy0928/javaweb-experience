@@ -26,6 +26,7 @@ public class SoundRecognitionService {
     private final IdentifyTaskService tasks;
     private final IdentifyFileService files;
     private final RoleService roles;
+    @Autowired(required = false) private SoundDemoSpecies demo;
     @Autowired
     public SoundRecognitionService(IdentifyTaskService tasks, IdentifyFileService files, RoleService roles) {
         this.tasks = tasks; this.files = files; this.roles = roles;
@@ -52,8 +53,9 @@ public class SoundRecognitionService {
         Long id = tasks.createTask("SOUND_ID", "AUDIO", fileId);
         try {
             tasks.markProcessing(id);
-            // 可重复的模拟：物种服务未接入前保存待鉴定结果，不编造物种ID或名称。
-            tasks.saveResult(id, null, SIMULATED_CONFIDENCE, "SIMULATED");
+            // 只有已知录音指纹和正式物种同时核验通过才关联物种，其他录音仍待鉴定。
+            com.bjfu.senzhi.entity.Species matched = demo == null ? null : demo.match(files.metadataMine(requireActor(), fileId));
+            tasks.saveResult(id, matched == null ? null : matched.getId(), SIMULATED_CONFIDENCE, "SIMULATED");
         } catch (RuntimeException failure) {
             log.warn("声音模拟处理未完成 taskId={}", id);
             try { tasks.markFailed(id); }
@@ -66,6 +68,7 @@ public class SoundRecognitionService {
         IdentifyTaskDetail detail = tasks.detailMine(id);
         if (!"SOUND_ID".equals(detail.task.taskType) || !"AUDIO".equals(detail.task.mediaType))
             throw new BizException(404, "声音任务不存在或无权访问");
-        return new SoundTaskView(detail, audioFile(detail.task.fileId));
+        Long speciesId = detail.results == null || detail.results.isEmpty() ? null : detail.results.get(0).speciesId;
+        return new SoundTaskView(detail, audioFile(detail.task.fileId), demo == null ? null : demo.valid(speciesId));
     }
 }

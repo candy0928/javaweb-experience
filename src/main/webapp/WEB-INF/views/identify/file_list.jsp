@@ -6,6 +6,6 @@
 <c:set var="workbenchDescription" value="" scope="request"/>
 <c:set var="workbenchActive" value="identify" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/identify/file_list_content.jsp" scope="request"/>
-<c:set var="shellPublic" value="${true}" scope="request"/>
-<c:set var="m2NavActive" value="files" scope="request"/>
+<c:set var="audioSection" value="files" scope="request"/>
+<jsp:include page="/WEB-INF/views/audio/_list-context.jsp"/>
 <jsp:include page="/WEB-INF/views/common/layout-workbench.jsp"/>
