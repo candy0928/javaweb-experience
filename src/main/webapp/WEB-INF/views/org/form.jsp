@@ -6,4 +6,4 @@
 <c:set var="workbenchActive" value="org" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/org/form_content.jsp" scope="request"/>
 <jsp:include page="/WEB-INF/views/common/layout-workbench.jsp"/>
-<script src="${ctx}/static/js/org-form.js" defer></script>
+<script src="${ctx}/static/js/org-form.js?v=20261209a" defer></script>

@@ -68,6 +68,30 @@
         <include refid="orgFilter"/>
     </select>
 
+    <!-- 列表页筛选：关键词同时匹配名称和编码，状态精确匹配；空值不过滤 -->
+    <sql id="listKeywordFilter">
+        <if test="keyword != null and keyword != ''">
+            AND (w.area_name LIKE CONCAT('%', #{keyword}, '%') OR w.area_code LIKE CONCAT('%', #{keyword}, '%'))
+        </if>
+        <if test="status != null and status != ''">
+            AND w.status = #{status}
+        </if>
+    </sql>
+
+    <select id="selectPageFiltered" resultMap="areaMap">
+        <include refid="listSelect"/>
+        <include refid="orgFilter"/>
+        <include refid="listKeywordFilter"/>
+        ORDER BY (w.parent_id IS NULL) DESC, w.id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countFiltered" resultType="int">
+        SELECT COUNT(*) FROM work_area w WHERE w.deleted = 0
+        <include refid="orgFilter"/>
+        <include refid="listKeywordFilter"/>
+    </select>
+
     <select id="selectAll" resultMap="areaMap">
         <include refid="listSelect"/>
         ORDER BY (w.parent_id IS NULL) DESC, w.id ASC

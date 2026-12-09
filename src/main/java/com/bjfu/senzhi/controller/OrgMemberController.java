@@ -1,5 +1,6 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.entity.SysOrgMember;
@@ -10,6 +11,7 @@ import com.bjfu.senzhi.service.OrgMemberService;
 import com.bjfu.senzhi.service.OrgService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.impl.OrgMemberServiceImpl;
+import com.bjfu.senzhi.util.BatchDeleteRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -171,6 +173,52 @@ public class OrgMemberController {
             log.error("移出成员失败（系统）", e);
             return Result.fail(500, "操作失败：系统异常，请查看控制台日志");
         }
+    }
+
+    /**
+     * 批量移出成员：接口形状与 {@code /api/org/member/remove} 一致，但收 {@code ids[]}，
+     * 返回全组统一的 {@link DeleteResult}（successCount + failList）。
+     *
+     * <p>逐条独立事务：某一条失败（例如是最后一位在岗单位管理者）不影响其他条，
+     * 失败原因进 failList，前端公共 ListUI 直接展示。</p>
+     */
+    @RequestMapping(value = "/api/org/member/batchRemove", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<DeleteResult> batchRemove(@RequestParam(value = "ids[]", required = false) List<Long> ids,
+                                            HttpServletRequest request) {
+        try {
+            requireFunc(request, PERM_ORG);
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        }
+        if (ids == null || ids.isEmpty()) {
+            return Result.fail(422, "请先选择要移出的成员");
+        }
+        if (ids.size() > 100) {
+            return Result.fail(422, "一次最多移出 100 位，请分批操作");
+        }
+        if (ids.contains(null)) {
+            return Result.fail(422, "参数不合法：存在空 id");
+        }
+
+        final Long operatorId = currentUserId(request);
+        DeleteResult result = BatchDeleteRunner.run(ids, new BatchDeleteRunner.Deleter() {
+            @Override
+            public String deleteOne(Long id) {
+                try {
+                    // 逐条判范围：一条越权不影响其他条
+                    requireOrgInScope(request, memberService.detail(id).getOrgId());
+                    memberService.remove(id, operatorId);
+                    return null;
+                } catch (BizException e) {
+                    return e.getMessage();
+                } catch (Exception e) {
+                    log.error("移出成员失败 id=" + id, e);
+                    return "系统异常，请刷新后核实";
+                }
+            }
+        });
+        return Result.ok(result);
     }
 
     /* ==================== 鉴权 ==================== */

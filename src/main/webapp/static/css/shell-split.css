@@ -237,6 +237,25 @@ body.sz-console .sz-atlas-main { padding: 24px 32px 48px; }
     .sz-header-title { font-size: 16px; letter-spacing: 0; }
 }
 
+/* ---------- 页面标题：去掉眉标与面包屑后，标题直接顶到内容区第一行 ---------- */
+.sz-page-heading {
+    margin: 0 0 22px;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+.sz-page-heading h1 {
+    margin: 0;
+    color: #102d27;
+    font-size: 28px;
+    font-weight: 750;
+    line-height: 1.25;
+    letter-spacing: .5px;
+}
+.sz-page-heading .sz-eyebrow,
+.sz-page-heading .sz-page-description,
+.sz-breadcrumb { display: none; }
+
 /* ---------- 公开前台（游客 / 注册用户）：只保留顶部导航 ---------- */
 /* 原来"探索森知"左侧栏与顶栏条目几乎逐条重复，已从 JSP 里删掉，这里把两列栅格收成单列 */
 body.sz-public .sz-web68-page,

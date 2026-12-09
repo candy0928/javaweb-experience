@@ -140,3 +140,339 @@
 }
 .sz-area-title h2 { margin: 0; font-size: 20px; font-weight: 650; }
 .sz-area-context { margin: 0 0 var(--space-lg); color: var(--color-muted); font-size: 13px; }
+
+/* ---------- 列表页版式：对齐野外任务页样例 ---------- */
+
+/* 1) 顶部入口卡片：浅薄荷底 + 左侧文字 + 右侧小图，四张一排 */
+.sz-entry-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 18px;
+    margin: 0 0 16px;
+}
+.sz-entry-card {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 24px;
+    min-height: 96px;
+    padding: 14px 18px;
+    border: 0;
+    border-radius: 10px;
+    background: #e8f5f1;
+    color: #102d27;
+    font: inherit;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: left;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background-color .15s ease;
+}
+.sz-entry-card:hover { background: #d4f0eb; color: #102d27; }
+.sz-entry-card:focus-visible { outline: 2px solid #5fb3a1; outline-offset: 2px; }
+.sz-entry-card-text {
+    flex: 0 1 auto;
+    min-width: 0;
+    line-height: 1.4;
+}
+.sz-entry-card-img {
+    flex: none;
+    width: 118px;
+    height: 70px;
+    border-radius: 6px;
+    object-fit: cover;
+    background: #d4f0eb;
+}
+/* 没有配图的卡片（例如"筛选查询"）用同尺寸浅青绿块占位，保证四张卡等高 */
+.sz-entry-card-blank {
+    flex: none;
+    width: 118px;
+    height: 70px;
+    border-radius: 6px;
+    background: #d4f0eb;
+}
+.sz-entry-card[aria-expanded="true"] { background: #d4f0eb; }
+
+/* 2) 一行统计：紧接卡片下方，把原来两行灰字并成一行 */
+.sz-list-stats {
+    margin: 0 0 18px;
+    color: #6b7a75;
+    font-size: 13px;
+    line-height: 1.7;
+}
+.sz-list-stats strong { color: #102d27; font-weight: 700; }
+.sz-list-stats-time { margin-left: 16px; color: #8b9a95; }
+
+/* 3) 表格：表头浅薄荷、行高统一、整表完整呈现（不横滑、不圆角）；操作列按钮白底描边绿字 */
+.sz-list-page .sz-table-scroll {
+    max-width: none;
+    overflow-x: visible;
+}
+.sz-list-page .sz-table,
+.sz-list-page .sz-wide-table {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #e6eeeb;
+    border-radius: 0;
+    table-layout: fixed;
+}
+.sz-list-page .sz-table th,
+.sz-list-page .sz-table td,
+.sz-list-page .sz-wide-table th,
+.sz-list-page .sz-wide-table td {
+    padding: 10px 12px;
+    white-space: normal;
+    word-break: break-word;
+    overflow-wrap: break-word;
+}
+/* 操作列与复选框列给固定宽度，其余列按剩余宽度等分，保证整表不越过容器 */
+.sz-list-page .sz-table .sz-check-column { width: 44px; }
+.sz-list-page .sz-table .sz-actions-column { width: 200px; white-space: nowrap; }
+.sz-list-page .sz-table thead th {
+    height: 46px;
+    padding-block: 0;
+    border-bottom: 1px solid #dfece8;
+    background: #e8f5f1;
+    color: #102d27;
+    font-size: 14px;
+    font-weight: 700;
+    white-space: nowrap;
+}
+.sz-list-page .sz-table thead th:first-child,
+.sz-list-page .sz-table thead th:last-child { border-radius: 0; }
+.sz-list-page .sz-table td { height: 52px; font-size: 13.5px; }
+.sz-list-page .sz-table tbody tr:hover { background: #f7fbfa; }
+.sz-list-page .sz-table .sz-actions-column { white-space: nowrap; }
+/* 操作列按示例做成纯文字链：编辑 / 建分区 / 停用 / 删除，没有按钮边框和底色 */
+.sz-list-page .sz-table .sz-actions-column .sz-button,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #3d8b78;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.9;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sz-list-page .sz-table .sz-actions-column .sz-button:hover,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger:hover {
+    border: 0;
+    background: none;
+    color: #102d27;
+    text-decoration: underline;
+}
+/* 项与项之间只留一个浅色斜杠分隔，最后一项不带 */
+.sz-list-page .sz-table .sz-actions-column .sz-button:not(:last-child)::after,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger:not(:last-child)::after {
+    content: " / ";
+    color: #a8c3bb;
+    text-decoration: none;
+}
+
+/* 4) 筛选面板：默认收起，点卡片才展开 */
+.sz-list-page .sz-list-filters {
+    margin: 0 0 18px;
+    padding: 16px 18px;
+    border: 1px solid #d4f0eb;
+    border-radius: 10px;
+    background: #f7fbfa;
+}
+.sz-list-page [data-filter-panel][hidden] { display: none; }
+/* 关键词框比原来大两号，作为筛选区的主入口 */
+.sz-list-page .sz-list-filters .sz-search-label { font-size: 14px; }
+.sz-list-page .sz-list-filters input.sz-field[type="search"] {
+    height: 42px;
+    font-size: 16px;
+}
+/*
+ * 单位页的筛选是"外层 div + 内层公共 form"两层套着的：内层 form 不撑满就成了
+ * 一块只占内容宽度的卡片，右边空一大片。这里让内层吃掉外层整行，外层只留边框底。
+ */
+.sz-list-page .sz-list-filters > .sz-list-filters {
+    flex: 1 1 100%;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+}
+/* 字段平分整行，输入框再吃满自己的字段宽度，右侧不留白 */
+.sz-list-page .sz-filter-field { flex: 1 1 220px; }
+.sz-list-page .sz-filter-field .sz-field { width: 100%; box-sizing: border-box; }
+
+/* ===== 表单页（单位 / 项目）：统一两列栅格，长文本跨满整行 ===== */
+/* 原来 .sz-form-grid 没有样式，字段一行一个、又长又散；这里收成紧凑的两列 */
+.sz-form-panel .sz-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px 20px;
+}
+.sz-form-panel .sz-form-grid .sz-field-span { grid-column: 1 / -1; }
+.sz-form-panel .sz-field-label {
+    display: block;
+    margin: 0;
+    font-size: 13px;
+    color: #3d4a46;
+    line-height: 1.7;
+}
+/* 标签文字与必填星号留在同一行：输入框自己另起一行 */
+.sz-form-panel .sz-field-label .sz-field {
+    display: block;
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+    margin-top: 6px;
+}
+.sz-form-panel .sz-field-label .sz-required {
+    margin-left: 2px;
+    color: var(--color-danger);
+}
+.sz-form-panel .sz-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+.sz-form-panel .sz-form-grid .sz-field-label:last-child { margin-bottom: 0; }
+
+/* 5) 底部工具条与分页：左侧「已选 N 项 + 批量删除」全用文字，右侧/下行是分页 */
+.sz-list-page .sz-list-toolbar {
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+    gap: 18px;
+    margin: 0;
+    padding: 12px 2px 14px;
+    border-top: 1px solid #eef4f2;
+    border-bottom: 0;
+    background: none;
+}
+/* 表头已经有全选复选框，工具条里的「全选本页」不再重复一遍 */
+.sz-list-page .sz-list-toolbar .sz-checkbox-label { display: none; }
+.sz-list-page .sz-list-selection {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+.sz-list-page .sz-selected-count { color: #6b7a75; font-size: 13.5px; }
+.sz-list-page .sz-selected-count strong { color: #102d27; font-weight: 700; }
+/* 取消选择 / 批量删除：文字链，不再画按钮 */
+.sz-list-page .sz-list-toolbar .sz-button,
+.sz-list-page .sz-list-toolbar .sz-button-danger {
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    color: #3d8b78;
+    font-size: 13.5px;
+    font-weight: 500;
+    line-height: 1.6;
+    text-decoration: none;
+    cursor: pointer;
+}
+.sz-list-page .sz-list-toolbar .sz-button:hover:not(:disabled),
+.sz-list-page .sz-list-toolbar .sz-button-danger:hover:not(:disabled) {
+    background: none;
+    color: #102d27;
+    text-decoration: underline;
+}
+.sz-list-page .sz-list-toolbar .sz-button:disabled { color: #b9c8c3; cursor: default; }
+/* 底部不再摆一长句提示，原因在悬停与确认弹窗里给 */
+.sz-list-page .sz-list-toolbar .sz-list-hint { display: none; }
+.sz-list-page .sz-list-feedback { margin: 6px 0 0; }
+.sz-list-page .sz-pager {
+    margin-top: 12px;
+    border-top: 0;
+}
+
+/* 窄屏（手机）一封底：桌面不再出现横向滑动条，但手机放不下时不硬压，仍允许表格自己滚 */
+@media (max-width: 760px) {
+    .sz-list-page .sz-table-scroll { overflow-x: auto; }
+    .sz-list-page .sz-table,
+    .sz-list-page .sz-wide-table { min-width: 720px; }
+}
+
+
+/* ===== 单位成员页（成员7）：表格/工具条沿用列表页，表单收成一行，说明只留一句 ===== */
+.sz-member-page { padding: 18px; }
+.sz-member-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 16px;
+    margin-bottom: 14px;
+}
+.sz-member-title h2 { margin: 0; font-size: 17px; font-weight: 600; color: #1f3833; }
+.sz-member-sub { margin: 6px 0 0; font-size: 13px; color: #7a8b86; }
+.sz-member-sub strong { color: #253a35; font-weight: 600; }
+.sz-member-sub code { color: #7a8b86; font-size: 12.5px; }
+.sz-link { font-size: 13px; color: #3d8b78; text-decoration: none; white-space: nowrap; }
+.sz-link:hover { color: #1f5c4e; text-decoration: underline; }
+
+.sz-member-add {
+    display: grid;
+    grid-template-columns: 1.1fr 1.1fr 0.7fr auto;
+    gap: 12px;
+    align-items: end;
+    margin-bottom: 16px;
+}
+.sz-member-add .sz-field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: #3d4a46;
+}
+.sz-member-add-btn { min-height: 40px; white-space: nowrap; }
+
+.sz-member-table .sz-col-check { width: 44px; }
+.sz-member-table .sz-col-duty { width: 150px; }
+.sz-member-table .sz-col-state { width: 116px; }
+.sz-member-table .sz-col-time { width: 148px; }
+.sz-member-table .sz-col-actions { width: 130px; }
+.sz-member-table .sz-check-cell { width: 44px; text-align: left; }
+.sz-member-table .sz-member-name { font-weight: 600; color: #1f3833; line-height: 1.35; }
+.sz-member-table .sz-member-account { font-size: 12.5px; color: #8b9a95; line-height: 1.35; }
+.sz-member-table .sz-member-state { line-height: 1.35; }
+.sz-member-table .sz-member-substate { font-size: 12px; color: #8b9a95; line-height: 1.35; }
+.sz-member-table .sz-member-time { color: #6b7a75; white-space: nowrap; }
+/* 职务：默认看着像文字，点开才是下拉，避免整列表格被一排输入框切碎 */
+.sz-member-table .sz-inline-select {
+    border: 0;
+    background: transparent;
+    padding: 4px 0;
+    width: auto;
+    min-width: 96px;
+    font-size: 13.5px;
+    color: #253a35;
+}
+.sz-member-table .sz-inline-select:hover,
+.sz-member-table .sz-inline-select:focus { border: 0; background: #eef7f4; }
+
+.sz-member-toolbar { justify-content: space-between; }
+.sz-member-total { font-size: 13px; color: #7a8b86; }
+.sz-member-total strong { color: #253a35; }
+
+.sz-note {
+    margin: 12px 0 0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    background: #eef7f4;
+    font-size: 12.5px;
+    line-height: 1.7;
+    color: #4a5a55;
+}
+@media (max-width: 900px) {
+    .sz-member-add { grid-template-columns: minmax(0, 1fr); }
+    .sz-member-head { flex-direction: column; }
+}
+/* 成员页操作列比列表页窄一些（只有移出/重新加入） */
+.sz-member-page .sz-table .sz-actions-column { width: 130px; }

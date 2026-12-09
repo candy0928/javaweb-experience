@@ -55,6 +55,13 @@
         if (err) { err.style.display = 'none'; }
     }
 
+    /** 小字只在需要解释异常时才出；正常状态一律留白 */
+    function setHint(el, text) {
+        if (!el) { return; }
+        el.textContent = text || '';
+        el.hidden = !text;
+    }
+
     function getJson(url) {
         return fetch(url, { credentials: 'same-origin' })
             .then(function (r) {
@@ -72,7 +79,7 @@
         if (!leaderSelect) { return; }
         if (!orgId) {
             leaderSelect.innerHTML = '<option value="">暂不指定</option>';
-            if (leaderHint) { leaderHint.textContent = '负责人从该单位的在岗成员里选'; }
+            setHint(leaderHint, '');
             return;
         }
         getJson(LEADERS_URL + '?orgId=' + encodeURIComponent(orgId))
@@ -91,11 +98,8 @@
                 }
                 leaderSelect.innerHTML = html;
                 if (keepLeaderId) { leaderSelect.value = String(keepLeaderId); }
-                if (leaderHint) {
-                    leaderHint.textContent = list.length
-                        ? '该单位在岗成员 ' + list.length + ' 人'
-                        : '该单位还没有在岗成员，可先留空，去「单位成员」里加人';
-                }
+                // 有人就不出字（下拉里已经能看见他）；一个人都没有才提示一句
+                setHint(leaderHint, list.length ? '' : '该单位还没有在岗成员。');
             })
             .catch(function (e) { fail('加载负责人失败：' + e.message); });
     }
@@ -104,14 +108,14 @@
     function loadAreas(orgId) {
         if (!areaPicker) { return; }
         if (!orgId) {
-            areaPicker.innerHTML = '<p class="sz-count" id="areaHint">先选择承担单位</p>';
+            areaPicker.innerHTML = '';
             return;
         }
         areaPicker.innerHTML = '<p class="sz-count">加载中…</p>';
         getJson(AREAS_URL + '?orgId=' + encodeURIComponent(orgId))
             .then(function (list) {
                 if (!list.length) {
-                    areaPicker.innerHTML = '<p class="sz-count">该单位暂无作业区。可以先去「作业区」新建，再回来绑定项目。</p>';
+                    areaPicker.innerHTML = '<p class="sz-count">该单位还没有作业区。</p>';
                     return;
                 }
                 var html = '<div class="sz-checkbox-grid">';
@@ -176,6 +180,45 @@
         }).then(function (res) {
             if (res.status === 401) { throw new Error('登录已失效，请重新登录'); }
             return res.json();
+        });
+    }
+
+    /* ---------- 重置：回到刚打开页面时的样子 ---------- */
+    // 编辑页恢复成库里的值（含负责人和已勾作业区），新建页清空；右上角已有「返回列表」，
+    // 原来的「取消」和它重复，所以换成这个真正有用的按钮。
+    var INITIAL = {
+        projectName: nameInput ? nameInput.value : '',
+        projectCode: codeInput ? codeInput.value : '',
+        orgId: orgSelect ? orgSelect.value : '',
+        leaderId: originalLeader,
+        startDate: startInput ? startInput.value : '',
+        endDate: endInput ? endInput.value : '',
+        description: descInput ? descInput.value : '',
+        checkedIds: checkedIds.slice()
+    };
+
+    var btnReset = document.getElementById('btnResetProject');
+    if (btnReset) {
+        btnReset.addEventListener('click', function () {
+            clearFail();
+            if (nameInput) { nameInput.value = INITIAL.projectName; }
+            if (codeInput) { codeInput.value = INITIAL.projectCode; }
+            if (startInput) { startInput.value = INITIAL.startDate; }
+            if (endInput) { endInput.value = INITIAL.endDate; }
+            if (descInput) { descInput.value = INITIAL.description; }
+            checkedIds = INITIAL.checkedIds.slice();
+
+            if (orgSelect) { orgSelect.value = INITIAL.orgId; }
+            if (!INITIAL.orgId) {
+                // 没有承担单位：负责人只剩占位项，作业区留白
+                if (leaderSelect) { leaderSelect.innerHTML = '<option value="">暂不指定</option>'; }
+                setHint(leaderHint, '');
+                if (areaPicker) { areaPicker.innerHTML = ''; }
+                return;
+            }
+            // 有承担单位：按原单位重新拉负责人和作业区，并恢复原来的勾选
+            loadLeaders(INITIAL.orgId, INITIAL.leaderId);
+            loadAreas(INITIAL.orgId);
         });
     }
 
