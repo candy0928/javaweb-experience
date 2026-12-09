@@ -8,15 +8,15 @@
 <c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="site-list"
          data-list-ui
          data-object-label="样点"
          data-can-delete="${canManage}"
          data-delete-url="${canManage ? ctx.concat('/api/site/batchDelete') : ''}"
-         data-delete-reason="${canManage ? '逐条校验：被观察记录引用过的样点会被拒绝删除。' : '当前账号没有样点管理权限（AREA），只能查看。'}"
-         data-delete-impact="按《批量删除规范》：被观察记录引用过的样点不能删除，失败记录会逐条列出原因。"
+         data-delete-reason="${canManage ? '' : '当前账号只能查看。'}"
+         data-delete-impact="被观察记录引用过的样点不能删。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}"
          data-ctx="${ctx}"
          data-single-delete-url="${ctx}/api/site/delete">
@@ -40,16 +40,7 @@
 </div>
 
 <p class="sz-list-stats">
-    当前筛选结果：共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
-    <c:if test="${!canManage}">
-        <details class="sz-tip">
-            <summary aria-label="说明">i</summary>
-            <div class="sz-tip-body">
-                <p>当前账号没有作业区权限（AREA），只能查看样点。</p>
-            </div>
-        </details>
-    </c:if>
-    <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
+    共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
 </p>
 
 <%-- 区域筛选：直接 GET 提交，服务端渲染，不依赖 JS；默认收起，点「筛选查询」展开 --%>

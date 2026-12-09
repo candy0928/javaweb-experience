@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <section class="sz-panel sz-form-panel" id="org-form"
          data-mode="${mode}"
          data-org-id="${org.id}"
@@ -29,7 +29,7 @@
                    value="<c:out value='${org.contact}'/>" placeholder="电话或邮箱">
         </label>
 
-        <label class="sz-field-label">简介
+        <label class="sz-field-label sz-field-span">简介
             <textarea class="sz-field" id="intro" rows="4" maxlength="2000"
                       placeholder="例：承担保护区调查任务发布与数据采集"><c:out value="${org.intro}"/></textarea>
         </label>

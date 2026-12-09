@@ -55,6 +55,13 @@
         if (err) { err.style.display = 'none'; }
     }
 
+    /** 小字只在需要解释异常时才出；正常状态一律留白 */
+    function setHint(el, text) {
+        if (!el) { return; }
+        el.textContent = text || '';
+        el.hidden = !text;
+    }
+
     function getJson(url) {
         return fetch(url, { credentials: 'same-origin' })
             .then(function (r) {
@@ -72,7 +79,7 @@
         if (!leaderSelect) { return; }
         if (!orgId) {
             leaderSelect.innerHTML = '<option value="">暂不指定</option>';
-            if (leaderHint) { leaderHint.textContent = '负责人从该单位的在岗成员里选'; }
+            setHint(leaderHint, '');
             return;
         }
         getJson(LEADERS_URL + '?orgId=' + encodeURIComponent(orgId))
@@ -91,11 +98,8 @@
                 }
                 leaderSelect.innerHTML = html;
                 if (keepLeaderId) { leaderSelect.value = String(keepLeaderId); }
-                if (leaderHint) {
-                    leaderHint.textContent = list.length
-                        ? '该单位在岗成员 ' + list.length + ' 人'
-                        : '该单位还没有在岗成员，可先留空，去「单位成员」里加人';
-                }
+                // 有人就不出字（下拉里已经能看见他）；一个人都没有才提示一句
+                setHint(leaderHint, list.length ? '' : '该单位还没有在岗成员。');
             })
             .catch(function (e) { fail('加载负责人失败：' + e.message); });
     }
@@ -104,14 +108,14 @@
     function loadAreas(orgId) {
         if (!areaPicker) { return; }
         if (!orgId) {
-            areaPicker.innerHTML = '<p class="sz-count" id="areaHint">先选择承担单位</p>';
+            areaPicker.innerHTML = '';
             return;
         }
         areaPicker.innerHTML = '<p class="sz-count">加载中…</p>';
         getJson(AREAS_URL + '?orgId=' + encodeURIComponent(orgId))
             .then(function (list) {
                 if (!list.length) {
-                    areaPicker.innerHTML = '<p class="sz-count">该单位暂无作业区。可以先去「作业区」新建，再回来绑定项目。</p>';
+                    areaPicker.innerHTML = '<p class="sz-count">该单位还没有作业区。</p>';
                     return;
                 }
                 var html = '<div class="sz-checkbox-grid">';
@@ -206,10 +210,10 @@
 
             if (orgSelect) { orgSelect.value = INITIAL.orgId; }
             if (!INITIAL.orgId) {
-                // 没有承担单位：负责人只剩占位项，作业区回到"先选择承担单位"
+                // 没有承担单位：负责人只剩占位项，作业区留白
                 if (leaderSelect) { leaderSelect.innerHTML = '<option value="">暂不指定</option>'; }
-                if (leaderHint) { leaderHint.textContent = '负责人从该单位的在岗成员里选'; }
-                if (areaPicker) { areaPicker.innerHTML = '<p class="sz-count" id="areaHint">先选择承担单位</p>'; }
+                setHint(leaderHint, '');
+                if (areaPicker) { areaPicker.innerHTML = ''; }
                 return;
             }
             // 有承担单位：按原单位重新拉负责人和作业区，并恢复原来的勾选

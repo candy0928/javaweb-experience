@@ -10,7 +10,7 @@
     <c:if test="${mc.active}"><c:set var="activeCount" value="${activeCount + 1}"/></c:if>
 </c:forEach>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <section class="sz-panel sz-list-ui sz-list-page sz-member-page" id="org-member"
          <%-- data-list-ui 打开成员3 的公共 ListUI：勾选计数、取消选择、批量移出都对它负责 --%>
          data-list-ui
@@ -23,14 +23,22 @@
          data-object-label="成员"
          data-can-delete="true"
          data-delete-url="${ctx}/api/org/member/batchRemove"
-         data-delete-impact="移出后状态变「已离岗」，记录保留，需要时可以重新加入；最后一位在岗「单位管理者」不能移出。"
+         data-delete-impact="移出后只标记为已离岗，可以再加回来。"
          data-total="${fn:length(members)}"
          data-page-num="1"
          data-page-size="${fn:length(members)}">
 
     <header class="sz-member-head">
         <div class="sz-member-title">
-            <h2><c:out value="${org.orgName}"/> · 单位成员</h2>
+            <h2><c:out value="${org.orgName}"/> · 单位成员
+                <details class="sz-tip">
+                    <summary aria-label="成员范围与职务说明">i</summary>
+                    <div class="sz-tip-body">
+                        <p>只显示并管理本单位成员。</p>
+                        <p>职务只影响展示与统计，系统权限来自角色授权。</p>
+                    </div>
+                </details>
+            </h2>
             <p class="sz-member-sub">
                 共 <strong>${fn:length(members)}</strong> 位 · 在岗 <strong>${activeCount}</strong> 位 · 编码 <code><c:out value="${org.orgCode}"/></code>
             </p>
@@ -139,8 +147,6 @@
         <p class="sz-list-hint" data-list-delete-reason></p>
     </div>
     <div class="sz-list-feedback sz-alert" data-list-feedback role="status" aria-live="polite" hidden></div>
-
-    <p class="sz-note">数据范围：只显示并管理本单位成员。职务只影响展示与统计，系统权限来自角色授权。</p>
 
     <div class="sz-state sz-state-error" id="memberError" role="alert" hidden></div>
 </section>

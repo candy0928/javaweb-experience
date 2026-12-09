@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209h">
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -50,7 +50,7 @@
     <div class="area-meta">
         <section class="area-meta-draw">
             <h3>取点</h3>
-            <p class="site-tip">在地图上点一下取点，标记可以拖着微调；坐标不方便点，就直接填下面的数字。</p>
+            <p class="site-tip">图上点一下落点，也可直接填经纬度。</p>
 
             <div class="coord-row area-coord-row">
                 <label class="area-coord">

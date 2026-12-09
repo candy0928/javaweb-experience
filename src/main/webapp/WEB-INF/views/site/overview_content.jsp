@@ -11,7 +11,7 @@
         <div>
             <h2>区域地图</h2>
             <p class="sz-overview-sub" id="overviewSummary">
-                共 <strong>${siteTotal}</strong> 个样点 · 统计时间：<%= new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date()) %>
+                共 <strong>${siteTotal}</strong> 个样点
             </p>
         </div>
         <div class="sz-overview-actions">
@@ -21,7 +21,7 @@
     </div>
 
     <div id="overview-map"></div>
-    <p class="sz-overview-hint">一个圆点就是一个样点，点开看它的资料，再跳到编辑页改坐标。浅色块是所属区域的边界，只作位置参照。</p>
+    <p class="sz-overview-hint">点圆点看资料，可跳到编辑页改坐标。</p>
 
     <%-- 样点以 data-* 输出；引号由 c:out 转义成实体，JS 读 attribute 时自动还原 --%>
     <c:forEach items="${sites}" var="s">

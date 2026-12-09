@@ -9,7 +9,7 @@
 </c:choose>
 
 <link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209h">
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="area-editor-context" class="sz-area-editor area-editor-v2"  data-ctx="${ctx}" data-mode="${mode}"
@@ -164,7 +164,7 @@
                     <details class="sz-tip">
                         <summary aria-label="版本说明">i</summary>
                         <div class="sz-tip-body">
-                            <p>保存后版本号自动加一，旧边界仍留在版本表里，可回溯。</p>
+                            <p>保存后版本号自动加一，旧边界可回溯。</p>
                         </div>
                     </details>
                 </c:if>

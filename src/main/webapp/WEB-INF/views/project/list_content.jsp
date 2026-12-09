@@ -9,7 +9,7 @@
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'orgId': filterOrgId, 'status': filterStatus}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>
@@ -23,8 +23,8 @@
          data-object-label="项目"
          data-can-delete="${canManage}"
          data-delete-url="${canManage ? ctx.concat('/api/project/batchDelete') : ''}"
-         data-delete-reason="${canManage ? '逐条校验：有野外任务的项目会被拒绝删除，可改用停用。' : '当前账号没有项目管理权限，只能查看。'}"
-         data-delete-impact="按《批量删除规范》：有野外任务的项目不能删除，失败记录会逐条列出原因。"
+         data-delete-reason="${canManage ? '有野外任务的项目不能删，只能停用。' : '当前账号只能查看。'}"
+         data-delete-impact="有野外任务的项目只能停用，不能删。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}"
          data-ctx="${ctx}"
          data-status-url="${ctx}/api/project/status"
@@ -45,7 +45,7 @@
 </div>
 
 <p class="sz-list-stats">
-    当前筛选结果：共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
+    共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
     <c:if test="${not empty scopeOrgId}">
         <details class="sz-tip">
             <summary aria-label="说明">i</summary>
@@ -54,7 +54,6 @@
             </div>
         </details>
     </c:if>
-    <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
 </p>
 
 <%-- 承担单位筛选：GET 直提，服务端渲染；默认收起，点「筛选查询」展开 --%>

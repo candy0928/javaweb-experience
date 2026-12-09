@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <%-- 本页专用小样式：作业区多选排成两列，不动成员3 的 base.css --%>
 <style>
     .sz-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -51,7 +51,8 @@
             <select class="sz-field" id="leaderId">
                 <option value="">暂不指定</option>
             </select>
-            <span class="sz-count" id="leaderHint">负责人从该单位的在岗成员里选</span>
+            <%-- 平时不显示；只有"该单位还没有在岗成员"这类需要说明的情况才出字 --%>
+            <span class="sz-count" id="leaderHint" hidden></span>
         </label>
 
         <label class="sz-field-label">开始日期
@@ -76,16 +77,13 @@
             <details class="sz-tip">
                 <summary aria-label="作业区勾选规则">i</summary>
                 <div class="sz-tip-body">
-                    <p>只能勾选承担单位名下的「区域」，分区跟着父区域走，不单独挂项目。</p>
-                    <p>保存时会校验：作业区必须属于所选承担单位；负责人必须是该单位在岗成员；结束日期不能早于开始日期。</p>
-                    <p>停用项目时会检查下面是否还有野外任务，有任务不让停。</p>
+                    <p>只勾承担单位名下的区域，分区跟着父区域走。</p>
+                    <p>保存时会核对：作业区属于该单位、负责人在岗、结束日期不早于开始日期。</p>
                 </div>
             </details>
         </div>
     </div>
-    <div id="areaPicker" class="sz-area-picker">
-        <p class="sz-count" id="areaHint">先选择承担单位</p>
-    </div>
+    <div id="areaPicker" class="sz-area-picker"></div>
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveProject">${mode == 'edit' ? '保存修改' : '创建项目'}</button>

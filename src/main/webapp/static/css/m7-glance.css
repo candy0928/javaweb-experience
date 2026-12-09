@@ -306,6 +306,35 @@
 .sz-list-page .sz-filter-field { flex: 1 1 220px; }
 .sz-list-page .sz-filter-field .sz-field { width: 100%; box-sizing: border-box; }
 
+/* ===== 表单页（单位 / 项目）：统一两列栅格，长文本跨满整行 ===== */
+/* 原来 .sz-form-grid 没有样式，字段一行一个、又长又散；这里收成紧凑的两列 */
+.sz-form-panel .sz-form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+    gap: 14px 20px;
+}
+.sz-form-panel .sz-form-grid .sz-field-span { grid-column: 1 / -1; }
+.sz-form-panel .sz-field-label {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin: 0;
+    font-size: 13px;
+    color: #3d4a46;
+}
+.sz-form-panel .sz-field-label .sz-field {
+    width: 100%;
+    min-height: 42px;
+    box-sizing: border-box;
+}
+.sz-form-panel .sz-form-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 20px;
+}
+.sz-form-panel .sz-form-grid .sz-field-label:last-child { margin-bottom: 0; }
+
 /* 5) 底部工具条与分页：左侧「已选 N 项 + 批量删除」全用文字，右侧/下行是分页 */
 .sz-list-page .sz-list-toolbar {
     display: flex;

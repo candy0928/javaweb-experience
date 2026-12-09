@@ -11,7 +11,7 @@
         <div>
             <h2>区域地图</h2>
             <p class="sz-overview-sub" id="overviewSummary">
-                共 <strong>${areaTotal}</strong> 个作业区 / 分区 · 统计时间：<%= new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date()) %>
+                共 <strong>${areaTotal}</strong> 个作业区 / 分区
             </p>
         </div>
         <div class="sz-overview-actions">
@@ -21,7 +21,7 @@
     </div>
 
     <div id="overview-map"></div>
-    <p class="sz-overview-hint">点图形可以看这个区域的资料，再跳到编辑页重画边界。分区用浅色虚线表示，画在所属区域里面。</p>
+    <p class="sz-overview-hint">点图形看资料，可跳到编辑页重画边界。</p>
 
     <%-- 数据以 data-* 输出，避免在 JSP 里手拼 JSON；c:out 会把引号转义成实体，JS 读 attribute 时自动还原 --%>
     <c:forEach items="${areas}" var="a">

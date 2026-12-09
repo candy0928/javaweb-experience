@@ -7,15 +7,15 @@
 <c:set var="listFilterEnabled" value="true" scope="request"/>
 <c:set var="listKeywordLabel" value="名称/编码" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="area-list"
          data-list-ui
          data-object-label="作业区"
          data-can-delete="${canManage}"
-         data-delete-reason="${canManage ? '删除前服务端会逐条检查是否还有分区、是否已被野外任务引用。' : '当前账号没有作业区管理权限（AREA），只能查看。'}"
+         data-delete-reason="${canManage ? '' : '当前账号只能查看。'}"
          data-delete-url="${canManage ? ctx.concat('/area/api/batchDelete') : ''}"
-         data-delete-impact="按《批量删除规范》：有分区或已被野外任务引用的作业区不能删除，只能停用；边界版本记录会保留。"
+         data-delete-impact="有分区或被野外任务引用的区域只能停用，不能删。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 
 <div class="sz-entry-cards">
@@ -37,8 +37,7 @@
 </div>
 
 <p class="sz-list-stats">
-    当前筛选结果：共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
-    <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
+    共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
 </p>
 
 <%-- 筛选：直接 GET 提交，服务端渲染，不依赖 JS；默认收起，点「筛选查询」展开 --%>

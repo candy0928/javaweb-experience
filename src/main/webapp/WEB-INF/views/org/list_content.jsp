@@ -9,7 +9,7 @@
 <c:set var="listKeywordLabel" value="名称/编号" scope="request"/>
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209e">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209f">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="org-list"
          data-list-ui
@@ -35,18 +35,16 @@
 </div>
 
 <p class="sz-list-stats">
-    当前筛选结果：共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
+    共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
     <%-- 数据范围只对单位管理员有影响，收进 ⓘ，不占正文 --%>
     <c:if test="${not empty scopeOrgId}">
         <details class="sz-tip">
             <summary aria-label="说明">i</summary>
             <div class="sz-tip-body">
                 <p>当前账号是单位管理员，列表只显示本单位。</p>
-                <p>新建单位由超级管理员操作。</p>
             </div>
         </details>
     </c:if>
-    <span class="sz-list-stats-time">统计时间：<%= new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").format(new Date()) %></span>
 </p>
 
 <div class="sz-list-filters" data-filter-panel<c:if test="${empty filterKeyword and empty filterStatus}"> hidden</c:if>>
