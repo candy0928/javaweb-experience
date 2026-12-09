@@ -9,6 +9,8 @@
                         gap: 8px 16px; margin: 8px 0 4px; padding: 12px; background: #f3f7f5; border-radius: 8px; }
     .sz-checkbox { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #102d27; }
     .sz-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 20px; }
+    /* 简介这类长文本字段跨满整行，右边不留空白 */
+    .sz-form-grid .sz-field-span { grid-column: 1 / -1; }
 </style>
 <section class="sz-panel sz-form-panel" id="project-form"
          data-mode="${mode}"
@@ -62,7 +64,7 @@
                    value="<fmt:formatDate value='${project.endDate}' pattern='yyyy-MM-dd'/>">
         </label>
 
-        <label class="sz-field-label">项目简介
+        <label class="sz-field-label sz-field-span">项目简介
             <textarea class="sz-field" id="description" rows="4" maxlength="500"
                       placeholder="调查对象、方法、涉及区域，例如：针对松山区域针叶林群落的样方调查与物种编目"><c:out value="${project.description}"/></textarea>
         </label>
