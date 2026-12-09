@@ -138,13 +138,13 @@
                 <button class="btn" id="btnCenterReset" type="button"
                         title="放弃输入框里的改动，恢复成当前图形实际的中心">重置</button>
             </div>
-            <div class="mode-tip" id="centerTip">地图上点或拖顶点，数字会自动回填</div>
 
-            <div class="stat" id="stat">尚未开始绘制</div>
-            <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
-            <div class="stat stat-coord" id="rangeStat">经纬度范围 暂无</div>
-            <div class="mode-tip" id="coordTip">光标位置：把鼠标移到地图上即可读取经纬度</div>
-            <div class="mode-tip" id="modeTip"></div>
+            <%-- 三个绘制操作按钮从右侧资料卡移到绘图区下方，贴着它所属的操作 --%>
+            <div class="btn-row area-draw-actions">
+                <button class="btn" id="btnUndo" type="button">撤销上一个点</button>
+                <button class="btn" id="btnClear" type="button" title="清空当前图形，从空白开始重新画边界">重画边界</button>
+                <button class="btn" id="btnCopyRange" type="button" title="把当前边界的经纬度范围复制到剪贴板，可直接发给画任务范围的人">复制经纬度范围</button>
+            </div>
         </section>
 
         <section class="area-meta-card">
@@ -175,6 +175,15 @@
                 </c:if>
             </div>
 
+            <%-- 原绘图区那几行灰底小字搬到这里，用资料行的形式呈现，左边写"是什么"、右边写"现在是多少" --%>
+            <p class="meta-line"><span>取点 / 面积</span><strong id="stat">尚未开始绘制</strong></p>
+            <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
+            <p class="meta-line"><span>当前边界</span><strong class="meta-num" id="rangeStat">经纬度范围 暂无</strong></p>
+            <p class="meta-line"><span>光标位置</span><strong class="meta-num" id="coordTip">暂无（把鼠标移到地图上读取）</strong></p>
+            <p class="meta-line meta-line-long"><span>数字回填</span><strong id="centerTip">地图上点或拖顶点，数字会自动回填</strong></p>
+            <p class="meta-line meta-line-long"><span>操作说明</span><strong id="modeTip"></strong></p>
+
+            <span class="meta-section-label">基本资料</span>
             <p class="meta-line"><span>坐标系 / 位置来源</span><strong>WGS84 / 地图点击或手工输入</strong></p>
             <p class="meta-line">
                 <span>边界 / 版本</span>
@@ -182,15 +191,6 @@
                     <c:choose>
                         <c:when test="${mode == 'edit'}">第 <c:out value="${area.versionNo}"/> 版</c:when>
                         <c:otherwise>保存后生成</c:otherwise>
-                    </c:choose>
-                </strong>
-            </p>
-            <p class="meta-line">
-                <span>面积</span>
-                <strong>
-                    <c:choose>
-                        <c:when test="${mode == 'edit'}"><c:out value="${area.areaSizeText}"/></c:when>
-                        <c:otherwise>画完后自动计算</c:otherwise>
                     </c:choose>
                 </strong>
             </p>
@@ -202,11 +202,6 @@
                 <p class="meta-line"><span>所属区域</span><strong><c:out value="${parent.areaName}"/></strong></p>
             </c:if>
 
-            <div class="btn-row">
-                <button class="btn" id="btnUndo" type="button">撤销上一个点</button>
-                <button class="btn" id="btnClear" type="button" title="清空当前图形，从空白开始重新画边界">重画边界</button>
-                <button class="btn" id="btnCopyRange" type="button" title="把当前边界的经纬度范围复制到剪贴板，可直接发给画任务范围的人">复制经纬度范围</button>
-            </div>
             <div class="btn-row area-save-row">
                 <button class="btn btn-primary" id="btnSave" type="button">${mode == 'edit' ? '保存修改' : (mode == 'zone' ? '保存分区' : '保存区域')}</button>
                 <a class="btn" href="${ctx}/area/list">返回列表</a>
@@ -214,4 +209,4 @@
         </section>
     </div>
 </div>
-<script src="${ctx}/static/js/area-map.js?v=20261208c"></script>
+<script src="${ctx}/static/js/area-map.js?v=20261209b"></script>

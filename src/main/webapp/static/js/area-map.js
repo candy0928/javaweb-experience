@@ -177,7 +177,7 @@
      */
     function updateRange() {
         if (!rangeEl) { return; }
-        var txt = '当前边界：' + fmtRange(bboxOf(currentPoints()));
+        var txt = fmtRange(bboxOf(currentPoints()));
         if (isZone && parentOutline.length >= 3) {
             txt += '　｜　所属区域：' + fmtRange(bboxOf(parentOutline));
         }
@@ -187,7 +187,7 @@
     /** 光标实时经纬度：画的时候能看着数走，不用凭感觉点 */
     function updateCoord(lng, lat) {
         if (!coordEl || !isFinite(lng) || !isFinite(lat)) { return; }
-        coordEl.textContent = '光标位置：' + lng.toFixed(6) + '°E, ' + lat.toFixed(6) + '°N';
+        coordEl.textContent = lng.toFixed(6) + '°E, ' + lat.toFixed(6) + '°N';
     }
 
     /** 把范围文本复制走：成员8 画任务范围时要的正是这几个数 */
