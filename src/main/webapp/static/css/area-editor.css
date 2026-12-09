@@ -35,3 +35,148 @@
 /* 可拖拽顶点：白心绿边小方块，提示"这里能抓" */
 .sz-vertex{background:#fff;border:2px solid #5fb3a1;border-radius:2px;cursor:move;box-shadow:0 1px 3px rgba(0,0,0,.2)}
 .sz-vertex-radius{background:#5fb3a1;border-color:#4c4c4c;border-radius:50%;cursor:ew-resize}
+
+/* ===== 2026-12-09 版式：字段并排顶部 → 地图一整行 → 边界绘制 / 作业区资料 两块 ===== */
+.area-editor-v2 {
+    display: grid;
+    gap: 16px;
+    grid-template-columns: minmax(0, 1fr);
+}
+
+/* 第一行：名称 / 单位 / 项目 */
+.area-editor-v2 .area-top-fields {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr 1fr;
+    gap: 16px;
+    align-items: end;
+    padding: 16px 18px;
+    border: 1px solid #e6eeeb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.area-editor-v2 .area-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    min-width: 0;
+    font-size: 13px;
+    color: #3d4a46;
+}
+.area-editor-v2 .area-field > span { color: #3d4a46; }
+.area-editor-v2 .area-req { color: #c0392b; font-weight: 700; }
+.area-editor-v2 .area-field input[type=text],
+.area-editor-v2 .area-field input[type=number],
+.area-editor-v2 .area-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #dfe8e5;
+    border-radius: 8px;
+    background: #ffffff;
+    font-size: 14px;
+    color: #102d27;
+}
+.area-editor-v2 .area-static {
+    min-height: 42px;
+    padding: 10px 12px;
+    border: 1px dashed #dfe8e5;
+    border-radius: 8px;
+    background: #f7fbfa;
+    font-size: 14px;
+    color: #3d4a46;
+}
+
+/* 第二行：地图 */
+.area-editor-v2 #map {
+    width: 100%;
+    height: 520px;
+    border: 1px solid #e6eeeb;
+    border-radius: 10px;
+    background: #f7fbfa;
+    position: relative;
+    overflow: hidden;
+    flex: none;
+}
+
+/* 第三行：左右两块 */
+.area-editor-v2 .area-meta {
+    display: grid;
+    grid-template-columns: 1.15fr 1fr;
+    gap: 16px;
+    align-items: start;
+}
+.area-editor-v2 .area-meta-draw,
+.area-editor-v2 .area-meta-card {
+    padding: 16px 18px;
+    border: 1px solid #e6eeeb;
+    border-radius: 10px;
+    background: #ffffff;
+}
+.area-editor-v2 .area-meta-draw h3,
+.area-editor-v2 .area-meta-card h3 {
+    margin: 0 0 4px;
+    font-size: 18px;
+    font-weight: 700;
+    color: #102d27;
+}
+.area-editor-v2 .area-meta-head {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 6px;
+}
+.area-editor-v2 .area-meta-head h3 { margin: 0; }
+.area-editor-v2 .area-field-label {
+    display: block;
+    margin: 14px 0 6px;
+    font-size: 13px;
+    color: #3d4a46;
+}
+.area-editor-v2 .radios {
+    display: flex;
+    gap: 14px;
+    font-size: 14px;
+    color: #3d4a46;
+}
+.area-editor-v2 .area-coord {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    flex: 1;
+    min-width: 0;
+    font-size: 13px;
+    color: #6b7a75;
+    margin: 0;
+}
+.area-editor-v2 .area-coord input {
+    min-height: 42px;
+    padding: 9px 12px;
+    border: 1px solid #dfe8e5;
+    border-radius: 8px;
+    font-size: 15px;
+    color: #102d27;
+}
+.area-editor-v2 .area-coord-row { margin-top: 12px; }
+.area-editor-v2 .meta-line {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 14px;
+    margin: 0;
+    padding: 10px 0;
+    border-bottom: 1px dashed #edf3f1;
+    font-size: 13.5px;
+}
+.area-editor-v2 .meta-line > span { color: #6b7a75; }
+.area-editor-v2 .meta-line > strong { color: #102d27; font-weight: 600; text-align: right; }
+.area-editor-v2 .area-save-row { margin-top: 12px; }
+.area-editor-v2 .btn {
+    border-radius: 8px;
+    font-size: 13.5px;
+}
+
+@media (max-width: 900px) {
+    .area-editor-v2 .area-top-fields { grid-template-columns: minmax(0, 1fr); }
+    .area-editor-v2 .area-meta { grid-template-columns: minmax(0, 1fr); }
+    .area-editor-v2 #map { height: 420px; }
+}
