@@ -153,8 +153,8 @@
 .sz-entry-card {
     display: flex;
     align-items: center;
-    justify-content: space-between;
-    gap: 12px;
+    justify-content: center;
+    gap: 24px;
     min-height: 96px;
     padding: 14px 18px;
     border: 0;
@@ -172,7 +172,7 @@
 .sz-entry-card:hover { background: #d4f0eb; color: #102d27; }
 .sz-entry-card:focus-visible { outline: 2px solid #5fb3a1; outline-offset: 2px; }
 .sz-entry-card-text {
-    flex: 1 1 auto;
+    flex: 0 1 auto;
     min-width: 0;
     line-height: 1.4;
 }

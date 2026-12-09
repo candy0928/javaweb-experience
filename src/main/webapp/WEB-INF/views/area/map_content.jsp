@@ -8,8 +8,8 @@
     <c:otherwise><c:set var="pageTitle" value="新建区域"/></c:otherwise>
 </c:choose>
 
-<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209c">
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
+<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209d">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209d">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="area-editor-context" class="sz-area-editor area-editor-v2"  data-ctx="${ctx}" data-mode="${mode}"
@@ -105,7 +105,7 @@
     <%-- 第三行：左「边界绘制」，右「作业区资料」，文字口径对齐组长给的示例 --%>
     <div class="area-meta">
         <section class="area-meta-draw">
-            <h3>边界绘制</h3>
+            <h3>绘制边界</h3>
 
             <span class="area-field-label">边界类型 <b class="area-req">*</b></span>
             <div class="radios">
@@ -180,15 +180,15 @@
             </div>
 
             <%-- 原绘图区那几行灰底小字搬到这里，用资料行的形式呈现，左边写"是什么"、右边写"现在是多少" --%>
-            <p class="meta-line"><span>取点 / 面积</span><strong id="stat">尚未开始绘制</strong></p>
+            <p class="meta-line"><span>已取点数</span><strong id="stat">尚未开始绘制</strong></p>
             <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
-            <p class="meta-line"><span>当前边界</span><strong class="meta-num" id="rangeStat">暂无</strong></p>
-            <p class="meta-line"><span>光标位置</span><strong class="meta-num" id="coordTip">暂无</strong></p>
+            <p class="meta-line"><span>边界范围</span><strong class="meta-num" id="rangeStat">暂无</strong></p>
+            <p class="meta-line"><span>光标经纬度</span><strong class="meta-num" id="coordTip">暂无</strong></p>
             <%-- 位置来源跟着实际操作走：读库回填 / 地图点击 / 手工输入，三种状态由 area-map.js 更新 --%>
-            <p class="meta-line"><span>坐标系 / 位置来源</span><strong id="coordSource">WGS84 · 待绘制</strong></p>
+            <p class="meta-line"><span>坐标来源</span><strong id="coordSource">WGS84，未绘制</strong></p>
 
             <p class="meta-line">
-                <span>边界 / 版本</span>
+                <span>边界版本</span>
                 <strong>
                     <c:choose>
                         <c:when test="${mode == 'edit'}">第 <c:out value="${area.versionNo}"/> 版</c:when>
@@ -211,4 +211,4 @@
         </section>
     </div>
 </div>
-<script src="${ctx}/static/js/area-map.js?v=20261209c"></script>
+<script src="${ctx}/static/js/area-map.js?v=20261209d"></script>

@@ -4,7 +4,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="listBasePath" value="/area/list" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209d">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="area-list"
          data-list-ui
@@ -25,10 +25,6 @@
     <a class="sz-entry-card" href="${ctx}/area/map">
         <span class="sz-entry-card-text">区域地图</span>
         <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-site.jpg" alt="" loading="lazy" width="118" height="70">
-    </a>
-    <a class="sz-entry-card" href="#list-selection">
-        <span class="sz-entry-card-text">批量删除</span>
-        <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-project.jpg" alt="" loading="lazy" width="118" height="70">
     </a>
 </div>
 

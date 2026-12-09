@@ -9,7 +9,7 @@
 <c:set var="listKeywordLabel" value="名称/编号" scope="request"/>
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209d">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="org-list"
          data-list-ui

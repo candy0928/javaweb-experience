@@ -103,12 +103,14 @@
 /* 第三行：左右两块 */
 .area-editor-v2 .area-meta {
     display: grid;
-    grid-template-columns: 1.15fr 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: 16px;
-    align-items: start;
+    align-items: stretch;
 }
 .area-editor-v2 .area-meta-draw,
 .area-editor-v2 .area-meta-card {
+    display: flex;
+    flex-direction: column;
     padding: 16px 18px;
     border: 1px solid #e6eeeb;
     border-radius: 10px;
@@ -117,9 +119,10 @@
 .area-editor-v2 .area-meta-draw h3,
 .area-editor-v2 .area-meta-card h3 {
     margin: 0 0 4px;
-    font-size: 18px;
-    font-weight: 700;
-    color: #102d27;
+    font-size: 17px;
+    font-weight: 600;
+    letter-spacing: 0;
+    color: #1f3833;
 }
 .area-editor-v2 .area-meta-head {
     display: flex;
@@ -161,7 +164,7 @@
 .area-editor-v2 .area-coord-row { margin-top: 12px; }
 .area-editor-v2 .meta-line {
     display: grid;
-    grid-template-columns: 116px minmax(0, 1fr);
+    grid-template-columns: 96px minmax(0, 1fr);
     align-items: baseline;
     column-gap: 16px;
     margin: 0;
@@ -169,10 +172,10 @@
     border-bottom: 1px dashed #edf3f1;
     font-size: 13.5px;
 }
-.area-editor-v2 .meta-line > span { color: #6b7a75; }
+.area-editor-v2 .meta-line > span { color: #7a8b86; }
 .area-editor-v2 .meta-line > strong {
-    color: #102d27;
-    font-weight: 600;
+    color: #253a35;
+    font-weight: 500;
     text-align: left;
     word-break: break-word;
 }
@@ -186,8 +189,12 @@
     min-height: 40px;
     white-space: nowrap;
 }
-/* 保存行：两个按钮撑满资料卡宽度 */
-.area-editor-v2 .area-save-row { margin-top: 18px; }
+/* 保存行：两个按钮撑满资料卡宽度，贴着卡片底部（左右两卡等高，按钮不悬空） */
+.area-editor-v2 .area-save-row {
+    margin-top: auto;
+    padding-top: 18px;
+    border-top: 0;
+}
 .area-editor-v2 .area-save-row .btn {
     flex: 1 1 0;
     display: inline-flex;

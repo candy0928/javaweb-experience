@@ -28,7 +28,7 @@
      */
     function setSource(src) {
         if (!srcEl) { return; }
-        srcEl.textContent = 'WGS84 · ' + src;
+        srcEl.textContent = 'WGS84，' + src;
     }
 
     /* 新建 / 编辑 / 新建分区：同一个页面三用，靠 body 上的 data-mode 区分 */
@@ -514,15 +514,15 @@
             }
         } else if (state.type === 'RECTANGLE') {
             if (!state.points.length) {
-                txt = '点两下画矩形：第一下定一个角';
+                txt = '点两下就能画矩形，第一下先定一个角';
             } else if (state.points.length < 4) {
-                txt = '已定一个角，再点一下确定对角';
+                txt = '已经定了一个角，再点一下就是对角';
             } else {
-                txt = '矩形已画好：4 个顶点，面积约 ' + fmtArea(area);
+                txt = '矩形画好了：4 个顶点，面积约 ' + fmtArea(area);
             }
         } else {
             txt = '已取 ' + state.points.length + ' 个点' +
-                  (state.points.length >= 3 ? '，面积约 ' + fmtArea(area) : '（至少 3 个点才能保存）');
+                  (state.points.length >= 3 ? '，面积约 ' + fmtArea(area) : '，至少 3 个点才能保存');
         }
         statEl.textContent = txt;
     }
@@ -885,11 +885,11 @@
             prefix = '⚠ 没有取到所属区域的边界，地图上看不到参考范围（可能是父区未绘制边界）。' + prefix;
         }
         if (state.type === 'POLYGON') {
-            tipEl.textContent = prefix + '多边形：在地图上依次点击取点，至少 3 个；画好后可以拖动顶点微调，也可以在上面手工输入中心经纬度。';
+            tipEl.textContent = prefix + '多边形：顺着地块边界点 3 个以上的点，画完可以拖动顶点微调，也可以直接改上面的中心经纬度。';
         } else if (state.type === 'RECTANGLE') {
-            tipEl.textContent = prefix + '矩形：点两下，第一下确定一个角，第二下确定对角；画好后拖动角点可以改大小。';
+            tipEl.textContent = prefix + '矩形：点两下就行，第一下是一个角，第二下是对角；画完拖角点能改大小。';
         } else {
-            tipEl.textContent = prefix + '圆形：点一下定圆心，第二下决定半径；半径画好后可以拖圆心平移、拖东侧的把手改半径。';
+            tipEl.textContent = prefix + '圆形：先点一下圆心，再点一下定半径；画完能拖圆心整体挪，拖东侧那个点改半径。';
         }
     }
 
