@@ -41,6 +41,8 @@
     display: grid;
     gap: 16px;
     grid-template-columns: minmax(0, 1fr);
+    /* 本页统一用微软雅黑，避免和 base.css 的系统字体混搭 */
+    font-family: "Microsoft YaHei", "微软雅黑", -apple-system, "Segoe UI", sans-serif;
 }
 
 /* 第一行：名称 / 单位 / 项目 */
@@ -158,48 +160,32 @@
 }
 .area-editor-v2 .area-coord-row { margin-top: 12px; }
 .area-editor-v2 .meta-line {
-    display: flex;
+    display: grid;
+    grid-template-columns: 116px minmax(0, 1fr);
     align-items: baseline;
-    justify-content: space-between;
-    gap: 14px;
+    column-gap: 16px;
     margin: 0;
     padding: 10px 0;
     border-bottom: 1px dashed #edf3f1;
     font-size: 13.5px;
 }
 .area-editor-v2 .meta-line > span { color: #6b7a75; }
-.area-editor-v2 .meta-line > strong { color: #102d27; font-weight: 600; text-align: right; }
-/* 经纬度这类数字多、要能一眼比对的读数：等宽字体，允许换行 */
-.area-editor-v2 .meta-num {
-    font-family: ui-monospace, Consolas, "Courier New", monospace;
-    font-size: 12.5px;
-    line-height: 1.6;
+.area-editor-v2 .meta-line > strong {
+    color: #102d27;
+    font-weight: 600;
+    text-align: left;
     word-break: break-word;
 }
-/* 长句说明（操作说明、数字回填）：左标签 + 右侧一段可换行的浅色正文 */
-.area-editor-v2 .meta-line-long { align-items: flex-start; }
-.area-editor-v2 .meta-line-long > strong {
-    max-width: 70%;
-    text-align: left;
-    font-weight: 400;
-    font-size: 12.5px;
-    line-height: 1.7;
-    color: #6b7a75;
-}
-/* 资料分组小标题 */
-.area-editor-v2 .meta-section-label {
-    display: block;
-    margin: 16px 0 2px;
-    padding-top: 12px;
-    border-top: 1px solid #edf3f1;
-    font-size: 13px;
-    font-weight: 600;
-    color: #5fb3a1;
-    letter-spacing: .02em;
-}
+/* 经纬度读数：同字号，只是数字多、允许换行 */
+.area-editor-v2 .meta-num { line-height: 1.6; word-break: break-word; }
 /* 三个绘制操作按钮：跟着绘图区，平分一行 */
 .area-editor-v2 .area-draw-actions { margin-top: 18px; }
-.area-editor-v2 .area-draw-actions .btn { flex: 1 1 0; min-width: 0; }
+.area-editor-v2 .area-draw-actions .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+    white-space: nowrap;
+}
 /* 保存行：两个按钮撑满资料卡宽度 */
 .area-editor-v2 .area-save-row { margin-top: 18px; }
 .area-editor-v2 .area-save-row .btn {

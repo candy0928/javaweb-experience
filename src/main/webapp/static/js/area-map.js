@@ -18,8 +18,18 @@
     var tipEl = document.getElementById('modeTip');
     var rangeEl = document.getElementById('rangeStat');
     var coordEl = document.getElementById('coordTip');
+    var srcEl = document.getElementById('coordSource');
     var lngEl = document.getElementById('centerLng');
     var latEl = document.getElementById('centerLat');
+
+    /**
+     * 位置来源：页面要能说清"当前中心经纬度是怎么来的"。
+     * 三种情况分开报：从数据库读出来的已保存边界 / 地图上点或拖出来的 / 手输数字后定位的。
+     */
+    function setSource(src) {
+        if (!srcEl) { return; }
+        srcEl.textContent = 'WGS84 · ' + src;
+    }
 
     /* 新建 / 编辑 / 新建分区：同一个页面三用，靠 body 上的 data-mode 区分 */
     var MODE = contextEl.getAttribute('data-mode') || 'new';
@@ -315,6 +325,7 @@
         }
         render();
         syncCenterInputs(true);
+        setSource('手工输入');
         warnCenter('已定位到 ' + target[0].toFixed(6) + '°E, ' + target[1].toFixed(6) + '°N' +
                    (state.type === 'CIRCLE' ? '（圆心已移动，半径不变）' : ''));
     }
@@ -756,6 +767,7 @@
         layerGroup = L.layerGroup().addTo(map);
         map.on('click', function (e) {
             addPoint(e.latlng.lng, e.latlng.lat);
+            setSource('地图点击');
         });
         map.on('mousemove', function (e) {
             updateCoord(e.latlng.lng, e.latlng.lat);
@@ -863,6 +875,7 @@
             var r = canvas.getBoundingClientRect();
             var p = toLngLat(e.clientX - r.left, e.clientY - r.top);
             addPoint(p[0], p[1]);
+            setSource('地图点击');
         });
     }
 
@@ -1129,6 +1142,8 @@
     }
     loadExisting();       // 编辑模式：把库里的边界回填到地图上
     loadParentOutline();  // 分区模式：把父区轮廓画出来当参考
+    /* 编辑模式回填的是库里已保存的边界；新建时还没有来源，等用户点地图或手输再更新 */
+    if (MODE === 'edit' && AREA_ID) { setSource('已保存边界'); }
     updateTip();
     render();
 })();

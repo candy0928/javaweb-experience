@@ -8,7 +8,7 @@
     <c:otherwise><c:set var="pageTitle" value="新建区域"/></c:otherwise>
 </c:choose>
 
-<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209a">
+<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209c">
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209a">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
@@ -139,6 +139,10 @@
                         title="放弃输入框里的改动，恢复成当前图形实际的中心">重置</button>
             </div>
 
+            <%-- 操作说明贴着它解释的那排按钮；平时空着的提示位只在有异常（如坐标越界）时才出字 --%>
+            <div class="mode-tip" id="centerTip"></div>
+            <div class="mode-tip" id="modeTip"></div>
+
             <%-- 三个绘制操作按钮从右侧资料卡移到绘图区下方，贴着它所属的操作 --%>
             <div class="btn-row area-draw-actions">
                 <button class="btn" id="btnUndo" type="button">撤销上一个点</button>
@@ -178,13 +182,11 @@
             <%-- 原绘图区那几行灰底小字搬到这里，用资料行的形式呈现，左边写"是什么"、右边写"现在是多少" --%>
             <p class="meta-line"><span>取点 / 面积</span><strong id="stat">尚未开始绘制</strong></p>
             <%-- 经纬度范围：让用户（和其他模块的成员）能直接读到"这块地到底在哪"，不用去猜 --%>
-            <p class="meta-line"><span>当前边界</span><strong class="meta-num" id="rangeStat">经纬度范围 暂无</strong></p>
-            <p class="meta-line"><span>光标位置</span><strong class="meta-num" id="coordTip">暂无（把鼠标移到地图上读取）</strong></p>
-            <p class="meta-line meta-line-long"><span>数字回填</span><strong id="centerTip">地图上点或拖顶点，数字会自动回填</strong></p>
-            <p class="meta-line meta-line-long"><span>操作说明</span><strong id="modeTip"></strong></p>
+            <p class="meta-line"><span>当前边界</span><strong class="meta-num" id="rangeStat">暂无</strong></p>
+            <p class="meta-line"><span>光标位置</span><strong class="meta-num" id="coordTip">暂无</strong></p>
+            <%-- 位置来源跟着实际操作走：读库回填 / 地图点击 / 手工输入，三种状态由 area-map.js 更新 --%>
+            <p class="meta-line"><span>坐标系 / 位置来源</span><strong id="coordSource">WGS84 · 待绘制</strong></p>
 
-            <span class="meta-section-label">基本资料</span>
-            <p class="meta-line"><span>坐标系 / 位置来源</span><strong>WGS84 / 地图点击或手工输入</strong></p>
             <p class="meta-line">
                 <span>边界 / 版本</span>
                 <strong>
@@ -209,4 +211,4 @@
         </section>
     </div>
 </div>
-<script src="${ctx}/static/js/area-map.js?v=20261209b"></script>
+<script src="${ctx}/static/js/area-map.js?v=20261209c"></script>
