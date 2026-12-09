@@ -37,8 +37,7 @@
                         <img src="${ctx}/static/img/preview/field-bird.jpg" alt="草地上低头觅食的珠颈斑鸠" loading="lazy" width="800" height="567">
                     </figure>
                     <div class="sz-scene-body">
-                        <p class="sz-scene-step">其一 · 遇见</p>
-                        <h2>珠颈斑鸠</h2>
+                                                <h2>珠颈斑鸠</h2>
                         <p class="sz-preview-latin">Spilopelia chinensis</p>
                         <p>午后打草地过，见它低首啄食，颈侧点点如缀细珠。拍一张便走，不惊它。</p>
                     </div>
@@ -48,8 +47,7 @@
                         <img src="${ctx}/static/img/preview/field-obs.jpg" alt="深秋校园里金黄成片的银杏林" loading="lazy" width="800" height="533">
                     </figure>
                     <div class="sz-scene-body">
-                        <p class="sz-scene-step">其二 · 观察</p>
-                        <h2>校园银杏</h2>
+                                                <h2>校园银杏</h2>
                         <p class="sz-preview-latin">初冬晴日 · 已归档</p>
                         <p>霜降一过，满廊银杏转金。三点位、两帧照片、一段风声，逐条落进册页，回来便成凭据。</p>
                     </div>
@@ -59,8 +57,7 @@
                         <img src="${ctx}/static/img/preview/field-archive.jpg" alt="白底上一片金黄的银杏叶标本" loading="lazy" width="800" height="568">
                     </figure>
                     <div class="sz-scene-body">
-                        <p class="sz-scene-step">其三 · 存档</p>
-                        <h2>银杏</h2>
+                                                <h2>银杏</h2>
                         <p class="sz-preview-latin">Ginkgo biloba</p>
                         <p>一片叶子也是一段来历。录入之后，何时、何地、何人见过，日后翻检仍一清二楚。</p>
                     </div>
