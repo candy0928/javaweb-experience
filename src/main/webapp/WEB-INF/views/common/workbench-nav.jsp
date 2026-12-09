@@ -55,8 +55,8 @@
             </c:if>
         </c:forEach>
     </nav>
-    <c:if test="${requestScope.consoleMode}">
-        <div class="sz-console-account">
+    <%-- 底部账号区：所有工作台侧栏统一渲染（快捷跳转 + 当前用户 + 入口链接） --%>
+    <div class="sz-console-account">
             <%-- 快捷跳转：管理端不渲染顶部横排，跨模块入口放在侧栏底部，随侧栏常驻，一次点击即可到达 --%>
             <details class="sz-quick-jump" open>
                 <summary>快捷跳转</summary>
@@ -74,9 +74,7 @@
                 <a href="${ctx}/">浏览首页</a>
                 <a href="${ctx}/logout">退出登录</a>
             </div>
-        </div>
-    </c:if>
-    <%-- 侧栏底部不再挂"观察自然 · 记录发现"这类标语：页脚只保留账号与出口 --%>
+    </div>
 </aside>
 <script>
     /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */

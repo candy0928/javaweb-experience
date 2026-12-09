@@ -422,3 +422,23 @@
         text-align: left;
     }
 }
+
+/* 我的收藏页：左侧固定宽度工作台导航 + 内容右移（2026-12-09） */
+.sz-favorites-shell {
+    display: grid;
+    grid-template-columns: 240px minmax(0, 1fr);
+    gap: 24px;
+    align-items: start;
+}
+.sz-favorites-shell .sz-sidebar {
+    position: sticky;
+    top: 16px;
+    background: var(--color-card);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius);
+    min-height: auto;
+}
+@media (max-width: 1000px) {
+    .sz-favorites-shell { grid-template-columns: minmax(0, 1fr); }
+    .sz-favorites-shell .sz-sidebar { display: none; }
+}
