@@ -27,6 +27,13 @@ public interface AreaService {
      */
     PageResult<WorkArea> page(PageQuery query, Long orgId);
 
+    /**
+     * 带筛选的分页：{@code keyword} 匹配名称/编码，{@code status} 精确匹配（ACTIVE/DISABLED）。
+     *
+     * <p>两个参数都为空时与 {@link #page(PageQuery, Long)} 等价。</p>
+     */
+    PageResult<WorkArea> page(PageQuery query, Long orgId, String keyword, String status);
+
     /** 全部区域/分区（地图页一次性取，数据量小，不做分页） */
     List<WorkArea> listAll();
 

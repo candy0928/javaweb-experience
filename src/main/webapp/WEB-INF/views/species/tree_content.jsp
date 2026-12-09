@@ -3,7 +3,6 @@
 <%-- 片段1：分类树（成员4 交付；URL：/species/list?fragment=tree）
      2026-12-05 组长调整：默认展开两级、加节点搜索、空态与操作提示，避免左栏只有两行显得空。 --%>
 <div class="sz-taxonomy-heading">
-    <p class="sz-eyebrow">探索物种</p>
     <h2>生物分类目录</h2>
     <p class="sz-count">共 <c:out value="${empty speciesTotal ? 0 : speciesTotal}"/> 个物种 ·
         <c:out value="${empty taxonTotal ? 0 : taxonTotal}"/> 个分类节点</p>
@@ -16,8 +15,6 @@
 </div>
 
 ${treeHtml}
-
-<p class="sz-taxonomy-hint">点击分类名可按该分类筛选物种；点击箭头展开下级。</p>
 
 <script>
     (function () {

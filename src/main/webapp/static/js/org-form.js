@@ -34,6 +34,26 @@
         if (errorBox) { errorBox.hidden = true; }
     }
 
+    /* ---------- 重置：回到刚打开页面时的样子 ---------- */
+    // 编辑页恢复成库里的值，新建页清空；不再用"取消"跳回列表，那和右上角「返回列表」重了
+    var INITIAL = {
+        orgName: value('orgName'),
+        orgCode: value('orgCode'),
+        contact: value('contact'),
+        intro: value('intro')
+    };
+
+    function resetForm() {
+        clearError();
+        ['orgName', 'orgCode', 'contact', 'intro'].forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) { el.value = INITIAL[id]; }
+        });
+    }
+
+    var btnReset = document.getElementById('btnResetOrg');
+    if (btnReset) { btnReset.addEventListener('click', resetForm); }
+
     function post(url, payload) {
         return fetch(url, {
             method: 'POST',

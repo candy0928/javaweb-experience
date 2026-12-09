@@ -10,7 +10,8 @@
     var panel = document.getElementById('site-list');
     if (!panel) { return; }
 
-    var DELETE_URL = panel.getAttribute('data-delete-url');
+    // 单条删除走 /api/site/delete；批量删除由公共 list-ui.js 用 data-delete-url 处理
+    var DELETE_URL = panel.getAttribute('data-single-delete-url') || panel.getAttribute('data-delete-url');
     var errorBox = document.getElementById('siteError');
 
     function showError(msg) {

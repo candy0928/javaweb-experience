@@ -81,10 +81,31 @@
             });
         }
         if (stat) {
-            stat.textContent = '已取点：' + lng.toFixed(6) + ', ' + lat.toFixed(6) +
-                '（WGS84；拖动标记可微调）';
+            stat.textContent = '已落在 ' + lng.toFixed(6) + ', ' + lat.toFixed(6) +
+                '（WGS84），拖动标记可以微调';
         }
         if (moveMap) { map.setView(ll, map.getZoom() || 14); }
+    }
+
+    /**
+     * 回到打开页面时的状态：
+     * 编辑页恢复成库里的坐标，新建页清空，两种情况都顺手把错误提示收掉。
+     */
+    function resetPoint() {
+        clearFail();
+        var lng0 = parseFloat(root.getAttribute('data-site-lng'));
+        var lat0 = parseFloat(root.getAttribute('data-site-lat'));
+        if (!isNaN(lng0) && !isNaN(lat0)) {
+            setPoint(lng0, lat0, true);
+            return;
+        }
+        lngInput.value = '';
+        latInput.value = '';
+        if (map && marker) {
+            map.removeLayer(marker);
+            marker = null;
+        }
+        if (stat) { stat.textContent = '还没有取点'; }
     }
 
     /* ---------- 区域轮廓 ---------- */
@@ -133,6 +154,24 @@
     if (sourceSelect) {
         var presetSource = root.getAttribute('data-site-source');
         if (presetSource) { sourceSelect.value = presetSource; }
+    }
+
+    /* ---------- 按坐标定位 / 重置 ---------- */
+    var btnLocate = document.getElementById('btnLocate');
+    var btnPickReset = document.getElementById('btnPickReset');
+
+    if (btnLocate) {
+        btnLocate.addEventListener('click', function () {
+            var lng = parseFloat(lngInput.value);
+            var lat = parseFloat(latInput.value);
+            if (isNaN(lng) || isNaN(lat)) { fail('先把经度和纬度填上，再点定位'); return; }
+            clearFail();
+            setPoint(lng, lat, true);
+        });
+    }
+
+    if (btnPickReset) {
+        btnPickReset.addEventListener('click', resetPoint);
     }
 
     /* ---------- 保存 ---------- */

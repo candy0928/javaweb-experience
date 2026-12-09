@@ -92,6 +92,8 @@ public class AreaController {
     @RequestMapping(value = "/area/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        @RequestParam(value = "pageSize", required = false, defaultValue = "10") int pageSize,
+                       @RequestParam(value = "keyword", required = false) String keyword,
+                       @RequestParam(value = "status", required = false) String status,
                        Model model, HttpServletRequest request) {
         // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp）。漏了这一道的话，
         // 普通用户手输 URL 就能看到全部作业区，菜单隐藏挡不住。
@@ -99,13 +101,29 @@ public class AreaController {
         // 第二道：范围。null=全量（超管），非空=本单位
         Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
         PageQuery query = new PageQuery(pageNum, pageSize);
-        PageResult<WorkArea> page = areaService.page(query, scopeOrgId);
+        PageResult<WorkArea> page = areaService.page(query, scopeOrgId, keyword, status);
         model.addAttribute("page", page);
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         // 按钮显隐：只影响显示，接口里还会再校验一次
         model.addAttribute("canManage", canManage(request));
         model.addAttribute("scopeOrgId", scopeOrgId);
+        model.addAttribute("filterKeyword", keyword);
+        model.addAttribute("filterStatus", status);
         return "area/list";
+    }
+
+    /** 区域地图：只读总览，把本数据范围内所有作业区/分区的边界画在同一张图上 */
+    @RequestMapping(value = "/area/overview", method = RequestMethod.GET)
+    public String overview(Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_AREA);
+        // 超管看全量、单位管理者只看本单位，和列表页同一套范围口径
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
+        // 课设数据量在几百条以内，一次取全量画图；超过 300 条时按 id 顺序截断，页面会提示
+        PageResult<WorkArea> page = areaService.page(new PageQuery(1, 300), scopeOrgId);
+        model.addAttribute("areas", page.getList());
+        model.addAttribute("areaTotal", page.getTotal());
+        model.addAttribute("scopeOrgId", scopeOrgId);
+        return "area/overview";
     }
 
     /** 新建区域：地图绘制页 */

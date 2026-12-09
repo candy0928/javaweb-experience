@@ -12,7 +12,8 @@
     if (!panel) { return; }
 
     var STATUS_URL = panel.getAttribute('data-status-url');
-    var DELETE_URL = panel.getAttribute('data-delete-url');
+    // 单条删除走 /api/project/delete；批量删除由公共 list-ui.js 用 data-delete-url 处理
+    var DELETE_URL = panel.getAttribute('data-single-delete-url') || panel.getAttribute('data-delete-url');
     var errorBox = document.getElementById('projectError');
 
     function showError(msg) {

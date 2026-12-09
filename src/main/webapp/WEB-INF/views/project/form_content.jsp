@@ -2,13 +2,12 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261208f">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
 <%-- 本页专用小样式：作业区多选排成两列，不动成员3 的 base.css --%>
 <style>
     .sz-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
                         gap: 8px 16px; margin: 8px 0 4px; padding: 12px; background: #f3f7f5; border-radius: 8px; }
     .sz-checkbox { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #102d27; }
-    .sz-form-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px 20px; }
 </style>
 <section class="sz-panel sz-form-panel" id="project-form"
          data-mode="${mode}"
@@ -49,7 +48,8 @@
             <select class="sz-field" id="leaderId">
                 <option value="">暂不指定</option>
             </select>
-            <span class="sz-count" id="leaderHint">负责人从该单位的在岗成员里选</span>
+            <%-- 平时不显示；只有"该单位还没有在岗成员"这类需要说明的情况才出字 --%>
+            <span class="sz-count" id="leaderHint" hidden></span>
         </label>
 
         <label class="sz-field-label">开始日期
@@ -62,7 +62,7 @@
                    value="<fmt:formatDate value='${project.endDate}' pattern='yyyy-MM-dd'/>">
         </label>
 
-        <label class="sz-field-label">项目简介
+        <label class="sz-field-label sz-field-span">项目简介
             <textarea class="sz-field" id="description" rows="4" maxlength="500"
                       placeholder="调查对象、方法、涉及区域，例如：针对松山区域针叶林群落的样方调查与物种编目"><c:out value="${project.description}"/></textarea>
         </label>
@@ -74,20 +74,18 @@
             <details class="sz-tip">
                 <summary aria-label="作业区勾选规则">i</summary>
                 <div class="sz-tip-body">
-                    <p>只能勾选承担单位名下的「区域」，分区跟着父区域走，不单独挂项目。</p>
-                    <p>保存时会校验：作业区必须属于所选承担单位；负责人必须是该单位在岗成员；结束日期不能早于开始日期。</p>
-                    <p>停用项目时会检查下面是否还有野外任务，有任务不让停。</p>
+                    <p>只勾承担单位名下的区域，分区跟着父区域走。</p>
+                    <p>保存时会核对：作业区属于该单位、负责人在岗、结束日期不早于开始日期。</p>
                 </div>
             </details>
         </div>
     </div>
-    <div id="areaPicker" class="sz-area-picker">
-        <p class="sz-count" id="areaHint">先选择承担单位</p>
-    </div>
+    <div id="areaPicker" class="sz-area-picker"></div>
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveProject">${mode == 'edit' ? '保存修改' : '创建项目'}</button>
-        <a class="sz-button" href="${ctx}/admin/project/list">取消</a>
+        <%-- 右上角已有「返回列表」，这里的「取消」重复，换成清空/恢复的「重置」 --%>
+        <button type="button" class="sz-button" id="btnResetProject">重置</button>
     </div>
 
     <div class="sz-state sz-state-error" id="projectFormError" role="alert" hidden></div>

@@ -1,5 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <%-- 片段3：物种详情（成员4 交付；URL：/species/{id}?fragment=1；物种详情 = 图鉴右栏状态B） --%>
 <%-- 返回列表时带上所属分类节点：任务书 3(2) 要求"从物种详情返回时保留目录展开状态和选中位置" --%>
 <c:url var="backToList" value="/species/list">
@@ -21,14 +23,25 @@
         </span>
     </header>
 
+    <%-- 科属取自分类路径的倒数第三段（科）与倒数第二段（属），缺失时显示"暂无" --%>
+    <c:set var="taxa" value="${fn:split(species.classPath, '>')}"/>
+    <c:set var="familyName" value="${fn:length(taxa) ge 3 ? fn:trim(taxa[fn:length(taxa) - 3]) : ''}"/>
+    <c:set var="genusName" value="${fn:length(taxa) ge 2 ? fn:trim(taxa[fn:length(taxa) - 2]) : ''}"/>
     <div class="sz-species-facts">
-        <div><span>中文名</span><strong><c:out value="${species.nameCn}"/></strong></div>
-        <div><span>学名</span><em><c:out value="${species.nameLatin}" default="-"/></em></div>
+        <c:choose>
+        <c:when test="${not empty familyName and not empty genusName}">
+            <div><span>科属</span><strong>${fn:escapeXml(familyName)} · ${fn:escapeXml(genusName)}</strong></div>
+        </c:when>
+        <c:otherwise>
+            <div><span>科属</span><strong>暂无</strong></div>
+        </c:otherwise>
+    </c:choose>
+        <div><span>保护级别</span><strong>${empty species.protectionLevel ? '暂无' : species.protectionLevel}</strong></div>
         <div><span>生境</span><strong><c:out value="${species.habitat}" default="-"/></strong></div>
     </div>
 
     <article class="sz-species-article">
-        <p class="sz-eyebrow">物种介绍</p>
+        <h3>物种介绍</h3>
         <p><c:out value="${species.intro}" default="暂无简介"/></p>
         <h3>形态特征</h3>
         <p><c:out value="${species.morphology}" default="暂无形态特征描述"/></p>
@@ -49,9 +62,6 @@
     <c:if test="${not empty knowledgeGraphSvg}">
         <section class="sz-species-graph" aria-label="知识关系图谱">
             <h2>知识关系图谱</h2>
-            <p class="sz-source-note">点击节点可跳转：<span class="sz-graph-legend sz-graph-legend-species">物种</span>
-                跳物种详情，<span class="sz-graph-legend sz-graph-legend-observation">观察记录</span>跳公开观察列表，
-                <span class="sz-graph-legend sz-graph-legend-entity">知识实体</span>暂无独立页面。</p>
             ${knowledgeGraphSvg}
         </section>
     </c:if>
@@ -122,8 +132,6 @@
                         </c:otherwise>
                     </c:choose>
                 </form>
-                <c:url var="mineUrl" value="/my/favorites"/>
-                <a href="<c:out value='${mineUrl}'/>">我的收藏</a>
             </c:when>
             <c:otherwise>
                 <c:url var="loginUrl" value="/login"/>
@@ -138,23 +146,18 @@
         <div class="sz-species-action-grid">
             <a class="sz-species-action" href="${ctx}/identify/task/new?shell=public">
                 <span class="sz-species-action-title">识图</span>
-                <span class="sz-species-action-desc">上传照片，核对它是不是这个物种</span>
             </a>
             <a class="sz-species-action" href="${ctx}/audio/task/new?shell=public">
                 <span class="sz-species-action-title">识音</span>
-                <span class="sz-species-action-desc">上传一段鸣声，先辨识再入档</span>
             </a>
             <a class="sz-species-action" href="${ctx}/qa/session/list">
                 <span class="sz-species-action-title">智能问答</span>
-                <span class="sz-species-action-desc">围绕该物种提问，回答带知识来源</span>
             </a>
             <a class="sz-species-action" href="${ctx}/expert/question/new?speciesId=${species.id}">
                 <span class="sz-species-action-title">专家求证</span>
-                <span class="sz-species-action-desc">拿不准的特征交给专家看一眼</span>
             </a>
             <a class="sz-species-action" href="${ctx}/my/favorites">
                 <span class="sz-species-action-title">我的收藏</span>
-                <span class="sz-species-action-desc">查看已收藏的物种档案</span>
             </a>
         </div>
     </section>

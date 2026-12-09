@@ -56,9 +56,20 @@ public class AreaServiceImpl implements AreaService {
 
     @Override
     public PageResult<WorkArea> page(PageQuery query, Long orgId) {
+        return page(query, orgId, null, null);
+    }
+
+    @Override
+    public PageResult<WorkArea> page(PageQuery query, Long orgId, String keyword, String status) {
         PageQuery q = (query == null) ? new PageQuery() : query;
-        int total = areaMapper.countAll(orgId);
-        List<WorkArea> list = areaMapper.selectPage(q.getOffset(), q.getPageSize(), orgId);
+        // 关键词两端空格去掉；列表页允许空着查，不把空串传进 SQL 免得 LIKE '%%' 白扫一遍
+        String kw = (keyword == null) ? null : keyword.trim();
+        if (kw != null && kw.isEmpty()) { kw = null; }
+        String st = (status == null) ? null : status.trim();
+        if (st != null && st.isEmpty()) { st = null; }
+
+        int total = areaMapper.countFiltered(orgId, kw, st);
+        List<WorkArea> list = areaMapper.selectPageFiltered(q.getOffset(), q.getPageSize(), orgId, kw, st);
         return PageResult.of(total, q, list);
     }
 

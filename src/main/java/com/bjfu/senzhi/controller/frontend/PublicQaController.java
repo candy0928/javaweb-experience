@@ -24,7 +24,7 @@ public class PublicQaController {
     @GetMapping("/qa/public")
     public String list() {
         // 2026-12-06 起公开问答合并到「专家问答」页面，保留旧地址做重定向
-        return "redirect:/expert/question/list";
+        return "redirect:/expert/question/hub";
     }
 
     @GetMapping("/qa/public/{id}")

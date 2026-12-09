@@ -18,10 +18,72 @@
     color: var(--color-primary-dark);
     font-weight: 700;
 }
-.community-search { align-items: end; margin-block: var(--space-md); }
-.community-search-field { flex: 0 1 24rem; min-width: 0; }
-.community-search-field .sz-field { display: block; box-sizing: border-box; }
-@media (max-width: 600px) { .community-search-field { flex: 1 1 12rem; } }
+.community-search-panel {
+    display: grid;
+    gap: 0;
+    margin-block: 24px 26px;
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-card);
+}
+.community-filter-group { display: grid; gap: 9px; min-width: 0; }
+.community-filter-group + .community-filter-group { margin-top: 22px; }
+.community-filter-heading {
+    margin: 0;
+    color: #536864;
+    font-size: .95rem;
+    font-weight: 400;
+}
+.community-filter-options {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    min-width: 0;
+}
+.community-filter-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 32px;
+    padding: var(--space-xs) var(--space-md);
+    border: 1px solid rgba(95, 179, 161, .6);
+    border-radius: 9px;
+    background: var(--color-card);
+    color: var(--color-primary-dark);
+    font-size: var(--font-small);
+    text-decoration: none;
+    white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(40, 80, 72, .06);
+}
+.community-category-button {
+    min-height: 34px;
+    padding: 7px 16px;
+    border-radius: 9px;
+    font-size: .95rem;
+}
+.community-keyword-button {
+    min-height: 30px;
+    padding: 5px 13px;
+    border-radius: 8px;
+    font-size: .85rem;
+}
+.community-filter-button:hover,
+.community-filter-button:focus-visible,
+.community-filter-button[aria-current] {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+    color: var(--color-primary-dark);
+}
+.community-filter-button[aria-current] { box-shadow: inset 0 0 0 1px var(--color-primary); font-weight: 700; }
+.community-search { align-items: stretch; margin: 26px 0 0; }
+.community-search-field { flex: 1 1 auto; min-width: 0; }
+.community-search-field .sz-field { display: block; box-sizing: border-box; width: 100%; }
+.community-search-submit { flex: 0 0 auto; align-self: end; border-radius: 9px; }
+@media (max-width: 600px) {
+    .community-search-field { flex: 1 1 auto; }
+    .community-search-submit { padding-inline: var(--space-md); }
+}
 .community-moderation {
     display: grid;
     justify-items: start;
@@ -49,14 +111,16 @@
     resize: vertical;
 }
 .community-meta { color: var(--color-muted); font-size: var(--font-small); margin: 0; }
-.community-posts { display: grid; gap: var(--space-md); list-style: none; padding: 0; }
+.community-posts { display: grid; gap: 18px; list-style: none; margin: 0; padding: 0; }
 .community-post-card, .community-post-body, .community-comment {
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-sm);
-    padding: var(--space-md);
+    border-radius: 9px;
+    padding: var(--space-lg);
 }
+.community-post-card { background: var(--color-card); list-style: none; box-sizing: border-box; }
 .community-post-card:focus-within { border-color: var(--color-primary-dark); }
-.community-post-card h2 { margin: var(--space-sm) 0; font-size: 1.2rem; overflow-wrap: anywhere; }
+.community-post-card > .sz-badge { display: inline-block; margin-bottom: var(--space-sm); }
+.community-post-card h2 { margin: 0 0 var(--space-md); font-size: 1.2rem; overflow-wrap: anywhere; }
 .community-detail { display: grid; gap: var(--space-md); }
 .community-detail h1 { margin: var(--space-sm) 0; overflow-wrap: anywhere; }
 .community-prose { white-space: pre-wrap; overflow-wrap: anywhere; }
@@ -72,3 +136,169 @@
     color: var(--color-primary-dark);
     font-weight: 700;
 }
+
+/* 本人帖子列表：让表头与每行数据使用相同列结构。 */
+.community-owned-post-table {
+    width: 100%;
+    table-layout: fixed;
+}
+.community-owned-post-table th,
+.community-owned-post-table td {
+    box-sizing: border-box;
+    vertical-align: middle;
+}
+.community-owned-post-table .community-col-select { width: 5%; }
+.community-owned-post-table .community-col-title { width: 34%; }
+.community-owned-post-table .community-col-category { width: 15%; }
+.community-owned-post-table .community-col-status { width: 19%; }
+.community-owned-post-table .community-col-actions { width: 27%; }
+
+.community-post-title-cell {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+}
+.community-post-title-cell > span {
+    min-width: 0;
+    overflow-wrap: anywhere;
+}
+.community-post-title-cell .sz-post-thumb {
+    flex: 0 0 auto;
+    width: 56px;
+    height: 56px;
+    object-fit: cover;
+    border-radius: 8px;
+}
+.community-owned-post-table .community-col-status p {
+    margin: 6px 0 0;
+    overflow-wrap: anywhere;
+}
+.community-row-actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+}
+.community-row-actions form { margin: 0; }
+.community-row-action {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 9px;
+    white-space: nowrap;
+    text-decoration: none;
+}
+.community-row-action:hover,
+.community-row-action:focus-visible {
+    text-decoration: none;
+}
+.community-return-row {
+    margin: 18px 0 22px;
+}
+.community-return-button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 38px;
+    padding: 7px 16px;
+    border-radius: 9px;
+    text-decoration: none;
+}
+.community-return-button:hover,
+.community-return-button:focus-visible {
+    text-decoration: none;
+}
+
+@media (max-width: 760px) {
+    .community-owned-post-table { table-layout: auto; }
+    .community-owned-post-table .community-col-title { min-width: 180px; }
+    .community-owned-post-table .community-col-actions { min-width: 170px; }
+    .community-row-action { white-space: normal; }
+}
+
+/* 本人帖子与草稿箱：搜索框、状态选择和筛选按钮统一高度。 */
+.community-search.community-owned-search {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.community-owned-search .community-search-field,
+.community-owned-search .community-status-field {
+    display: block;
+    margin: 0;
+    min-width: 0;
+}
+.community-owned-search .community-search-field { flex: 1 1 220px; }
+.community-owned-search .community-status-field { flex: 0 1 150px; }
+.community-owned-search .community-search-field input.sz-field,
+.community-owned-search .community-status-field select.sz-field,
+.community-owned-search button.community-owned-search-submit {
+    box-sizing: border-box;
+    height: 42px;
+    min-height: 42px;
+    margin: 0;
+    padding-block: 0;
+    border-radius: 9px;
+    font: inherit;
+}
+.community-owned-search .community-status-field select.sz-field { width: 100%; }
+.community-owned-search button.community-owned-search-submit {
+    flex: 0 0 auto;
+    align-self: center;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 18px;
+}
+@media (max-width: 600px) {
+    .community-owned-search .community-search-field { flex: 1 1 100%; }
+    .community-owned-search .community-status-field { flex: 1 1 120px; }
+}
+
+
+/* 帖子图片上传：使用自定义中文选择按钮，避免浏览器显示英文原生控件文案。 */
+.community-file-picker-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+.community-file-input {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+}
+.community-file-picker {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    box-sizing: border-box;
+    padding: 7px 16px;
+    border: 1px solid var(--color-border);
+    border-radius: 9px;
+    background: var(--color-card);
+    color: var(--color-primary-dark);
+    cursor: pointer;
+}
+.community-file-picker:hover,
+.community-file-picker:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+}
+.community-file-picker-row:focus-within .community-file-picker {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+}
+#postImageHint:empty { display: none; }

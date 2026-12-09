@@ -1,11 +1,13 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.SurveyProject;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.util.BatchDeleteRunner;
 import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.SurveyProjectService;
@@ -294,6 +296,45 @@ public class ProjectController {
             log.error("删除项目失败（系统）", e);
             return Result.fail(500, "删除失败：系统异常，请查看控制台日志");
         }
+    }
+
+    /**
+     * 批量删除项目：接口形状与 {@code /api/area/batchDelete} 一致，前端公共 ListUI 直接复用。
+     * 逐条判数据范围与关联校验（有野外任务的项目会被拒绝，原因进 failList）。
+     */
+    @RequestMapping(value = "/api/project/batchDelete", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) java.util.List<Long> ids,
+                                            HttpServletRequest request) {
+        if (!canManage(request)) {
+            return Result.fail(403, "没有权限删除项目");
+        }
+        if (ids == null || ids.isEmpty()) {
+            return Result.fail(422, "请先选择要删除的项目");
+        }
+        if (ids.size() > 100) {
+            return Result.fail(422, "一次最多删除 100 条，请分批操作");
+        }
+        if (ids.contains(null)) {
+            return Result.fail(422, "参数不合法：存在空 id");
+        }
+        final Long operatorId = currentUserId(request);
+        DeleteResult result = BatchDeleteRunner.run(ids, new BatchDeleteRunner.Deleter() {
+            @Override
+            public String deleteOne(Long id) {
+                try {
+                    dataScopeService.requireSameOrg(operatorId, projectService.detail(id).getOrgId());
+                    projectService.remove(id, operatorId);
+                    return null;
+                } catch (BizException e) {
+                    return e.getMessage();
+                } catch (Exception e) {
+                    log.error("删除项目失败 id=" + id, e);
+                    return "系统异常，请刷新后核实";
+                }
+            }
+        });
+        return Result.ok(result);
     }
 
     /* ==================== 登录用户 / 鉴权 ==================== */

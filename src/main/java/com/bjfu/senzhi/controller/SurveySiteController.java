@@ -1,11 +1,13 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.SurveySite;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.entity.WorkArea;
+import com.bjfu.senzhi.util.BatchDeleteRunner;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.AreaService;
 import com.bjfu.senzhi.service.DataScopeService;
@@ -82,6 +84,22 @@ public class SurveySiteController {
         model.addAttribute("canManage", canManage(request));
         model.addAttribute("scopeOrgId", scopeOrgId);
         return "site/list";
+    }
+
+    /**
+     * 样点区域地图：只读总览，把数据范围内所有样点画在一张图上。
+     *
+     * <p>和作业区的 /area/overview 是同一套做法，但看的是点要素而不是边界；
+     * 一次取 300 条够演示用，取不完就在页面上提示。</p>
+     */
+    @RequestMapping(value = "/admin/site/overview", method = RequestMethod.GET)
+    public String overview(Model model, HttpServletRequest request) {
+        requireFunc(request, PERM_SITE);
+        Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_SITE);
+        PageResult<SurveySite> page = siteService.page(new PageQuery(1, 300), scopeOrgId, null, null, null);
+        model.addAttribute("sites", page.getList());
+        model.addAttribute("siteTotal", page.getTotal());
+        return "site/overview";
     }
 
     @RequestMapping(value = "/admin/site/new", method = RequestMethod.GET)
@@ -218,6 +236,46 @@ public class SurveySiteController {
             log.error("删除样点失败（系统）", e);
             return Result.fail(500, "删除失败：系统异常，请查看控制台日志");
         }
+    }
+
+    /**
+     * 批量删除样点：接口形状与 {@code /api/area/batchDelete} 完全一致，
+     * 前端公共 ListUI 直接复用——提交几条就保证 成功数+失败数 == 条数。
+     * 逐条判数据范围，一条越权不影响其他条，原因进 failList。
+     */
+    @RequestMapping(value = "/api/site/batchDelete", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) List<Long> ids,
+                                            HttpServletRequest request) {
+        if (!canManage(request)) {
+            return Result.fail(403, "没有权限删除样点");
+        }
+        if (ids == null || ids.isEmpty()) {
+            return Result.fail(422, "请先选择要删除的样点");
+        }
+        if (ids.size() > 100) {
+            return Result.fail(422, "一次最多删除 100 条，请分批操作");
+        }
+        if (ids.contains(null)) {
+            return Result.fail(422, "参数不合法：存在空 id");
+        }
+        final Long operatorId = currentUserId(request);
+        DeleteResult result = BatchDeleteRunner.run(ids, new BatchDeleteRunner.Deleter() {
+            @Override
+            public String deleteOne(Long id) {
+                try {
+                    dataScopeService.requireSameOrg(operatorId, siteService.detail(id).getOrgId());
+                    siteService.remove(id, operatorId);
+                    return null;
+                } catch (BizException e) {
+                    return e.getMessage();
+                } catch (Exception e) {
+                    log.error("删除样点失败 id=" + id, e);
+                    return "系统异常，请刷新后核实";
+                }
+            }
+        });
+        return Result.ok(result);
     }
 
     /* ==================== 鉴权 ==================== */

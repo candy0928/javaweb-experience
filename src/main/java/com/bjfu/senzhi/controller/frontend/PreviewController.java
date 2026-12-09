@@ -39,7 +39,7 @@ public class PreviewController {
                 "自然语言提问 · 知识库引用 · 历史会话 · 转专家", "/qa/session/list"});
         m.put("expertQ", new String[]{"专家问答", "拿不准的物种和特征，交给专家看一眼。",
                 "提交问题 · 管理员分派 · 专家答复 · 补充材料", "/expert/question/list"});
-        m.put("field", new String[]{"野外作业", "把任务带到现场，把证据带回来。",
+        m.put("field", new String[]{"野外作业", "携一册素笺入林，所见所闻，皆录作凭据。",
                 "任务接收 · 计划点位 · GPS 定位 · 观察采集 · 提交验收", "/field/tasks"});
         MODULES = java.util.Collections.unmodifiableMap(m);
     }
