@@ -250,6 +250,12 @@
     color: #7a8b86;
 }
 .sz-overview-sub strong { color: #253a35; font-weight: 600; }
+.sz-overview-actions {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: none;
+}
 .sz-overview-missing { color: #8b9a95; }
 .sz-overview-head .btn { flex: none; }
 #overview-map {

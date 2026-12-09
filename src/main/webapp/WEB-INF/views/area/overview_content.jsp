@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209f">
+<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209g">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 
@@ -14,7 +14,10 @@
                 共 <strong>${areaTotal}</strong> 个作业区 / 分区 · 统计时间：<%= new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm").format(new java.util.Date()) %>
             </p>
         </div>
-        <a class="btn btn-primary" href="${ctx}/area/map">新建区域</a>
+        <div class="sz-overview-actions">
+            <a class="btn" href="${ctx}/area/list">返回列表</a>
+            <a class="btn btn-primary" href="${ctx}/area/map">新建区域</a>
+        </div>
     </div>
 
     <div id="overview-map"></div>
