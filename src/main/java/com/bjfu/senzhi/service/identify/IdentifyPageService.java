@@ -14,7 +14,7 @@ import java.util.*;import java.math.BigDecimal;
 @Service
 public class IdentifyPageService {
  // 固定示例值，不衡量模型能力；仅在原始样本SHA及正式物种校验同时通过后使用。
- private static final BigDecimal SIMULATED_SPECIES_SCORE = new BigDecimal("0.9500");
+ public static final BigDecimal SIMULATED_SPECIES_SCORE = new BigDecimal("0.9500");
  private static final Logger log=LoggerFactory.getLogger(IdentifyPageService.class);
  public static final List<String> IMAGE_TYPES=Collections.unmodifiableList(Arrays.asList("ANIMAL_ID","PLANT_ID","INDIVIDUAL_MATCH","UAV_COUNT"));
  @Autowired(required=false) private IdentifyDemoSpecies demo;
