@@ -322,3 +322,9 @@
 }
 .community-posts a { text-decoration: none; }
 .community-posts a:hover { text-decoration: none; color: var(--color-primary-dark); }
+
+/* 社区搜索区：两个筛选框并排一行，关键词输入单独一行（2026-12-09） */
+.community-search-panel { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: stretch; }
+.community-search-panel .community-filter-box { margin-bottom: 0; }
+.community-search-panel .community-search { grid-column: 1 / -1; margin: 0; }
+@media (max-width: 900px) { .community-search-panel { grid-template-columns: minmax(0, 1fr); } }
