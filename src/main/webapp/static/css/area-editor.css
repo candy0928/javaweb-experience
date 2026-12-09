@@ -162,6 +162,13 @@
     color: #102d27;
 }
 .area-editor-v2 .area-coord-row { margin-top: 12px; }
+/* 按坐标定位 / 重置：两个按钮平分整行，右边不留白 */
+.area-editor-v2 .btn-row.coord-row { gap: 10px; }
+.area-editor-v2 .btn-row.coord-row .btn {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 40px;
+}
 .area-editor-v2 .meta-line {
     display: grid;
     grid-template-columns: 96px minmax(0, 1fr);
