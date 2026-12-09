@@ -57,6 +57,18 @@
     </nav>
     <c:if test="${requestScope.consoleMode}">
         <div class="sz-console-account">
+            <%-- 快捷跳转：管理端不渲染顶部横排，跨模块入口放在侧栏底部，随侧栏常驻，一次点击即可到达 --%>
+            <details class="sz-quick-jump" open>
+                <summary>快捷跳转</summary>
+                <div class="sz-quick-jump-links">
+                    <c:forEach items="${requestScope.publicMenus}" var="qm">
+                        <c:if test="${qm.key ne 'home'}">
+                            <c:url var="quickUrl" value="${qm.path}"/>
+                            <a href="<c:out value='${quickUrl}'/>"><c:out value="${qm.label}"/></a>
+                        </c:if>
+                    </c:forEach>
+                </div>
+            </details>
             <div class="sz-console-user"><c:out value="${loginUser.realName}"/></div>
             <div class="sz-console-links">
                 <a href="${ctx}/">浏览首页</a>

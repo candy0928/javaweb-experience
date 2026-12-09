@@ -42,6 +42,18 @@
             </c:when>
             <c:otherwise><div class="sz-state sz-state-empty">暂无内容</div></c:otherwise>
         </c:choose>
+        <%-- 顶栏单壳（无侧栏）的工作台：看完这一页要接着走别的模块时，底部给一排快捷入口，不用绕回首页 --%>
+        <c:if test="${topbarOnly}">
+            <nav class="sz-page-quick-jump" aria-label="模块快捷入口">
+                <span class="sz-page-quick-jump-label">继续浏览</span>
+                <c:forEach items="${requestScope.publicMenus}" var="qm">
+                    <c:if test="${qm.key ne 'home'}">
+                        <c:url var="pjUrl" value="${qm.path}"/>
+                        <a href="<c:out value='${pjUrl}'/>"><c:out value="${qm.label}"/></a>
+                    </c:if>
+                </c:forEach>
+            </nav>
+        </c:if>
     </main>
 </div>
 <c:if test="${empty loginUser}">

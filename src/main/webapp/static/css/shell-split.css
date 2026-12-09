@@ -98,6 +98,73 @@ body.sz-console .sz-main {
     letter-spacing: .08em;
 }
 
+/* 顶栏单壳工作台页底部的快捷入口：轻量一行，不与顶栏抢主次 */
+.sz-page-quick-jump {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px;
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid #eef4f2;
+    max-width: 1180px;
+}
+.sz-page-quick-jump-label {
+    color: #7d9a93;
+    font-size: 12px;
+    letter-spacing: .06em;
+}
+.sz-page-quick-jump a {
+    padding: 4px 10px;
+    border: 1px solid #d4f0eb;
+    border-radius: 8px;
+    color: #102d27;
+    font-size: 13px;
+    text-decoration: none;
+}
+.sz-page-quick-jump a:hover { background: #e8f5f1; border-color: #5fb3a1; }
+
+/* 侧栏底部：快捷跳转（管理端没有顶部横排，跨模块入口收在这里，常驻可点） */
+.sz-quick-jump {
+    padding-bottom: 10px;
+    margin-bottom: 2px;
+    border-bottom: 1px dashed #d4f0eb;
+}
+.sz-quick-jump > summary {
+    list-style: none;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 2px 0 8px;
+    color: #7d9a93;
+    font-size: 12px;
+    letter-spacing: .06em;
+}
+.sz-quick-jump > summary::-webkit-details-marker { display: none; }
+.sz-quick-jump > summary::after { content: "▴"; color: #5fb3a1; font-size: 11px; }
+.sz-quick-jump:not([open]) > summary::after { content: "▾"; }
+.sz-quick-jump-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+.sz-quick-jump-links a {
+    padding: 4px 9px;
+    border: 1px solid #d4f0eb;
+    border-radius: 8px;
+    background: #ffffff;
+    color: #102d27;
+    font-size: 12.5px;
+    line-height: 1.5;
+    text-decoration: none;
+    white-space: nowrap;
+}
+.sz-quick-jump-links a:hover {
+    background: #e8f5f1;
+    border-color: #5fb3a1;
+}
+
 /* 侧栏底部：浏览首页 / 当前账号 / 退出，替代顶部条右侧那一串 */
 .sz-console-account {
     margin-top: auto;
