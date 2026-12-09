@@ -2,17 +2,18 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<c:url var="listUrl" value="/community/post/mine"/>
 <c:url var="saveUrl" value="/community/post/save"/>
 <jsp:include page="community_styles.jsp"/>
 
 <section class="sz-panel sz-module-content sz-form-editor">
     <jsp:include page="community_navigation.jsp"/>
-    <h1><c:out value="${editorTitle}"/></h1>
+    <%-- 新建页外层工作台已显示标题；编辑和补正仍保留业务标题。 --%>
+    <c:if test="${not empty draft.id}">
+        <h1><c:out value="${editorTitle}"/></h1>
+    </c:if>
     <c:if test="${revisionMode}">
         <p class="sz-alert sz-alert-info" role="note">这是已发布内容的修改：提交后进入审核，<strong>审核期间公开页面继续显示原版本</strong>，通过后才替换。</p>
     </c:if>
-    <c:if test="${canViewOwned}"><p><a href="<c:out value='${listUrl}'/>">返回我的帖子</a></p></c:if>
     <c:if test="${correcting and not empty rejectionOpinion}">
         <p>最近一次退回原因：<c:out value="${rejectionOpinion}"/></p>
     </c:if>
@@ -36,10 +37,12 @@
 
         <input type="hidden" id="postUploadCsrf" value="<c:out value='${uploadCsrf}'/>">
         <div class="sz-post-images" <c:if test="${not empty draft.id}">data-edit-id="${draft.id}"</c:if> data-upload-url="${ctx}/api/file/upload" data-image-base="${ctx}/community/post/${draft.id}/image/" data-file-base="${ctx}/api/file/">
-            <label>图片（最多 6 张，JPG/PNG）
-                <input type="file" id="postImageInput" accept="image/*" multiple>
-            </label>
-            <p class="m2-muted" id="postImageHint">选择图片后会自动上传；上传完成即出现在下方。</p>
+            <div class="community-file-picker-row">
+                <label class="community-file-picker" for="postImageInput">选择文件</label>
+                <input class="community-file-input" type="file" id="postImageInput" accept="image/*" multiple aria-label="选择帖子图片">
+                <span class="m2-muted">图片（最多 6 张，JPG/PNG）</span>
+            </div>
+            <p class="m2-muted" id="postImageHint" aria-live="polite"></p>
             <div class="sz-post-image-grid" id="postImageList">
                 <c:forEach items="${postImages}" var="fid">
                     <figure class="sz-post-image-item" data-file-id="${fid}">
