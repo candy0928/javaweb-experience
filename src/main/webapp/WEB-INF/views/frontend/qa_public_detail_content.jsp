@@ -23,7 +23,7 @@
             </c:if>
             <div class="sz-qa-block">
                 <h2>专家答复</h2>
-                <p><c:out value="${question.firstReply}"/></p>
+                <p><c:choose><c:when test="${not empty question.firstReply}"><c:out value="${question.firstReply}"/></c:when><c:otherwise>暂无答复内容</c:otherwise></c:choose></p>
             </div>
             <p class="sz-hint">本页不含附件与提问人个人会话内容。</p>
         </c:otherwise>
