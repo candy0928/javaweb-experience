@@ -228,7 +228,7 @@
 }
 /* 操作列与复选框列给固定宽度，其余列按剩余宽度等分，保证整表不越过容器 */
 .sz-list-page .sz-table .sz-check-column { width: 44px; }
-.sz-list-page .sz-table .sz-actions-column { width: 236px; }
+.sz-list-page .sz-table .sz-actions-column { width: 200px; white-space: nowrap; }
 .sz-list-page .sz-table thead th {
     height: 46px;
     padding-block: 0;
@@ -244,22 +244,36 @@
 .sz-list-page .sz-table td { height: 52px; font-size: 13.5px; }
 .sz-list-page .sz-table tbody tr:hover { background: #f7fbfa; }
 .sz-list-page .sz-table .sz-actions-column { white-space: nowrap; }
-.sz-list-page .sz-table .sz-actions-column .sz-button {
-    padding: 5px 12px;
-    margin: 2px 4px 2px 0;
-    border: 1px solid #cfe4de;
-    border-radius: 8px;
-    background: #ffffff;
+/* 操作列按示例做成纯文字链：编辑 / 建分区 / 停用 / 删除，没有按钮边框和底色 */
+.sz-list-page .sz-table .sz-actions-column .sz-button,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger {
+    display: inline;
+    padding: 0;
+    margin: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
     color: #3d8b78;
-    font-size: 13px;
-    line-height: 1.5;
+    font-size: 14px;
+    font-weight: 500;
+    line-height: 1.9;
+    text-decoration: none;
+    cursor: pointer;
 }
-.sz-list-page .sz-table .sz-actions-column .sz-button:hover {
-    border-color: #5fb3a1;
-    background: #e8f5f1;
+.sz-list-page .sz-table .sz-actions-column .sz-button:hover,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger:hover {
+    border: 0;
+    background: none;
     color: #102d27;
+    text-decoration: underline;
 }
-.sz-list-page .sz-table .sz-actions-column .sz-button-danger { color: #c0392b; border-color: #efd2cb; }
+/* 项与项之间只留一个浅色斜杠分隔，最后一项不带 */
+.sz-list-page .sz-table .sz-actions-column .sz-button:not(:last-child)::after,
+.sz-list-page .sz-table .sz-actions-column .sz-button-danger:not(:last-child)::after {
+    content: " / ";
+    color: #a8c3bb;
+    text-decoration: none;
+}
 
 /* 4) 筛选面板：默认收起，点卡片才展开 */
 .sz-list-page .sz-list-filters {
