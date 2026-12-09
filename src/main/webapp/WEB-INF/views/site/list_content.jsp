@@ -81,13 +81,9 @@
             <th>编号</th>
             <th>样点名称</th>
             <th>所属区域</th>
-            <th>单位</th>
-            <th>经度 (WGS84)</th>
-            <th>纬度 (WGS84)</th>
-            <th>取点方式</th>
+            <th>经纬度 (WGS84)</th>
             <th>海拔(m)</th>
             <th>生境</th>
-            <th>创建时间</th>
             <th class="sz-actions-column">操作</th>
         </tr>
         </thead>
@@ -96,14 +92,11 @@
             <tr>
                 <td><code><c:out value="${s.siteCode}"/></code></td>
                 <td><c:out value="${s.siteName}"/></td>
-                <td>
-                    <c:out value="${s.areaCode}"/>
-                    <div class="sz-count"><c:out value="${s.areaName}"/></div>
+                <td><c:out value="${s.areaName}"/></td>
+                <td class="sz-coord-cell">
+                    <c:out value="${s.lng}"/><br>
+                    <c:out value="${s.lat}"/>
                 </td>
-                <td><c:out value="${s.orgName}"/></td>
-                <td><c:out value="${s.lng}"/></td>
-                <td><c:out value="${s.lat}"/></td>
-                <td><c:out value="${s.locationSourceLabel}"/></td>
                 <td>
                     <c:choose>
                         <c:when test="${empty s.elevation}">-</c:when>
@@ -116,7 +109,6 @@
                         <c:otherwise><c:out value="${s.habitat}"/></c:otherwise>
                     </c:choose>
                 </td>
-                <td><fmt:formatDate value="${s.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></td>
                 <td class="sz-actions-column">
                     <c:choose>
                         <c:when test="${canManage}">
@@ -130,7 +122,7 @@
             </tr>
         </c:forEach>
         <c:if test="${empty page.list}">
-            <tr><td colspan="11" class="sz-state sz-state-empty">
+            <tr><td colspan="7" class="sz-state sz-state-empty">
                 <c:choose>
                     <c:when test="${not empty filterKeyword or not empty filterAreaId}">没有符合条件的样点</c:when>
                     <c:otherwise>暂无样点<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/site/new">新建样点</a></c:if></c:otherwise>

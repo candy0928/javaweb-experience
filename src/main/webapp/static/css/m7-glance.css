@@ -224,7 +224,7 @@
     padding: 10px 12px;
     white-space: normal;
     word-break: break-word;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
 }
 /* 操作列与复选框列给固定宽度，其余列按剩余宽度等分，保证整表不越过容器 */
 .sz-list-page .sz-table .sz-check-column { width: 44px; }
