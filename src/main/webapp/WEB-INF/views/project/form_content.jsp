@@ -89,7 +89,8 @@
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveProject">${mode == 'edit' ? '保存修改' : '创建项目'}</button>
-        <a class="sz-button" href="${ctx}/admin/project/list">取消</a>
+        <%-- 右上角已有「返回列表」，这里的「取消」重复，换成清空/恢复的「重置」 --%>
+        <button type="button" class="sz-button" id="btnResetProject">重置</button>
     </div>
 
     <div class="sz-state sz-state-error" id="projectFormError" role="alert" hidden></div>

@@ -38,7 +38,8 @@
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveOrg">${mode == 'edit' ? '保存修改' : '创建单位'}</button>
-        <a class="sz-button" href="${ctx}/admin/org/list">取消</a>
+        <%-- 右上角已有「返回列表」，这里的「取消」和它做的是同一件事，换成真正有用的「重置」 --%>
+        <button type="button" class="sz-button" id="btnResetOrg">重置</button>
     </div>
 
     <div class="sz-state sz-state-error" id="orgFormError" role="alert" hidden></div>

@@ -179,6 +179,45 @@
         });
     }
 
+    /* ---------- 重置：回到刚打开页面时的样子 ---------- */
+    // 编辑页恢复成库里的值（含负责人和已勾作业区），新建页清空；右上角已有「返回列表」，
+    // 原来的「取消」和它重复，所以换成这个真正有用的按钮。
+    var INITIAL = {
+        projectName: nameInput ? nameInput.value : '',
+        projectCode: codeInput ? codeInput.value : '',
+        orgId: orgSelect ? orgSelect.value : '',
+        leaderId: originalLeader,
+        startDate: startInput ? startInput.value : '',
+        endDate: endInput ? endInput.value : '',
+        description: descInput ? descInput.value : '',
+        checkedIds: checkedIds.slice()
+    };
+
+    var btnReset = document.getElementById('btnResetProject');
+    if (btnReset) {
+        btnReset.addEventListener('click', function () {
+            clearFail();
+            if (nameInput) { nameInput.value = INITIAL.projectName; }
+            if (codeInput) { codeInput.value = INITIAL.projectCode; }
+            if (startInput) { startInput.value = INITIAL.startDate; }
+            if (endInput) { endInput.value = INITIAL.endDate; }
+            if (descInput) { descInput.value = INITIAL.description; }
+            checkedIds = INITIAL.checkedIds.slice();
+
+            if (orgSelect) { orgSelect.value = INITIAL.orgId; }
+            if (!INITIAL.orgId) {
+                // 没有承担单位：负责人只剩占位项，作业区回到"先选择承担单位"
+                if (leaderSelect) { leaderSelect.innerHTML = '<option value="">暂不指定</option>'; }
+                if (leaderHint) { leaderHint.textContent = '负责人从该单位的在岗成员里选'; }
+                if (areaPicker) { areaPicker.innerHTML = '<p class="sz-count" id="areaHint">先选择承担单位</p>'; }
+                return;
+            }
+            // 有承担单位：按原单位重新拉负责人和作业区，并恢复原来的勾选
+            loadLeaders(INITIAL.orgId, INITIAL.leaderId);
+            loadAreas(INITIAL.orgId);
+        });
+    }
+
     if (btn) {
         btn.addEventListener('click', function () {
             clearFail();
