@@ -46,7 +46,7 @@
             </c:if>
         </c:forEach>
     </nav>
-    <p class="sz-sidebar-footer">观察自然 · 记录发现</p>
+    <c:if test="${not requestScope.m8CompactList}"><p class="sz-sidebar-footer">观察自然 · 记录发现</p></c:if>
 </aside>
 <script>
     /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */

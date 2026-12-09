@@ -80,6 +80,22 @@ public class FieldController {
     @GetMapping("/field/task/edit") public String edit(@RequestParam(required=false) Long id,Model m,HttpServletRequest r){
         if(id!=null)m.addAttribute("task",service.get(id,actor(r)));else actor(r);m.addAttribute("speciesOptions",references.speciesOptions());return "field/edit";
     }
+    @GetMapping("/field/api/draft-area") @ResponseBody
+    public Result<String> draftArea(@RequestParam Long workAreaId, @RequestParam Long projectId, HttpServletRequest request) {
+        Long user = actor(request);
+        boolean admin = roles.hasRole(user, "SUPER_ADMIN");
+        if (!roles.hasFunc(user, "TASK_MANAGE") || (!admin && !roles.hasRole(user, "ORG_MANAGER"))) {
+            throw new BizException(403, "需要任务管理权限");
+        }
+        com.bjfu.senzhi.service.FieldIntegration.Area area = references.area(workAreaId, null, projectId, user);
+        if (area == null || area.boundaryJson == null) {
+            throw new BizException(422, "未找到该区域边界，请核对项目 ID 和区域 / 分区 ID");
+        }
+        if (!admin && !references.managedOrganizations(user).contains(area.orgId)) {
+            throw new BizException(403, "不在本单位授权范围");
+        }
+        return Result.ok(area.boundaryJson);
+    }
     @PostMapping("/field/task/revise") public RedirectView revise(@RequestParam Long id,@RequestParam String reason,HttpServletRequest r){return back(service.revise(id,reason,writeActor(r)));}
     @PostMapping("/field/task/save") public RedirectView save(@RequestParam(required=false) Long id,@ModelAttribute FieldTask input,HttpServletRequest r){return back(service.saveDraft(id,input,writeActor(r)));}
     @PostMapping("/field/task/action") public RedirectView action(@RequestParam Long id,@RequestParam String action,@RequestParam(required=false) Long executorId,

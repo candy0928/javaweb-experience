@@ -20,13 +20,16 @@
     <c:if test="${not publicShell}"><jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/></c:if>
       <c:if test="${publicShell}"><jsp:include page="/WEB-INF/views/common/web68-side.jsp"/></c:if>
     <main class="sz-main" id="main-content" tabindex="-1">
+        <c:set var="hideHeadingContext" value="${requestScope.m8CompactList or requestScope.workbenchHideHeadingContext}"/>
+        <c:if test="${not hideHeadingContext}">
         <nav class="sz-breadcrumb" aria-label="面包屑">
             <a href="${ctx}/">公开首页</a><span aria-hidden="true">/</span>
             <a href="${ctx}/home">工作台</a><span aria-hidden="true">/</span>
             <span aria-current="page"><c:out value="${requestScope.workbenchTitle}"/></span>
         </nav>
+        </c:if>
         <div class="sz-page-heading">
-            <div><p class="sz-eyebrow">森知工作台</p><h1><c:out value="${requestScope.workbenchTitle}"/></h1></div>
+            <div><c:if test="${not hideHeadingContext}"><p class="sz-eyebrow">森知工作台</p></c:if><h1><c:out value="${requestScope.workbenchTitle}"/></h1></div>
             <c:if test="${not empty requestScope.workbenchDescription}">
                 <p class="sz-page-description"><c:out value="${requestScope.workbenchDescription}"/></p>
             </c:if>
