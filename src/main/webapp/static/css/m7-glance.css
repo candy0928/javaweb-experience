@@ -315,17 +315,23 @@
 }
 .sz-form-panel .sz-form-grid .sz-field-span { grid-column: 1 / -1; }
 .sz-form-panel .sz-field-label {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
+    display: block;
     margin: 0;
     font-size: 13px;
     color: #3d4a46;
+    line-height: 1.7;
 }
+/* 标签文字与必填星号留在同一行：输入框自己另起一行 */
 .sz-form-panel .sz-field-label .sz-field {
+    display: block;
     width: 100%;
     min-height: 42px;
     box-sizing: border-box;
+    margin-top: 6px;
+}
+.sz-form-panel .sz-field-label .sz-required {
+    margin-left: 2px;
+    color: var(--color-danger);
 }
 .sz-form-panel .sz-form-actions {
     display: flex;
