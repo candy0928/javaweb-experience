@@ -118,14 +118,7 @@
         <c:forEach items="${page.list}" var="p">
             <tr>
                 <td><code><c:out value="${p.projectCode}"/></code></td>
-                <td>
-                    <c:out value="${p.projectName}"/>
-                    <c:if test="${not empty p.description}">
-                        <div class="sz-count" title="<c:out value='${p.description}'/>">
-                            <c:out value="${p.description}"/>
-                        </div>
-                    </c:if>
-                </td>
+                <td><c:out value="${p.projectName}"/></td>
                 <td><c:out value="${p.orgName}"/></td>
                 <td>
                     <c:choose>

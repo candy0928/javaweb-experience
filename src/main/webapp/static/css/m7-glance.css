@@ -204,20 +204,40 @@
 .sz-list-stats strong { color: #102d27; font-weight: 700; }
 .sz-list-stats-time { margin-left: 16px; color: #8b9a95; }
 
-/* 3) 表格：表头浅薄荷、圆角、行高统一；操作列按钮白底描边绿字 */
+/* 3) 表格：表头浅薄荷、行高统一、整表完整呈现（不横滑、不圆角）；操作列按钮白底描边绿字 */
+.sz-list-page .sz-table-scroll {
+    max-width: none;
+    overflow-x: visible;
+}
+.sz-list-page .sz-table,
+.sz-list-page .sz-wide-table {
+    width: 100%;
+    min-width: 0;
+    border: 1px solid #e6eeeb;
+    border-radius: 0;
+    table-layout: auto;
+}
+.sz-list-page .sz-table th,
+.sz-list-page .sz-table td,
+.sz-list-page .sz-wide-table th,
+.sz-list-page .sz-wide-table td {
+    padding: 10px 12px;
+    white-space: normal;
+    word-break: break-word;
+}
 .sz-list-page .sz-table thead th {
     height: 46px;
     padding-block: 0;
-    border-bottom: 0;
+    border-bottom: 1px solid #dfece8;
     background: #e8f5f1;
     color: #102d27;
     font-size: 14px;
     font-weight: 700;
     white-space: nowrap;
 }
-.sz-list-page .sz-table thead th:first-child { border-radius: 10px 0 0 10px; }
-.sz-list-page .sz-table thead th:last-child { border-radius: 0 10px 10px 0; }
-.sz-list-page .sz-table td { height: 56px; }
+.sz-list-page .sz-table thead th:first-child,
+.sz-list-page .sz-table thead th:last-child { border-radius: 0; }
+.sz-list-page .sz-table td { height: 52px; font-size: 13.5px; }
 .sz-list-page .sz-table tbody tr:hover { background: #f7fbfa; }
 .sz-list-page .sz-table .sz-actions-column { white-space: nowrap; }
 .sz-list-page .sz-table .sz-actions-column .sz-button {
@@ -264,5 +284,12 @@
 .sz-list-page .sz-pager {
     margin-top: 12px;
     border-top: 0;
+}
+
+/* 窄屏（手机）一封底：桌面不再出现横向滑动条，但手机放不下时不硬压，仍允许表格自己滚 */
+@media (max-width: 760px) {
+    .sz-list-page .sz-table-scroll { overflow-x: auto; }
+    .sz-list-page .sz-table,
+    .sz-list-page .sz-wide-table { min-width: 720px; }
 }
 
