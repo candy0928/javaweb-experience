@@ -24,17 +24,10 @@
     <%-- 一个页面只渲染一套导航：管理台走侧栏（workbench-nav），其余走顶部条，不再叠加"探索森知"侧栏 --%>
     <c:if test="${consoleMode}"><jsp:include page="/WEB-INF/views/common/workbench-nav.jsp"/></c:if>
     <main class="sz-main" id="main-content" tabindex="-1">
-        <nav class="sz-breadcrumb" aria-label="面包屑">
-            <a href="${ctx}/">公开首页</a><span aria-hidden="true">/</span>
-            <a href="${ctx}/home">工作台</a><span aria-hidden="true">/</span>
-            <span aria-current="page"><c:out value="${requestScope.workbenchTitle}"/></span>
-        </nav>
-        <div class="sz-page-heading">
-            <div><p class="sz-eyebrow">森知工作台</p><h1><c:out value="${requestScope.workbenchTitle}"/></h1></div>
-            <c:if test="${not empty requestScope.workbenchDescription}">
-                <p class="sz-page-description"><c:out value="${requestScope.workbenchDescription}"/></p>
-            </c:if>
-        </div>
+        <%-- 按 12-08 版式整改：去掉面包屑和"森知工作台"眉标，标题直接顶到内容区第一行 --%>
+        <header class="sz-page-heading">
+            <h1><c:out value="${requestScope.workbenchTitle}"/></h1>
+        </header>
         <%-- 内容路径只能由服务端JSP/Controller设置，禁止从param读取。 --%>
         <c:choose>
             <c:when test="${not empty requestScope.workbenchContent}">

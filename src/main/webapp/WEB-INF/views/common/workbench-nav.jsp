@@ -76,9 +76,7 @@
             </div>
         </div>
     </c:if>
-    <c:if test="${not requestScope.consoleMode}">
-        <p class="sz-sidebar-footer">观察自然 · 记录发现</p>
-    </c:if>
+    <%-- 侧栏底部不再挂"观察自然 · 记录发现"这类标语：页脚只保留账号与出口 --%>
 </aside>
 <script>
     /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */
