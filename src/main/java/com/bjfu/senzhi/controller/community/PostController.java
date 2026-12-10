@@ -11,6 +11,7 @@ import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.PostService;
+import com.bjfu.senzhi.service.ReportService;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.CurrentUser;
 import com.bjfu.senzhi.util.StatusDict;
@@ -39,14 +40,17 @@ public class PostController {
     private static final String REVIEW_PATH = "/admin/community/post/list";
     private static final String PUBLIC_PATH = "/community/posts";
     private final PostService posts;
+    private final ReportService reports;
     private final RoleService roles;
     private final com.bjfu.senzhi.service.identify.IdentifyFileService files;
 
     public PostController(PostService posts, RoleService roles,
-                          com.bjfu.senzhi.service.identify.IdentifyFileService files) {
+                          com.bjfu.senzhi.service.identify.IdentifyFileService files,
+                          ReportService reports) {
         this.posts = posts;
         this.roles = roles;
         this.files = files;
+        this.reports = reports;
     }
 
     @InitBinder("draft")
@@ -406,16 +410,42 @@ public class PostController {
     }
 
     @GetMapping(REVIEW_PATH)
-    public String reviewPage(@RequestParam(value = "status", defaultValue = "REVIEW") String status,
+    public String reviewPage(@RequestParam(value = "tab", defaultValue = "posts") String tab,
+                             @RequestParam(value = "status", defaultValue = "") String status,
                              @RequestParam(value = "category", required = false) String category,
                              @RequestParam(value = "keyword", required = false) String keyword,
                              @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                              @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
                              Model model) {
-        pageModel(model, posts.pageReviewQueue(actor(), status, category, keyword,
-                new PageQuery(pageNum, pageSize)), REVIEW_PATH);
-        filters(model, status, category, keyword);
-        return "community/post_review_list";
+        boolean reportTab = "reports".equals(tab);
+        model.addAttribute("tab", reportTab ? "reports" : "posts");
+        // 标签上的待办数字
+        model.addAttribute("postPending", posts.pageReviewQueue(actor(), "REVIEW", null, null,
+                new PageQuery(1, 1)).getTotal());
+        model.addAttribute("reportPending", reports.page(actor(), "PENDING", "POST", null,
+                new PageQuery(1, 1)).getTotal());
+        if (reportTab) {
+            String rStatus = status == null || status.isEmpty() ? "PENDING" : status;
+            model.addAttribute("page", reports.page(actor(), rStatus, "POST", keyword,
+                    new PageQuery(pageNum, pageSize)));
+            model.addAttribute("pageSizes", java.util.Arrays.asList(10, 20, 50, 100));
+            model.addAttribute("listBasePath", REVIEW_PATH);
+            java.util.Map<String, String> rf = new java.util.LinkedHashMap<String, String>();
+            rf.put("tab", "reports");
+            rf.put("status", rStatus);
+            rf.put("bizType", "POST");
+            if (keyword != null && !keyword.trim().isEmpty()) rf.put("keyword", keyword.trim());
+            model.addAttribute("listFilters", rf);
+            model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.REPORT));
+        } else {
+            String pStatus = status == null || status.isEmpty() ? "REVIEW" : status;
+            pageModel(model, posts.pageReviewQueue(actor(), pStatus, category, keyword,
+                    new PageQuery(pageNum, pageSize)), REVIEW_PATH);
+            filters(model, pStatus, category, keyword);
+            java.util.Map<String, String> pf = (java.util.Map<String, String>) model.asMap().get("listFilters");
+            if (pf != null) { pf.put("tab", "posts"); }
+        }
+        return "community/moderation_page";
     }
 
     @GetMapping("/admin/community/post/{id}")

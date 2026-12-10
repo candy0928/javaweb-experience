@@ -3,8 +3,6 @@
 <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/m7-glance.css?v=20261210a">
 <section class="sz-list-page sz-list-ui" id="community-review" data-list-ui data-can-delete="false"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
-    <c:url var="reports" value="/admin/community/report/list"/>
-    <p><a href="<c:out value='${reports}'/>">举报管理</a></p>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
 
     <c:url var="listUrl" value="${listBasePath}"/>

@@ -37,6 +37,13 @@ public interface PostMapper {
                                      @Param("offset") long offset, @Param("limit") int limit);
 
     Post selectByIdAny(@Param("id") Long id);
+
+    /** 后台编辑科普内容：不限作者与状态（管理员/超管维护） */
+    /** 科普内容状态：发布/下架时补 publish_time，避免 ck_post_publish_time 约束 */
+    int setScienceStatus(@Param("id") Long id, @Param("status") String status);
+
+    int updateAdminScience(@Param("id") Long id, @Param("title") String title,
+                           @Param("content") String content, @Param("operatorId") Long operatorId);
     List<PublicPost> selectPublishedPage(@Param("category") String category, @Param("keyword") String keyword,
                                         @Param("offset") long offset, @Param("limit") int limit);
     PublicPost selectPublishedById(@Param("id") Long id);

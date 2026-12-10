@@ -12,11 +12,12 @@
             <select name="status" onchange="this.form.submit()">
                 <option value="">全部</option>
                 <option value="PUBLISHED" <c:if test="${statusFilter eq 'PUBLISHED'}">selected</c:if>>已发布</option>
-                <option value="REVIEW" <c:if test="${statusFilter eq 'REVIEW'}">selected</c:if>>待审核</option>
+                <option value="DRAFT" <c:if test="${statusFilter eq 'DRAFT'}">selected</c:if>>待发布</option>
                 <option value="OFFLINE" <c:if test="${statusFilter eq 'OFFLINE'}">selected</c:if>>已下架</option>
             </select>
         </label>
         <noscript><button type="submit" class="sz-button sz-button-primary">筛选</button></noscript>
+        <a class="sz-button sz-button-primary" href="${ctx}/admin/science/edit">新建科普</a>
     </form>
 
     <div class="sz-table-scroll" role="region" aria-label="科普内容列表" tabindex="0">
@@ -29,14 +30,14 @@
                     <td>
                         <c:choose>
                             <c:when test="${p.status eq 'PUBLISHED'}"><span class="sz-badge sz-badge-success">已发布</span></c:when>
-                            <c:when test="${p.status eq 'REVIEW'}"><span class="sz-badge">待审核</span></c:when>
+                            <c:when test="${p.status eq 'DRAFT' or p.status eq 'REVIEW'}"><span class="sz-badge">待发布</span></c:when>
                             <c:when test="${p.status eq 'OFFLINE'}"><span class="sz-badge sz-badge-danger">已下架</span></c:when>
                             <c:otherwise><span class="sz-badge"><c:out value="${p.status}"/></span></c:otherwise>
                         </c:choose>
                     </td>
                     <td><c:if test="${not empty p.publishTime}"><fmt:formatDate value="${p.publishTime}" pattern="yyyy-MM-dd HH:mm"/></c:if></td>
                     <td>
-                        <a class="sz-button" href="${ctx}/community/post/${p.id}" target="_blank" rel="noopener">查看</a>
+                        <a class="sz-button" href="${ctx}/admin/science/edit?id=${p.id}">查看/编辑</a>
                         <form method="post" action="${ctx}/admin/science/${p.id}/status" style="display:inline">
                             <c:choose>
                                 <c:when test="${p.status eq 'PUBLISHED'}"><input type="hidden" name="to" value="OFFLINE"><button type="submit" class="sz-button sz-button-danger">下架</button></c:when>

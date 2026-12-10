@@ -130,6 +130,19 @@
         LIMIT #{offset}, #{limit}
     </select>
 
+    <update id="setScienceStatus">
+        UPDATE post
+           SET status = #{status},
+               publish_time = IFNULL(publish_time, NOW()),
+               update_time = NOW()
+         WHERE id = #{id} AND deleted = 0 AND category = 'SCIENCE'
+    </update>
+
+    <update id="updateAdminScience">
+        UPDATE post SET title = #{title}, content = #{content}, update_by = #{operatorId}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0 AND category = 'SCIENCE'
+    </update>
+
     <select id="selectByIdAny" resultType="com.bjfu.senzhi.entity.Post">
         SELECT id, author_id, category, title, content, status, publish_time, create_time
         FROM post WHERE id = #{id} AND deleted = 0

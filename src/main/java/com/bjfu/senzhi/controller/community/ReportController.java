@@ -76,21 +76,15 @@ public class ReportController {
     }
 
     @GetMapping(LIST)
-    public String list(@RequestParam(value = "status", defaultValue = "PENDING") String status,
-                       @RequestParam(value = "bizType", defaultValue = "POST") String type,
-                       @RequestParam(value = "keyword", required = false) String keyword,
-                       @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
-                       @RequestParam(value = "pageSize", defaultValue = "10") int pageSize, Model model) {
-        model.addAttribute("page", reports.page(actor(), status, type, keyword, new PageQuery(pageNum, pageSize)));
-        model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
-        model.addAttribute("listBasePath", LIST);
-        Map<String, String> filters = new LinkedHashMap<>();
-        filters.put("status", status);
-        filters.put("bizType", type);
-        if (keyword != null && !keyword.trim().isEmpty()) filters.put("keyword", keyword.trim());
-        model.addAttribute("listFilters", filters);
-        model.addAttribute("statusOptions", StatusDict.options(StatusDict.REPORT));
-        return "community/report_list";
+    public String list(@RequestParam(value = "status", required = false) String status,
+                       @RequestParam(value = "keyword", required = false) String keyword) {
+        StringBuilder url = new StringBuilder("redirect:/admin/community/post/list?tab=reports");
+        if (status != null && !status.isEmpty()) url.append("&status=").append(status);
+        if (keyword != null && !keyword.isEmpty()) {
+            try { url.append("&keyword=").append(java.net.URLEncoder.encode(keyword, "UTF-8")); }
+            catch (java.io.UnsupportedEncodingException ignored) { }
+        }
+        return url.toString();
     }
 
     @GetMapping("/admin/community/report/{id}")

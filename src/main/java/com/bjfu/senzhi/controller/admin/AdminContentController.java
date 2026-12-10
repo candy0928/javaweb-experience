@@ -182,6 +182,61 @@ public class AdminContentController {
         return "admin/science_manage";
     }
 
+    @GetMapping("/admin/science/edit")
+    public String scienceEdit(@RequestParam(value = "id", required = false) Long id, Model model) {
+        requirePerm(PERM_CONTENT);
+        if (id != null) {
+            Post post = postMapper.selectByIdAny(id);
+            if (post == null || !"SCIENCE".equals(post.getCategory())) {
+                throw new BizException(404, "科普内容不存在");
+            }
+            model.addAttribute("post", post);
+        }
+        return "admin/science_edit";
+    }
+
+    @PostMapping("/admin/science/save")
+    public String scienceSave(@RequestParam(value = "id", required = false) Long id,
+                              @RequestParam("title") String title,
+                              @RequestParam("content") String content,
+                              @RequestParam(value = "publish", required = false) String publish,
+                              RedirectAttributes ra) {
+        SysUser me = requirePerm(PERM_CONTENT);
+        String t = blank(title);
+        String c = blank(content);
+        if (t == null || c == null) {
+            ra.addFlashAttribute("errMsg", "标题和正文不能为空");
+            return "redirect:/admin/science/edit" + (id == null ? "" : "?id=" + id);
+        }
+        boolean toPublish = "1".equals(publish);
+        if (id == null) {
+            Post post = new Post();
+            post.setAuthorId(me.getId());
+            post.setCategory("SCIENCE");
+            post.setTitle(t);
+            post.setContent(c);
+            post.setStatus(toPublish ? "PUBLISHED" : "DRAFT");
+            post.setCreateBy(me.getId());
+            postMapper.insertDraft(post);
+            if (toPublish) {
+                postMapper.setScienceStatus(post.getId(), "PUBLISHED");
+            }
+            ra.addFlashAttribute("okMsg", toPublish ? "科普内容已发布" : "科普内容已保存为待发布");
+        } else {
+            Post existing = postMapper.selectByIdAny(id);
+            if (existing == null || !"SCIENCE".equals(existing.getCategory())) {
+                ra.addFlashAttribute("errMsg", "科普内容不存在");
+                return "redirect:/admin/science/manage";
+            }
+            postMapper.updateAdminScience(id, t, c, me.getId());
+            if (toPublish && !"PUBLISHED".equals(existing.getStatus())) {
+                postMapper.setScienceStatus(id, "PUBLISHED");
+            }
+            ra.addFlashAttribute("okMsg", toPublish ? "已保存并发布" : "已保存");
+        }
+        return "redirect:/admin/science/manage";
+    }
+
     @PostMapping("/admin/science/{id}/status")
     public String scienceStatus(@PathVariable("id") Long id,
                                 @RequestParam("to") String to,
@@ -193,7 +248,7 @@ public class AdminContentController {
             return "redirect:/admin/science/manage";
         }
         String target = "PUBLISHED".equals(to) ? "PUBLISHED" : "OFFLINE";
-        postMapper.setStatus(id, target);
+        postMapper.setScienceStatus(id, target);
         ra.addFlashAttribute("okMsg", "已" + ("PUBLISHED".equals(target) ? "发布" : "下架") + "：" + post.getTitle());
         return "redirect:/admin/science/manage";
     }
