@@ -17,7 +17,7 @@
 <c:url var="contentUrl" value="/api/file/biz/QUESTION/${question.id}/content"><c:param name="fileId" value="${attachment.fileId}"/></c:url>
 <figure data-file-id="<c:out value='${attachment.fileId}'/>" data-media-type="<c:out value='${attachment.mediaType}'/>">
 <c:choose>
-<c:when test="${attachment.mediaType == 'IMAGE'}"><img src="<c:out value='${contentUrl}'/>" alt="问题附件" loading="lazy"></c:when>
+<c:when test="${attachment.mediaType == 'IMAGE'}"><a href="<c:out value='${contentUrl}'/>" target="_blank" rel="noopener" title="点击查看原图"><img src="<c:out value='${contentUrl}'/>" alt="问题附件" loading="lazy"></a></c:when>
 <c:when test="${attachment.mediaType == 'AUDIO'}"><audio controls preload="none" src="<c:out value='${contentUrl}'/>"></audio></c:when>
 <c:otherwise><a href="<c:out value='${contentUrl}'/>">查看附件</a></c:otherwise>
 </c:choose>

@@ -1690,3 +1690,7 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-question-table th:nth-child(5), .sz-question-table td:nth-child(5) { width: 64px; white-space: nowrap; }
 .sz-question-table th:nth-child(6), .sz-question-table td:nth-child(6) { width: 100px; }
 .sz-question-table th:nth-child(7), .sz-question-table td:nth-child(7) { width: 92px; white-space: nowrap; }
+
+/* 专家问题附件：缩略显示，点击看原图 */
+.m5-attachments img { max-width: 320px; max-height: 240px; width: auto; height: auto; border-radius: 8px; display: block; }
+.sz-question-table th:nth-child(5), .sz-question-table td:nth-child(5) { text-align: center; }
