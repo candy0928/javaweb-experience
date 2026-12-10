@@ -151,6 +151,10 @@
     // 登录表单：带上当前地址作为 redirect，登录后回到原页面
     updateRedirect();
 
+    // 先打开弹窗，避免切换表单时清除登录失败提示。
+    var m = new URLSearchParams(location.search).get('modal');
+    if (m === 'login' || m === 'register') open(m);
+
     // 登录失败回跳：显示错误并预填账号
     var err = new URLSearchParams(location.search).get('loginError');
     if (err) {
@@ -161,9 +165,6 @@
       if (accInput && accVal) { accInput.value = accVal; }
     }
 
-    // URL 参数自动打开
-    var m = new URLSearchParams(location.search).get('modal');
-    if (m === 'login' || m === 'register') open(m);
   }
 
   function updateRedirect() {
@@ -175,6 +176,8 @@
       if (ctx && (path === ctx || path.indexOf(ctx + '/') === 0)) path = path.slice(ctx.length) || '/';
       var search = new URLSearchParams(location.search);
       search.delete('modal'); // 登录成功后不再自动打开注册/登录弹窗。
+      search.delete('loginError');
+      search.delete('account');
       var requested = search.get('redirect');
       if (requested && requested.charAt(0) === '/' && requested.slice(0, 2) !== '//') {
         redir.value = requested;

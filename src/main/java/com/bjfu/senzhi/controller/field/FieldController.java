@@ -100,12 +100,29 @@ public class FieldController {
     @PostMapping("/field/task/save") public RedirectView save(@RequestParam(required=false) Long id,@ModelAttribute FieldTask input,HttpServletRequest r){return back(service.saveDraft(id,input,writeActor(r)));}
     @PostMapping("/field/task/action") public RedirectView action(@RequestParam Long id,@RequestParam String action,@RequestParam(required=false) Long executorId,
              @RequestParam(required=false) String reason,@RequestParam int version,HttpServletRequest r){service.action(id,action,executorId,reason,version,writeActor(r));return back(id);}
-    @PostMapping("/field/point/save") public RedirectView point(@RequestParam Long taskId,@ModelAttribute TaskPlanPoint input,HttpServletRequest r){service.savePoint(taskId,input,writeActor(r));return back(taskId);}
-    @PostMapping("/field/line/save") public RedirectView line(@RequestParam Long taskId,@ModelAttribute TaskPlanLine input,HttpServletRequest r){service.saveLine(taskId,input,writeActor(r));return back(taskId);}
-    @PostMapping("/field/plan/remove") public RedirectView remove(@RequestParam Long taskId,@RequestParam Long itemId,@RequestParam boolean line,HttpServletRequest r){service.removePlanItem(taskId,itemId,line,writeActor(r));return back(taskId);}
-    @PostMapping("/field/check") public RedirectView check(@RequestParam Long taskId,@ModelAttribute PointCheck input,HttpServletRequest r){service.check(taskId,input,writeActor(r));return back(taskId);}
+    @PostMapping("/field/point/save")
+    public RedirectView point(@RequestParam Long taskId,@ModelAttribute TaskPlanPoint input,HttpServletRequest r){
+        service.savePoint(taskId,input,writeActor(r));
+        return redirect("/field/task?id="+taskId+"#task-points");
+    }
+    @PostMapping("/field/line/save")
+    public RedirectView line(@RequestParam Long taskId,@ModelAttribute TaskPlanLine input,HttpServletRequest r){
+        service.saveLine(taskId,input,writeActor(r));
+        return redirect("/field/task?id="+taskId+"#task-lines");
+    }
+    @PostMapping("/field/plan/remove")
+    public RedirectView remove(@RequestParam Long taskId,@RequestParam Long itemId,@RequestParam boolean line,HttpServletRequest r){
+        service.removePlanItem(taskId,itemId,line,writeActor(r));
+        return redirect("/field/task?id="+taskId+(line?"#task-lines":"#task-points"));
+    }
+    @PostMapping("/field/check")
+    public RedirectView check(@RequestParam Long taskId,@ModelAttribute PointCheck input,HttpServletRequest r){
+        service.check(taskId,input,writeActor(r));
+        return redirect("/field/task?id="+taskId+"#task-checks");
+    }
     @PostMapping("/field/check/approve") public RedirectView approve(@RequestParam Long taskId,@RequestParam Long checkId,@RequestParam String reason,HttpServletRequest r){
-        service.get(taskId,actor(r));service.approveException(checkId,reason,writeActor(r));return back(taskId);
+        service.get(taskId,actor(r));service.approveException(checkId,reason,writeActor(r));
+        return redirect("/field/task?id="+taskId+"#task-checks");
     }
     @PostMapping("/field/flight") public RedirectView flight(@RequestParam Long taskId,@RequestParam(required=false) Long flightId,@RequestParam String action,
              @RequestParam(required=false) String flightNo,@RequestParam String notes,@RequestParam(required=false) String reason,HttpServletRequest r){
@@ -123,10 +140,17 @@ public class FieldController {
         if(taskId!=null)m.addAllAttributes(service.detail(taskId,actor(r)));m.addAttribute("taskId",taskId);m.addAttribute("speciesOptions",references.speciesOptions());
         m.addAttribute("media",id==null?new com.bjfu.senzhi.service.FieldIntegration.Media():service.observationMedia(id,actor(r)));
         FieldTask t=taskId==null?null:service.get(taskId,actor(r));
-        boolean editable=current==null||actor(r).equals(current.getUserId())&&Arrays.asList("DRAFT","CORRECTING").contains(current.getStatus());
-        if(t!=null)editable=editable&&actor(r).equals(t.getExecutorId())&&roles.hasFunc(actor(r),"TASK_EXEC")&&references.mayExecute(actor(r),t.getOrgId(),t.getWorkAreaId())&&Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus());
+        Long user=actor(r);
+        boolean owner=current!=null&&user.equals(current.getUserId());
+        boolean collecting=t!=null&&user.equals(t.getExecutorId())&&roles.hasFunc(user,"TASK_EXEC")
+                &&references.mayExecute(user,t.getOrgId(),t.getWorkAreaId())
+                &&Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus());
+        boolean editable=(current==null||(owner&&Arrays.asList("DRAFT","CORRECTING").contains(current.getStatus())))
+                &&(t==null||collecting);
         m.addAttribute("canEditObservation",editable);m.addAttribute("canSubmitObservation",editable&&current!=null);
-        m.addAttribute("canCreateIndividual",(current==null||(actor(r).equals(current.getUserId())&&Arrays.asList("DRAFT","CORRECTING").contains(current.getStatus())))&&t!=null&&actor(r).equals(t.getExecutorId())&&roles.hasFunc(actor(r),"TASK_EXEC")&&references.mayExecute(actor(r),t.getOrgId(),t.getWorkAreaId())&&Arrays.asList("EXECUTING","CORRECTING").contains(t.getStatus()));
+        m.addAttribute("canUploadObservationMedia",owner&&(t==null||collecting)
+                &&FieldRules.canAddObservationMedia(current.getStatus(),t!=null));
+        m.addAttribute("canCreateIndividual",editable&&collecting);
         return "field/observation";
     }
     @PostMapping("/field/observation/save") public RedirectView saveObservation(@RequestParam(required=false) Long id,@ModelAttribute Observation input,

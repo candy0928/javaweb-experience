@@ -1,4 +1,8 @@
 /* 仅成员8业务布局，复用公共颜色/间距变量与app.css，不修改公共外壳。 */
+.m8-operation-error.sz-panel { border:3px solid #d4f0eb; }
+.m8-operation-message { margin:0 0 var(--space-lg); color:var(--color-danger); font-size:calc(var(--font-base,14px) + 3px); font-weight:700; overflow-wrap:anywhere; }
+.m8-operation-actions { display:flex; flex-wrap:wrap; gap:var(--space-sm); }
+.m8-operation-actions .sz-button { min-height:42px; padding:var(--space-sm) var(--space-lg); font:inherit; }
 .m8-workbench-content form { display:flex; flex-wrap:wrap; gap:var(--gap); align-items:end; margin-block:var(--gap); }
 .m8-workbench-content label { display:flex; flex-direction:column; flex:1 1 12em; max-width:100%; }
 .m8-workbench-content label:has(input[type=checkbox]) { display:inline; }
@@ -34,7 +38,12 @@
 
 /* 样线绘制中的实时预览 */
 #lineMapDraft, #fieldMap .line-draft { fill:none; stroke:#c58b2f; stroke-width:2; stroke-dasharray:6 4; }
-#fieldMap circle.line-draft { fill:#c58b2f; stroke:#fff; }
+#fieldMap .line-draft { stroke-width:3; }
+#fieldMap .map-draft { pointer-events:none; }
+#fieldMap .draft-vertex { fill:#c58b2f; stroke:#fff; stroke-width:2; vector-effect:non-scaling-stroke; }
+.m8-workbench-content:has(#task-points[hidden]) .map-point-draft,
+.m8-workbench-content:has(#task-checks[hidden]) .map-check-draft,
+.m8-workbench-content:has(#task-lines[hidden]) .map-line-draft { display:none; }
 /* 任务列表快捷入口、筛选区与统一表格。 */
 .m8-action-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
 .m8-workbench-content .m8-action-grid .m8-action-card { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,48%); align-items:center; gap:8px; min-height:112px; padding:14px; border:0; border-radius:8px; background:#e8f5f1; color:#2d3436; font-weight:700; text-decoration:none; text-align:left; }
@@ -134,6 +143,7 @@
 .m8-task-summary { padding:var(--space-lg); background:var(--color-card); }
 .m8-detail-map { padding:var(--space-md); background:#e8f5f1; }
 .m8-detail-map #fieldMap { display:block; margin-top:var(--space-sm); border:1px solid #d4f0eb; border-radius:var(--radius-sm); background:#fff; }
+.m8-workbench-content [data-observation-map] { min-width:0; overflow:clip; }
 #fieldMap .map-grid-line { stroke:#d9dedc; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
 #fieldMap .map-axis-label { fill:#59635f; font-size:14px; pointer-events:none; }
 .m8-workbench-content [data-detail-panel="points"],
@@ -156,13 +166,26 @@
 #task-actions label { min-width:0; flex:1 1 min(100%, 18rem); color:var(--color-text); font-size:calc(var(--font-base,14px) + 2px); }
 #task-actions form > p { flex-basis:100%; margin:0; }
 #task-actions button { width:auto; align-self:flex-end; }
+.m8-workbench-content .m8-task-actions-unassigned > form > button {
+    box-sizing:border-box; width:112px; min-height:42px;
+}
+@media (min-width:601px) {
+    .m8-workbench-content .m8-task-actions-unassigned > form {
+        display:grid; grid-template-columns:minmax(0,1fr) 112px;
+    }
+    .m8-task-actions-unassigned > form > button { grid-column:2; grid-row:1; }
+    .m8-task-actions-unassigned > form > p { grid-column:1/-1; }
+}
 .m8-map-controls { display:flex; flex-wrap:wrap; gap:8px; }
 .m8-map-controls button { margin:0; }
+.m8-check-form .m8-location-status { flex-basis:100%; margin:0; }
+.m8-check-form .m8-location-status:empty { display:none; }
 .m8-workbench-content .m8-detail-table { min-width:0; table-layout:auto; }
 .m8-workbench-content .m8-detail-table th { padding:6px 8px; white-space:nowrap; }
 .m8-detail-table code { white-space:normal; overflow-wrap:anywhere; }
 .m8-detail-table td { vertical-align:top; }
 .m8-detail-table td form { margin:0; }
+.sz-workbench .m8-workbench-content .m8-detail-table td form:has(> .m8-delete-button) { display:inline; margin:0; }
 #task-points details form label { font-size:calc(var(--font-base,14px) + 2px); }
 #task-points details form label :is(input,select) { font-size:var(--font-base,14px); }
 .m8-workbench-content #task-lines .m8-line-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--space-md); }
@@ -170,7 +193,9 @@
 #task-lines .m8-line-editor :is(input:not([type=hidden]),textarea) { width:100%; height:64px; min-height:64px; box-sizing:border-box; }
 #task-lines .m8-line-editor textarea { resize:none; }
 .m8-line-editor-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:var(--space-sm); }
-.m8-workbench-content .m8-detail-table .m8-delete-button { width:auto; color:#6d7774; }
+.sz-workbench .m8-workbench-content .m8-detail-table .m8-delete-button {
+    display:inline-block; vertical-align:baseline; width:auto; min-height:0; padding:0 6px; line-height:1.2; color:#6d7774;
+}
 .m8-workbench-content .m8-detail-table .m8-delete-button:hover { color:#53615d; border-color:#c9d4d0; }
 .m8-media-table-stack { display:grid; gap:var(--space-lg); }
 .m8-media-thumbnail { width:120px; max-height:90px; object-fit:cover; }
@@ -246,6 +271,7 @@
 }
 /* 字段名与对应输入框保持紧凑 */
 #observationForm .obs-module label { flex:none; min-width:0; gap:3px; }
+#observationForm #existingIndividual > label { margin-bottom:var(--gap); }
 /* 各区域的单行输入框和下拉框使用同一高度 */
 #observationForm :is(.obs-main-panel, .obs-module) :is(input:not([type=hidden]), select) {
     box-sizing:border-box; height:50px;
@@ -268,3 +294,19 @@
 /* 输入框上方的字段名调大两个字号，输入框内容保持原字号 */
 #observationForm label { font-size:calc(var(--font-base,14px) + 2px); }
 #observationForm label :is(input,select,textarea):not([type=hidden]) { font-size:var(--font-base,14px); }
+.m8-observation-upload .m8-attachment-picker + .m8-attachment-picker { margin-top:var(--space-md); }
+.m8-observation-upload .m8-attachment-picker > p {
+    margin:0 0 var(--space-xs); color:var(--color-muted); font-size:calc(var(--font-base,14px) + 2px);
+}
+.m8-attachment-input {
+    display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-sm);
+    padding:var(--space-sm); border:3px solid #d4f0eb; border-radius:var(--radius);
+}
+.sz-workbench .m8-observation-upload .sz-button {
+    width:auto; background:#e8f5f1; color:var(--color-primary-dark); border-color:#d4f0eb;
+}
+.sz-workbench .m8-observation-upload .sz-button:hover { background:#d4f0eb; }
+.m8-attachment-upload-actions { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-md); margin-top:var(--space-md); }
+#uploadProgress { width:min(220px,100%); height:8px; accent-color:var(--color-primary); }
+.m8-attachment-limit, #uploadMessage { margin:var(--space-sm) 0 0; }
+#uploadMessage:empty { display:none; }

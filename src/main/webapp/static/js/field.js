@@ -14,7 +14,7 @@
     return result.data;
   }
   all('form[method=post]').forEach(form => form.addEventListener('submit', () => {
-    feedback('正在保存，请稍候…');
+    if (!form.closest('[data-detail-panel]')) feedback('正在保存，请稍候…');
     all('button:not([type=button])', form).forEach(button => { button.disabled = true; });
   }));
   window.addEventListener('pageshow', () => all('form[method=post] button:not([type=button])').forEach(b => b.disabled = false));
@@ -107,14 +107,25 @@
   all('select[name=locationSource]').forEach(select => { select.value = select.dataset.savedSource || 'MANUAL'; });
   const beijingTime = date => new Date(date.getTime() + 8 * 3600000).toISOString().slice(0, 16);
   all('[data-gps]').forEach(button => button.addEventListener('click', () => {
-    if (!navigator.geolocation) { feedback('当前环境不支持GPS，请使用支持定位的App/WebView并允许权限。'); return; }
-    button.disabled = true; feedback('正在获取GPS，请允许定位权限…');
+    const form = button.closest('form');
+    const status = form.querySelector('[data-location-status]');
+    const report = message => { if (status) status.textContent = message; else feedback(message); };
+    if (!navigator.geolocation) { report('当前环境不支持GPS，请使用支持定位的App/WebView并允许权限。'); return; }
+    button.disabled = true; report('正在获取GPS，请允许定位权限…');
     navigator.geolocation.getCurrentPosition(position => {
-      const form = button.closest('form'), c = position.coords;
+      const c = position.coords;
       const values = { longitude: c.longitude.toFixed(6), latitude: c.latitude.toFixed(6), accuracy: c.accuracy.toFixed(2), locationSource: 'GPS', locatedAt: beijingTime(new Date(position.timestamp)) };
       for (const [name, value] of Object.entries(values)) if (form.elements[name]) form.elements[name].value = value;
-      feedback(`GPS已获取：精度约 ${c.accuracy.toFixed(1)} 米。到达结果以服务端核验为准。`); button.disabled = false;
-    }, error => { feedback(`定位失败：${error.message}。检查权限及HTTPS；手填或模拟坐标不会自动算作到达。`); button.disabled = false; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
+      form.elements.locationSource?.dispatchEvent(new Event('change', {bubbles:true}));
+      if (status) {
+        form.elements.longitude.dispatchEvent(new Event('input', {bubbles:true}));
+      }
+      const limit = button.dataset.maxAccuracy;
+      report(limit && Number(values.accuracy)>Number(limit)
+        ? `定位精度不足（${values.accuracy} 米，任务要求不超过 ${limit} 米）。请重新获取 GPS，或填写异常原因后提交审批。`
+        : `GPS已获取：精度约 ${c.accuracy.toFixed(1)} 米。到达结果以服务端核验为准。`);
+      button.disabled = false;
+    }, error => { report(`定位失败：${error.message}。检查权限及HTTPS；手填或模拟坐标不会自动算作到达。`); button.disabled = false; }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
   }));
   const obsForm = $('#observationForm');
   if (obsForm) {
@@ -123,35 +134,66 @@
     const safely = action => { try { action(); } catch (_) { feedback('浏览器本地存储不可用，请保留页面并恢复网络后提交。'); } };
     $('#saveOffline').addEventListener('click', () => safely(() => {
       const values = {}; fields.forEach(name => values[name] = obsForm.elements[name].value);
-      sessionStorage.setItem(key, JSON.stringify({ saved: Date.now(), values })); feedback('草稿保存在本标签页，尚未上传。关闭标签页后会清除；附件需联网另行上传。');
+      sessionStorage.setItem(key, JSON.stringify({ saved: Date.now(), values }));
+      feedback('');
     }));
     $('#restoreOffline').addEventListener('click', () => safely(() => {
       const draft = JSON.parse(sessionStorage.getItem(key) || 'null');
       if (!draft || Date.now() - draft.saved > 86400000) { sessionStorage.removeItem(key); feedback('无可恢复的24小时内草稿。'); return; }
-      if (!confirm('恢复将覆盖当前表单中的未保存内容，继续？')) return;
       fields.forEach(name => { if (draft.values[name] !== undefined) obsForm.elements[name].value = draft.values[name]; });
-      feedback('草稿已恢复，请核对采集时间及位置后手动提交。');
+      if (!obsForm.elements.locationSource.value) obsForm.elements.locationSource.value='MANUAL';
+      obsForm.elements.locationSource.dispatchEvent(new Event('change', {bubbles:true}));
+      feedback('');
     }));
-    $('#clearOffline').addEventListener('click', () => safely(() => { sessionStorage.removeItem(key); feedback('本地草稿已清除。'); }));
+    $('#clearOffline').addEventListener('click', () => safely(() => { sessionStorage.removeItem(key); feedback(''); }));
     obsForm.addEventListener('submit', e => { if (!navigator.onLine) { e.preventDefault(); all('button',obsForm).forEach(b => b.disabled=false); feedback('当前离线，请先保存本地草稿，联网后再提交。'); } });
   }
   const uploadSection = $('[data-upload-observation]');
-  if (uploadSection) $('#uploadMedia').addEventListener('click', () => {
-    const file = $('#cameraFile').files[0] || $('#mediaFile').files[0], message = $('#uploadMessage');
-    if (!file) { message.textContent = '请先选择文件或拍照。'; return; }
-    if (file.size <= 0 || file.size > 20*1024*1024) { message.textContent = '文件为空或超过20MB，请重新选择。'; return; }
-    const type = file.type.startsWith('audio/') ? 'AUDIO' : 'IMAGE';
-    const params = new URLSearchParams({id:uploadSection.dataset.uploadObservation,filename:file.name,mediaType:type});
-    const xhr = new XMLHttpRequest(); xhr.open('POST', context+'/field/api/observation/media?'+params);
-    xhr.setRequestHeader('X-CSRF-Token', uploadSection.dataset.csrf);xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');
-    xhr.setRequestHeader('Content-Type','application/octet-stream');xhr.timeout=120000;
-    $('#uploadMedia').disabled=true;message.textContent='正在上传…';
-    xhr.upload.onprogress=e=>{if(e.lengthComputable)$('#uploadProgress').value=e.loaded/e.total*100;};
-    const failure=text=>{message.textContent=text+' 选中文件仍保留，可恢复网络后重试。';$('#uploadMedia').disabled=false;};
-    xhr.onerror=()=>failure('网络错误。');xhr.ontimeout=()=>failure('上传超时。');
-    xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&result.code===0){message.textContent='上传成功，原件已关联观察记录。';location.reload();}else failure(result.message||'上传失败。');}catch(_){failure('服务异常或登录失效。');}};
-    xhr.send(file);
-  });
+  if (uploadSection) {
+    const pickers = all('[data-file-picker]', uploadSection);
+    const progress = $('#uploadProgress', uploadSection);
+    let selectedFile;
+    pickers.forEach(button => {
+      const input = document.getElementById(button.dataset.filePicker);
+      const name = $('[data-file-name]', button.parentElement);
+      button.addEventListener('click', () => input.click());
+      input.addEventListener('change', () => {
+        const file = input.files[0];
+        name.textContent = file?.name || '未选择文件';
+        if (file) {
+          selectedFile = input;
+          pickers.filter(other => other!==button).forEach(other => {
+            document.getElementById(other.dataset.filePicker).value='';
+            $('[data-file-name]', other.parentElement).textContent='未选择文件';
+          });
+        }
+      });
+    });
+    $('#uploadMedia').addEventListener('click', () => {
+      const file = selectedFile?.files[0], message = $('#uploadMessage');
+      if (!file) { message.textContent = '请先选择文件或拍照。'; return; }
+      if (file.size <= 0 || file.size > 20*1024*1024) { message.textContent = '文件为空或超过20MB，请重新选择。'; return; }
+      const type = file.type.startsWith('audio/') ? 'AUDIO' : 'IMAGE';
+      const params = new URLSearchParams({id:uploadSection.dataset.uploadObservation,filename:file.name,mediaType:type});
+      const xhr = new XMLHttpRequest(); xhr.open('POST', context+'/field/api/observation/media?'+params);
+      xhr.setRequestHeader('X-CSRF-Token', uploadSection.dataset.csrf);xhr.setRequestHeader('X-Requested-With','XMLHttpRequest');
+      xhr.setRequestHeader('Content-Type','application/octet-stream');xhr.timeout=120000;
+      $('#uploadMedia').disabled=true;message.textContent='正在上传…';
+      pickers.forEach(button => { button.disabled=true; });
+      progress.removeAttribute('value');
+      progress.hidden=false;
+      xhr.upload.onprogress=e=>{if(e.lengthComputable)progress.value=e.loaded/e.total*100;};
+      const failure=text=>{
+        message.textContent=text+' 选中文件仍保留，可恢复网络后重试。';
+        $('#uploadMedia').disabled=false;
+        pickers.forEach(button => { button.disabled=false; });
+        progress.hidden=true;
+      };
+      xhr.onerror=()=>failure('网络错误。');xhr.ontimeout=()=>failure('上传超时。');
+      xhr.onload=()=>{try{const result=JSON.parse(xhr.responseText);if(xhr.status>=200&&xhr.status<300&&result.code===0){message.textContent='上传成功，原件已关联观察记录。';location.reload();}else failure(result.message||'上传失败。');}catch(_){failure('服务异常或登录失效。');}};
+      xhr.send(file);
+    });
+  }
   const boundaryEditor = $('#boundaryEditor');
   if (boundaryEditor) {
     const input = $('textarea[name=boundaryJson]');
@@ -271,15 +313,41 @@
     $('[data-draft-tab=planEditor]').addEventListener('click', loadArea);
   }
   const mapSection = $('[data-map-task]');
-  if (mapSection) drawMap(mapSection).catch(error => { $('#mapInfo').textContent = error.message; });
+  if (mapSection) {
+    const showMapError = error => { $('#mapInfo').textContent = error.message; };
+    if (mapSection.hasAttribute('data-observation-map')) {
+      let loaded=false;
+      const update = () => {
+        mapSection.hidden=obsForm.elements.locationSource.value!=='MAP_PICK';
+        if (!mapSection.hidden && !loaded) {
+          loaded=true;
+          $('#mapInfo').textContent='正在加载地图…';
+          drawMap(mapSection).catch(error => { loaded=false; showMapError(error); });
+        }
+      };
+      obsForm.elements.locationSource.addEventListener('change',update);
+      update();
+    } else drawMap(mapSection).catch(showMapError);
+  }
   async function drawMap(section) {
-    const d = await request(`${context}/field/api/task?id=${encodeURIComponent(section.dataset.mapTask)}`);
+    const observationMap = section.hasAttribute('data-observation-map');
+    const d = section.dataset.mapTask
+      ? await request(`${context}/field/api/task?id=${encodeURIComponent(section.dataset.mapTask)}`)
+      : {task:{},points:[],lines:[],checks:[]};
     const svg = $('#fieldMap'), info = $('#mapInfo'), ns = 'http://www.w3.org/2000/svg';
     const boundary = d.task.boundaryJson ? JSON.parse(d.task.boundaryJson) : [];
     const areaBoundary = d.areaBoundary ? JSON.parse(d.areaBoundary) : [];
     const lines = d.lines.map(l => ({ ...l, points: JSON.parse(l.coordinatesJson) }));
     const points = [...d.points.map(p => ({ ...p, label: p.name, kind: 'plan' })), ...d.checks.map(c => ({ ...c, label: `核验#${c.id} ${c.statusLabel}`, kind: 'check' }))];
     const coords = [...boundary, ...areaBoundary, ...lines.flatMap(l => l.points), ...points.map(p => [p.longitude,p.latitude])];
+    if (!coords.length && observationMap) {
+      const lon=obsForm.elements.longitude.valueAsNumber, lat=obsForm.elements.latitude.valueAsNumber;
+      if (Number.isFinite(lon) && Number.isFinite(lat)) coords.push(
+        [Math.max(-180,lon-.01),Math.max(-90,lat-.01)],
+        [Math.min(180,lon+.01),Math.min(90,lat+.01)]
+      );
+      else coords.push([-180,-90],[180,90]);
+    }
     if (!coords.length) { info.textContent = '暂无空间数据。先填写计划点/边界，保存后地图会同步显示。'; return; }
     const minX=Math.min(...coords.map(p=>p[0])), maxX=Math.max(...coords.map(p=>p[0]));
     const minY=Math.min(...coords.map(p=>p[1])), maxY=Math.max(...coords.map(p=>p[1]));
@@ -287,7 +355,7 @@
     const left=76, top=45, width=690, height=345, bottom=top+height;
     const project = p => [left+(p[0]-minX)/dx*width,bottom-(p[1]-minY)/dy*height];
     const unproject = p => [minX+(p[0]-left)/width*dx,minY+(bottom-p[1])/height*dy];
-    const node = (tag, attributes, text) => { const n=document.createElementNS(ns,tag);Object.entries(attributes).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;svg.appendChild(n);return n; };
+    const node = (tag, attributes, text, parent=svg) => { const n=document.createElementNS(ns,tag);Object.entries(attributes).forEach(([k,v])=>n.setAttribute(k,v));if(text)n.textContent=text;parent.appendChild(n);return n; };
     const label = (x, y, anchor, text) => node('text', {x,y,'text-anchor':anchor,class:'map-axis-label'}, text);
     label(left, 25, 'start', '北 ↑ · WGS84');
     label(left, 441, 'start', '经度（°）');
@@ -309,44 +377,157 @@
     if(boundary.length)node('polygon',{points:boundary.map(p=>project(p).join(',')).join(' '),class:'boundary'});
     lines.forEach(l=>{const n=node('polyline',{points:l.points.map(p=>project(p).join(',')).join(' '),class:'line'});n.addEventListener('click',()=>info.textContent=l.name);});
     const planForm=$('form[action$=\"/field/point/save\"]');let draggedPoint=null;
-    points.forEach(p=>{const [x,y]=project([p.longitude,p.latitude]);const n=node('circle',{cx:x,cy:y,r:6,class:p.kind,tabindex:0,role:'button','aria-label':p.label});
+    points.forEach(p=>{const [x,y]=project([p.longitude,p.latitude]);const n=node('circle',{cx:x,cy:y,r:6,class:p.kind,'data-point-id':p.id,tabindex:0,role:'button','aria-label':p.label});
       if(d.task.status==='DRAFT'&&p.kind==='plan'&&planForm)n.addEventListener('pointerdown',e=>{if(planForm.closest('[data-detail-panel]')?.hidden)return;e.stopPropagation();draggedPoint={p,n};svg.setPointerCapture(e.pointerId);});
       const show=()=>{info.textContent=`${p.label} · 经度 ${Number(p.longitude).toFixed(6)} 纬度 ${Number(p.latitude).toFixed(6)} WGS84`;
-        const field=$('form[action$="/field/check"] select[name=pointId]');if(field&&p.kind==='plan')field.value=p.id;};n.addEventListener('click',e=>{e.stopPropagation();show();});n.addEventListener('keydown',e=>{if(e.key==='Enter')show();});node('text',{x:x+8,y:y-8},p.label);});
-    let lineMode=false,lineCoords=[];
-    $('#drawLine')?.addEventListener('click',()=>{lineMode=true;lineCoords=[];info.textContent='点击地图依次添加样线顶点，完成后在样线表单保存。';svg.scrollIntoView({block:'nearest'});});
-    $('#undoLine')?.addEventListener('click',()=>{lineCoords.pop();const field=$('textarea[name=coordinatesJson]');if(field)field.value=JSON.stringify(lineCoords);
-      svg.querySelectorAll('.line-draft').forEach(n=>n.remove());
-      if(lineCoords.length>1)node('polyline',{points:lineCoords.map(p=>project(p).join(',')).join(' '),class:'line line-draft'});});
+      };n.addEventListener('click',e=>{if(observationMap || (isPickingCheck() && p.kind==='plan'))return;e.stopPropagation();show();});
+      n.addEventListener('keydown',e=>{if(e.key==='Enter'){if(isPickingCheck() && p.kind==='plan')pickCheck(Number(p.longitude),Number(p.latitude),String(p.id));else show();}});
+      node('text',{x:x+8,y:y-8},p.label);});
+    const pointDraft = node('g', {class:'map-draft map-point-draft','aria-hidden':'true'});
+    const observationDraft = node('g', {class:'map-draft','aria-hidden':'true'});
+    const checkDraft = node('g', {class:'map-draft map-check-draft','aria-hidden':'true'});
+    const lineDraft = node('g', {class:'map-draft map-line-draft','aria-hidden':'true'});
+    const checkForm = $('#task-checks form[action$="/field/check"]');
+    const isPickingCheck = () => checkForm && !checkForm.closest('[data-detail-panel]').hidden;
+    const lineField = $('#task-lines textarea[name=coordinatesJson]');
+    const validCoordinate = point => Array.isArray(point) && point.length===2 &&
+      point.every(Number.isFinite) && Math.abs(point[0])<=180 && Math.abs(point[1])<=90;
+    const showPointDraft = (form, layer) => {
+      layer.replaceChildren();
+      const point = [form.elements.longitude.valueAsNumber, form.elements.latitude.valueAsNumber];
+      if (!validCoordinate(point)) return;
+      const [x,y] = project(point);
+      node('circle', {cx:x,cy:y,r:8,class:'draft-vertex'}, null, layer);
+    };
+    planForm?.addEventListener('input', event => {
+      if (['longitude','latitude'].includes(event.target.name)) showPointDraft(planForm,pointDraft);
+    });
+    if (planForm) showPointDraft(planForm,pointDraft);
+    const observationPicks = [];
+    const undoObservationPick = $('[data-observation-map-undo]', section);
+    const observationHint = section.dataset.mapTask
+      ? '点击地图选择观察位置（WGS84）。' : '点击经纬度网格选择观察位置（WGS84）。';
+    const fillObservationPosition = (longitude, latitude) => {
+      obsForm.elements.longitude.value=longitude;
+      obsForm.elements.latitude.value=latitude;
+      showPointDraft(obsForm,observationDraft);
+      undoObservationPick.disabled=observationPicks.length===0;
+      info.textContent=longitude && latitude ? `经度 ${longitude}，纬度 ${latitude}（WGS84）` : observationHint;
+    };
+    if (observationMap) {
+      const resetHistory = () => {
+        observationPicks.length=0;
+        fillObservationPosition(obsForm.elements.longitude.value,obsForm.elements.latitude.value);
+      };
+      obsForm.addEventListener('input',event=>{if (['longitude','latitude'].includes(event.target.name)) resetHistory();});
+      obsForm.elements.locationSource.addEventListener('change',resetHistory);
+      undoObservationPick.addEventListener('click', () => {
+        if (observationPicks.length) fillObservationPosition(...observationPicks.pop());
+      });
+      resetHistory();
+    }
+    if (checkForm) showPointDraft(checkForm,checkDraft);
+    checkForm?.addEventListener('input', event => {
+      if (['longitude','latitude'].includes(event.target.name)) showPointDraft(checkForm,checkDraft);
+    });
+    function pickCheck(lon, lat, pointId) {
+      if (!validCoordinate([lon,lat])) return;
+      const fields = checkForm.elements;
+      if (Array.from(fields.pointId.options).some(option => option.value===pointId)) fields.pointId.value=pointId;
+      fields.longitude.value=lon.toFixed(6);
+      fields.latitude.value=lat.toFixed(6);
+      if (fields.locationSource.value==='GPS') fields.accuracy.value='';
+      fields.locationSource.value='MANUAL';
+      fields.locatedAt.value=beijingTime(new Date());
+      showPointDraft(checkForm,checkDraft);
+      checkForm.querySelector('[data-location-status]').textContent='';
+      info.textContent='已填入地图坐标。请补充精度和原因，提交后按人工定位例外处理。';
+    }
+
+    const readLineDraft = () => {
+      try {
+        const vertices = JSON.parse(lineField.value);
+        return Array.isArray(vertices) && vertices.every(validCoordinate) ? vertices : [];
+      } catch (_) { return []; }
+    };
+    const showLineDraft = () => {
+      lineDraft.replaceChildren();
+      const vertices = readLineDraft().map(project);
+      if (vertices.length>1) {
+        node('polyline', {points:vertices.map(point=>point.join(',')).join(' '),class:'line line-draft'}, null, lineDraft);
+      }
+      vertices.forEach(([x,y]) => node('circle', {cx:x,cy:y,r:6,class:'draft-vertex'}, null, lineDraft));
+    };
+    lineField?.addEventListener('input', showLineDraft);
+    if (lineField) showLineDraft();
+    $('#drawLine')?.addEventListener('click', () => {
+      info.textContent='点击地图依次添加样线顶点，完成后在样线表单保存。';
+      svg.scrollIntoView({block:'nearest'});
+    });
+    $('#undoLine')?.addEventListener('click', () => {
+      const vertices = readLineDraft();
+      if (!vertices.length) return;
+      vertices.pop();
+      lineField.value=vertices.length ? JSON.stringify(vertices) : '';
+      showLineDraft();
+      info.textContent=`已撤销末点，剩余 ${vertices.length} 个样线顶点。`;
+    });
     let box=[0,0,800,450],down=null,moved=false;
     const render=()=>svg.setAttribute('viewBox',box.join(' '));
     const zoom=scale=>{const w=box[2]/scale,h=box[3]/scale;if(w<40||w>8000)return;box=[box[0]+(box[2]-w)/2,box[1]+(box[3]-h)/2,w,h];render();};
     all('[data-zoom]').forEach(b=>b.addEventListener('click',()=>zoom(Number(b.dataset.zoom))));
     $('#mapReset').addEventListener('click',()=>{box=[0,0,800,450];render();});
     svg.addEventListener('wheel',e=>{e.preventDefault();zoom(e.deltaY<0?1.15:0.87);},{passive:false});
-    svg.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,...box];moved=false;svg.setPointerCapture(e.pointerId);});
+    svg.addEventListener('pointerdown',e=>{down=[e.clientX,e.clientY,...box];moved=false;if(!isPickingCheck())svg.setPointerCapture(e.pointerId);});
     svg.addEventListener('pointermove',e=>{if(draggedPoint){
       const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const local=pt.matrixTransform(svg.getScreenCTM().inverse());const [lon,lat]=unproject([local.x,local.y]);
       draggedPoint.n.setAttribute('cx',local.x);draggedPoint.n.setAttribute('cy',local.y);draggedPoint.p.longitude=Number(lon.toFixed(6));draggedPoint.p.latitude=Number(lat.toFixed(6));
-      if(planForm){['name','sortNo','pointType','longitude','latitude','requiredFlag','arrivalRadius','minPhotos','instructions'].forEach(k=>planForm.elements[k].value=draggedPoint.p[k]);planForm.closest('details').open=true;}
-      moved=true;info.textContent='点位已移动，需点击“保存计划点”才会写入数据库。';return;}if(!down)return;const r=svg.getBoundingClientRect();moved ||= Math.abs(e.clientX-down[0])+Math.abs(e.clientY-down[1])>5;box[0]=down[2]-(e.clientX-down[0])*box[2]/r.width;box[1]=down[3]-(e.clientY-down[1])*box[3]/r.height;render();});
+      if(planForm){['name','sortNo','pointType','longitude','latitude','requiredFlag','arrivalRadius','minPhotos','instructions'].forEach(k=>planForm.elements[k].value=draggedPoint.p[k]);planForm.closest('details').open=true;showPointDraft(planForm,pointDraft);}
+      moved=true;info.textContent='点位已移动，需点击“保存计划点”才会写入数据库。';return;}if(!down)return;const r=svg.getBoundingClientRect();moved ||= Math.abs(e.clientX-down[0])+Math.abs(e.clientY-down[1])>5;
+      if (isPickingCheck()) {
+        if (!moved) return;
+        svg.setPointerCapture(e.pointerId);
+      }
+      box[0]=down[2]-(e.clientX-down[0])*box[2]/r.width;box[1]=down[3]-(e.clientY-down[1])*box[3]/r.height;render();});
     svg.addEventListener('pointerup',()=>{down=null;draggedPoint=null;});svg.addEventListener('pointercancel',()=>{down=null;draggedPoint=null;});
     svg.addEventListener('click',e=>{
-      if(moved||d.task.status!=='DRAFT')return;
+      if (moved) return;
+      const pickingCheck = isPickingCheck();
+      if (!observationMap && !pickingCheck && d.task.status!=='DRAFT') return;
       const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const local=pt.matrixTransform(svg.getScreenCTM().inverse());const [lon,lat]=unproject([local.x,local.y]);
-      const lineField = $('textarea[name=coordinatesJson]');
-      if(lineMode && lineField && !lineField.closest('[data-detail-panel]')?.hidden){lineCoords.push([Number(lon.toFixed(6)),Number(lat.toFixed(6))]);lineField.value=JSON.stringify(lineCoords);
-        svg.querySelectorAll('.line-draft').forEach(n=>n.remove());
-        if(lineCoords.length>1)node('polyline',{points:lineCoords.map(p=>project(p).join(',')).join(' '),class:'line line-draft'});
-        lineCoords.forEach(p=>{const q=project(p);node('circle',{cx:q[0],cy:q[1],r:4,class:'line-draft'});});
-        info.textContent='已选'+lineCoords.length+'个样线顶点，请填写名称后保存。';return;}
-      if(planForm && !planForm.closest('[data-detail-panel]')?.hidden){planForm.elements.longitude.value=lon.toFixed(6);planForm.elements.latitude.value=lat.toFixed(6);planForm.closest('details').open=true;info.textContent='坐标已填入计划点表单，填写名称和顺序号后保存。';}
+      if (observationMap) {
+        if (!validCoordinate([lon,lat])) return;
+        observationPicks.push([obsForm.elements.longitude.value,obsForm.elements.latitude.value]);
+        fillObservationPosition(lon.toFixed(6),lat.toFixed(6));
+        return;
+      }
+      if (pickingCheck) {
+        const marker = e.target.matches('circle.plan') ? e.target : null;
+        const point = marker ? unproject([Number(marker.getAttribute('cx')),Number(marker.getAttribute('cy'))]) : [lon,lat];
+        pickCheck(...point, marker?.dataset.pointId);
+        return;
+      }
+      if (lineField && lineField.closest('details').open && !lineField.closest('[data-detail-panel]').hidden) {
+        const vertices = readLineDraft();
+        vertices.push([Number(lon.toFixed(6)),Number(lat.toFixed(6))]);
+        lineField.value=JSON.stringify(vertices);
+        showLineDraft();
+        info.textContent=`已选 ${vertices.length} 个样线顶点，请填写名称后保存。`;
+        return;
+      }
+      if (planForm && !planForm.closest('[data-detail-panel]').hidden) {
+        planForm.elements.longitude.value=lon.toFixed(6);
+        planForm.elements.latitude.value=lat.toFixed(6);
+        planForm.closest('details').open=true;
+        showPointDraft(planForm,pointDraft);
+        info.textContent='坐标已填入计划点表单，填写名称和顺序号后保存。';
+      }
     });
     let hint=`数据库空间视图：${d.points.length} 个计划点，${d.lines.length} 条样线，${d.checks.length} 条定位核验。`;
     if(areaBoundary.length){const xs=areaBoundary.map(p=>p[0]),ys=areaBoundary.map(p=>p[1]);
       hint+=` 分区范围：经度 ${Math.min(...xs).toFixed(4)}~${Math.max(...xs).toFixed(4)}，纬度 ${Math.min(...ys).toFixed(4)}~${Math.max(...ys).toFixed(4)}。`;}
     else{hint+=' 该任务未绑定分区，地图上没有参考范围。';}
-    info.textContent=hint;
+    if (!observationMap) info.textContent=hint;
   }
 })();
 

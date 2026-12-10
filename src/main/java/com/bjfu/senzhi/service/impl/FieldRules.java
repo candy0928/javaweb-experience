@@ -19,6 +19,10 @@ public final class FieldRules {
         if(to==null)throw new BizException(409,"当前状态不允许该操作，请刷新任务");return to;
     }
     public static boolean executorAction(String action){return Arrays.asList("accept","refuse","start","submit").contains(action);}
+    public static boolean canAddObservationMedia(String observationStatus, boolean taskObservation){
+        return "DRAFT".equals(observationStatus) || "CORRECTING".equals(observationStatus)
+                || (taskObservation && "SUBMITTED".equals(observationStatus));
+    }
     public static String checkResult(double distance,double radius,double accuracy,double maxAccuracy,boolean inside,String source){
         if(!"GPS".equals(source))return "MANUAL_EXCEPTION";
         if(accuracy>maxAccuracy)return "ACCURACY_LOW";
