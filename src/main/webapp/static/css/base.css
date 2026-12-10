@@ -1856,3 +1856,19 @@ textarea {
     line-height: 1.25 !important;
     letter-spacing: .5px;
 }
+
+/* ===== 游客预览页（知道/专家问答/野外作业）与识图页对齐 ===== */
+.sz-preview {
+    max-width: 1144px;
+}
+.sz-preview-title {
+    font-family: var(--font-family) !important;
+    font-size: 28px !important;
+    font-weight: 750 !important;
+    line-height: 1.25 !important;
+    letter-spacing: .5px;
+}
+.sz-preview-lead {
+    font-size: 16px;
+    line-height: 1.8;
+}
