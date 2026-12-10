@@ -3,8 +3,8 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
-<section class="sz-panel">
-    <form method="get" action="${ctx}/admin/suggestion/list" class="m2-actions">
+<section class="sz-list-page">
+    <form method="get" action="${ctx}/admin/suggestion/list" class="sz-list-filter sz-config-filter">
         <label>状态
             <select class="sz-field" name="status" onchange="this.form.submit()">
                 <option value="">全部</option>
@@ -18,7 +18,7 @@
     </form>
 
     <c:forEach items="${list}" var="r">
-        <article class="sz-panel" style="background:var(--color-soft);margin-top:14px">
+        <article class="sz-suggestion-card">
             <p class="sz-eyebrow">#${r.id} · <c:out value="${r.expertName}"/> 提交 · <fmt:formatDate value="${r.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/></p>
             <h3><c:out value="${r.speciesName}"/> · <c:out value="${r.fieldLabel}"/></h3>
             <p><strong>建议内容：</strong><c:out value="${r.suggestedValue}"/></p>

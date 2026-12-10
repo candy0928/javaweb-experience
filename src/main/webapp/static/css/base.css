@@ -1752,3 +1752,25 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-kn-table th:nth-child(5), .sz-kn-table td:nth-child(5) { width: 29%; }
 .sz-kn-table th:nth-child(6), .sz-kn-table td:nth-child(6) { width: 12%; }
 .sz-kn-table th:nth-child(7), .sz-kn-table td:nth-child(7) { width: 9%; white-space: nowrap; }
+
+/* 物种资料表格列宽（百分比） */
+.sz-sp-table th:nth-child(1), .sz-sp-table td:nth-child(1) { width: 6%; }
+.sz-sp-table th:nth-child(2), .sz-sp-table td:nth-child(2) { width: 12%; }
+.sz-sp-table th:nth-child(3), .sz-sp-table td:nth-child(3) { width: 18%; }
+.sz-sp-table th:nth-child(4), .sz-sp-table td:nth-child(4) { width: 8%; }
+.sz-sp-table th:nth-child(5), .sz-sp-table td:nth-child(5) { width: 12%; white-space: nowrap; }
+.sz-sp-table th:nth-child(6), .sz-sp-table td:nth-child(6) { width: 30%; }
+.sz-sp-table th:nth-child(7), .sz-sp-table td:nth-child(7) { width: 14%; white-space: nowrap; }
+
+/* 帖子审核表格列宽 */
+.sz-post-table th:nth-child(1), .sz-post-table td:nth-child(1) { width: 38%; }
+.sz-post-table th:nth-child(2), .sz-post-table td:nth-child(2) { width: 15%; }
+.sz-post-table th:nth-child(3), .sz-post-table td:nth-child(3) { width: 12%; }
+.sz-post-table th:nth-child(4), .sz-post-table td:nth-child(4) { width: 15%; }
+.sz-post-table th:nth-child(5), .sz-post-table td:nth-child(5) { width: 20%; white-space: nowrap; }
+
+/* 物种建议审核卡片 */
+.sz-suggestion-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 18px 20px; margin-top: 14px; }
+.sz-suggestion-card h3 { margin: 6px 0 10px; font-size: 17px; }
+.sz-suggestion-card p { margin: 6px 0; font-size: 14px; line-height: 1.75; }
+.sz-suggestion-card .sz-eyebrow { color: var(--color-muted); font-size: 12px; }

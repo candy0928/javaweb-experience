@@ -1,13 +1,14 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<section class="sz-panel sz-list-ui" id="community-review" data-list-ui data-can-delete="false"
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/m7-glance.css?v=20261210a">
+<section class="sz-list-page sz-list-ui" id="community-review" data-list-ui data-can-delete="false"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <c:url var="reports" value="/admin/community/report/list"/>
     <p><a href="<c:out value='${reports}'/>">举报管理</a></p>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
 
     <c:url var="listUrl" value="${listBasePath}"/>
-    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter" data-list-filter>
+    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter sz-config-filter" data-list-filter>
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
         <label>状态
             <select name="status">
@@ -29,7 +30,7 @@
     </form>
     <c:if test="${empty page.list}"><p class="sz-state sz-state-empty">没有符合条件的帖子</p></c:if>
     <c:if test="${not empty page.list}">
-        <div class="sz-table-wrap"><table class="sz-table">
+        <div class="sz-table-wrap"><table class="sz-table sz-wide-table sz-post-table">
             <thead><tr><th scope="col">标题</th><th scope="col">分类</th>
                 <th scope="col">作者 ID</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
             <tbody>
