@@ -7,7 +7,7 @@
         .map-panel input[type=text], .map-panel input[type=number], .map-panel select {
             width: 100%; padding: 8px 10px; border: 1px solid var(--color-border); border-radius: 4px; font-size: 14px; }
         .map-panel .radios { display: flex; gap: 10px; font-size: 14px; }
-        #map { flex: 1; height: 560px; background: var(--color-soft); border-radius: 8px; position: relative; overflow: hidden; }
+        #map { flex: 1; height: 400px; background: var(--color-soft); border-radius: 8px; position: relative; overflow: hidden; }
         #drawCanvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
         .btn { display: inline-block; padding: 8px 14px; border: 1px solid var(--color-border); border-radius: 4px;
                background: var(--color-card); color: var(--color-primary); text-decoration: none; font-size: 14px; cursor: pointer; }
@@ -88,10 +88,10 @@
     color: #3d4a46;
 }
 
-/* 第二行：地图 */
+/* 第二行：地图（2026-12-10 缩高：原 520px 占屏过半，收到 400px；窄屏 300px） */
 .area-editor-v2 #map {
     width: 100%;
-    height: 520px;
+    height: 400px;
     border: 1px solid #e6eeeb;
     border-radius: 10px;
     background: #f7fbfa;
@@ -220,7 +220,7 @@
 @media (max-width: 900px) {
     .area-editor-v2 .area-top-fields { grid-template-columns: minmax(0, 1fr); }
     .area-editor-v2 .area-meta { grid-template-columns: minmax(0, 1fr); }
-    .area-editor-v2 #map { height: 420px; }
+    .area-editor-v2 #map { height: 300px; }
 }
 
 /* ===== 区域地图总览（只读） ===== */
@@ -259,7 +259,7 @@
 .sz-overview-missing { color: #8b9a95; }
 .sz-overview-head .btn { flex: none; }
 #overview-map {
-    height: 560px;
+    height: 440px;
     border: 1px solid #e6eeeb;
     border-radius: 10px;
     background: #f7fbfa;
