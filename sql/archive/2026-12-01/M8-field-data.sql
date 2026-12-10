@@ -1,7 +1,8 @@
 -- 成员8构造数据，坐标不指向珍稀物种真实位置。只写自己的七张表。
 -- 前置：成员1提供 manager/worker，成员7提供 area/project/org；先在同一连接设置下列变量。
 -- 变量不设时默认为NULL，不猜测/伪造他人ID。四任务只在前置ID齐全且区域/用户存在时插入。
--- 示例（替换真实ID）：SET @m8_area_id=1,@m8_project_id=1,@m8_org_id=1,@m8_manager_id=1,@m8_worker_id=3;
+-- 示例（替换真实ID）：SET @m8_area_id=1,@m8_project_id=1,@m8_org_id=1,@m8_manager_id=1,@m8_worker_id=5;
+-- 注意：worker 必须是有单位归属的作业人员（worker01=5），不要再填 user01=3，否则会在普通用户名下生成带单位的野外记录。
 SET NAMES utf8mb4;
 USE senzhi;
 -- 仅用于成员7 WA-001 松山演示区；不适用于任意作业区。先用联调配置.sql查找真实ID。
