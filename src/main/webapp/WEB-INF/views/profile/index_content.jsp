@@ -48,7 +48,6 @@
             </label>
             <div class="sz-form-actions">
                 <button type="submit" class="sz-button sz-button-primary">确认修改</button>
-                <a class="sz-button" href="${ctx}/home">返回工作台</a>
             </div>
         </form>
         <p class="sz-hint">修改成功后当前会话继续有效；下次登录请使用新密码。</p>

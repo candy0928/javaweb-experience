@@ -287,5 +287,5 @@ body.sz-public-home .sz-public-main > .sz-preview-strip { padding-inline: 0; }
 }
 
 /* 顶栏用户名：可点击进入个人中心 */
-.sz-user-name, .sz-public-user { color: var(--color-text); font-weight: 600; text-decoration: none; padding: 0 4px; }
-.sz-user-name:hover, .sz-public-user:hover { color: var(--color-primary); text-decoration: underline; }
+.sz-user-name, .sz-public-user { color: var(--color-text); font-weight: 600; font-size: 16px; text-decoration: none; padding: 0 6px; }
+.sz-user-name:hover, .sz-public-user:hover { color: var(--color-primary); text-decoration: none; }

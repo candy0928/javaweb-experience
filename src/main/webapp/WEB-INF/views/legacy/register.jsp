@@ -7,7 +7,7 @@
     <meta charset="UTF-8">
     <title>课程知识点示例 · Servlet + JDBC</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261208c">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208c">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
 </head>
 <body>
 <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
