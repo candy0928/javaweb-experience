@@ -442,3 +442,9 @@
     .sz-favorites-shell { grid-template-columns: minmax(0, 1fr); }
     .sz-favorites-shell .sz-sidebar { display: none; }
 }
+
+/* 物种建议页：说明放大、表单标签独立成行 */
+.sz-suggestion-intro { margin: 0 0 18px; font-size: 17px; line-height: 1.8; color: var(--color-text); }
+.m2-form > label { display: block; margin-bottom: 16px; }
+.m2-form > label > .sz-field { margin-top: 8px; }
+.m2-form > label > small { display: block; margin-top: 6px; }

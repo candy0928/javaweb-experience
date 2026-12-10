@@ -3,13 +3,13 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261210b">
 
 <c:if test="${submitted}"><p class="sz-alert sz-alert-info" role="status">建议已提交，等待管理员审核。</p></c:if>
 
 <c:if test="${canSuggest}">
 <section class="sz-panel">
-    <h2>提交一条建议</h2>
-    <p class="m2-muted">选择一个物种、要补充或修正的字段，写明建议内容与依据；管理员审核通过后写入物种档案。</p>
+    <p class="sz-suggestion-intro">选择一个物种、要补充或修正的字段，写明建议内容与依据；管理员审核通过后写入物种档案。</p>
     <form method="post" action="${ctx}/expert/suggestion" class="m2-form">
         <input type="hidden" name="csrfToken" value="${csrfToken}">
         <label>物种
@@ -18,7 +18,6 @@
             <datalist id="speciesOptions">
                 <c:forEach items="${species}" var="s">
                     <option value="<c:out value='${s.nameCn}'/>"><c:if test="${not empty s.nameLatin}"><c:out value="${s.nameLatin}"/></c:if></option>
-                    <c:if test="${not empty s.nameLatin}"><option value="<c:out value='${s.nameCn}'/> · <c:out value='${s.nameLatin}'/>"></option></c:if>
                 </c:forEach>
             </datalist>
             <small class="m2-muted">可自己输入名称（与图鉴中的中文名或学名一致即可）；输入时会出现候选。</small>
