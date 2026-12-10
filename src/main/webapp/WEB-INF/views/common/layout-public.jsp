@@ -38,7 +38,7 @@
                 <%-- 需要登录的模块：游客先看预览页，登录用户仍是真实页面 --%>
                 <c:set var="gatedModule" value="${menu.key eq 'identify' or menu.key eq 'audio' or menu.key eq 'qa' or menu.key eq 'expertQ' or menu.key eq 'field'}"/>
                 <c:choose>
-                    <c:when test="${empty loginUser and gatedModule and menu.key ne 'identify' and menu.key ne 'expertQ'}">
+                    <c:when test="${empty loginUser and gatedModule and menu.key ne 'identify' and menu.key ne 'audio' and menu.key ne 'expertQ'}">
                         <c:url var="publicMenuUrl" value="/preview/${menu.key}"/>
                     </c:when>
                     <c:otherwise>
