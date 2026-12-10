@@ -160,7 +160,7 @@ public class PostInteractionConcurrencyTest {
             @Override protected void doCommit(DefaultTransactionStatus status) { }
             @Override protected void doRollback(DefaultTransactionStatus status) { }
         };
-        ProxyFactory factory = new ProxyFactory(new PostServiceImpl(mapper, null, roles, null));
+        ProxyFactory factory = new ProxyFactory(new PostServiceImpl(mapper, null, roles, null, null, null, null));
         factory.addAdvice(new TransactionInterceptor(transactions, new AnnotationTransactionAttributeSource()));
         return (PostService) factory.getProxy();
     }

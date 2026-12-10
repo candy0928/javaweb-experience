@@ -228,7 +228,8 @@ public class PostModerationTest {
             }
         });
         MemoryTransactions manager = new MemoryTransactions();
-        service = transactional(PostService.class, new PostServiceImpl(mapper, history, roles, notify), manager);
+        service = transactional(PostService.class,
+                new PostServiceImpl(mapper, history, roles, notify, null, noFiles(), null), manager);
         reportService = transactional(ReportService.class,
                 new ReportServiceImpl(reportMapper, mapper, service, history, roles), manager);
     }
@@ -305,7 +306,7 @@ public class PostModerationTest {
 
     @Test
     public void batchRequiresOriginAndAjaxHeaderAndRejectsMalformedId() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, noFiles(), reportService);
         request(3L, null);
         Map<String, String> headers = new HashMap<>();
         AtomicReference<String> host = new AtomicReference<>("127.0.0.1");
@@ -356,7 +357,7 @@ public class PostModerationTest {
     @Test
     public void batchGetIsRejectedBySpringMapping() throws Exception {
         try (StaticApplicationContext context = new StaticApplicationContext()) {
-            context.getBeanFactory().registerSingleton("posts", new PostController(service, roles));
+            context.getBeanFactory().registerSingleton("posts", new PostController(service, roles, noFiles(), reportService));
             context.refresh();
             RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
             mapping.setApplicationContext(context);
@@ -447,7 +448,7 @@ public class PostModerationTest {
 
     @Test
     public void guestViewsAndFragmentsHideWriteFormAndUnpublishedPosts() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, noFiles(), reportService);
         HttpServletRequest guest = proxy(HttpServletRequest.class, (obj, method, args) -> {
             if ("getSession".equals(method.getName()) && (args == null || !Boolean.FALSE.equals(args[0]))) {
                 fail("游客公开访问不应创建会话");
@@ -488,7 +489,7 @@ public class PostModerationTest {
     @Test
     public void publicDetailUsesPermissionAndOwnershipForReportForm() {
         state.status = "PUBLISHED";
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, noFiles(), reportService);
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         for (Long userId : Arrays.asList(3L, 5L, 6L)) {
             ExtendedModelMap model = new ExtendedModelMap();
@@ -551,7 +552,7 @@ public class PostModerationTest {
     @Test
     public void interactionRequiresPermissionAndCsrf() {
         state.status = "PUBLISHED";
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, noFiles(), reportService);
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         HttpServletRequest noToken = request(6L, null);
         assertError(403, () -> controller.comment("7", "缺少令牌", noToken));
@@ -620,7 +621,7 @@ public class PostModerationTest {
 
     @Test
     public void writesRequireSessionToken() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, noFiles(), reportService);
         HttpServletRequest noToken = request(3L, null);
         ExtendedModelMap model = new ExtendedModelMap();
         controller.newPost(noToken, model);
@@ -753,7 +754,7 @@ public class PostModerationTest {
 
     @Test
     public void reportAndNewPostActionsRejectMissingCsrf() {
-        PostController posts = new PostController(service, roles);
+        PostController posts = new PostController(service, roles, noFiles(), reportService);
         ReportController reports = new ReportController(reportService);
         HttpServletRequest request = request(4L, null);
         assertError(403, () -> reports.submitApiForm("POST", "7", "举报原因", request));
@@ -846,6 +847,12 @@ public class PostModerationTest {
 
     private static <T> T proxy(Class<T> type, InvocationHandler handler) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+    }
+
+    /** PostController 新增了附件服务参数；审核用例不涉及附件，用空实现占位。 */
+    private static com.bjfu.senzhi.service.identify.IdentifyFileService noFiles() {
+        return proxy(com.bjfu.senzhi.service.identify.IdentifyFileService.class,
+                (obj, method, args) -> null);
     }
 
     private <T> T transactional(Class<T> type, T implementation, MemoryTransactions manager) {
