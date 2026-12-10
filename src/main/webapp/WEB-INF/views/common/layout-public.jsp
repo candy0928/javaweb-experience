@@ -106,7 +106,6 @@
     </div>
     <div class="sz-public-footer-bottom">
         <p>© 2026 森知 · 北京林业大学 JavaWeb 课程设计</p>
-        <p><a href="https://freetemplatego.com/">Template by FreeTemplateGo</a></p>
     </div>
 </footer>
 <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
