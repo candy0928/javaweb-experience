@@ -415,13 +415,17 @@
         if (lng < -180 || lng > 180 || lat < -90 || lat > 90) { return; }
         markDirty();
         if (state.type === 'RECTANGLE' && state.points.length === 4) {
-            var opp = state.points[(idx + 2) % 4];
-            state.points = [
-                [opp[0], opp[1]],
-                [round6(lng), opp[1]],
-                [round6(lng), round6(lat)],
-                [opp[0], round6(lat)]
-            ];
+            var X = round6(lng), Y = round6(lat);
+            var p = state.points;
+            var opp = p[(idx + 2) % 4];              // 对角点不动
+            var prevIdx = (idx + 3) % 4, nextIdx = (idx + 1) % 4;
+            // 相邻点与拖动点原本共享经度还是纬度：决定各自继承对角点的哪一轴
+            var shareLng = p[prevIdx][0] === p[idx][0];
+            var pts = [[p[0][0], p[0][1]], [p[1][0], p[1][1]], [p[2][0], p[2][1]], [p[3][0], p[3][1]]];
+            pts[idx] = [X, Y];
+            pts[prevIdx] = shareLng ? [X, opp[1]] : [opp[0], Y];
+            pts[nextIdx] = shareLng ? [opp[0], Y] : [X, opp[1]];
+            state.points = pts;                      // 索引顺序不动，顶点标记与坐标始终一一对应
         } else {
             state.points[idx] = [round6(lng), round6(lat)];
         }

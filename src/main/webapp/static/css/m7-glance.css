@@ -341,6 +341,53 @@
 }
 .sz-form-panel .sz-form-grid .sz-field-label:last-child { margin-bottom: 0; }
 
+/* ===== 表单页二轮（2026-12-10）：卡片内重复标题已删、返回列表改到右下、整体字号放大 ===== */
+/* 1) 底部按钮：原来 34px 高 / 14px 字偏小，统一到 44px / 15px */
+.sz-form-panel .sz-form-actions {
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 24px;
+}
+.sz-form-panel .sz-form-actions .sz-button {
+    min-height: 46px;
+    padding: 0 26px;
+    font-size: 16px;
+}
+/* 2) 返回列表贴右端；窄屏换行后也停在自己那一行的右端 */
+.sz-form-panel .sz-form-actions .sz-form-back {
+    margin-left: auto;
+    color: #6b7a75;
+    background: #fff;
+}
+.sz-form-panel .sz-form-actions .sz-form-back:hover {
+    color: var(--color-primary);
+    border-color: var(--color-primary);
+}
+/* 3) 字段标签 13px→15px，输入框 14px→15px、高度 42→46px，占位符跟着抬 */
+.sz-form-panel .sz-field-label {
+    font-size: 16px;
+    color: #3c4a45;
+}
+.sz-form-panel .sz-field-label .sz-field {
+    min-height: 48px;
+    padding: 11px 14px;
+    font-size: 16px;
+    line-height: 1.5;
+}
+.sz-form-panel .sz-field-label .sz-field::placeholder {
+    font-size: 15px;
+    color: #9aa7a2;
+}
+.sz-form-panel textarea.sz-field {
+    min-height: 140px;
+    padding: 12px 14px;
+    resize: vertical;
+}
+/* 4) 辅助说明文字一并抬一档，避免整页 12px 小字 */
+.sz-form-panel .sz-hint,
+.sz-form-panel .sz-field-note,
+.sz-form-panel .sz-count { font-size: 15px; }
+
 /* 5) 底部工具条与分页：左侧「已选 N 项 + 批量删除」全用文字，右侧/下行是分页 */
 .sz-list-page .sz-list-toolbar {
     display: flex;

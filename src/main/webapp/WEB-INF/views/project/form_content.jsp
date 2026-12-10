@@ -2,12 +2,12 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
 <%-- 本页专用小样式：作业区多选排成两列，不动成员3 的 base.css --%>
 <style>
     .sz-checkbox-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
                         gap: 8px 16px; margin: 8px 0 4px; padding: 12px; background: #f3f7f5; border-radius: 8px; }
-    .sz-checkbox { display: flex; align-items: center; gap: 6px; font-size: 14px; color: #102d27; }
+    .sz-checkbox { display: flex; align-items: center; gap: 8px; font-size: 16px; color: #102d27; }
 </style>
 <section class="sz-panel sz-form-panel" id="project-form"
          data-mode="${mode}"
@@ -18,11 +18,6 @@
          data-leaders-url="${ctx}/api/project/leaders"
          data-areas-url="${ctx}/api/project/areas"
          data-back-url="${ctx}/admin/project/list">
-    <header class="sz-panel-heading">
-        <h2>${mode == 'edit' ? '编辑项目' : '新建项目'}</h2>
-        <a class="sz-button" href="${ctx}/admin/project/list">返回列表</a>
-    </header>
-
     <div class="sz-form-grid">
         <label class="sz-field-label">项目名称 <span class="sz-required">*</span>
             <input class="sz-field" id="projectName" type="text" maxlength="100"
@@ -84,8 +79,8 @@
 
     <div class="sz-form-actions">
         <button type="button" class="sz-button sz-button-primary" id="btnSaveProject">${mode == 'edit' ? '保存修改' : '创建项目'}</button>
-        <%-- 右上角已有「返回列表」，这里的「取消」重复，换成清空/恢复的「重置」 --%>
         <button type="button" class="sz-button" id="btnResetProject">重置</button>
+        <a class="sz-button sz-form-back" href="${ctx}/admin/project/list">返回列表</a>
     </div>
 
     <div class="sz-state sz-state-error" id="projectFormError" role="alert" hidden></div>

@@ -45,6 +45,7 @@ public class FieldDatabaseTest {
             public Set<String> rolesOf(Long u){return Collections.emptySet();}
             public Set<String> allFuncs(Long u){return Collections.emptySet();}
             public List<RoleOption> allRoles(){return Collections.emptyList();}
+            public List<RoleOption> allRoles(boolean includeSuper){return allRoles();}
             public void grant(Long u,String r,Long o){throw new UnsupportedOperationException();}
             public void revoke(Long u,String r,Long o,String why){throw new UnsupportedOperationException();}
         };}
