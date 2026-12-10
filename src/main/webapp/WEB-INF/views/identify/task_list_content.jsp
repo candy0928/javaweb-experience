@@ -3,16 +3,12 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="m2-page m2-visual${audioMode ? 'sz-audio sz-audio-records' : ''}"><c:if test="${not requestScope.shellPublic and not audioMode}">
-<nav class="m2-tabs" aria-label="我的识别">
-    <a class="is-active" href="${ctx}/identify/task/list">识别历史</a>
-    <a href="${ctx}/identify/file/list">我的文件</a>
-</nav>
 </c:if>
 <c:choose><c:when test="${audioMode}">
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261208c">
 <link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209c">
 <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
-</c:when><c:otherwise><jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/></c:otherwise></c:choose>
+</c:when><c:otherwise><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
 <section class="sz-panel" id="m2-history" data-m2-list data-can-delete="${workbenchPermissions['IDENTIFY']}" data-delete-url="${ctx}/api/identify/task/batchDelete" data-object-label="识别任务" data-csrf="<c:out value='${uploadCsrf}'/>" data-owner-id="${loginUser.id}" data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 <div class="m2-title-row"><c:if test="${not audioMode}"><div><h2>我的识别历史</h2></div></c:if><a class="sz-button sz-button-primary" href="${ctx}${audioMode ? '/audio/task/new' : '/identify/task/new'}">${audioMode ? '新建声音任务' : '新建图片任务'}</a></div>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>

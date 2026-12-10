@@ -39,3 +39,13 @@
 .m2-visual .m2-drop .m2-file-button{display:inline-block;padding:8px 18px;border:1px solid var(--color-border);border-radius:6px;background:var(--color-card);color:var(--color-text);font-size:13px}
 .m2-visual .m2-drop .m2-file-name{font-size:12px;color:var(--color-muted);max-width:100%;overflow-wrap:anywhere}
 .m2-visual #m2TypeHeading:empty{display:none}
+
+/* 识图三卡导航（与知音同款，独立类避免污染识图页面样式） */
+.sz-m2-cards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; margin: 18px 0 26px; }
+.sz-m2-card { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 22px 24px;
+    background: #f2faf7; border: 1px solid transparent; border-radius: 14px; text-decoration: none; color: var(--color-text); }
+.sz-m2-card:hover { background: #e2f2ec; border-color: #5fb3a1; }
+.sz-m2-card.is-active { border-color: #5fb3a1; }
+.sz-m2-card strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
+.sz-m2-card img { width: 112px; height: 92px; flex-shrink: 0; object-fit: cover; border-radius: 10px; }
+@media (max-width: 900px) { .sz-m2-cards { grid-template-columns: minmax(0, 1fr); } }
