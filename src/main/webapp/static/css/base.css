@@ -1969,3 +1969,23 @@ textarea {
     font-size: 15px;
     margin-top: -6px;
 }
+
+/* 识图/知音「退出登录」改为与知识页一致的灰色，不使用主色绿 */
+.sz-workbench-header .sz-topbar-account .sz-logout {
+    color: var(--color-muted);
+}
+.sz-workbench-header .sz-topbar-account .sz-logout:hover {
+    color: var(--color-primary);
+}
+
+/* 识图/知音「退出登录」与知识页一致：无左侧竖线，悬停时外框变绿 */
+.sz-workbench-header .sz-topbar-account .sz-logout {
+    border-left: 0;
+    background: transparent;
+    color: var(--color-muted);
+}
+.sz-workbench-header .sz-topbar-account .sz-logout:hover {
+    color: var(--color-primary-dark);
+    background: var(--color-soft);
+    border-color: var(--color-primary);
+}

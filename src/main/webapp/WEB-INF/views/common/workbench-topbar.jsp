@@ -13,7 +13,7 @@
             <c:choose><c:when test="${not empty loginUser}">
               <a class="sz-button" href="${ctx}/home">我的工作台</a>
               <a class="sz-user-name" href="${ctx}/profile?shell=workbench" title="查看并编辑我的资料"><c:out value="${loginUser.realName}"/></a>
-              <a class="sz-logout" href="${ctx}/logout">退出登录</a>
+              <a class="sz-button sz-button-quiet sz-logout" href="${ctx}/logout">退出登录</a>
               </c:when><c:otherwise><a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录</a></c:otherwise></c:choose>
         </div>
     </div>
