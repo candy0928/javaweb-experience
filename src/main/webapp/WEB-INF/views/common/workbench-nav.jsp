@@ -14,8 +14,6 @@
     </c:if>
     <p class="sz-sidebar-caption">工作空间</p>
     <nav aria-label="功能菜单" data-nav-root>
-        <a class="sz-nav-item ${requestScope.workbenchActive == 'home' ? 'is-active' : ''}" href="${ctx}/home?shell=workbench"
-           <c:if test="${requestScope.workbenchActive == 'home'}">aria-current="page"</c:if>>我的工作台</a>
 
         <%-- 概览置顶单列：超管的入口，不藏在分组里 --%>
         <c:forEach items="${requestScope.workbenchMenus}" var="m">

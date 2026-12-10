@@ -46,7 +46,7 @@ public class LoginController {
     public String loginPage(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
         if (session != null && session.getAttribute(LoginInterceptor.SESSION_USER) != null) {
-            return "redirect:/home";
+            return landingFrom(request);
         }
         String redirect = request.getParameter("redirect");
         StringBuilder target = new StringBuilder("redirect:/?modal=login");
@@ -86,7 +86,7 @@ public class LoginController {
             if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
                 return "redirect:" + redirect;
             }
-            return "redirect:/home";
+            return landingFrom(request);
         } catch (BizException e) {
             // 独立登录页已删除：失败时回首页并让弹窗显示错误，不能让用户看到 404
             log.info("登录被拒绝：{}", e.getMessage());
@@ -116,16 +116,44 @@ public class LoginController {
         if (loginUser == null) {
             return "redirect:/login";
         }
-        // 任务书 4(3)：超级管理员登录后首先显示概览页面
-        if (roleService.hasRole(loginUser.getId(), "SUPER_ADMIN")) {
-            return "redirect:/admin/overview";
-        }
-        model.addAttribute("user", loginUser);
-        model.addAttribute("roleNames", userService.roleNamesOf(loginUser.getId()));
-        return "home";
+        // 工作台首页已取消：除超管外，登录后直接进入各自业务首页
+          return landingFrom(request);
     }
 
     /** 退出：销毁会话 */
+    /** 从当前会话取出登录人并返回其默认首页。 */
+    private String landingFrom(HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        SysUser user = session == null ? null
+                : (SysUser) session.getAttribute(LoginInterceptor.SESSION_USER);
+        return landing(user);
+    }
+
+    /** 按角色给出登录后的落点：超管保留概览，其余直接进业务首页。 */
+    private String landing(SysUser user) {
+        if (user == null) {
+            return "redirect:/login";
+        }
+        java.util.Set<String> funcs = roleService.allFuncs(user.getId());
+        if (funcs.contains("*") || funcs.contains("SUPER_ADMIN")
+                || roleService.hasRole(user.getId(), "SUPER_ADMIN")) {
+            return "redirect:/admin/overview";
+        }
+        if (funcs.contains("USER_ADMIN")) {
+            return "redirect:/admin/community/post/list";
+        }
+        if (funcs.contains("VERIFY") || funcs.contains("EXPERT_REPLY")) {
+            return "redirect:/expert/question/list";
+        }
+        if (funcs.contains("TASK_MANAGE")) {
+            return "redirect:/admin/org/list";
+        }
+        if (funcs.contains("TASK_EXEC")) {
+            return "redirect:/field/tasks";
+        }
+        return "redirect:/notice/list";
+    }
+
     @RequestMapping(value = "/logout", method = RequestMethod.GET)
     public String logout(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
