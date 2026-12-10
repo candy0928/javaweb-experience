@@ -455,3 +455,6 @@
 .sz-profile-list-edit dd { display: flex; align-items: center; gap: 10px; }
 .sz-text-button { border: 0; background: none; padding: 0; color: var(--color-primary); font: inherit; font-size: 13px; cursor: pointer; }
 .sz-text-button:hover { text-decoration: underline; }
+
+/* 我的收藏：只保留数量角标 */
+.sz-fav-count { display: flex; justify-content: flex-end; margin-bottom: 12px; }

@@ -4,13 +4,7 @@
 <%-- 我的收藏（成员4 交付；登录可见；URL：/my/favorites，片段：?fragment=1） --%>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css?v=20261209a">
 <section class="sz-panel">
-    <header class="sz-species-heading">
-        <div>
-            <p class="sz-eyebrow">个人空间</p>
-            <h1>我的收藏</h1>
-        </div>
-        <span class="sz-badge sz-badge-success">共 <c:out value="${page.total}"/> 条</span>
-    </header>
+    <div class="sz-fav-count"><span class="sz-badge sz-badge-success">共 <c:out value="${page.total}"/> 条</span></div>
 
     <c:choose>
         <c:when test="${empty page.list}">
