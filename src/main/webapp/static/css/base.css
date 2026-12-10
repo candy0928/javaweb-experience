@@ -1925,3 +1925,20 @@ textarea {
     left: auto;
     margin-top: 28px !important;
 }
+
+/* 专家问答公开页：问答列表占满内容区；工作台右上角字号/间距与公开页一致 */
+.m5-hub .sz-qa-list {
+    max-width: none;
+}
+.sz-workbench-header .sz-topbar-account {
+    gap: 24px;
+    font-size: 16px;
+}
+.sz-workbench-header .sz-topbar-account .sz-button {
+    font-size: 16px;
+    padding: 10px 22px;
+}
+.sz-workbench-header .sz-topbar-account .sz-user-name,
+.sz-workbench-header .sz-topbar-account .sz-logout {
+    font-size: 16px;
+}
