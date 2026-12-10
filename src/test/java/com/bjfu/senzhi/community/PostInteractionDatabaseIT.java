@@ -311,7 +311,7 @@ public class PostInteractionDatabaseIT {
     public void controllerUsesRealRolePermissionsAndCsrf() {
         long postId = post("PUBLISHED", 0);
         String id = Long.toString(postId);
-        PostController controller = new PostController(posts, context.getBean(RoleService.class));
+        PostController controller = new PostController(posts, context.getBean(RoleService.class), noFiles(), context.getBean(ReportService.class));
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         Map<String, Object> session = new HashMap<>();
         try {
@@ -411,5 +411,11 @@ public class PostInteractionDatabaseIT {
 
     private static <T> T proxy(Class<T> type, InvocationHandler handler) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
+    }
+
+    /** PostController 新增了附件服务参数；社区交互用例不涉及附件，用空实现占位。 */
+    private static com.bjfu.senzhi.service.identify.IdentifyFileService noFiles() {
+        return proxy(com.bjfu.senzhi.service.identify.IdentifyFileService.class,
+                (obj, method, args) -> null);
     }
 }

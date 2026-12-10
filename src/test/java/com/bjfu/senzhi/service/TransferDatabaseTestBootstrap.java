@@ -42,7 +42,7 @@ final class TransferDatabaseTestBootstrap {
             if(value==null)throw new IllegalStateException("Missing isolated JDBC property: "+key);
             verified.put(key,environment.resolveRequiredPlaceholders(value));
         }
-        com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolatedUrl(verified.get("jdbc.url"));
+        com.bjfu.senzhi.support.TestDatabaseGuard.requireIsolatedUrl((String) verified.get("jdbc.url"));
         if(!URL.equals(verified.get("jdbc.url")))throw new IllegalStateException("Refusing non-isolated effective JDBC target");
         if(!"com.mysql.cj.jdbc.Driver".equals(verified.get("jdbc.driver")))throw new IllegalStateException("Refusing unexpected JDBC driver");
         String uuid=local.getProperty(UUID_KEY,"");
