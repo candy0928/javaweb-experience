@@ -1681,3 +1681,12 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-page-sizes { display: flex; align-items: center; gap: 14px; color: var(--color-text); font-size: 14px; }
 .sz-page-size-select-wrap { display: inline-flex; align-items: center; gap: 6px; color: var(--color-muted); font-size: 13px; }
 .sz-page-size-select { height: 32px; padding: 0 8px; border: 1px solid var(--color-border); border-radius: 8px; background: #fff; color: var(--color-text); font-size: 13px; }
+
+/* 专家问题列表：压缩标题列，状态/类型不换行 */
+.sz-question-table { table-layout: fixed; }
+.sz-question-table th:nth-child(1), .sz-question-table td:nth-child(1) { width: 44px; }
+.sz-question-table th:nth-child(2), .sz-question-table td:nth-child(2) { width: 300px; word-break: break-all; white-space: normal; }
+.sz-question-table th:nth-child(4), .sz-question-table td:nth-child(4) { width: 92px; white-space: nowrap; }
+.sz-question-table th:nth-child(5), .sz-question-table td:nth-child(5) { width: 64px; white-space: nowrap; }
+.sz-question-table th:nth-child(6), .sz-question-table td:nth-child(6) { width: 100px; }
+.sz-question-table th:nth-child(7), .sz-question-table td:nth-child(7) { width: 92px; white-space: nowrap; }
