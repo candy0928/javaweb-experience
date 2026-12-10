@@ -56,3 +56,6 @@
 .m2-page .m2-actions label:first-child { flex: 1 1 320px; }
 .m2-page .m2-actions .sz-field { height: 40px; }
 .m2-page .m2-actions .sz-button { height: 40px; }
+
+/* 识图文件页：行内操作按钮不换行 */
+.m2-record .m2-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }

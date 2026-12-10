@@ -8,7 +8,7 @@
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261208c">
 <link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209c">
 <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
-</c:when><c:otherwise><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
+</c:when><c:otherwise><link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261210a"><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
 <section class="sz-panel m2-file-upload"><div class="m2-title-row"><div><h2>${audioMode ? "上传音频" : "上传图片或音频"}</h2></div></div><p class="m2-muted">${audioMode ? "MP3 / WAV · 单文件不超过 10MB" : "JPG / JPEG / PNG 最大20MB；MP3 / WAV 最大10MB。上传文件不会自动生成识别结果。"}</p>
 <form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list${audioMode ? '?module=audio&amp;mediaType=AUDIO' : ''}" data-limit="${maxImageBytes}" data-audio-only="${audioMode}">
 <input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>"><label for="m2Image" class="m2-upload-label">选择文件</label><input id="m2Image" name="file" type="file" accept="${audioMode ? '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav' : '.jpg,.jpeg,.png,image/jpeg,image/png'}" required><button type="submit" id="m2Submit" class="sz-button sz-button-primary">上传文件</button><progress id="m2Progress" value="0" max="100" hidden></progress><p id="m2Message" class="m2-feedback" role="status" aria-live="polite">${audioMode ? "请选择一个音频文件。" : "请选择一张图片。"}</p><noscript>请启用JavaScript后上传。</noscript></form>
