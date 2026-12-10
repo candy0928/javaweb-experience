@@ -1957,3 +1957,15 @@ textarea {
     padding: 0 22px;
     text-decoration: none;
 }
+
+/* 识图/知音游客登录按钮：圆角与尺寸对齐知识页 */
+.sz-workbench-header .sz-topbar-account .sz-button-primary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    padding: 0 24px !important;
+    border-radius: 20px !important;
+    font-size: 15px;
+    margin-top: -6px;
+}
