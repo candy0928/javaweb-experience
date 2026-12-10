@@ -28,7 +28,7 @@
         <%-- 顶部中间同样改为平台名称，与工作台顶栏保持一致；物种检索在图鉴页筛选栏里 --%>
         <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
         <c:choose>
-            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
+            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-public-user" href="${ctx}/profile?shell=workbench" title="查看并编辑我的资料"><c:out value="${loginUser.realName}"/></a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
             <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>

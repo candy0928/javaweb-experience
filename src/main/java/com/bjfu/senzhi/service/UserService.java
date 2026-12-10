@@ -75,4 +75,7 @@ public interface UserService {
      * @throws com.bjfu.senzhi.exception.BizException 原密码错误(422) / 新密码不合规(422) / 新旧相同(422)
      */
     void changePassword(Long userId, String rawOld, String rawNew);
+
+    /** 本人修改资料（姓名/邮箱/手机），账号与角色不可自改。 */
+    void updateProfile(Long userId, String realName, String email, String phone);
 }

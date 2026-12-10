@@ -2,12 +2,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-profile">
-    <header class="sz-page-heading">
-        <div>
-            <p class="sz-eyebrow">本人</p>
-            <h1>个人中心</h1>
-        </div>
-    </header>
 
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
@@ -24,6 +18,26 @@
                 <dt>状态</dt>
                 <dd><c:out value="${me.status eq 'ENABLED' ? '正常' : '已禁用'}"/></dd>
             </dl>
+        </article>
+
+        <article class="sz-profile-card">
+            <h2>基本信息</h2>
+            <form class="sz-password-form" method="post" action="${ctx}/profile/info">
+                <input type="hidden" name="shell" value="${param.shell}">
+                <label class="sz-form-row">
+                    <span class="sz-form-label">姓名 <em>*</em></span>
+                    <input class="sz-field" name="realName" required maxlength="20" value="<c:out value='${me.realName}'/>">
+                </label>
+                <label class="sz-form-row">
+                    <span class="sz-form-label">邮箱</span>
+                    <input class="sz-field" type="email" name="email" maxlength="100" value="<c:out value='${me.email}'/>" placeholder="用于接收通知">
+                </label>
+                <label class="sz-form-row">
+                    <span class="sz-form-label">手机</span>
+                    <input class="sz-field" name="phone" maxlength="20" value="<c:out value='${me.phone}'/>" placeholder="选填">
+                </label>
+                <button class="sz-button sz-button-primary" type="submit">保存基本信息</button>
+            </form>
         </article>
 
         <article class="sz-profile-card">

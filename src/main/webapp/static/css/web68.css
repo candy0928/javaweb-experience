@@ -285,3 +285,7 @@ body.sz-public-home .sz-public-main > .sz-preview-strip { padding-inline: 0; }
     .page-body .map-wrap { flex-direction: column; }
     .page-body .map-wrap > * { width: 100%; }
 }
+
+/* 顶栏用户名：可点击进入个人中心 */
+.sz-user-name, .sz-public-user { color: var(--color-text); font-weight: 600; text-decoration: none; padding: 0 4px; }
+.sz-user-name:hover, .sz-public-user:hover { color: var(--color-primary); text-decoration: underline; }

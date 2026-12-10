@@ -10,6 +10,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
+import javax.servlet.http.HttpSession;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 /**
@@ -33,6 +34,27 @@ public class ProfileController {
         model.addAttribute("me", me);
         model.addAttribute("roleNames", profileUserService.roleNamesOf(me.getId()));
         return "profile/index";
+    }
+
+    @PostMapping("/profile/info")
+    public String updateInfo(@RequestParam("realName") String realName,
+                             @RequestParam(value = "email", required = false) String email,
+                             @RequestParam(value = "phone", required = false) String phone,
+                             @RequestParam(value = "shell", required = false) String shell,
+                             HttpSession session, RedirectAttributes ra) {
+        SysUser me = requireLogin();
+        try {
+            profileUserService.updateProfile(me.getId(), realName, email, phone);
+            // 同步会话里的用户对象，右上角姓名立即刷新
+            SysUser fresh = userService.getById(me.getId());
+            if (fresh != null) {
+                session.setAttribute("loginUser", fresh);
+            }
+            ra.addFlashAttribute("okMsg", "基本信息已保存");
+        } catch (BizException e) {
+            ra.addFlashAttribute("errMsg", e.getMessage());
+        }
+        return "redirect:/profile" + ("workbench".equals(shell) ? "?shell=workbench" : "");
     }
 
     @PostMapping("/profile/password")

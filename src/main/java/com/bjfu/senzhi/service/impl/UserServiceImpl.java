@@ -221,6 +221,27 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    public void updateProfile(Long userId, String realName, String email, String phone) {
+        if (userId == null) {
+            throw new BizException(401, "登录已失效，请重新登录");
+        }
+        String name = realName == null ? "" : realName.trim();
+        if (name.isEmpty() || name.length() > 20) {
+            throw new BizException(422, "姓名需为 1-20 个字符");
+        }
+        String mail = email == null ? "" : email.trim();
+        if (!mail.isEmpty() && !mail.matches("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$")) {
+            throw new BizException(422, "邮箱格式不正确");
+        }
+        String tel = phone == null ? "" : phone.trim();
+        if (!tel.isEmpty() && !tel.matches("^[0-9+\\-\\s]{5,20}$")) {
+            throw new BizException(422, "手机号格式不正确");
+        }
+        userMapper.updateProfile(userId, name, mail.isEmpty() ? null : mail, tel.isEmpty() ? null : tel);
+    }
+
+    @Override
+    @Transactional
     public void changePassword(Long userId, String rawOld, String rawNew) {
         if (userId == null) {
             throw new BizException(401, "登录已失效，请重新登录");

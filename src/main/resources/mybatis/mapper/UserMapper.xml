@@ -189,6 +189,15 @@
         SELECT COUNT(*) FROM sys_user WHERE account = #{account}
     </select>
 
+    <update id="updateProfile">
+        UPDATE sys_user
+           SET real_name = #{realName},
+               email = #{email},
+               phone = #{phone},
+               update_time = NOW()
+         WHERE id = #{id} AND deleted = 0
+    </update>
+
     <update id="updatePassword">
         UPDATE sys_user SET password_hash = #{passwordHash}, update_time = NOW()
         WHERE id = #{id} AND deleted = 0

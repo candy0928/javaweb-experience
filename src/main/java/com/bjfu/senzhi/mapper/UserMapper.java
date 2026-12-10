@@ -55,6 +55,10 @@ public interface UserMapper {
     /** 修改密码：只更新摘要，返回影响行数 */
     int updatePassword(@Param("id") Long id, @Param("passwordHash") String passwordHash);
 
+    /** 本人修改资料：真实姓名、邮箱、手机。账号与角色不可自改。 */
+    int updateProfile(@Param("id") Long id, @Param("realName") String realName,
+                      @Param("email") String email, @Param("phone") String phone);
+
     /** 注册：账号是否已存在（含已逻辑删除，避免重名） */
     int countByAccount(@Param("account") String account);
 
