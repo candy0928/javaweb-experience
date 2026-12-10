@@ -1708,85 +1708,12 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-config-filter input, .sz-config-filter select { height: 38px; min-width: 200px; padding: 0 10px; border: 1px solid var(--color-border); border-radius: 8px; }
 .sz-config-filter .sz-button { height: 38px; display: inline-flex; align-items: center; }
 
-/* 接口配置表格列宽：备注占宽，地址可断行 */
-.sz-config-table th:nth-child(1), .sz-config-table td:nth-child(1) { width: 150px; }
-.sz-config-table th:nth-child(2), .sz-config-table td:nth-child(2) { width: 120px; }
-.sz-config-table th:nth-child(3), .sz-config-table td:nth-child(3) { width: 240px; word-break: break-all; }
-.sz-config-table th:nth-child(4), .sz-config-table td:nth-child(4) { width: 92px; white-space: nowrap; }
-.sz-config-table th:nth-child(5), .sz-config-table td:nth-child(5) { width: 84px; white-space: nowrap; }
-.sz-config-table th:nth-child(6), .sz-config-table td:nth-child(6) { width: 74px; white-space: nowrap; }
-.sz-config-table th:nth-child(7), .sz-config-table td:nth-child(7) { width: 260px; }
-.sz-config-table th:nth-child(8), .sz-config-table td:nth-child(8) { width: 110px; white-space: nowrap; }
-
-/* 操作日志表格列宽（百分比，保证不横向溢出） */
-.sz-log-table th:nth-child(1), .sz-log-table td:nth-child(1) { width: 15%; white-space: nowrap; }
-.sz-log-table th:nth-child(2), .sz-log-table td:nth-child(2) { width: 13%; }
-.sz-log-table th:nth-child(3), .sz-log-table td:nth-child(3) { width: 10%; }
-.sz-log-table th:nth-child(4), .sz-log-table td:nth-child(4) { width: 15%; word-break: break-all; }
-.sz-log-table th:nth-child(5), .sz-log-table td:nth-child(5) { width: 15%; word-break: break-all; }
-.sz-log-table th:nth-child(6), .sz-log-table td:nth-child(6) { width: 8%; white-space: nowrap; }
-.sz-log-table th:nth-child(7), .sz-log-table td:nth-child(7) { width: 11%; }
-.sz-log-table th:nth-child(8), .sz-log-table td:nth-child(8) { width: 13%; white-space: nowrap; }
-
-/* 身份与权限表格列宽 */
-.sz-role-table th:nth-child(1), .sz-role-table td:nth-child(1) { width: 70px; }
-.sz-role-table th:nth-child(2), .sz-role-table td:nth-child(2) { width: 190px; }
-.sz-role-table th:nth-child(3), .sz-role-table td:nth-child(3) { width: 160px; }
-.sz-role-table th:nth-child(4), .sz-role-table td:nth-child(4) { width: 120px; }
-.sz-role-table th:nth-child(5), .sz-role-table td:nth-child(5) { width: 100px; }
-.sz-role-table th:nth-child(6), .sz-role-table td:nth-child(6) { width: 180px; }
-
-/* 公告表格列宽（百分比） */
-.sz-ann-table th:nth-child(1), .sz-ann-table td:nth-child(1) { width: 6%; }
-.sz-ann-table th:nth-child(2), .sz-ann-table td:nth-child(2) { width: 22%; }
-.sz-ann-table th:nth-child(3), .sz-ann-table td:nth-child(3) { width: 40%; }
-.sz-ann-table th:nth-child(4), .sz-ann-table td:nth-child(4) { width: 8%; white-space: nowrap; }
-.sz-ann-table th:nth-child(5), .sz-ann-table td:nth-child(5) { width: 14%; white-space: nowrap; }
-.sz-ann-table th:nth-child(6), .sz-ann-table td:nth-child(6) { width: 10%; white-space: nowrap; }
-
-/* 知识关系表格列宽（百分比） */
-.sz-kn-table th:nth-child(1), .sz-kn-table td:nth-child(1) { width: 7%; }
-.sz-kn-table th:nth-child(2), .sz-kn-table td:nth-child(2) { width: 11%; }
-.sz-kn-table th:nth-child(3), .sz-kn-table td:nth-child(3) { width: 14%; white-space: nowrap; }
-.sz-kn-table th:nth-child(4), .sz-kn-table td:nth-child(4) { width: 17%; }
-.sz-kn-table th:nth-child(5), .sz-kn-table td:nth-child(5) { width: 29%; }
-.sz-kn-table th:nth-child(6), .sz-kn-table td:nth-child(6) { width: 12%; }
-.sz-kn-table th:nth-child(7), .sz-kn-table td:nth-child(7) { width: 9%; white-space: nowrap; }
-
-/* 物种资料表格列宽（百分比） */
-.sz-sp-table th:nth-child(1), .sz-sp-table td:nth-child(1) { width: 6%; }
-.sz-sp-table th:nth-child(2), .sz-sp-table td:nth-child(2) { width: 12%; }
-.sz-sp-table th:nth-child(3), .sz-sp-table td:nth-child(3) { width: 18%; }
-.sz-sp-table th:nth-child(4), .sz-sp-table td:nth-child(4) { width: 8%; }
-.sz-sp-table th:nth-child(5), .sz-sp-table td:nth-child(5) { width: 12%; white-space: nowrap; }
-.sz-sp-table th:nth-child(6), .sz-sp-table td:nth-child(6) { width: 30%; }
-.sz-sp-table th:nth-child(7), .sz-sp-table td:nth-child(7) { width: 14%; white-space: nowrap; }
-
-/* 帖子审核表格列宽 */
-.sz-post-table th:nth-child(1), .sz-post-table td:nth-child(1) { width: 38%; }
-.sz-post-table th:nth-child(2), .sz-post-table td:nth-child(2) { width: 15%; }
-.sz-post-table th:nth-child(3), .sz-post-table td:nth-child(3) { width: 12%; }
-.sz-post-table th:nth-child(4), .sz-post-table td:nth-child(4) { width: 15%; }
-.sz-post-table th:nth-child(5), .sz-post-table td:nth-child(5) { width: 20%; white-space: nowrap; }
-
-/* 物种建议审核卡片 */
-.sz-suggestion-card { background: #fff; border: 1px solid var(--color-border); border-radius: 12px; padding: 18px 20px; margin-top: 14px; }
-.sz-suggestion-card h3 { margin: 6px 0 10px; font-size: 17px; }
-.sz-suggestion-card p { margin: 6px 0; font-size: 14px; line-height: 1.75; }
-.sz-suggestion-card .sz-eyebrow { color: var(--color-muted); font-size: 12px; }
-
-/* 分类目录表格 */
-.sz-taxon-table th:nth-child(1), .sz-taxon-table td:nth-child(1) { width: 30%; }
-.sz-taxon-table th:nth-child(2), .sz-taxon-table td:nth-child(2) { width: 22%; }
-.sz-taxon-table th:nth-child(3), .sz-taxon-table td:nth-child(3) { width: 12%; }
-.sz-taxon-table th:nth-child(4), .sz-taxon-table td:nth-child(4) { width: 36%; white-space: nowrap; }
-.sz-taxon-table td:last-child .sz-button { height: 30px; padding: 0 10px; font-size: 13px; }
-
-/* 科普内容表格 */
-.sz-sci-table th:nth-child(1), .sz-sci-table td:nth-child(1) { width: 52%; }
-.sz-sci-table th:nth-child(2), .sz-sci-table td:nth-child(2) { width: 14%; white-space: nowrap; }
-.sz-sci-table th:nth-child(3), .sz-sci-table td:nth-child(3) { width: 18%; white-space: nowrap; }
-.sz-sci-table th:nth-child(4), .sz-sci-table td:nth-child(4) { width: 16%; white-space: nowrap; }
-
-/* 筛选条控件不拉满整行 */
-.sz-config-filter select, .sz-config-filter input[type="text"], .sz-config-filter input[type="date"] { width: auto; min-width: 200px; }
+/* 接口配置表格列宽（百分比，避免右侧溢出） */
+.sz-config-table th:nth-child(1), .sz-config-table td:nth-child(1) { width: 14%; }
+.sz-config-table th:nth-child(2), .sz-config-table td:nth-child(2) { width: 11%; }
+.sz-config-table th:nth-child(3), .sz-config-table td:nth-child(3) { width: 20%; word-break: break-all; }
+.sz-config-table th:nth-child(4), .sz-config-table td:nth-child(4) { width: 9%; white-space: nowrap; }
+.sz-config-table th:nth-child(5), .sz-config-table td:nth-child(5) { width: 8%; white-space: nowrap; }
+.sz-config-table th:nth-child(6), .sz-config-table td:nth-child(6) { width: 7%; white-space: nowrap; }
+.sz-config-table th:nth-child(7), .sz-config-table td:nth-child(7) { width: 22%; }
+.sz-config-table th:nth-child(8), .sz-config-table td:nth-child(8) { width: 9%; white-space: nowrap; }
