@@ -522,44 +522,80 @@
 .sz-list-page .sz-table td.sz-coord-cell { min-width: 96px; }
 
 /* ===== 各表关键列的下限宽度（勾选列算第 1 列）=====
-   只为"编号/名称/日期"这类不能断成两截的列兜底；其余列仍由浏览器按内容分配。
-   一张表所有下限加起来仍小于内容区时，表格铺满且不出滑块；小于内容区时整体横向滚动。 */
-.sz-list-page .sz-org-table :is(th, td):nth-child(2) { min-width: 56px; }   /* ID */
-.sz-list-page .sz-org-table :is(th, td):nth-child(3) { min-width: 112px; }  /* 单位编号 */
-.sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 176px; }  /* 单位名称 */
-.sz-list-page .sz-org-table :is(th, td):nth-child(5) { min-width: 92px; }
-.sz-list-page .sz-org-table :is(th, td):nth-child(9) { min-width: 126px; }  /* 创建时间 */
-.sz-list-page .sz-org-table :is(th, td):nth-child(10) { min-width: 142px; } /* 操作 */
-
-.sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 106px; } /* 项目编号 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 126px; } /* 项目名称 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 128px; } /* 承担单位 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 90px; }
-.sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 130px; } /* 起止日期 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(10) { min-width: 100px; } /* 创建时间 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 108px; } /* 操作 */
-
-.sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 152px; } /* 名称 */
-.sz-list-page .sz-area-table :is(th, td):nth-child(3) { min-width: 96px; }  /* 编码 */
-.sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 172px; } /* 所属项目 */
-.sz-list-page .sz-area-table :is(th, td):nth-child(6) { min-width: 98px; }  /* 面积 */
-.sz-list-page .sz-area-table :is(th, td):nth-child(8) { min-width: 112px; } /* 操作 */
-
-.sz-list-page .sz-site-table :is(th, td):nth-child(2) { min-width: 88px; }  /* 编号 */
-.sz-list-page .sz-site-table :is(th, td):nth-child(3) { min-width: 142px; } /* 名称 */
-.sz-list-page .sz-site-table :is(th, td):nth-child(4) { min-width: 152px; } /* 所属区域 */
-.sz-list-page .sz-site-table :is(th, td):nth-child(7) { min-width: 102px; } /* 生境 */
-.sz-list-page .sz-site-table :is(th, td):nth-child(8) { min-width: 104px; } /* 操作 */
-
-.sz-list-page .sz-member-table :is(th, td):nth-child(2) { min-width: 98px; }
-.sz-list-page .sz-member-table :is(th, td):nth-child(3) { min-width: 162px; } /* 邮箱 */
-.sz-list-page .sz-member-table :is(th, td):nth-child(4) { min-width: 126px; } /* 职务 */
-.sz-list-page .sz-member-table :is(th, td):nth-child(6) { min-width: 114px; } /* 加入时间 */
-.sz-list-page .sz-member-table :is(th, td):nth-child(7) { min-width: 106px; } /* 操作 */
-
-/* 勾选列固定窄宽，不给其他列抢空间（第 1 列在所有列表里都是勾选列） */
+   下限总和刻意压得比较小，目的是让 1280~1366 的窗口（笔记本 + 浏览器缩放后）也能一屏装下、不出滑块；
+   只有窗口再窄时才由容器出横向滑块。列内允许折行，但每列至少放得下三四个汉字，不会竖排。
+   勾选列固定 42px，其余窄列 56~90，名称/项目/单位这类长文本列 118~160。 */
 .sz-list-page .sz-table :is(th, td):nth-child(1) { min-width: 42px; padding-left: 6px; padding-right: 6px; }
-/* 项目表里"作业区 / 野外任务 / 状态"内容很短，收窄一点，好让 11 列在 1920 全屏下装进一屏 */
-.sz-list-page .sz-project-table :is(th, td):nth-child(7),
-.sz-list-page .sz-project-table :is(th, td):nth-child(8),
-.sz-list-page .sz-project-table :is(th, td):nth-child(9) { min-width: 80px; }
+
+/* 单位管理：勾选 + ID + 编号 + 名称 + 联系方式 + 在岗成员 + 作业区 + 状态 + 创建时间 + 操作 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(2) { min-width: 46px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(3) { min-width: 102px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 168px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(5) { min-width: 80px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(6) { min-width: 66px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(7) { min-width: 62px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(8) { min-width: 54px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(9) { min-width: 118px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(10) { min-width: 118px; }
+
+/* 项目管理：勾选 + 编号 + 名称 + 承担单位 + 负责人 + 起止日期 + 作业区 + 野外任务 + 状态 + 创建时间 + 操作 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 100px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 118px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 118px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 82px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 124px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(7) { min-width: 70px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(8) { min-width: 72px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(9) { min-width: 68px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(10) { min-width: 94px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 114px; }
+
+/* 作业区：勾选 + 名称 + 编码 + 层级 + 所属项目 + 面积 + 状态 + 操作 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 136px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(3) { min-width: 82px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(4) { min-width: 58px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 148px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(6) { min-width: 90px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(7) { min-width: 56px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(8) { min-width: 104px; }
+
+/* 样点：勾选 + 编号 + 名称 + 所属区域 + 经纬度 + 海拔 + 生境 + 操作 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(2) { min-width: 84px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(3) { min-width: 130px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(4) { min-width: 138px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(5) { min-width: 108px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(6) { min-width: 88px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(7) { min-width: 96px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(8) { min-width: 100px; }
+
+/* 单位成员：勾选 + 成员 + 邮箱 + 职务 + 状态 + 加入时间 + 操作 */
+.sz-list-page .sz-member-table :is(th, td):nth-child(2) { min-width: 92px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(3) { min-width: 146px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(4) { min-width: 112px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(5) { min-width: 68px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(6) { min-width: 106px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(7) { min-width: 100px; }
+/* ===== 窄视口（笔记本 1280 CSS 宽 / 浏览器放大 125%~150%）=====
+   这个宽度下 11 列的项目表、10 列的单位表物理上装不进一屏（内容区约 790px）。
+   不再硬压列宽，而是收起"创建时间"这类非关键列，让剩下的列舒展开、不出滑块；
+   宽屏（≥1500px）仍是完整列。 */
+@media (max-width: 1499px) {
+    /* 项目管理：收起"状态"与"创建时间"两列（窄屏最缺的就是横向空间） */
+    .sz-list-page .sz-project-table :is(th, td):nth-child(9) { display: none; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(10) { display: none; }
+    /* 单位管理：收起"创建时间" */
+    .sz-list-page .sz-org-table :is(th, td):nth-child(9) { display: none; }
+    /* 收起后列变少，内边距和关键列都松一点，读起来不局促 */
+    .sz-list-page .sz-project-table :is(th, td) { padding-left: 4px; padding-right: 4px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(7),
+    .sz-list-page .sz-project-table :is(th, td):nth-child(8) { min-width: 64px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 92px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 116px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 116px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 76px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 92px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 94px; }
+    .sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 168px; }
+    .sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 130px; }
+    .sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 140px; }
+}
