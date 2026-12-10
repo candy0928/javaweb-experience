@@ -8,7 +8,7 @@
 <c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210s">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="site-list"
          data-list-ui

@@ -350,8 +350,9 @@
     gap: 18px;
     margin: 0;
     padding: 12px 2px 14px;
-    border-top: 1px solid #eef4f2;
-    border-bottom: 0;
+    /* 这一行只是文字链，不再给自己画一圈带圆角的灰框（表格的框线保持原样） */
+    border: 0;
+    border-radius: 0;
     background: none;
 }
 /* 表头已经有全选复选框，工具条里的「全选本页」不再重复一遍 */
