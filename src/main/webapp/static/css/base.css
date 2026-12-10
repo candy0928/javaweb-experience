@@ -1739,3 +1739,11 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-user-table th:nth-child(5), .sz-user-table td:nth-child(5) { width: 10%; white-space: nowrap; }
 .sz-user-table th:nth-child(6), .sz-user-table td:nth-child(6) { width: 16%; white-space: nowrap; }
 .sz-user-table th:nth-child(7), .sz-user-table td:nth-child(7) { width: 20%; white-space: nowrap; }
+
+/* 角色授权：权限入口按钮 */
+.sz-role-perm-note { display: flex; align-items: center; gap: 10px; margin: 8px 0 16px; color: var(--color-muted); font-size: 13px; }
+.sz-role-perm-note .sz-button { height: 34px; display: inline-flex; align-items: center; padding: 0 16px; text-decoration: none; }
+
+/* 表单编辑页标题独占一行 */
+.sz-form-editor h2 { display: block; width: 100%; clear: both; margin: 0 0 10px; }
+.sz-form-editor .sz-role-perm-note { margin-top: 0; }

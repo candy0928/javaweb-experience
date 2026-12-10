@@ -4,7 +4,6 @@
 <section class="sz-panel">
     <p><a class="sz-text-link" href="${ctx}/admin/role/func/list">← 返回身份列表</a></p>
     <h2>身份：<c:out value="${role.roleName}"/> <span class="sz-badge"><c:out value="${role.roleCode}"/></span></h2>
-    <p class="m2-muted">勾选 = 授予该身份此权限；取消勾选 = 收回。保存后立即影响拥有该身份的账号。</p>
     <form method="post" action="${ctx}/admin/role/${role.id}/func">
         <input type="hidden" name="csrfToken" value="${csrfToken}">
         <div class="sz-table-scroll">
