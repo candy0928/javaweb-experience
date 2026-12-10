@@ -495,20 +495,71 @@
 .sz-list-page .sz-site-table td:nth-child(4) { min-width: 132px; }
 
 
-.sz-list-page .sz-table-scroll { overflow-x: auto; }
-/* ===== 列表表格总规则（2026-12-10）：窗口变窄一律横向滚动，绝不让文字被挤压换行 ===== */
-/* 之前只压 min-width:0，表格按 100% 宽分配，中文列被压到一个字宽就竖排乱码；
-   现在给每张表一个内容最小宽度，容器 overflow-x:auto，窄了出滑块，字不重叠。 */
+/* ===== 列表表格总规则（2026-12-10 终版）=====
+   目标：宽屏（正常全屏）表格铺满、不出横向滑块；窗口被拉窄到装不下时才出滑块。
+   做法：表格宽度跟容器走（100%），每列设一个"至少放三四个字"的下限宽度。
+   容器够宽 → 列按内容分配，长文本折成两行，不出滑块；
+   容器窄到下限总和都放不下（列总宽固定） → 交给外层 .sz-table-scroll 横向滚动，
+   列不会再被压到一个字宽，文字也不会互相压叠。 */
 .sz-list-page .sz-table-scroll { overflow-x: auto; overflow-y: hidden; }
+.sz-list-page .sz-table,
+.sz-list-page .sz-wide-table {
+    width: 100%;
+    table-layout: auto;
+}
 .sz-list-page .sz-table th,
 .sz-list-page .sz-table td,
 .sz-list-page .sz-wide-table th,
-.sz-list-page .sz-wide-table td { white-space: nowrap; }
-/* 关键：表格按内容自然宽度展开（max-content），宽屏时至少铺满容器（min-width:100%）。
-   这样列永远不会被压缩到"一个字宽"，内容超出就走容器的横向滚动，文字不会互相重叠。 */
-.sz-list-page .sz-table,
-.sz-list-page .sz-wide-table {
-    width: max-content;
-    min-width: 100%;
-    table-layout: auto;
+.sz-list-page .sz-wide-table td {
+    min-width: 88px;
+    padding: 10px 10px;
+    white-space: normal;
+    overflow-wrap: break-word;
 }
+/* 勾选列不收下限，避免白占宽度 */
+.sz-list-page .sz-table .sz-check-cell { min-width: 42px; padding-left: 6px; padding-right: 6px; }
+/* 这几列信息短但必须一行看完，给稍宽的下限 */
+.sz-list-page .sz-table td.sz-coord-cell { min-width: 96px; }
+
+/* ===== 各表关键列的下限宽度（勾选列算第 1 列）=====
+   只为"编号/名称/日期"这类不能断成两截的列兜底；其余列仍由浏览器按内容分配。
+   一张表所有下限加起来仍小于内容区时，表格铺满且不出滑块；小于内容区时整体横向滚动。 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(2) { min-width: 56px; }   /* ID */
+.sz-list-page .sz-org-table :is(th, td):nth-child(3) { min-width: 112px; }  /* 单位编号 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 176px; }  /* 单位名称 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(5) { min-width: 92px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(9) { min-width: 126px; }  /* 创建时间 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(10) { min-width: 142px; } /* 操作 */
+
+.sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 106px; } /* 项目编号 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 126px; } /* 项目名称 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 128px; } /* 承担单位 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 90px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 130px; } /* 起止日期 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(10) { min-width: 100px; } /* 创建时间 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 108px; } /* 操作 */
+
+.sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 152px; } /* 名称 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(3) { min-width: 96px; }  /* 编码 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 172px; } /* 所属项目 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(6) { min-width: 98px; }  /* 面积 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(8) { min-width: 112px; } /* 操作 */
+
+.sz-list-page .sz-site-table :is(th, td):nth-child(2) { min-width: 88px; }  /* 编号 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(3) { min-width: 142px; } /* 名称 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(4) { min-width: 152px; } /* 所属区域 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(7) { min-width: 102px; } /* 生境 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(8) { min-width: 104px; } /* 操作 */
+
+.sz-list-page .sz-member-table :is(th, td):nth-child(2) { min-width: 98px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(3) { min-width: 162px; } /* 邮箱 */
+.sz-list-page .sz-member-table :is(th, td):nth-child(4) { min-width: 126px; } /* 职务 */
+.sz-list-page .sz-member-table :is(th, td):nth-child(6) { min-width: 114px; } /* 加入时间 */
+.sz-list-page .sz-member-table :is(th, td):nth-child(7) { min-width: 106px; } /* 操作 */
+
+/* 勾选列固定窄宽，不给其他列抢空间（第 1 列在所有列表里都是勾选列） */
+.sz-list-page .sz-table :is(th, td):nth-child(1) { min-width: 42px; padding-left: 6px; padding-right: 6px; }
+/* 项目表里"作业区 / 野外任务 / 状态"内容很短，收窄一点，好让 11 列在 1920 全屏下装进一屏 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(7),
+.sz-list-page .sz-project-table :is(th, td):nth-child(8),
+.sz-list-page .sz-project-table :is(th, td):nth-child(9) { min-width: 80px; }

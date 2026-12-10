@@ -66,7 +66,10 @@ body.sz-topbar-only .sz-breadcrumb { margin-top: 4px; }
 }
 
 /* ---------- 管理员 / 超管：左侧栏单壳（不渲染顶部条） ---------- */
+/* 管理台内容区上限放宽到 1560px（web68.css 里默认 1280，宽表格在 1920 全屏下会被挤到出滑块）。
+   窄于这个宽度时才由表格容器出横向滑块。 */
 body.sz-console .sz-workbench-grid {
+    max-width: 1560px;
     min-height: 100vh;
     grid-template-columns: 248px minmax(0, 1fr);
 }

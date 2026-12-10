@@ -10,7 +10,7 @@
     <c:if test="${mc.active}"><c:set var="activeCount" value="${activeCount + 1}"/></c:if>
 </c:forEach>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210c">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210h">
 <section class="sz-panel sz-list-ui sz-list-page sz-member-page" id="org-member"
          <%-- data-list-ui 打开成员3 的公共 ListUI：勾选计数、取消选择、批量移出都对它负责 --%>
          data-list-ui
