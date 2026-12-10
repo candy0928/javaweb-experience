@@ -3,14 +3,14 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:set var="listBasePath" value="/notice/list" scope="request"/>
-<section class="sz-panel sz-list-ui" id="notice-list" aria-labelledby="notice-title"
+<h2 id="notices-heading" class="sz-visually-hidden">站内通知</h2>
+<section class="sz-panel sz-list-ui" id="notice-list" aria-labelledby="notices-heading"
          data-list-ui data-can-delete="true"
          data-delete-url="${ctx}/notice/batchDelete"
          data-object-label="通知"
          data-delete-impact="删除后从默认视图移除，审计日志仍保留。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <header class="sz-panel-heading">
-        <h2 id="notice-title">站内通知</h2>
         <span class="sz-count">未读 <c:out value="${unreadCount}"/> 条 · 共 <c:out value="${page.total}"/> 条</span>
     </header>
 

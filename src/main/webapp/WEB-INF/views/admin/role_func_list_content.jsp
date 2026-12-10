@@ -3,7 +3,6 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-panel">
     <c:if test="${param.ok == '1'}"><p class="sz-alert sz-alert-success" role="status">权限已保存。</p></c:if>
-    <h2>身份与权限</h2>
     <p class="m2-muted">
         人员（sys_user）通过「人员-身份」关联获得身份（sys_role），身份再通过「身份-权限」关联获得权限（sys_func）。
         一个账号可以有多个身份，权限取并集。

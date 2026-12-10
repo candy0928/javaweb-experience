@@ -1694,3 +1694,6 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 /* 专家问题附件：缩略显示，点击看原图 */
 .m5-attachments img { max-width: 320px; max-height: 240px; width: auto; height: auto; border-radius: 8px; display: block; }
 .sz-question-table th:nth-child(5), .sz-question-table td:nth-child(5) { text-align: center; }
+
+/* 仅供屏幕阅读器 */
+.sz-visually-hidden { position: absolute !important; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }

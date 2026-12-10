@@ -4,7 +4,6 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <section class="sz-panel">
-    <h2>物种建议审核</h2>
     <form method="get" action="${ctx}/admin/suggestion/list" class="m2-actions">
         <label>状态
             <select class="sz-field" name="status" onchange="this.form.submit()">
