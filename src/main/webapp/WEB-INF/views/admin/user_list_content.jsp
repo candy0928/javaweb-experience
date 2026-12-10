@@ -6,6 +6,7 @@
 <c:if test="${not empty okMsg}"><div class="sz-alert sz-alert-info" role="status"><c:out value="${okMsg}"/></div></c:if>
 <c:if test="${not empty errMsg}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${errMsg}"/></div></c:if>
 <c:set var="listBasePath" value="/admin/user/list" scope="request"/>
+<h2 id="account-list-title" class="sz-visually-hidden">全部账号</h2>
 <section class="sz-list-page sz-list-ui" id="account-list" aria-labelledby="account-list-title"
          data-list-ui data-object-label="账号" data-can-delete="false"
          data-delete-reason="账号通过启用或禁用管理，当前未提供删除接口。"
