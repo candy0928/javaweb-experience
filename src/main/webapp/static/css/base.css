@@ -1911,3 +1911,17 @@ textarea {
     align-items: center;
     min-height: 52px;
 }
+
+/* 社区帖子：取消最外层白色卡片，只保留内部搜索/列表卡片 */
+.community-feed.sz-panel,
+.community-feed {
+    background: transparent !important;
+    border: 0 !important;
+    box-shadow: none !important;
+    padding: 0 !important;
+}
+.community-feed h1 {
+    position: static;
+    left: auto;
+    margin-top: 28px !important;
+}
