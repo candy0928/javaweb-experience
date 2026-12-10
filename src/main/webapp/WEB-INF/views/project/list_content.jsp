@@ -9,7 +9,7 @@
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'orgId': filterOrgId, 'status': filterStatus}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>
@@ -101,7 +101,7 @@
 </form>
 
 <div class="sz-table-scroll" role="region" aria-label="项目列表，可横向滚动" tabindex="0">
-    <table class="sz-table sz-wide-table">
+    <table class="sz-table sz-wide-table sz-project-table">
         <thead>
         <tr>
             <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>

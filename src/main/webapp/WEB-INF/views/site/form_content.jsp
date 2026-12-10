@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209h">
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 

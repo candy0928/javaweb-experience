@@ -10,7 +10,7 @@
     <c:if test="${mc.active}"><c:set var="activeCount" value="${activeCount + 1}"/></c:if>
 </c:forEach>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
 <section class="sz-panel sz-list-ui sz-list-page sz-member-page" id="org-member"
          <%-- data-list-ui 打开成员3 的公共 ListUI：勾选计数、取消选择、批量移出都对它负责 --%>
          data-list-ui
@@ -66,6 +66,7 @@
         <button type="button" class="sz-button sz-button-primary sz-member-add-btn" id="btnAddMember">加入本单位</button>
     </div>
 
+    <div class="sz-table-scroll" role="region" aria-label="单位成员列表，可横向滚动" tabindex="0">
     <table class="sz-table sz-member-table">
         <colgroup>
             <col class="sz-col-check">
@@ -135,6 +136,7 @@
         </c:if>
         </tbody>
     </table>
+    </div>
 
     <%-- 底部一行：左"已选 / 取消选择 / 批量移出"，右"共 N 位成员"，与四个列表页同一套 --%>
     <div class="sz-list-toolbar sz-member-toolbar">

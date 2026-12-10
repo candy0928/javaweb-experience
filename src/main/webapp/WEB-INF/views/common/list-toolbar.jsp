@@ -71,7 +71,6 @@
             <div class="sz-list-actions"><button type="button" class="sz-button sz-button-danger" data-list-delete disabled>批量删除</button></div>
             <p class="sz-list-hint" data-list-delete-reason>组件加载后可选择记录；删除能力由所属模块提供。</p>
         </div>
-        <p class="sz-list-hint sz-list-feedback">仅选择当前页，翻页或更改筛选会清空选择。</p>
         <div class="sz-list-feedback sz-alert" data-list-feedback role="status" aria-live="polite" hidden></div>
         <dialog class="sz-dialog" data-list-dialog aria-label="确认批量删除">
             <h2>确认批量删除</h2>

@@ -350,8 +350,9 @@
     gap: 18px;
     margin: 0;
     padding: 12px 2px 14px;
-    border-top: 1px solid #eef4f2;
-    border-bottom: 0;
+    /* 这一行只是文字链，不再给自己画一圈带圆角的灰框（表格的框线保持原样） */
+    border: 0;
+    border-radius: 0;
     background: none;
 }
 /* 表头已经有全选复选框，工具条里的「全选本页」不再重复一遍 */
@@ -476,3 +477,126 @@
 }
 /* 成员页操作列比列表页窄一些（只有移出/重新加入） */
 .sz-member-page .sz-table .sz-actions-column { width: 130px; }
+
+/* ===== 样点列表列宽：经纬度两行数字、海拔各留够宽度，表头不再挤成一串 ===== */
+.sz-list-page .sz-table th.sz-coord-col,
+.sz-list-page .sz-table td.sz-coord-cell,
+.sz-list-page .sz-table th.sz-elevation-col,
+.sz-list-page .sz-table td.sz-elevation-cell {
+    white-space: nowrap;
+}
+.sz-list-page .sz-table th.sz-coord-col,
+.sz-list-page .sz-table td.sz-coord-cell { min-width: 118px; }
+.sz-list-page .sz-table th.sz-elevation-col,
+.sz-list-page .sz-table td.sz-elevation-cell { min-width: 92px; }
+/* 名称与所属区域也各留一行的宽度，长名字才不至于挤成竖排 */
+.sz-list-page .sz-site-table th:nth-child(3),
+.sz-list-page .sz-site-table td:nth-child(3),
+.sz-list-page .sz-site-table th:nth-child(4),
+.sz-list-page .sz-site-table td:nth-child(4) { min-width: 132px; }
+
+
+/* ===== 列表表格总规则（2026-12-10 终版）=====
+   目标：宽屏（正常全屏）表格铺满、不出横向滑块；窗口被拉窄到装不下时才出滑块。
+   做法：表格宽度跟容器走（100%），每列设一个"至少放三四个字"的下限宽度。
+   容器够宽 → 列按内容分配，长文本折成两行，不出滑块；
+   容器窄到下限总和都放不下（列总宽固定） → 交给外层 .sz-table-scroll 横向滚动，
+   列不会再被压到一个字宽，文字也不会互相压叠。 */
+.sz-list-page .sz-table-scroll { overflow-x: auto; overflow-y: hidden; }
+.sz-list-page .sz-table,
+.sz-list-page .sz-wide-table {
+    width: 100%;
+    table-layout: auto;
+}
+.sz-list-page .sz-table th,
+.sz-list-page .sz-table td,
+.sz-list-page .sz-wide-table th,
+.sz-list-page .sz-wide-table td {
+    min-width: 88px;
+    padding: 10px 10px;
+    white-space: normal;
+    overflow-wrap: break-word;
+}
+/* 勾选列不收下限，避免白占宽度 */
+.sz-list-page .sz-table .sz-check-cell { min-width: 42px; padding-left: 6px; padding-right: 6px; }
+/* 这几列信息短但必须一行看完，给稍宽的下限 */
+.sz-list-page .sz-table td.sz-coord-cell { min-width: 96px; }
+
+/* ===== 各表关键列的下限宽度（勾选列算第 1 列）=====
+   下限总和刻意压得比较小，目的是让 1280~1366 的窗口（笔记本 + 浏览器缩放后）也能一屏装下、不出滑块；
+   只有窗口再窄时才由容器出横向滑块。列内允许折行，但每列至少放得下三四个汉字，不会竖排。
+   勾选列固定 42px，其余窄列 56~90，名称/项目/单位这类长文本列 118~160。 */
+.sz-list-page .sz-table :is(th, td):nth-child(1) { min-width: 42px; padding-left: 6px; padding-right: 6px; }
+
+/* 单位管理：勾选 + ID + 编号 + 名称 + 联系方式 + 在岗成员 + 作业区 + 状态 + 创建时间 + 操作 */
+.sz-list-page .sz-org-table :is(th, td):nth-child(2) { min-width: 46px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(3) { min-width: 102px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 168px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(5) { min-width: 80px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(6) { min-width: 66px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(7) { min-width: 62px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(8) { min-width: 54px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(9) { min-width: 118px; }
+.sz-list-page .sz-org-table :is(th, td):nth-child(10) { min-width: 118px; }
+
+/* 项目管理：勾选 + 编号 + 名称 + 承担单位 + 负责人 + 起止日期 + 作业区 + 野外任务 + 状态 + 创建时间 + 操作 */
+.sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 100px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 118px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 118px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 82px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 124px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(7) { min-width: 70px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(8) { min-width: 72px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(9) { min-width: 68px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(10) { min-width: 94px; }
+.sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 114px; }
+
+/* 作业区：勾选 + 名称 + 编码 + 层级 + 所属项目 + 面积 + 状态 + 操作 */
+.sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 136px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(3) { min-width: 82px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(4) { min-width: 58px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 148px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(6) { min-width: 90px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(7) { min-width: 56px; }
+.sz-list-page .sz-area-table :is(th, td):nth-child(8) { min-width: 104px; }
+
+/* 样点：勾选 + 编号 + 名称 + 所属区域 + 经纬度 + 海拔 + 生境 + 操作 */
+.sz-list-page .sz-site-table :is(th, td):nth-child(2) { min-width: 84px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(3) { min-width: 130px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(4) { min-width: 138px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(5) { min-width: 108px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(6) { min-width: 88px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(7) { min-width: 96px; }
+.sz-list-page .sz-site-table :is(th, td):nth-child(8) { min-width: 100px; }
+
+/* 单位成员：勾选 + 成员 + 邮箱 + 职务 + 状态 + 加入时间 + 操作 */
+.sz-list-page .sz-member-table :is(th, td):nth-child(2) { min-width: 92px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(3) { min-width: 146px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(4) { min-width: 112px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(5) { min-width: 68px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(6) { min-width: 106px; }
+.sz-list-page .sz-member-table :is(th, td):nth-child(7) { min-width: 100px; }
+/* ===== 窄视口（笔记本 1280 CSS 宽 / 浏览器放大 125%~150%）=====
+   这个宽度下 11 列的项目表、10 列的单位表物理上装不进一屏（内容区约 790px）。
+   不再硬压列宽，而是收起"创建时间"这类非关键列，让剩下的列舒展开、不出滑块；
+   宽屏（≥1500px）仍是完整列。 */
+@media (max-width: 1499px) {
+    /* 项目管理：收起"状态"与"创建时间"两列（窄屏最缺的就是横向空间） */
+    .sz-list-page .sz-project-table :is(th, td):nth-child(9) { display: none; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(10) { display: none; }
+    /* 单位管理：收起"创建时间" */
+    .sz-list-page .sz-org-table :is(th, td):nth-child(9) { display: none; }
+    /* 收起后列变少，内边距和关键列都松一点，读起来不局促 */
+    .sz-list-page .sz-project-table :is(th, td) { padding-left: 4px; padding-right: 4px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(7),
+    .sz-list-page .sz-project-table :is(th, td):nth-child(8) { min-width: 64px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(2) { min-width: 92px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(3) { min-width: 116px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(4) { min-width: 116px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(5) { min-width: 76px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(6) { min-width: 92px; }
+    .sz-list-page .sz-project-table :is(th, td):nth-child(11) { min-width: 94px; }
+    .sz-list-page .sz-org-table :is(th, td):nth-child(4) { min-width: 168px; }
+    .sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 130px; }
+    .sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 140px; }
+}
