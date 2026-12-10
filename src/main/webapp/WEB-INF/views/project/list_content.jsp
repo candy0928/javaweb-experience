@@ -9,7 +9,7 @@
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'orgId': filterOrgId, 'status': filterStatus}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>

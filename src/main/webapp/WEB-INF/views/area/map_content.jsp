@@ -9,7 +9,7 @@
 </c:choose>
 
 <link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261209h">
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210t">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <div id="area-editor-context" class="sz-area-editor area-editor-v2"  data-ctx="${ctx}" data-mode="${mode}"
