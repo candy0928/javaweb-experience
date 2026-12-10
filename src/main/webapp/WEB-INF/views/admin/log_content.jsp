@@ -5,7 +5,7 @@
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
 <c:url var="baseUrl" value="/admin/log"/>
 <section class="sz-list-page">
-    <form class="sz-filter-bar sz-config-filter" method="get" action="${baseUrl}">
+    <form class="sz-filter-bar sz-log-filter" method="get" action="${baseUrl}">
         <label>操作人
             <input type="text" name="operator" value="<c:out value='${filters.operator}'/>" placeholder="账号或姓名">
         </label>
@@ -30,8 +30,10 @@
         <label>结束日期
             <input type="date" name="to" value="<c:out value='${filters.to}'/>">
         </label>
-        <button type="submit" class="sz-button sz-button-primary">查询</button>
-        <a class="sz-button" href="${baseUrl}">重置</a>
+        <div class="sz-log-filter-actions">
+            <button type="submit" class="sz-button sz-button-primary">查询</button>
+            <a class="sz-button" href="${baseUrl}">重置</a>
+        </div>
     </form>
 
     <div class="sz-table-scroll" role="region" aria-label="操作日志列表，可横向滚动" tabindex="0">
