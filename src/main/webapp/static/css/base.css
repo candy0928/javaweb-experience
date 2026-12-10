@@ -1942,3 +1942,18 @@ textarea {
 .sz-workbench-header .sz-topbar-account .sz-logout {
     font-size: 16px;
 }
+
+/* 识图/知音右上角用户名与退出登录：间距、内边距与知识页公开头部一致 */
+.sz-workbench-header .sz-topbar-account {
+    gap: 10px;
+}
+.sz-workbench-header .sz-topbar-account .sz-user-name {
+    padding: 0 6px;
+}
+.sz-workbench-header .sz-topbar-account .sz-logout {
+    display: inline-flex;
+    align-items: center;
+    min-height: 52px;
+    padding: 0 22px;
+    text-decoration: none;
+}
