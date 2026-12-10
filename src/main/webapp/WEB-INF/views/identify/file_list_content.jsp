@@ -21,8 +21,10 @@
     <option value="image/jpeg" <c:if test="${fileType == 'image/jpeg'}">selected</c:if>>JPG / JPEG</option>
     <option value="image/png" <c:if test="${fileType == 'image/png'}">selected</c:if>>PNG</option>
 </c:if>
+<c:if test="${audioMode or param.shell eq 'workbench'}">
     <option value="audio/mpeg" <c:if test="${fileType == 'audio/mpeg'}">selected</c:if>>MP3</option>
     <option value="audio/wav" <c:if test="${fileType == 'audio/wav'}">selected</c:if>>WAV</option>
+</c:if>
 </select></label>
 <input type="hidden" name="pageSize" value="${page.pageSize}"><button class="sz-button sz-button-primary" type="submit">查询</button><a class="sz-button" href="${ctx}/identify/file/list${audioMode ? '?module=audio' : ''}">重置</a></form><div class="m2-table-scroll"><table class="sz-table"><thead><tr><th class="sz-audio-select"><input type="checkbox" data-list-all aria-label="全选本页文件"></th><th>编号</th><th>原始文件名</th><th>介质/格式</th><th>大小（字节）</th><th>上传时间</th><th>操作</th></tr></thead><tbody>
 <c:forEach items="${page.list}" var="f"><tr data-sound-row><td data-label="选择"><input type="checkbox" data-list-row value="${f.fileId}" aria-label="选择文件${f.fileId}"></td><td data-label="编号">#<c:out value="${f.fileId}"/></td><td class="m2-name-cell" data-label="原始文件名"><c:out value="${f.originalName}"/></td><td data-label="介质/格式"><c:out value="${audioMode ? '音频' : f.mediaType}"/><small class="m2-task-number"><c:out value="${f.fileType}"/></small></td><td data-label="大小（字节）"><c:out value="${f.fileSize}"/></td><td class="m2-nowrap" data-label="上传时间"><fmt:formatDate value="${f.createTime}" pattern="MM-dd HH:mm" timeZone="Asia/Shanghai"/></td><td data-label="操作"><div class="sz-audio-row-actions"><c:url var="preview" value="${f.url}"/><a class="sz-button" href="<c:out value='${preview}'/>" target="_blank" rel="noopener">查看原件</a><c:if test="${workbenchPermissions['IDENTIFY']}"><c:choose><c:when test="${f.mediaType == 'IMAGE'}"><a class="sz-button" href="${ctx}/identify/task/new?fileId=${f.fileId}">创建图片任务</a></c:when><c:otherwise><a class="sz-button" href="${ctx}/audio/task/new?fileId=${f.fileId}">声音辨识</a></c:otherwise></c:choose></c:if></div></td></tr></c:forEach>
