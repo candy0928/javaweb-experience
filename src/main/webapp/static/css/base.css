@@ -1774,3 +1774,19 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-suggestion-card h3 { margin: 6px 0 10px; font-size: 17px; }
 .sz-suggestion-card p { margin: 6px 0; font-size: 14px; line-height: 1.75; }
 .sz-suggestion-card .sz-eyebrow { color: var(--color-muted); font-size: 12px; }
+
+/* 分类目录表格 */
+.sz-taxon-table th:nth-child(1), .sz-taxon-table td:nth-child(1) { width: 30%; }
+.sz-taxon-table th:nth-child(2), .sz-taxon-table td:nth-child(2) { width: 22%; }
+.sz-taxon-table th:nth-child(3), .sz-taxon-table td:nth-child(3) { width: 12%; }
+.sz-taxon-table th:nth-child(4), .sz-taxon-table td:nth-child(4) { width: 36%; white-space: nowrap; }
+.sz-taxon-table td:last-child .sz-button { height: 30px; padding: 0 10px; font-size: 13px; }
+
+/* 科普内容表格 */
+.sz-sci-table th:nth-child(1), .sz-sci-table td:nth-child(1) { width: 52%; }
+.sz-sci-table th:nth-child(2), .sz-sci-table td:nth-child(2) { width: 14%; white-space: nowrap; }
+.sz-sci-table th:nth-child(3), .sz-sci-table td:nth-child(3) { width: 18%; white-space: nowrap; }
+.sz-sci-table th:nth-child(4), .sz-sci-table td:nth-child(4) { width: 16%; white-space: nowrap; }
+
+/* 筛选条控件不拉满整行 */
+.sz-config-filter select, .sz-config-filter input[type="text"], .sz-config-filter input[type="date"] { width: auto; min-width: 200px; }

@@ -35,4 +35,30 @@
     <select id="countAll" resultType="long">
         SELECT COUNT(*) FROM taxon_node WHERE deleted = 0
     </select>
+
+    <insert id="insertNode" parameterType="taxonNode" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO taxon_node (parent_id, name_cn, name_latin, rank_level, root_type, source, sort_no, species_id, create_time, update_time)
+        VALUES (#{parentId}, #{nameCn}, #{nameLatin}, #{rankLevel}, #{rootType}, #{source}, #{sortNo}, NULL, NOW(), NOW())
+    </insert>
+
+    <update id="updateName">
+        UPDATE taxon_node SET name_cn = #{nameCn}, name_latin = #{nameLatin}, update_time = NOW()
+        WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <update id="softDelete">
+        UPDATE taxon_node SET deleted = 1, update_time = NOW() WHERE id = #{id} AND deleted = 0
+    </update>
+
+    <select id="countChildren" resultType="long">
+        SELECT COUNT(*) FROM taxon_node WHERE parent_id = #{parentId} AND deleted = 0
+    </select>
+
+    <select id="countSpecies" resultType="long">
+        SELECT COUNT(*) FROM species WHERE taxon_node_id = #{id} AND deleted = 0
+    </select>
+
+    <select id="maxSort" resultType="java.lang.Integer">
+        SELECT MAX(sort_no) FROM taxon_node WHERE (parent_id = #{parentId} OR (parent_id IS NULL AND #{parentId} IS NULL)) AND deleted = 0
+    </select>
 </mapper>

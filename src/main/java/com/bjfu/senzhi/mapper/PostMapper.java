@@ -29,6 +29,14 @@ public interface PostMapper {
     int deleteDraft(@Param("id") Long id, @Param("authorId") Long authorId);
     int sendOfflineToReview(@Param("id") Long id, @Param("operatorId") Long operatorId);
     long countPublished(@Param("category") String category, @Param("keyword") String keyword);
+
+    /** 后台科普内容列表（按分类与状态筛选，不限定作者） */
+    long countAdminByCategory(@Param("category") String category, @Param("status") String status);
+
+    List<Post> selectAdminByCategory(@Param("category") String category, @Param("status") String status,
+                                     @Param("offset") long offset, @Param("limit") int limit);
+
+    Post selectByIdAny(@Param("id") Long id);
     List<PublicPost> selectPublishedPage(@Param("category") String category, @Param("keyword") String keyword,
                                         @Param("offset") long offset, @Param("limit") int limit);
     PublicPost selectPublishedById(@Param("id") Long id);

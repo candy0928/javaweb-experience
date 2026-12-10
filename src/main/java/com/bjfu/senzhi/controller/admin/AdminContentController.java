@@ -11,8 +11,11 @@ import com.bjfu.senzhi.entity.Species;
 import com.bjfu.senzhi.service.admin.AnnouncementService;
 import com.bjfu.senzhi.service.admin.KnowledgeAdminService;
 import com.bjfu.senzhi.service.admin.SpeciesAdminService;
+import com.bjfu.senzhi.entity.Post;
+import com.bjfu.senzhi.mapper.PostMapper;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
@@ -43,6 +46,9 @@ public class AdminContentController {
 
     @Autowired
     private AnnouncementService announcementService;
+
+    @Autowired
+    private PostMapper postMapper;
 
     @GetMapping("/admin/species/manage")
     public String species(@RequestParam(value = "keyword", required = false) String keyword,
@@ -99,11 +105,6 @@ public class AdminContentController {
         return "redirect:/admin/species/edit?id=" + id;
     }
 
-    @GetMapping("/admin/taxon/manage")
-    public String taxon(Model model) {
-        return page(model, PERM_SPECIES, "taxon_manage", "分类目录",
-                "维护界—门—纲—目—科—属—种的节点，支持调整父子与排序。");
-    }
 
     @GetMapping("/admin/knowledge/manage")
     public String knowledge(@RequestParam(value = "speciesId", required = false) Long speciesId,
@@ -163,9 +164,38 @@ public class AdminContentController {
     }
 
     @GetMapping("/admin/science/manage")
-    public String science(Model model) {
-        return page(model, PERM_CONTENT, "science_manage", "科普内容",
-                "维护科普文章的标题、正文与分类，支持草稿与发布。");
+    public String science(@RequestParam(value = "status", required = false) String status,
+                          @RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
+                          Model model) {
+        requirePerm(PERM_CONTENT);
+        String st = blank(status);
+        int p = Math.max(1, pageNum);
+        int size = 10;
+        long total = postMapper.countAdminByCategory("SCIENCE", st);
+        java.util.List<Post> rows = postMapper.selectAdminByCategory("SCIENCE", st, (long) (p - 1) * size, size);
+        model.addAttribute("rows", rows);
+        model.addAttribute("total", total);
+        model.addAttribute("statusFilter", st);
+        model.addAttribute("pageNum", p);
+        model.addAttribute("pageSize", size);
+        model.addAttribute("totalPages", total == 0 ? 1 : (int) Math.ceil(total / (double) size));
+        return "admin/science_manage";
+    }
+
+    @PostMapping("/admin/science/{id}/status")
+    public String scienceStatus(@PathVariable("id") Long id,
+                                @RequestParam("to") String to,
+                                RedirectAttributes ra) {
+        requirePerm(PERM_CONTENT);
+        Post post = postMapper.selectByIdAny(id);
+        if (post == null || !"SCIENCE".equals(post.getCategory())) {
+            ra.addFlashAttribute("errMsg", "科普内容不存在");
+            return "redirect:/admin/science/manage";
+        }
+        String target = "PUBLISHED".equals(to) ? "PUBLISHED" : "OFFLINE";
+        postMapper.setStatus(id, target);
+        ra.addFlashAttribute("okMsg", "已" + ("PUBLISHED".equals(target) ? "发布" : "下架") + "：" + post.getTitle());
+        return "redirect:/admin/science/manage";
     }
 
     @GetMapping("/admin/announcement/manage")

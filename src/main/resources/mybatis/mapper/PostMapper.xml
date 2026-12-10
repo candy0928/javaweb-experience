@@ -115,6 +115,26 @@
         <if test="keyword != null">AND LOCATE(#{keyword}, p.title) &gt; 0</if>
     </sql>
 
+    <select id="countAdminByCategory" resultType="long">
+        SELECT COUNT(*) FROM post
+        WHERE deleted = 0 AND category = #{category}
+        <if test="status != null and status != ''">AND status = #{status}</if>
+    </select>
+
+    <select id="selectAdminByCategory" resultType="com.bjfu.senzhi.entity.Post">
+        SELECT id, author_id, category, title, content, status, publish_time, create_time
+        FROM post
+        WHERE deleted = 0 AND category = #{category}
+        <if test="status != null and status != ''">AND status = #{status}</if>
+        ORDER BY create_time DESC, id DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectByIdAny" resultType="com.bjfu.senzhi.entity.Post">
+        SELECT id, author_id, category, title, content, status, publish_time, create_time
+        FROM post WHERE id = #{id} AND deleted = 0
+    </select>
+
     <select id="countPublished" resultType="long">
         SELECT COUNT(*) FROM post p WHERE <include refid="publishedFilter"/>
     </select>

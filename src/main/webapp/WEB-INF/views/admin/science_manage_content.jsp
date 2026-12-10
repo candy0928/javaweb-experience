@@ -1,0 +1,65 @@
+<%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
+<%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
+<%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
+<section class="sz-list-page">
+    <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success" role="status"><c:out value="${okMsg}"/></p></c:if>
+    <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger" role="alert"><c:out value="${errMsg}"/></p></c:if>
+
+    <form class="sz-list-filter sz-config-filter" method="get" action="${ctx}/admin/science/manage">
+        <label>状态
+            <select name="status" onchange="this.form.submit()">
+                <option value="">全部</option>
+                <option value="PUBLISHED" <c:if test="${statusFilter eq 'PUBLISHED'}">selected</c:if>>已发布</option>
+                <option value="REVIEW" <c:if test="${statusFilter eq 'REVIEW'}">selected</c:if>>待审核</option>
+                <option value="OFFLINE" <c:if test="${statusFilter eq 'OFFLINE'}">selected</c:if>>已下架</option>
+            </select>
+        </label>
+        <noscript><button type="submit" class="sz-button sz-button-primary">筛选</button></noscript>
+    </form>
+
+    <div class="sz-table-scroll" role="region" aria-label="科普内容列表" tabindex="0">
+        <table class="sz-table sz-wide-table sz-sci-table">
+            <thead><tr><th>标题</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+            <tbody>
+            <c:forEach items="${rows}" var="p">
+                <tr>
+                    <td><c:out value="${p.title}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${p.status eq 'PUBLISHED'}"><span class="sz-badge sz-badge-success">已发布</span></c:when>
+                            <c:when test="${p.status eq 'REVIEW'}"><span class="sz-badge">待审核</span></c:when>
+                            <c:when test="${p.status eq 'OFFLINE'}"><span class="sz-badge sz-badge-danger">已下架</span></c:when>
+                            <c:otherwise><span class="sz-badge"><c:out value="${p.status}"/></span></c:otherwise>
+                        </c:choose>
+                    </td>
+                    <td><c:if test="${not empty p.publishTime}"><fmt:formatDate value="${p.publishTime}" pattern="yyyy-MM-dd HH:mm"/></c:if></td>
+                    <td>
+                        <a class="sz-button" href="${ctx}/community/post/${p.id}" target="_blank" rel="noopener">查看</a>
+                        <form method="post" action="${ctx}/admin/science/${p.id}/status" style="display:inline">
+                            <c:choose>
+                                <c:when test="${p.status eq 'PUBLISHED'}"><input type="hidden" name="to" value="OFFLINE"><button type="submit" class="sz-button sz-button-danger">下架</button></c:when>
+                                <c:otherwise><input type="hidden" name="to" value="PUBLISHED"><button type="submit" class="sz-button sz-button-primary">发布</button></c:otherwise>
+                            </c:choose>
+                        </form>
+                    </td>
+                </tr>
+            </c:forEach>
+            <c:if test="${empty rows}"><tr><td colspan="4"><div class="sz-state sz-state-empty">暂无科普内容。</div></td></tr></c:if>
+            </tbody>
+        </table>
+    </div>
+
+    <nav class="sz-pager" aria-label="分页">
+        <div class="sz-page-sizes"><span>共 <c:out value="${total}"/> 条</span><span>第 ${pageNum} / ${totalPages} 页</span></div>
+        <div class="sz-pager-nav">
+            <c:if test="${pageNum > 1}">
+                <a class="sz-button" href="${ctx}/admin/science/manage?pageNum=${pageNum-1}<c:if test='${not empty statusFilter}'>&amp;status=${statusFilter}</c:if>">上一页</a>
+            </c:if>
+            <c:if test="${pageNum < totalPages}">
+                <a class="sz-button" href="${ctx}/admin/science/manage?pageNum=${pageNum+1}<c:if test='${not empty statusFilter}'>&amp;status=${statusFilter}</c:if>">下一页</a>
+            </c:if>
+        </div>
+    </nav>
+</section>
