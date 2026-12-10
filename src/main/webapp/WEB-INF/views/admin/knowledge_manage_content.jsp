@@ -1,20 +1,13 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
 <section class="sz-list-page">
-    <header class="sz-page-heading">
-        <div>
-            <p class="sz-eyebrow">管理 · 基础资料</p>
-            <h1>知识关系</h1>
-        </div>
-        <p class="sz-count">共 <c:out value="${total}"/> 条关联</p>
-    </header>
-
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
 
     <%-- 筛选 --%>
-    <form class="sz-list-filter" method="get" action="${ctx}/admin/knowledge/manage">
+    <form class="sz-list-filter sz-config-filter" method="get" action="${ctx}/admin/knowledge/manage">
         <label>物种
             <select class="sz-field" name="speciesId">
                 <option value="">全部物种</option>
@@ -73,7 +66,7 @@
     </details>
 
     <div class="sz-table-scroll" role="region" aria-label="知识关系列表" tabindex="0">
-        <table class="sz-table">
+        <table class="sz-table sz-wide-table sz-kn-table">
             <thead><tr>
                 <th>ID</th><th>物种</th><th>关系</th><th>知识实体</th><th>说明</th><th>来源</th><th class="sz-actions-column">操作</th>
             </tr></thead>

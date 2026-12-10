@@ -1,19 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
 <section class="sz-list-page">
-    <header class="sz-page-heading">
-        <div>
-            <p class="sz-eyebrow">管理 · 内容</p>
-            <h1>公告</h1>
-        </div>
-        <p class="sz-count">共 <c:out value="${total}"/> 条</p>
-    </header>
-
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
-    <p class="sz-hint">发布后前台「<a href="${ctx}/announcements" target="_blank" rel="noopener">公告页</a>」立即出现；撤回后前台消失。</p>
-
     <details class="sz-panel" style="padding:16px 18px;margin-bottom:18px">
         <summary style="cursor:pointer;font-weight:600">新建公告</summary>
         <form class="sz-form" method="post" action="${ctx}/admin/announcement/save" style="margin-top:14px">
@@ -39,7 +30,7 @@
     </details>
 
     <div class="sz-table-scroll" role="region" aria-label="公告列表" tabindex="0">
-        <table class="sz-table">
+        <table class="sz-table sz-wide-table sz-ann-table">
             <thead><tr><th>ID</th><th>标题</th><th>正文</th><th>状态</th><th>发布时间</th><th class="sz-actions-column">操作</th></tr></thead>
             <tbody>
             <c:forEach items="${rows}" var="r">
