@@ -93,9 +93,11 @@ body.sz-console .sz-main {
 .sz-console-brand img { width: 78px; height: 39px; display: block; }
 .sz-console-brand .sz-console-role {
     display: block;
-    color: var(--color-muted);
-    font-size: 11px;
-    letter-spacing: .08em;
+    color: var(--color-text);
+    font-size: 22px;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: .02em;
 }
 
 /* 顶栏单壳工作台页底部的快捷入口：轻量一行，不与顶栏抢主次 */

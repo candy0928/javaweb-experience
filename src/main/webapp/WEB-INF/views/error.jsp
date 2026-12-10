@@ -6,7 +6,7 @@
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>出错了 · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261209c">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261210b">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261208c">
 </head>
 <body class="sz-status-page">

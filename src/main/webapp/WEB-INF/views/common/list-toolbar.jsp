@@ -26,21 +26,16 @@
     <c:when test="${param.part == 'pager'}">
         <nav class="sz-pager" aria-label="列表分页">
             <div class="sz-page-sizes">
-                <span>共 <c:out value="${page.total}"/> 条，第 <c:out value="${page.total == 0 ? 0 : page.pageNum}"/> / <c:out value="${page.totalPages}"/> 页</span>
-                <span>每页</span>
-                <c:forEach var="size" items="${pageSizes}">
-                    <c:choose>
-                        <c:when test="${page.pageSize == size}"><strong aria-current="true"><c:out value="${size}"/></strong></c:when>
-                        <c:otherwise>
-                            <c:url var="sizeUrl" value="${requestScope.listBasePath}">
-                                <c:forEach items="${requestScope.listFilters}" var="filter"><c:param name="${filter.key}" value="${filter.value}"/></c:forEach>
-                                <c:param name="pageNum" value="1"/><c:param name="pageSize" value="${size}"/>
-                            </c:url>
-                            <a href="<c:out value='${sizeUrl}'/>" data-list-page="1" data-list-size="${size}" aria-label="每页${size}条"><c:out value="${size}"/></a>
-                        </c:otherwise>
-                    </c:choose>
-                </c:forEach>
-                <span>条</span>
+                <span>共 <c:out value="${page.total}"/> 条</span>
+                <span>第 <c:out value="${page.total == 0 ? 1 : page.pageNum}"/> / <c:out value="${page.totalPages == 0 ? 1 : page.totalPages}"/> 页</span>
+                <label class="sz-page-size-select-wrap">每页
+                    <select class="sz-page-size-select" aria-label="每页条数"
+                            onchange="var u=new URL(location.href);u.searchParams.set('pageSize',this.value);u.searchParams.set('pageNum','1');location.href=u.toString();">
+                        <c:forEach var="size" items="${pageSizes}">
+                            <option value="<c:out value='${size}'/>"<c:if test="${page.pageSize == size}"> selected</c:if>><c:out value="${size}"/></option>
+                        </c:forEach>
+                    </select> 条/页
+                </label>
             </div>
             <div class="sz-pager-nav">
                 <c:choose>
