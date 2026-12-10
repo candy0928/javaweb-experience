@@ -211,4 +211,4 @@
         </section>
     </div>
 </div>
-<script src="${ctx}/static/js/area-map.js?v=20261209d"></script>
+<script src="${ctx}/static/js/area-map.js?v=20261210e"></script>
