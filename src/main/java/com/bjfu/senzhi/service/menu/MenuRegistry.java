@@ -250,8 +250,9 @@ public class MenuRegistry {
     /** 系统管理员的归组：账号与权限 / 内容与审核 / 单位维护 / 系统维护 / 个人 */
     private static String adminGroupOf(Def def) {
         if ("users".equals(def.key)) return A_ACCOUNT;
+        if ("postAudit".equals(def.key) || "expertQ".equals(def.key) || "certAudit".equals(def.key)
+                || "scienceMgr".equals(def.key) || "announceMgr".equals(def.key)) return A_CONTENT;
         if (def.group != null && def.group.equals(G_KNOWLEDGE)) return A_KNOWLEDGE;
-        if ("postAudit".equals(def.key) || "expertQ".equals(def.key) || "certAudit".equals(def.key)) return A_CONTENT;
         if ("org".equals(def.key)) return A_ORG;
         if ("log".equals(def.key) || "config".equals(def.key)) return G_SYS;
         if ("notice".equals(def.key) || "profile".equals(def.key)) return A_PERSONAL;

@@ -7,7 +7,7 @@
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
 
-    <form class="sz-filter-bar" method="get" action="${baseUrl}">
+    <form class="sz-filter-bar sz-config-filter" method="get" action="${baseUrl}">
         <label>关键字
             <input type="text" name="keyword" value="<c:out value='${keyword}'/>" placeholder="接口编码或名称">
         </label>
