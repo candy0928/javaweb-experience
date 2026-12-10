@@ -65,7 +65,8 @@ public class IdentifyFileController {
         actor(r);model(model,r);
         // 类型与格式筛选：只接受白名单，避免把任意值拼进 SQL
         // 知音入口固定查询音频，防止重置、翻页或改参数后混入图片；计数和分页使用同一条件。
-        String media = "audio".equals(r.getParameter("module")) ? "AUDIO" : "IMAGE";
+        boolean workbench = "workbench".equals(r.getParameter("shell"));
+          String media = "audio".equals(r.getParameter("module")) ? "AUDIO" : (workbench ? null : "IMAGE");
         String format = formatFilter(fileType);
         // 类型与格式冲突时以类型为准（选"图片"却选 MP3 时忽略格式，避免空列表）
         if (media != null && format != null

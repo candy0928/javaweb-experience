@@ -59,3 +59,9 @@
 
 /* 识图文件页：行内操作按钮不换行 */
 .m2-record .m2-actions { display: flex; align-items: center; gap: 8px; flex-wrap: nowrap; white-space: nowrap; }
+
+/* 工作台「我的识别」只有两个模块 */
+.sz-m2-cards-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+/* 文件行操作按钮不换行 */
+.m2-record td .m2-actions { display: inline-flex !important; align-items: center; flex-wrap: nowrap !important; gap: 8px; white-space: nowrap; }

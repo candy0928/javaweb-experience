@@ -42,7 +42,7 @@
                     <c:when test="${page.hasPrev}">
                         <c:url var="prevUrl" value="${requestScope.listBasePath}">
                             <c:forEach items="${requestScope.listFilters}" var="filter"><c:param name="${filter.key}" value="${filter.value}"/></c:forEach>
-                            <c:param name="pageNum" value="${page.pageNum - 1}"/><c:param name="pageSize" value="${page.pageSize}"/>
+                            <c:param name="pageNum" value="${page.pageNum - 1}"/><c:param name="pageSize" value="${page.pageSize}"/><c:if test="${not empty param.shell}"><c:param name="shell" value="${param.shell}"/></c:if>
                         </c:url>
                         <a class="sz-button" href="<c:out value='${prevUrl}'/>" data-list-page="${page.pageNum - 1}" data-list-size="${page.pageSize}">上一页</a>
                     </c:when>
@@ -52,7 +52,7 @@
                     <c:when test="${page.hasNext}">
                         <c:url var="nextUrl" value="${requestScope.listBasePath}">
                             <c:forEach items="${requestScope.listFilters}" var="filter"><c:param name="${filter.key}" value="${filter.value}"/></c:forEach>
-                            <c:param name="pageNum" value="${page.pageNum + 1}"/><c:param name="pageSize" value="${page.pageSize}"/>
+                            <c:param name="pageNum" value="${page.pageNum + 1}"/><c:param name="pageSize" value="${page.pageSize}"/><c:if test="${not empty param.shell}"><c:param name="shell" value="${param.shell}"/></c:if>
                         </c:url>
                         <a class="sz-button" href="<c:out value='${nextUrl}'/>" data-list-page="${page.pageNum + 1}" data-list-size="${page.pageSize}">下一页</a>
                     </c:when>
