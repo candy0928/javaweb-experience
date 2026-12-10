@@ -102,7 +102,6 @@ public class MenuRegistry {
         list.add(new Def("myObservations","我的观察",    "/field/observations",   null,             G_MINE));
         list.add(new Def("taskManage",    "任务分派",   "/field/tasks",          "TASK_MANAGE",    G_SURVEY));
         list.add(new Def("exportStats",   "成果统计与导出","/field/tasks",        "EXPORT",         G_SURVEY));
-        list.add(new Def("members",       "成员管理",   "/admin/org/member/list",  "ORG_MEMBER",     O_ORG));
         DEFS = Collections.unmodifiableList(list);
     }
 
