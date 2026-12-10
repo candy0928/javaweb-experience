@@ -3,19 +3,19 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261210a">
 <%-- 识图与知音共用同一套三卡导航样式，这里只是换了标签与配图 --%>
-<nav class="sz-m2-cards" aria-label="识图功能导航">
-    <a class="sz-m2-card ${(empty requestScope.m2NavActive or requestScope.m2NavActive eq 'new') and empty requestScope.audioSection ? 'is-active' : ''}"
-       href="${ctx}/identify/task/new" <c:if test="${(empty requestScope.m2NavActive or requestScope.m2NavActive eq 'new') and empty requestScope.audioSection}">aria-current="page"</c:if>>
+<nav class="sz-audio-nav" aria-label="识图功能导航">
+    <a class="sz-audio-card ${(empty requestScope.m2NavActive or requestScope.m2NavActive eq 'new') and empty requestScope.audioSection ? 'is-active' : ''}"
+       href="${ctx}/identify/task/new${param.shell eq 'workbench' ? '?shell=workbench' : ''}" <c:if test="${(empty requestScope.m2NavActive or requestScope.m2NavActive eq 'new') and empty requestScope.audioSection}">aria-current="page"</c:if>>
         <span><strong>图像识别</strong></span>
         <img src="${ctx}/static/img/nav-identify.jpg" alt="">
     </a>
-    <a class="sz-m2-card ${(requestScope.m2NavActive eq 'list' or requestScope.audioSection eq 'history') ? 'is-active' : ''}"
-       href="${ctx}/identify/task/list" <c:if test="${requestScope.m2NavActive eq 'list' or requestScope.audioSection eq 'history'}">aria-current="page"</c:if>>
+    <a class="sz-audio-card ${(requestScope.m2NavActive eq 'list' or requestScope.audioSection eq 'history') ? 'is-active' : ''}"
+       href="${ctx}/identify/task/list${param.shell eq 'workbench' ? '?shell=workbench' : ''}" <c:if test="${requestScope.m2NavActive eq 'list' or requestScope.audioSection eq 'history'}">aria-current="page"</c:if>>
         <span><strong>识别历史</strong></span>
         <img src="${ctx}/static/img/nav-history.jpg" alt="">
     </a>
-    <a class="sz-m2-card ${(requestScope.m2NavActive eq 'files' or requestScope.audioSection eq 'files') ? 'is-active' : ''}"
-       href="${ctx}/identify/file/list" <c:if test="${requestScope.m2NavActive eq 'files' or requestScope.audioSection eq 'files'}">aria-current="page"</c:if>>
+    <a class="sz-audio-card ${(requestScope.m2NavActive eq 'files' or requestScope.audioSection eq 'files') ? 'is-active' : ''}"
+       href="${ctx}/identify/file/list${param.shell eq 'workbench' ? '?shell=workbench' : ''}" <c:if test="${requestScope.m2NavActive eq 'files' or requestScope.audioSection eq 'files'}">aria-current="page"</c:if>>
         <span><strong>我的文件</strong></span>
         <img src="${ctx}/static/img/nav-files.jpg" alt="">
     </a>

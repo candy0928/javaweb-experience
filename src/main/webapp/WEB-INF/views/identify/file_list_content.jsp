@@ -11,14 +11,10 @@
 </c:when><c:otherwise><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
 <section class="sz-panel m2-file-upload"><div class="m2-title-row"><div><h2>${audioMode ? "上传音频" : "上传图片或音频"}</h2></div></div><p class="m2-muted">${audioMode ? "MP3 / WAV · 单文件不超过 10MB" : "JPG / JPEG / PNG 最大20MB；MP3 / WAV 最大10MB。上传文件不会自动生成识别结果。"}</p>
 <form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list${audioMode ? '?module=audio&amp;mediaType=AUDIO' : ''}" data-limit="${maxImageBytes}" data-audio-only="${audioMode}">
-<input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>"><label for="m2Image" class="m2-upload-label">选择文件</label><input id="m2Image" name="file" type="file" accept="${audioMode ? '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav' : '.jpg,.jpeg,.png,.mp3,.wav,image/jpeg,image/png,audio/mpeg,audio/wav,audio/x-wav'}" required><button type="submit" id="m2Submit" class="sz-button sz-button-primary">上传文件</button><progress id="m2Progress" value="0" max="100" hidden></progress><p id="m2Message" class="m2-feedback" role="status" aria-live="polite">${audioMode ? "请选择一个音频文件。" : "请选择一个图片或音频文件。"}</p><noscript>请启用JavaScript后上传。</noscript></form>
+<input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>"><label for="m2Image" class="m2-upload-label">选择文件</label><input id="m2Image" name="file" type="file" accept="${audioMode ? '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav' : '.jpg,.jpeg,.png,image/jpeg,image/png'}" required><button type="submit" id="m2Submit" class="sz-button sz-button-primary">上传文件</button><progress id="m2Progress" value="0" max="100" hidden></progress><p id="m2Message" class="m2-feedback" role="status" aria-live="polite">${audioMode ? "请选择一个音频文件。" : "请选择一张图片。"}</p><noscript>请启用JavaScript后上传。</noscript></form>
 <c:if test="${not empty error}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${error}"/></div></c:if></section>
 <c:if test="${empty error}"><section class="sz-panel m2-record" id="m2-file-list" data-can-delete="false" data-delete-url="" data-object-label="文件"><h2>文件列表</h2><c:if test="${not audioMode}"><p class="m2-muted">保留原件，识别结果另存于任务中。文件本体不提供删除操作。</p></c:if><form method="get" action="${ctx}/identify/file/list" class="m2-actions"><c:if test="${audioMode}"><input type="hidden" name="module" value="audio"></c:if><label>关键词<input class="sz-field" name="keyword" maxlength="80" value="<c:out value='${listFilters.keyword}'/>" placeholder="原始文件名"></label>
-<c:choose><c:when test="${audioMode}"><input type="hidden" name="mediaType" value="AUDIO"></c:when><c:otherwise><label>类型<select class="sz-field" name="mediaType">
-    <option value="">全部</option>
-    <option value="IMAGE" <c:if test="${mediaType == 'IMAGE'}">selected</c:if>>图片</option>
-    <option value="AUDIO" <c:if test="${mediaType == 'AUDIO'}">selected</c:if>>音频</option>
-</select></label></c:otherwise></c:choose>
+<c:choose><c:when test="${audioMode}"><input type="hidden" name="mediaType" value="AUDIO"></c:when><c:otherwise><input type="hidden" name="mediaType" value="IMAGE"></c:otherwise></c:choose>
 <label>格式<select class="sz-field" name="fileType">
     <option value="">全部格式</option>
 <c:if test="${not audioMode}">
