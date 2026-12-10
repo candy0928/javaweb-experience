@@ -35,3 +35,236 @@
 /* 样线绘制中的实时预览 */
 #lineMapDraft, #fieldMap .line-draft { fill:none; stroke:#c58b2f; stroke-width:2; stroke-dasharray:6 4; }
 #fieldMap circle.line-draft { fill:#c58b2f; stroke:#fff; }
+/* 任务列表快捷入口、筛选区与统一表格。 */
+.m8-action-grid { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; }
+.m8-workbench-content .m8-action-grid .m8-action-card { width:100%; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,48%); align-items:center; gap:8px; min-height:112px; padding:14px; border:0; border-radius:8px; background:#e8f5f1; color:#2d3436; font-weight:700; text-decoration:none; text-align:left; }
+.m8-action-card img { display:block; width:100%; height:80px; object-fit:cover; border-radius:6px; }
+.m8-action-card span { font-size:calc(var(--font-base,14px) + 2px); white-space:nowrap; }
+.m8-data-table .m8-task-operation { width:76px; white-space:nowrap; }
+.m8-workbench-content .m8-action-grid .m8-action-card:is(:hover,[aria-expanded=true]) { background:#d4f0eb; }
+.m8-workbench-content #m8FilterPanel[hidden] { display:none; }
+.m8-workbench-content .m8-filter-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:end; gap:14px 16px; padding:16px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg); }
+.m8-workbench-content .m8-filter-form label { font-size:calc(var(--font-base,14px) + 2px); gap:4px; min-width:0; }
+.m8-workbench-content .m8-filter-form :is(input,select) { font-size:calc(var(--font-base,14px) + 2px); }
+.m8-filter-actions { grid-column:1/-1; display:flex; align-items:center; gap:16px; }
+.m8-task-stats { display:flex; align-items:baseline; flex-wrap:wrap; gap:4px 12px; margin-top:16px; color:var(--color-muted); }
+.m8-stat-time { white-space:nowrap; }
+.m8-table-scroll { overflow-x:auto; border:1px solid var(--color-border); }
+.m8-workbench-content .m8-data-table { display:table; min-width:540px; font-size:calc(var(--font-base,14px) + 2px); }
+.m8-data-table thead { color:#2d3436; background:#e8f5f1; }
+.m8-data-table th:first-child,.m8-data-table td:first-child { width:42px; text-align:center; }
+.m8-data-table tbody tr:last-child td { border-bottom:0; }
+.m8-list-bottom,.m8-bulk,.m8-workbench-content .m8-pager { display:flex; align-items:center; flex-wrap:wrap; gap:8px 14px; }
+.m8-list-bottom { justify-content:space-between; padding:10px 0; }
+.m8-workbench-content .m8-pager label.m8-page-size { display:flex; flex:0 0 auto; flex-direction:row; align-items:center; gap:3px; }
+.m8-workbench-content .m8-page-size select { width:auto; min-height:0; padding:2px; }
+.m8-workbench-content .m8-bulk button,.m8-workbench-content .m8-filter-actions button { width:auto; }
+@media(max-width:950px) {
+ .m8-action-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media(max-width:600px) {
+ .m8-workbench-content .m8-action-grid .m8-action-card { min-height:88px; padding:8px; }
+ .m8-action-card img { height:64px; }
+ .m8-workbench-content .m8-filter-form { grid-template-columns:minmax(0,1fr); }
+}
+
+.m8-workbench-content .m8-observation-actions { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.m8-observation-actions .m8-action-card img { height:104px; }
+.sz-workbench .m8-workbench-content .m8-observation-filter { grid-template-columns:minmax(0,1fr) auto; }
+.m8-observation-filter .m8-filter-actions { grid-column:auto; }
+.m8-observation-filter label { color:var(--color-text); }
+
+.sz-workbench .m8-workbench-content.m8-draft {
+    border:3px solid #d4f0eb;
+    font-size:calc(var(--font-base,14px) + 2px);
+}
+.m8-draft [hidden] { display:none; }
+.m8-draft #feedback:empty { display:none; }
+.sz-workbench .m8-draft form { display:block; margin:0; }
+.sz-workbench .m8-draft label { font-size:inherit; min-width:0; }
+.m8-draft-toolbar, .m8-range-toolbar {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:8px;
+    margin-bottom:var(--space-lg);
+}
+.sz-workbench .m8-draft .m8-draft-toolbar [data-draft-tab] { border-color:#e8f5f1; background:#e8f5f1; color:var(--color-text); }
+.sz-workbench .m8-draft .m8-draft-toolbar [aria-pressed=true] { border-color:var(--color-primary); background:#d4f0eb; font-weight:700; }
+.m8-save-draft { margin-inline-start:auto; }
+.m8-draft-fields, .m8-range-layout {
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:var(--space-md);
+}
+.sz-workbench .m8-workbench-content.m8-draft #planEditor { margin:0; padding:0; border:0; background:transparent; overflow:visible; }
+.m8-range-layout { grid-template-columns:minmax(0,1.8fr) minmax(0,1fr); align-items:stretch; }
+.m8-range-map, .m8-range-coordinates { min-width:0; padding:var(--space-md); border-radius:var(--radius); }
+.m8-range-map { background:#e8f5f1; }
+.m8-range-map p { margin:8px 0 0; }
+.m8-range-coordinates {
+    display:flex;
+    flex-direction:column;
+    gap:var(--space-sm);
+    padding:var(--space-md);
+    border:1px solid #d4f0eb;
+    border-radius:var(--radius);
+}
+.m8-range-coordinates h2 { margin:0; }
+.m8-range-coordinates label { flex:none; }
+.m8-range-coordinates .m8-range-toolbar { margin:auto 0 0; padding-top:var(--space-sm); }
+.sz-workbench .m8-workbench-content .m8-range-map #boundaryEditor { max-width:none; margin:0; border:0; background:transparent; }
+#draftAreaOutline polygon { fill:none; stroke:#c58b2f; stroke-width:3; stroke-dasharray:10 7; vector-effect:non-scaling-stroke; pointer-events:none; }
+#draftAreaMessage { min-height:1.6em; }
+#boundaryEditor .m8-drawing-grid { cursor:crosshair; pointer-events:all; }
+#m8BoundaryGrid path { stroke:#d4f0eb; }
+#boundaryEditor text { fill:var(--color-text); font-size:18px; pointer-events:none; }
+#boundaryShape polygon { fill:var(--color-primary); fill-opacity:.22; }
+#boundaryShape polygon, #boundaryShape polyline { stroke:var(--color-primary); stroke-width:2; cursor:crosshair; }
+#boundaryShape polyline { fill:none; }
+#boundaryShape circle { fill:var(--color-card); stroke:var(--color-primary); stroke-width:3; }
+
+.m8-detail-nav { display:flex; flex-wrap:wrap; gap:8px; margin-bottom:var(--space-lg); }
+.m8-detail-nav[hidden], .m8-workbench-content [data-detail-panel][hidden], .m8-workbench-content [data-detail-map][hidden] { display:none; }
+.sz-workbench .m8-workbench-content .m8-detail-nav button,
+.sz-workbench .m8-workbench-content .m8-detail-button { width:auto; min-height:42px; padding:var(--space-sm) var(--space-lg); background:#e8f5f1; border-color:#e8f5f1; color:var(--color-primary-dark); }
+.sz-workbench .m8-workbench-content .m8-detail-nav [aria-pressed=true] { border-color:var(--color-primary); background:#d4f0eb; font-weight:700; }
+.m8-task-summary, .m8-detail-map { margin:0 0 var(--space-lg); border:3px solid #d4f0eb; border-radius:var(--radius); }
+.m8-task-summary { padding:var(--space-lg); background:var(--color-card); }
+.m8-detail-map { padding:var(--space-md); background:#e8f5f1; }
+.m8-detail-map #fieldMap { display:block; margin-top:var(--space-sm); border:1px solid #d4f0eb; border-radius:var(--radius-sm); background:#fff; }
+#fieldMap .map-grid-line { stroke:#d9dedc; stroke-width:1; vector-effect:non-scaling-stroke; pointer-events:none; }
+#fieldMap .map-axis-label { fill:#59635f; font-size:14px; pointer-events:none; }
+.m8-workbench-content [data-detail-panel="points"],
+.m8-workbench-content [data-detail-panel="lines"],
+.m8-workbench-content [data-detail-panel="checks"] { padding:var(--space-md); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
+.m8-workbench-content [data-detail-panel="points"] .m8-table-scroll,
+.m8-workbench-content [data-detail-panel="lines"] .m8-table-scroll,
+.m8-workbench-content [data-detail-panel="checks"] .m8-table-scroll { border-color:#d4f0eb; background:#fff; }
+.m8-task-summary h2 { margin:0 0 var(--space-md); font-size:calc(var(--font-base,14px) + 6px); }
+.m8-task-summary-grid { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px 20px; }
+.m8-task-summary-grid p { display:grid; grid-template-columns:8em minmax(0,1fr); gap:8px; margin:0; font-size:calc(var(--font-base,14px) + 2px); }
+.m8-summary-actions { margin:var(--space-md) 0 0; }
+.m8-workbench-content #task-actions { padding:var(--space-lg); border:1px solid #d4f0eb; border-radius:var(--radius); background:#e8f5f1; }
+#task-actions > p { margin:0; }
+#task-actions > p + p { margin-top:var(--space-sm); }
+.m8-workbench-content #task-actions > form {
+    display:flex; flex-wrap:wrap; align-items:flex-end; gap:var(--space-md);
+    margin:var(--space-md) 0 0; padding-top:var(--space-md); border-top:1px solid #d4f0eb;
+}
+#task-actions label { min-width:0; flex:1 1 min(100%, 18rem); color:var(--color-text); font-size:calc(var(--font-base,14px) + 2px); }
+#task-actions form > p { flex-basis:100%; margin:0; }
+#task-actions button { width:auto; align-self:flex-end; }
+.m8-map-controls { display:flex; flex-wrap:wrap; gap:8px; }
+.m8-map-controls button { margin:0; }
+.m8-workbench-content .m8-detail-table { min-width:0; table-layout:auto; }
+.m8-workbench-content .m8-detail-table th { padding:6px 8px; white-space:nowrap; }
+.m8-detail-table code { white-space:normal; overflow-wrap:anywhere; }
+.m8-detail-table td { vertical-align:top; }
+.m8-detail-table td form { margin:0; }
+#task-points details form label { font-size:calc(var(--font-base,14px) + 2px); }
+#task-points details form label :is(input,select) { font-size:var(--font-base,14px); }
+.m8-workbench-content #task-lines .m8-line-editor { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); align-items:start; gap:var(--space-md); }
+#task-lines .m8-line-editor > label { min-width:0; }
+#task-lines .m8-line-editor :is(input:not([type=hidden]),textarea) { width:100%; height:64px; min-height:64px; box-sizing:border-box; }
+#task-lines .m8-line-editor textarea { resize:none; }
+.m8-line-editor-actions { grid-column:1/-1; display:flex; flex-wrap:wrap; gap:var(--space-sm); }
+.m8-workbench-content .m8-detail-table .m8-delete-button { width:auto; color:#6d7774; }
+.m8-workbench-content .m8-detail-table .m8-delete-button:hover { color:#53615d; border-color:#c9d4d0; }
+.m8-media-table-stack { display:grid; gap:var(--space-lg); }
+.m8-media-thumbnail { width:120px; max-height:90px; object-fit:cover; }
+.m8-audio-player { width:min(320px,100%); }
+.m8-uav-summary { display:flex; align-items:center; gap:var(--space-xl); min-height:170px; margin:0 0 var(--space-lg); padding:var(--space-lg); background:#e8f5f1; border-radius:var(--radius); }
+.m8-uav-summary img { width:min(220px,34%); height:145px; object-fit:cover; border-radius:var(--radius-sm); }
+.m8-uav-summary p { margin:0; font-size:calc(var(--font-base,14px) + 8px); }
+.m8-uav-summary strong { font-size:calc(var(--font-base,14px) + 24px); }
+.m8-range-coordinates .m8-range-toolbar { flex-direction:column; align-items:stretch; }
+.m8-range-coordinates .m8-range-toolbar button { width:100%; }
+#editorMessage:empty { display:none; }
+
+@media(max-width:850px) {
+    .m8-range-layout { grid-template-columns:minmax(0,1fr); }
+}
+@media(max-width:600px) {
+    .m8-workbench-content #task-lines .m8-line-editor { grid-template-columns:minmax(0,1fr); }
+    .m8-workbench-content #task-actions > form { flex-direction:column; align-items:stretch; }
+    #task-actions label, #task-actions form > p { flex:none; }
+    #task-actions button { align-self:flex-start; }
+    .m8-observation-actions .m8-action-card img { height:64px; }
+    .sz-workbench .m8-workbench-content .m8-observation-filter,
+    .m8-draft-fields { grid-template-columns:minmax(0,1fr); }
+    .m8-draft-toolbar button, .m8-range-toolbar button { width:auto; }
+    .m8-task-summary-grid { grid-template-columns:minmax(0,1fr); }
+    .m8-uav-summary { gap:var(--space-md); }
+    .m8-uav-summary img { width:35%; height:100px; }
+}
+
+/* 现场观察编辑页：顶部按钮 → 主输入绿框面板 → 两个模块 → 位置区 */
+#observationForm { display:flex; flex-direction:column; gap:var(--gap); align-items:stretch; }
+/* 隐藏域不占位 */
+#observationForm > input[type="hidden"],
+#observationForm > label:has(> input[type="hidden"]) { display:none; }
+
+/* 顶部四个操作按钮：横向并列（覆盖 ≤600px 全局 button{width:100%}，四等分一行） */
+#observationForm > .obs-top-actions { display:flex; flex-wrap:nowrap; gap:12px; align-items:center; }
+/* 按钮样式参考 task/edit 的“基本信息/绘制范围”分段按钮 */
+#observationForm .obs-top-actions button {
+    padding:6px 24px; border:1px solid #e8f5f1; border-radius:4px;
+    background:#e8f5f1; color:#2d3436; font:inherit; font-size:16px; font-weight:400; cursor:pointer;
+    transition:background .15s ease, border-color .15s ease;
+    flex:1 1 0; min-width:0; width:auto;
+}
+#observationForm .obs-top-actions button:hover { background:#d4f0eb; border-color:#5fb3a1; }
+/* 主按钮“保存到服务器”（submit）= 激活态：深禾绿底 + 禾绿边框 + 加粗 */
+#observationForm .obs-top-actions button:not([type=button]) { background:#d4f0eb; border-color:#5fb3a1; font-weight:700; }
+#observationForm .obs-top-actions button:not([type=button]):hover { background:#c5ebe3; border-color:#4f9e8e; }
+
+/* 主输入面板：绿色线框包围（参考 task/edit 的 m8-draft 面板） */
+#observationForm > .obs-main-panel {
+    border:3px solid #d4f0eb; border-radius:8px; background:#fff; padding:var(--space-lg,24px);
+    display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:start;
+}
+#observationForm > .obs-main-panel > label,
+#observationForm > .obs-main-panel > p { min-width:0; }
+/* 大输入框（文本域）两个并列，横跨整行 */
+#observationForm > .obs-main-panel > .obs-textareas {
+    grid-column:1 / -1; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:start;
+}
+#observationForm > .obs-main-panel > .obs-textareas > label { min-width:0; }
+
+/* 两个模块（左：个体关联+识别结果转存；右：位置）并排、等高（内容少的一侧允许出现底部空白） */
+#observationForm > .obs-right { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:var(--gap); align-items:stretch; }
+/* 模块：去灰线框、薄禾绿背景；用 div 而非 fieldset，便于把标题放进盒子内部；紧凑内边距与间距 */
+#observationForm .obs-module {
+    border:0; border-radius:10px; background:#e8f5f1; padding:8px 12px; margin:0; box-sizing:border-box;
+    min-width:0; display:flex; flex-direction:column; gap:var(--gap);
+}
+/* 模块标题：写在盒子内部（不再用 fieldset legend，避免渲染在边框边缘）；间距由模块 gap 统一控制 */
+#observationForm .obs-module-title {
+    margin:0; font-weight:700; color:#2d3436; font-size:calc(var(--font-base,14px) + 2px);
+}
+/* 字段名与对应输入框保持紧凑 */
+#observationForm .obs-module label { flex:none; min-width:0; gap:3px; }
+/* 各区域的单行输入框和下拉框使用同一高度 */
+#observationForm :is(.obs-main-panel, .obs-module) :is(input:not([type=hidden]), select) {
+    box-sizing:border-box; height:50px;
+}
+#observationForm .obs-module textarea { min-height:0; padding:6px 10px; height:auto; }
+
+#observationForm .obs-module-fields,
+#observationForm #newIndividual:not([hidden]) { display:grid; grid-template-columns:minmax(0,1fr); gap:var(--gap); }
+#observationForm .obs-module > button[data-gps] { width:100%; min-height:0; padding:6px 12px; }
+
+@media (max-width: 650px) {
+    #observationForm > .obs-right { grid-template-columns:minmax(0,1fr); }
+    #observationForm > .obs-top-actions { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; }
+    #observationForm .obs-top-actions button { padding-inline:8px; white-space:normal; }
+}
+@media (max-width: 500px) {
+    #observationForm > .obs-main-panel,
+    #observationForm > .obs-main-panel > .obs-textareas { grid-template-columns:minmax(0,1fr); }
+}
+/* 输入框上方的字段名调大两个字号，输入框内容保持原字号 */
+#observationForm label { font-size:calc(var(--font-base,14px) + 2px); }
+#observationForm label :is(input,select,textarea):not([type=hidden]) { font-size:var(--font-base,14px); }

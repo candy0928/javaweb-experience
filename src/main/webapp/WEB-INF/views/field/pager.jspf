@@ -1,3 +1,10 @@
-
 <%@ page pageEncoding="UTF-8" %>
-<div class="pager"><span>共 <c:out value="${page.total}"/> 条，第 <c:out value="${page.pageNum}"/> / <c:out value="${page.totalPages == 0 ? 1 : page.totalPages}"/> 页</span><span class="pager-nav"><c:if test="${page.hasPrev}"><a data-page="${page.pageNum-1}" href="?pageNum=${page.pageNum-1}">上一页</a></c:if><c:if test="${page.hasNext}"><a data-page="${page.pageNum+1}" href="?pageNum=${page.pageNum+1}">下一页</a></c:if></span><label>每页<select id="pageSize"><c:forEach items="${[10,20,50,100]}" var="size"><option value="${size}" ${size == page.pageSize ? 'selected' : ''}>${size}</option></c:forEach></select></label></div>
+<nav class="pager m8-pager" aria-label="分页">
+    <span>共 <c:out value="${page.total}"/> 条</span>
+    <span class="pager-nav">
+        <c:if test="${page.hasPrev}"><a data-page="${page.pageNum-1}" href="?pageNum=${page.pageNum-1}" aria-label="上一页">‹</a></c:if>
+        <span aria-current="page">第 ${page.pageNum} / ${page.totalPages == 0 ? 1 : page.totalPages} 页</span>
+        <c:if test="${page.hasNext}"><a data-page="${page.pageNum+1}" href="?pageNum=${page.pageNum+1}" aria-label="下一页">›</a></c:if>
+    </span>
+    <label class="m8-page-size"><select id="pageSize" aria-label="每页条数"><c:forEach items="10,20,50,100" var="size"><option value="${size}" ${size == page.pageSize ? 'selected' : ''}>${size}</option></c:forEach></select><span>条/页</span></label>
+</nav>
