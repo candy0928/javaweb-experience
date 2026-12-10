@@ -1837,3 +1837,22 @@ textarea {
 .sz-table th {
     font-weight: 600;
 }
+
+/* ===== 公共页与识图页对齐（2026-12-10）：内容宽度、标题字号/字重 ===== */
+.community-feed,
+.m5-chat-page,
+.m5-question-list-page,
+.m8-workbench-content {
+    max-width: 1144px;
+    margin-left: auto;
+    margin-right: auto;
+}
+.community-feed h1,
+.m5-chat-page h1,
+.m5-question-list-page h1,
+.m8-workbench-content h1 {
+    font-size: 28px !important;
+    font-weight: 750 !important;
+    line-height: 1.25 !important;
+    letter-spacing: .5px;
+}
