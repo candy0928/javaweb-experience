@@ -1,16 +1,9 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
 <c:url var="baseUrl" value="/admin/config"/>
 <section class="sz-list-page">
-    <header class="sz-page-heading">
-        <div>
-            <p class="sz-eyebrow">管理 · 系统</p>
-            <h1>接口配置</h1>
-        </div>
-        <p class="sz-count">共 <c:out value="${total}"/> 项</p>
-    </header>
-
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
 
@@ -30,10 +23,8 @@
         <a class="sz-button sz-button-primary" href="${ctx}/admin/config/edit">新建配置</a>
     </form>
 
-    <p class="sz-hint">密钥只允许写入，页面与接口都不会回传明文；表格中只显示「已配置 / 未配置」。</p>
-
     <div class="sz-table-scroll" role="region" aria-label="接口配置列表，可横向滚动" tabindex="0">
-        <table class="sz-table">
+        <table class="sz-table sz-wide-table sz-config-table">
             <thead><tr>
                 <th>接口编码</th><th>名称</th><th>地址</th><th>调用模式</th><th>密钥</th><th>状态</th><th>备注</th><th class="sz-actions-column">操作</th>
             </tr></thead>
