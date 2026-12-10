@@ -1825,3 +1825,15 @@ textarea {
 .sz-table td {
     font-family: var(--font-family);
 }
+
+/* ===== 表格与输入框字号统一为 16px（2026-12-10 与野外页对齐） ===== */
+.sz-table th,
+.sz-table td,
+input,
+select,
+textarea {
+    font-size: 16px !important;
+}
+.sz-table th {
+    font-weight: 600;
+}
