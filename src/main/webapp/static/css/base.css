@@ -1727,3 +1727,11 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-log-table th:nth-child(6), .sz-log-table td:nth-child(6) { width: 8%; white-space: nowrap; }
 .sz-log-table th:nth-child(7), .sz-log-table td:nth-child(7) { width: 11%; }
 .sz-log-table th:nth-child(8), .sz-log-table td:nth-child(8) { width: 13%; white-space: nowrap; }
+
+/* 身份与权限表格列宽 */
+.sz-role-table th:nth-child(1), .sz-role-table td:nth-child(1) { width: 70px; }
+.sz-role-table th:nth-child(2), .sz-role-table td:nth-child(2) { width: 190px; }
+.sz-role-table th:nth-child(3), .sz-role-table td:nth-child(3) { width: 160px; }
+.sz-role-table th:nth-child(4), .sz-role-table td:nth-child(4) { width: 120px; }
+.sz-role-table th:nth-child(5), .sz-role-table td:nth-child(5) { width: 100px; }
+.sz-role-table th:nth-child(6), .sz-role-table td:nth-child(6) { width: 180px; }
