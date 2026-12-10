@@ -467,7 +467,9 @@ public class FieldTaskServiceImpl implements FieldTaskService {
     public Long uploadMedia(Long id,java.io.InputStream content,long size,String filename,String mediaType,Long u){
         Observation o=getObservation(id,u);need(u.equals(o.getUserId()),403,"只能给自己的观察上传附件");
         if(o.getTaskId()!=null)executing(task(o.getTaskId(),true),u);
-        o=db.lockObservation(id);need(o!=null&&Arrays.asList("DRAFT","CORRECTING").contains(o.getStatus()),409,"只能给草稿或需补正观察补充媒体");
+        o=db.lockObservation(id);
+        need(o!=null&&FieldRules.canAddObservationMedia(o.getStatus(),o.getTaskId()!=null),409,
+                "当前观察状态不允许补充附件");
         need(size>0&&size<=20*1024*1024,422,"单文件大小应为1字节~20MB");
         need(Arrays.asList("IMAGE","AUDIO").contains(mediaType),422,"仅支持图片和音频");
         filename=text(filename,200,"文件名");need(!filename.contains("/")&&!filename.contains("\\")&&!filename.contains("\u0000"),422,"文件名不合法");
