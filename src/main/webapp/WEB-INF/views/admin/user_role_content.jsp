@@ -3,7 +3,6 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 
 <section class="sz-panel sz-module-content sz-form-editor">
-    <h1>角色授权</h1>
 
     <c:if test="${not empty errMsg}">
         <div class="alert-error"><c:out value="${errMsg}"/></div>
@@ -26,6 +25,7 @@
     <form method="post" action="${ctx}/admin/user/role">
         <input type="hidden" name="id" value="${target.id}">
         <h2>可分配角色</h2>
+      <p class="hint">这里只负责给账号授予身份；每个身份具体拥有哪些功能权限，请到 <a href="${ctx}/admin/role/func/list">身份与权限</a> 配置。</p>
         <p class="hint">勾选 = 授予，取消勾选 = 撤销（撤销会记录原因）。超级管理员不在列表中，只能由初始化脚本创建。</p>
         <div class="sz-table-scroll"><table class="sz-table">
             <thead><tr><th style="width:60px">勾选</th><th>角色码</th><th>角色名</th></tr></thead>

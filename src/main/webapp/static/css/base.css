@@ -1730,3 +1730,12 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-report-table th:nth-child(2), .sz-report-table td:nth-child(2) { width: 44%; }
 .sz-report-table th:nth-child(3), .sz-report-table td:nth-child(3) { width: 14%; white-space: nowrap; }
 .sz-report-table th:nth-child(4), .sz-report-table td:nth-child(4) { width: 32%; white-space: nowrap; }
+
+/* 账号列表表格 */
+.sz-user-table th:nth-child(1), .sz-user-table td:nth-child(1) { width: 6%; }
+.sz-user-table th:nth-child(2), .sz-user-table td:nth-child(2) { width: 16%; }
+.sz-user-table th:nth-child(3), .sz-user-table td:nth-child(3) { width: 12%; }
+.sz-user-table th:nth-child(4), .sz-user-table td:nth-child(4) { width: 20%; }
+.sz-user-table th:nth-child(5), .sz-user-table td:nth-child(5) { width: 10%; white-space: nowrap; }
+.sz-user-table th:nth-child(6), .sz-user-table td:nth-child(6) { width: 16%; white-space: nowrap; }
+.sz-user-table th:nth-child(7), .sz-user-table td:nth-child(7) { width: 20%; white-space: nowrap; }
