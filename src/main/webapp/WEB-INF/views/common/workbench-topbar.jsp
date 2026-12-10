@@ -20,7 +20,15 @@
     <div class="sz-web68-nav-row"><div class="sz-web68-frame">
         <nav class="sz-workbench-public-nav" aria-label="平台模块">
             <c:forEach items="${requestScope.publicMenus}" var="menu">
-                <c:url var="moduleUrl" value="${menu.path}"/>
+                <%-- 游客在识图/知音页点「知道」「野外作业」时走预览页，避免被踢去登录 --%>
+                <c:choose>
+                    <c:when test="${empty loginUser and (menu.key eq 'qa' or menu.key eq 'field')}">
+                        <c:url var="moduleUrl" value="/preview/${menu.key}"/>
+                    </c:when>
+                    <c:otherwise>
+                        <c:url var="moduleUrl" value="${menu.path}"/>
+                    </c:otherwise>
+                </c:choose>
                 <a href="<c:out value='${moduleUrl}'/>"
                    <c:if test="${menu.key == requestScope.workbenchActive}">aria-current="page"</c:if>><c:out value="${menu.label}"/></a>
             </c:forEach>

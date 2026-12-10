@@ -109,7 +109,7 @@
       if (document.body.getAttribute('data-logged-in') !== 'true') {
         var link = e.target.closest('a[href]');
         // 顶部导航一律正常跳转，是否登录交给服务端判断，不在前端弹框拦截
-        if (link && link.closest('.sz-public-nav')) { return; }
+        if (link && link.closest('.sz-public-nav, .sz-workbench-public-nav')) { return; }
         if (link && !link.target && !e.ctrlKey && !e.metaKey && !e.shiftKey) {
           var path = link.getAttribute('href') || '';
           try { path = new URL(link.href, location.href).pathname; } catch (ignored) { }
