@@ -1,5 +1,8 @@
 -- 2026-12-07：RBAC 五表化（人员 / 身份 / 权限 + 人员-身份 / 身份-权限）
 -- 目标：把 sys_role.perm_flags 里的逗号串拆成 sys_func + sys_role_func；旧列保留但不再使用。
+-- 2026-12-10：建表与种子已并入 sql/01-schema.sql、sql/02-init-data.sql；
+--             本脚本仅保留给“已建好的旧库”补表补数据，新库无需再执行。
+
 
 -- 1. 权限（功能点）字典
 CREATE TABLE IF NOT EXISTS sys_func (

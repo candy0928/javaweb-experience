@@ -64,6 +64,9 @@ DROP TABLE IF EXISTS bulletin;
 DROP TABLE IF EXISTS api_config;
 DROP TABLE IF EXISTS sys_org_member;
 DROP TABLE IF EXISTS sys_org;
+DROP TABLE IF EXISTS announcement;
+DROP TABLE IF EXISTS sys_role_func;
+DROP TABLE IF EXISTS sys_func;
 DROP TABLE IF EXISTS sys_user_role;
 DROP TABLE IF EXISTS sys_role;
 DROP TABLE IF EXISTS sys_user;
@@ -110,6 +113,33 @@ CREATE TABLE sys_role (
   PRIMARY KEY (id),
   UNIQUE KEY uk_role_code (role_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='角色';
+
+-- ---------------------------------------------------------------------
+-- 2.1 权限（功能点）字典 —— RBAC 五表化（2026-12-07，原 M9 脚本）
+-- ---------------------------------------------------------------------
+CREATE TABLE sys_func (
+    id          BIGINT NOT NULL AUTO_INCREMENT,
+    func_code   VARCHAR(50)  NOT NULL COMMENT '权限码，如 IDENTIFY',
+    func_name   VARCHAR(50)  NOT NULL COMMENT '中文名，如 识图',
+    module      VARCHAR(30)  NULL COMMENT '所属模块',
+    remark      VARCHAR(200) NULL,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_func_code (func_code)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='权限（功能点）字典';
+
+-- ---------------------------------------------------------------------
+-- 2.2 身份-权限 关联
+-- ---------------------------------------------------------------------
+CREATE TABLE sys_role_func (
+    id         BIGINT NOT NULL AUTO_INCREMENT,
+    role_id    BIGINT NOT NULL,
+    func_id    BIGINT NOT NULL,
+    grant_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uk_role_func (role_id, func_id),
+    KEY idx_rf_func (func_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='身份与权限关联';
 
 -- ---------------------------------------------------------------------
 -- 3. 用户角色关系（一人可多角色）

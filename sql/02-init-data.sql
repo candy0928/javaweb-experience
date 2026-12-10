@@ -6,6 +6,8 @@
 SET NAMES utf8mb4;
 USE senzhi;
 
+DELETE FROM sys_role_func;
+DELETE FROM sys_func;
 DELETE FROM sys_user_role;
 DELETE FROM sys_role;
 DELETE FROM sys_user;
@@ -39,6 +41,42 @@ INSERT INTO sys_user (id, account, password_hash, real_name, email, status,
  '你的学校简称', '65d1124bf2dedbe3539f2dd9dff8c0b47665574b9c8d907fad815f01e4fc5454', NULL);
 
 -- ---------- 用户角色 ----------
+-- RBAC 权限字典（原 M9 脚本，已并入初始化）
+INSERT INTO sys_func(func_code, func_name, module) VALUES
+('IDENTIFY','识图','识别'),
+('FAVORITE','收藏','知识'),
+('OBSERVE','观察记录','观察'),
+('POST','社区发帖','社区'),
+('ASK','提问','问答'),
+('CHAT','智能问答','问答'),
+('VERIFY','物种复核','专家'),
+('EXPERT_REPLY','专家答复','专家'),
+('SPECIES_SUGGEST','物种知识建议','专家'),
+('EXPERT_DISPATCH','专家问题分派','专家'),
+('EXPERT_CLOSE','专家问题关闭','专家'),
+('TASK_EXEC','现场任务执行','野外'),
+('OBSERVE_FIELD','野外观察采集','野外'),
+('ORG_MEMBER','单位成员管理','单位'),
+('PROJECT','项目管理','单位'),
+('AREA','作业区管理','单位'),
+('TASK_MANAGE','任务分派','野外'),
+('ACCEPT','任务验收','野外'),
+('EXPORT','成果统计与导出','野外'),
+('USER_ADMIN','账号管理','系统'),
+('ROLE_GRANT','角色授权','系统'),
+('CONTENT_AUDIT','内容审核','社区'),
+('SPECIES_MANAGE','物种资料管理','知识'),
+('CONTENT_PUBLISH','内容发布','知识'),
+('LOG','操作日志','系统'),
+('CONFIG','接口配置','系统');
+
+-- 身份-权限：从角色 perm_flags 拆分（超管 is_super=1 不落行，靠代码全量放行）
+INSERT INTO sys_role_func(role_id, func_id)
+SELECT DISTINCT r.id, f.id
+FROM sys_role r
+JOIN sys_func f ON FIND_IN_SET(f.func_code, REPLACE(r.perm_flags, ' ', '')) > 0
+WHERE r.is_super = 0;
+
 INSERT INTO sys_user_role (user_id, role_id, status, grant_by, grant_time) VALUES
 (1, 6, 'ACTIVE', 1, NOW()),
 (2, 5, 'ACTIVE', 1, NOW()),

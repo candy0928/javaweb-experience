@@ -92,6 +92,10 @@
         UPDATE post SET status = #{to}, update_time = NOW()
         WHERE id = #{id} AND author_id = #{authorId} AND status = #{from} AND deleted = 0
     </update>
+    <update id="softDelete">
+        UPDATE post SET deleted = 1, update_time = NOW() WHERE id = #{id} AND deleted = 0
+    </update>
+
     <update id="setStatus">
         UPDATE post SET status = #{status}, update_time = NOW() WHERE id = #{id} AND deleted = 0
     </update>

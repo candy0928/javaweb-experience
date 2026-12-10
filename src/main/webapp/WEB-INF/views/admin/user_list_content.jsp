@@ -11,6 +11,19 @@
          data-list-ui data-object-label="账号" data-can-delete="false"
          data-delete-reason="账号通过启用或禁用管理，当前未提供删除接口。"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
+      <div class="sz-list-toolbar" id="user-batch-toolbar">
+          <div class="sz-list-selection">
+              <label class="sz-checkbox-label"><input type="checkbox" id="user-check-all">全选本页</label>
+              <span class="sz-selected-count" aria-live="polite">已选 <strong id="user-selected-count">0</strong> 条</span>
+              <button type="button" class="sz-button" id="user-clear" disabled>取消选择</button>
+          </div>
+          <div class="sz-list-actions">
+              <button type="button" class="sz-button" id="user-batch-disable" disabled>批量禁用</button>
+              <button type="button" class="sz-button" id="user-batch-enable" disabled>批量恢复</button>
+          </div>
+          <p class="sz-list-hint">账号不提供删除，只做启用/禁用；禁用后该账号下一次请求即失效。</p>
+      </div>
+
 
     <c:set var="listFilterEnabled" value="${true}" scope="request"/>
     <c:set var="listKeywordLabel" value="账号或姓名" scope="request"/>
@@ -22,12 +35,13 @@
     <div class="sz-table-scroll" role="region" aria-label="账号列表，可横向滚动" tabindex="0">
         <table class="sz-table sz-wide-table sz-user-table">
             <thead><tr>
-                <th>ID</th><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>最后登录</th><th class="sz-actions-column">操作</th>
+                <th class="sz-check-column">选择</th><th>ID</th><th>账号</th><th>姓名</th><th>角色</th><th>状态</th><th>最后登录</th><th class="sz-actions-column">操作</th>
             </tr></thead>
             <tbody>
             <c:forEach items="${page.list}" var="u">
                 <tr>
-                    <td class="sz-account-id"><c:out value="${u.id}"/></td>
+                    <td><input type="checkbox" class="user-row-check" value="${u.id}" aria-label="选择账号 ${u.id}"></td>
+                      <td class="sz-account-id"><c:out value="${u.id}"/></td>
                     <td class="sz-account-name"><c:out value="${u.account}"/></td>
                     <td><c:out value="${u.realName}"/></td>
                     <td><c:out value="${u.roleNames}"/></td>
@@ -80,4 +94,53 @@
     <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp">
         <jsp:param name="part" value="pager"/>
     </jsp:include>
+
+<script>
+(function () {
+    var toolbar = document.getElementById('user-batch-toolbar');
+    if (!toolbar) return;
+    var checks = function () { return Array.prototype.slice.call(document.querySelectorAll('.user-row-check')); };
+    var all = document.getElementById('user-check-all');
+    var count = document.getElementById('user-selected-count');
+    var clear = document.getElementById('user-clear');
+    var disableBtn = document.getElementById('user-batch-disable');
+    var enableBtn = document.getElementById('user-batch-enable');
+    function selected() { return checks().filter(function (c) { return c.checked; }).map(function (c) { return c.value; }); }
+    function sync() {
+        var ids = selected();
+        count.textContent = ids.length;
+        clear.disabled = ids.length === 0;
+        disableBtn.disabled = ids.length === 0;
+        enableBtn.disabled = ids.length === 0;
+        all.checked = checks().length > 0 && ids.length === checks().length;
+        all.indeterminate = ids.length > 0 && ids.length < checks().length;
+    }
+    all.addEventListener('change', function () { checks().forEach(function (c) { c.checked = all.checked; }); sync(); });
+    checks().forEach(function (c) { c.addEventListener('change', sync); });
+    clear.addEventListener('click', function () { checks().forEach(function (c) { c.checked = false; }); sync(); });
+    function submit(status, label) {
+        var ids = selected();
+        if (!ids.length) return;
+        if (!window.confirm('确定' + label + ' ' + ids.length + ' 个账号吗？')) return;
+        var body = new URLSearchParams();
+        ids.forEach(function (id) { body.append('ids[]', id); });
+        body.append('status', status);
+        [disableBtn, enableBtn].forEach(function (b) { b.disabled = true; });
+        fetch('${ctx}/admin/user/batchStatus', {method: 'POST', credentials: 'same-origin',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest'},
+            body: body.toString()})
+            .then(function (r) { return r.json(); })
+            .then(function (data) {
+                if (!data || data.code !== 0) throw new Error((data && data.message) || '操作未完成');
+                var d = data.data || {};
+                alert('处理完成：成功 ' + (d.successCount || 0) + ' 条，失败 ' + ((d.failList || []).length) + ' 条。');
+                location.reload();
+            })
+            .catch(function (e) { alert(e.message || '操作失败，请刷新核实'); sync(); });
+    }
+    disableBtn.addEventListener('click', function () { submit('DISABLED', '禁用'); });
+    enableBtn.addEventListener('click', function () { submit('ENABLED', '恢复'); });
+    sync();
+})();
+</script>
 </section>

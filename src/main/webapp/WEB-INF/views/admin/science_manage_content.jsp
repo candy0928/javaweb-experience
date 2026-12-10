@@ -3,7 +3,12 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
-<section class="sz-list-page">
+
+<section class="sz-list-page sz-list-ui" data-list-ui data-can-delete="true"
+           data-delete-url="${ctx}/admin/science/batchDelete" data-object-label="科普内容"
+           data-delete-impact="删除后科普内容从列表移除，前台不再展示。"
+           data-total="${rows.size()}" data-page-num="1" data-page-size="20">
+      <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success" role="status"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger" role="alert"><c:out value="${errMsg}"/></p></c:if>
 
@@ -22,10 +27,11 @@
 
     <div class="sz-table-scroll" role="region" aria-label="科普内容列表" tabindex="0">
         <table class="sz-table sz-wide-table sz-sci-table">
-            <thead><tr><th>标题</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
+            <thead><tr><th class="sz-check-column">选择</th><th>标题</th><th>状态</th><th>发布时间</th><th>操作</th></tr></thead>
             <tbody>
             <c:forEach items="${rows}" var="p">
                 <tr>
+                    <td><input type="checkbox" data-list-row value="${p.id}" aria-label="选择科普 ${p.id}"></td>
                     <td><c:out value="${p.title}"/></td>
                     <td>
                         <c:choose>

@@ -11,6 +11,9 @@ public interface RoleMapper {
     /** 全部可选角色（不含超管，超管只由初始化脚本创建） */
     List<RoleOption> selectAllRoles();
 
+    /** 角色下拉：includeSuper=true 时包含 SUPER_ADMIN（仅超管可见）。 */
+    List<RoleOption> selectGrantableRoles(@Param("includeSuper") boolean includeSuper);
+
     /** 用户当前生效的角色码（status='ACTIVE'） */
     List<String> selectRoleCodes(@Param("userId") Long userId);
 

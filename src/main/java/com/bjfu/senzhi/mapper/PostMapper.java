@@ -25,6 +25,9 @@ public interface PostMapper {
     /** 审核通过：把修订稿写回公开版本。 */
     int applyRevision(@Param("id") Long id, @Param("title") String title, @Param("content") String content);
     int setStatus(@Param("id") Long id, @Param("status") String status);
+
+    /** 后台批量删除科普内容（逻辑删除）。 */
+    int softDelete(@Param("id") Long id);
     int submitOwned(@Param("id") Long id, @Param("authorId") Long authorId, @Param("status") String status);
     int deleteDraft(@Param("id") Long id, @Param("authorId") Long authorId);
     int sendOfflineToReview(@Param("id") Long id, @Param("operatorId") Long operatorId);

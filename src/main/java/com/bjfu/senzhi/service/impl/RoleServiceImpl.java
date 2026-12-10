@@ -134,6 +134,11 @@ public class RoleServiceImpl implements RoleService {
     }
 
     @Override
+    public List<com.bjfu.senzhi.dto.RoleOption> allRoles(boolean includeSuper) {
+        return roleMapper.selectGrantableRoles(includeSuper);
+    }
+
+    @Override
     @Transactional
     public void grant(Long userId, String roleCode, Long operatorId) {
         if (userId != null) {
@@ -145,8 +150,8 @@ public class RoleServiceImpl implements RoleService {
         if (roleCode == null || roleCode.trim().isEmpty()) {
             throw new BizException(422, "缺少角色码");
         }
-        if (SUPER_ADMIN.equals(roleCode)) {
-            throw new BizException(403, "A0202 禁止授予超级管理员");
+        if (SUPER_ADMIN.equals(roleCode) && !hasRole(operatorId, SUPER_ADMIN)) {
+            throw new BizException(403, "A0202 只有超级管理员可以授予超级管理员");
         }
         if (operatorId != null && operatorId.equals(userId)) {
             throw new BizException(403, "A0203 不能修改自己的角色");

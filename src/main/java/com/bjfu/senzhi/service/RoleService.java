@@ -53,6 +53,9 @@ public interface RoleService {
     /** 全部可选角色（不含超级管理员） */
     java.util.List<com.bjfu.senzhi.dto.RoleOption> allRoles();
 
+    /** 授权页角色选项：超级管理员登录时才包含 SUPER_ADMIN。 */
+    java.util.List<com.bjfu.senzhi.dto.RoleOption> allRoles(boolean includeSuper);
+
     /**
      * 授予角色。
      *

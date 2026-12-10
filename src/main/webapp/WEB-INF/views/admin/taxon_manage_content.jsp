@@ -2,7 +2,11 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
-<section class="sz-list-page">
+<section class="sz-list-page sz-list-ui" data-list-ui data-can-delete="true"
+           data-delete-url="${ctx}/admin/taxon/batchDelete" data-object-label="分类"
+           data-delete-impact="有子分类或关联物种的分类会被拒绝删除。"
+           data-total="${rows.size()}" data-page-num="1" data-page-size="50">
+      <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
     <c:if test="${not empty okMsg}"><p class="sz-alert sz-alert-success" role="status"><c:out value="${okMsg}"/></p></c:if>
     <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger" role="alert"><c:out value="${errMsg}"/></p></c:if>
 
@@ -48,10 +52,11 @@
 
     <div class="sz-table-scroll" role="region" aria-label="分类目录树" tabindex="0">
         <table class="sz-table sz-wide-table sz-taxon-table">
-            <thead><tr><th>分类名称</th><th>拉丁名</th><th>阶元</th><th>操作</th></tr></thead>
+            <thead><tr><th class="sz-check-column">选择</th><th>分类名称</th><th>拉丁名</th><th>阶元</th><th>操作</th></tr></thead>
             <tbody>
             <c:forEach items="${rows}" var="row">
                 <tr>
+                    <td><input type="checkbox" data-list-row value="${row.node.id}" aria-label="选择分类 ${row.node.id}"></td>
                     <td>
                         <span style="display:inline-block;padding-left:${row.depth * 18}px">
                             <c:if test="${row.depth > 0}">└ </c:if><c:out value="${row.node.nameCn}"/>

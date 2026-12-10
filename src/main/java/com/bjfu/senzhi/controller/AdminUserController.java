@@ -107,7 +107,9 @@ public class AdminUserController {
             throw new BizException(404, "用户不存在");
         }
         model.addAttribute("target", user);
-        model.addAttribute("roleOptions", roleService.allRoles());
+        boolean superOperator = roleService.hasRole(current.getId(), "SUPER_ADMIN");
+        model.addAttribute("roleOptions", roleService.allRoles(superOperator));
+        model.addAttribute("superOperator", superOperator);
         model.addAttribute("currentRoles", roleService.rolesOf(id));
         return "admin/user_role";
     }
@@ -127,6 +129,10 @@ public class AdminUserController {
         try {
             Set<String> currentRoles = roleService.rolesOf(id);
             Set<String> target = (roleCodes == null) ? new HashSet<String>() : new HashSet<String>(roleCodes);
+            boolean superOperator = roleService.hasRole(operatorId, "SUPER_ADMIN");
+            if (!superOperator && target.contains("SUPER_ADMIN")) {
+                throw new BizException(403, "只有超级管理员可以授予超级管理员身份");
+            }
 
             int granted = 0;
             int revoked = 0;
@@ -147,6 +153,40 @@ public class AdminUserController {
             ra.addFlashAttribute("errMsg", e.getMessage());
         }
         return "redirect:/admin/user/list";
+    }
+
+    /** 批量启用/禁用（JSON，供账号列表的批量按钮调用） */
+    @RequestMapping(value = "/batchStatus", method = RequestMethod.POST)
+    @org.springframework.web.bind.annotation.ResponseBody
+    public com.bjfu.senzhi.dto.Result<com.bjfu.senzhi.dto.DeleteResult> batchStatus(
+            @RequestParam(value = "ids[]", required = false) List<Long> ids,
+            @RequestParam("status") String status,
+            HttpServletRequest request) {
+        SysUser current = requireFunc(request, "USER_ADMIN");
+        if (ids == null || ids.isEmpty()) {
+            throw new BizException(422, "请选择要操作的账号");
+        }
+        if (ids.size() > 200) {
+            throw new BizException(422, "一次最多操作 200 个账号");
+        }
+        if (!"ENABLED".equals(status) && !"DISABLED".equals(status)) {
+            throw new BizException(422, "状态只能为 ENABLED 或 DISABLED");
+        }
+        com.bjfu.senzhi.dto.DeleteResult result = com.bjfu.senzhi.dto.DeleteResult.empty();
+        for (Long id : ids) {
+            try {
+                requireTargetNotSuper(current, id);
+                if (current.getId().equals(id)) {
+                    result.fail(id, "不能禁用自己");
+                    continue;
+                }
+                userService.updateStatus(id, status, current.getId());
+                result.ok();
+            } catch (BizException e) {
+                result.fail(id, e.getMessage());
+            }
+        }
+        return com.bjfu.senzhi.dto.Result.ok(result);
     }
 
     /**

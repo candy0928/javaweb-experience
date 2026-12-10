@@ -2,6 +2,7 @@ package com.bjfu.senzhi.controller.admin;
 
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.CurrentUser;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -251,6 +252,52 @@ public class AdminContentController {
         postMapper.setScienceStatus(id, target);
         ra.addFlashAttribute("okMsg", "已" + ("PUBLISHED".equals(target) ? "发布" : "下架") + "：" + post.getTitle());
         return "redirect:/admin/science/manage";
+    }
+
+    /** 公告批量删除（逻辑删除），供 list-ui.js 调用 */
+    @PostMapping("/admin/announcement/batchDelete")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public com.bjfu.senzhi.dto.Result<DeleteResult> batchDeleteAnnouncements(
+            @RequestParam(value = "ids[]", required = false) java.util.List<Long> ids) {
+        SysUser me = requirePerm(PERM_CONTENT);
+        if (ids == null || ids.isEmpty()) throw new BizException(422, "请选择要删除的公告");
+        if (ids.size() > 200) throw new BizException(422, "一次最多删除 200 条");
+        DeleteResult result = DeleteResult.empty();
+        for (Long id : ids) {
+            try {
+                announcementService.remove(id, me.getId());
+                result.ok();
+            } catch (BizException e) {
+                result.fail(id, e.getMessage());
+            }
+        }
+        return com.bjfu.senzhi.dto.Result.ok(result);
+    }
+
+    /** 科普内容批量删除（逻辑删除 post，category=SCIENCE） */
+    @PostMapping("/admin/science/batchDelete")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public com.bjfu.senzhi.dto.Result<DeleteResult> batchDeleteScience(
+            @RequestParam(value = "ids[]", required = false) java.util.List<Long> ids) {
+        requirePerm(PERM_CONTENT);
+        if (ids == null || ids.isEmpty()) throw new BizException(422, "请选择要删除的科普内容");
+        if (ids.size() > 200) throw new BizException(422, "一次最多删除 200 条");
+        DeleteResult result = DeleteResult.empty();
+        for (Long id : ids) {
+            try {
+                com.bjfu.senzhi.entity.Post post = postMapper.selectByIdAny(id);
+                if (post == null || !"SCIENCE".equals(post.getCategory())) {
+                    result.fail(id, "科普内容不存在");
+                } else if (postMapper.softDelete(id) != 1) {
+                    result.fail(id, "删除失败，可能已被删除");
+                } else {
+                    result.ok();
+                }
+            } catch (RuntimeException e) {
+                result.fail(id, "删除失败：" + e.getMessage());
+            }
+        }
+        return com.bjfu.senzhi.dto.Result.ok(result);
     }
 
     @GetMapping("/admin/announcement/manage")

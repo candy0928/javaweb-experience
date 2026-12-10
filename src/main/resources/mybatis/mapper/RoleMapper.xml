@@ -17,6 +17,13 @@
         ORDER BY id
     </select>
 
+    <select id="selectGrantableRoles" resultMap="roleOptionMap">
+        SELECT id, role_code, role_name, is_super
+        FROM sys_role
+        WHERE (#{includeSuper} = 1 OR is_super = 0)
+        ORDER BY id
+    </select>
+
     <select id="selectRoleCodes" resultType="java.lang.String">
         SELECT r.role_code
         FROM sys_user_role ur

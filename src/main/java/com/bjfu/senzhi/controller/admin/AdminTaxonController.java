@@ -3,6 +3,7 @@ package com.bjfu.senzhi.controller.admin;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.entity.TaxonNode;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.mapper.TaxonMapper;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.util.CurrentUser;
@@ -138,6 +139,26 @@ public class AdminTaxonController {
         taxonMapper.softDelete(id);
         ra.addFlashAttribute("okMsg", "已删除分类：" + node.getNameCn());
         return "redirect:/admin/taxon/manage";
+    }
+
+    /** 分类批量删除（逐个校验子节点与关联物种） */
+    @PostMapping("/admin/taxon/batchDelete")
+    @org.springframework.web.bind.annotation.ResponseBody
+    public com.bjfu.senzhi.dto.Result<DeleteResult> batchDelete(
+            @RequestParam(value = "ids[]", required = false) java.util.List<Long> ids) {
+        requirePerm();
+        if (ids == null || ids.isEmpty()) throw new BizException(422, "请选择要删除的分类");
+        if (ids.size() > 200) throw new BizException(422, "一次最多删除 200 条");
+        DeleteResult result = DeleteResult.empty();
+        for (Long id : ids) {
+            TaxonNode node = taxonMapper.selectById(id);
+            if (node == null) { result.fail(id, "分类不存在"); continue; }
+            if (taxonMapper.countChildren(id) > 0) { result.fail(id, "该分类下还有子分类"); continue; }
+            if (taxonMapper.countSpecies(id) > 0) { result.fail(id, "该分类关联着物种"); continue; }
+            taxonMapper.softDelete(id);
+            result.ok();
+        }
+        return com.bjfu.senzhi.dto.Result.ok(result);
     }
 
     /* ================= 内部工具 ================= */
