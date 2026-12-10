@@ -8,7 +8,7 @@
     <c:otherwise><c:set var="pageTitle" value="新建区域"/></c:otherwise>
 </c:choose>
 
-<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261210v">
+<link rel="stylesheet" href="${ctx}/static/css/area-editor.css?v=20261210w">
 <link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
