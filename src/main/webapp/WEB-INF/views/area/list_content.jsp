@@ -7,7 +7,7 @@
 <c:set var="listFilterEnabled" value="true" scope="request"/>
 <c:set var="listKeywordLabel" value="名称/编码" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210c">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="area-list"
          data-list-ui
@@ -66,7 +66,7 @@
     </div>
 </form>
 
-<div class="sz-table-scroll" role="region" aria-label="列表，可横向滚动" tabindex="0"><table class="sz-table sz-wide-table">
+<div class="sz-table-scroll" role="region" aria-label="列表，可横向滚动" tabindex="0"><table class="sz-table sz-wide-table sz-area-table">
     <thead>
     <tr>
         <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>

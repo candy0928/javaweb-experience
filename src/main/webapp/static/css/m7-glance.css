@@ -493,7 +493,22 @@
 .sz-list-page .sz-site-table td:nth-child(3),
 .sz-list-page .sz-site-table th:nth-child(4),
 .sz-list-page .sz-site-table td:nth-child(4) { min-width: 132px; }
-/* 不设整表最小宽度：靠各列 min-width 兜底，宽屏下不出横向滚动条 */
-.sz-list-page .sz-site-table { min-width: 0; }
+
 
 .sz-list-page .sz-table-scroll { overflow-x: auto; }
+/* ===== 列表表格总规则（2026-12-10）：窗口变窄一律横向滚动，绝不让文字被挤压换行 ===== */
+/* 之前只压 min-width:0，表格按 100% 宽分配，中文列被压到一个字宽就竖排乱码；
+   现在给每张表一个内容最小宽度，容器 overflow-x:auto，窄了出滑块，字不重叠。 */
+.sz-list-page .sz-table-scroll { overflow-x: auto; overflow-y: hidden; }
+.sz-list-page .sz-table th,
+.sz-list-page .sz-table td,
+.sz-list-page .sz-wide-table th,
+.sz-list-page .sz-wide-table td { white-space: nowrap; }
+/* 关键：表格按内容自然宽度展开（max-content），宽屏时至少铺满容器（min-width:100%）。
+   这样列永远不会被压缩到"一个字宽"，内容超出就走容器的横向滚动，文字不会互相重叠。 */
+.sz-list-page .sz-table,
+.sz-list-page .sz-wide-table {
+    width: max-content;
+    min-width: 100%;
+    table-layout: auto;
+}
