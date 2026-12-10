@@ -6,6 +6,7 @@
 <c:set var="workbenchDescription" value="" scope="request"/>
 <c:set var="workbenchActive" value="identify" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/identify/task_list_content.jsp" scope="request"/>
+<c:set var="shellPublic" value="${true}" scope="request"/>
 <c:set var="audioSection" value="history" scope="request"/>
 <jsp:include page="/WEB-INF/views/audio/_list-context.jsp"/>
 <c:if test="${audioMode}"><c:set var="workbenchContent" value="/WEB-INF/views/audio/task_list_content.jsp" scope="request"/></c:if>

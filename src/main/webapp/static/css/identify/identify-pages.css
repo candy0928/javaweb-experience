@@ -49,3 +49,10 @@
 .sz-m2-card strong { display: block; font-size: 20px; font-weight: 700; line-height: 1.5; white-space: nowrap; }
 .sz-m2-card img { width: 112px; height: 92px; flex-shrink: 0; object-fit: cover; border-radius: 10px; }
 @media (max-width: 900px) { .sz-m2-cards { grid-template-columns: minmax(0, 1fr); } }
+
+/* 识图历史/文件页：关键词筛选做成灰底圆角框（与知音一致） */
+.m2-page .m2-actions { background: #f6faf8; border: 1px solid #e6efe9; border-radius: 12px; padding: 16px 18px; margin: 16px 0; }
+.m2-page .m2-actions label { display: grid; gap: 6px; }
+.m2-page .m2-actions label:first-child { flex: 1 1 320px; }
+.m2-page .m2-actions .sz-field { height: 40px; }
+.m2-page .m2-actions .sz-button { height: 40px; }
