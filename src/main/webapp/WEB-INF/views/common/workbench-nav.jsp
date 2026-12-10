@@ -75,22 +75,15 @@
     </div>
 </aside>
 <script>
-    /* 记住每个分组的展开/收起状态（按分组名，仅存在本机浏览器） */
-    (function () {
-        var KEY = 'sz.nav.groups';
-        var saved = {};
-        try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
-        var groups = document.querySelectorAll('[data-nav-group]');
-        for (var i = 0; i < groups.length; i++) {
-            var el = groups[i];
-            var name = el.getAttribute('data-nav-group');
-            if (Object.prototype.hasOwnProperty.call(saved, name)) {
-                el.open = !!saved[name];      // 有记录时按记录；无记录时保留服务端给的默认（当前页所在组展开）
-            }
-            el.addEventListener('toggle', function () {
-                saved[this.getAttribute('data-nav-group')] = this.open;
-                try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (e) { /* 隐私模式忽略 */ }
+    // 移动端：把分组菜单拍平成一条横向入口，避免 <details> 在手机上竖排占屏
+    if (window.matchMedia('(max-width: 768px)').matches) {
+        var nav = document.querySelector('.sz-sidebar nav[data-nav-root]');
+        if (nav) {
+            nav.querySelectorAll('.sz-nav-group').forEach(function (group) {
+                var items = Array.prototype.slice.call(group.querySelectorAll(':scope > .sz-nav-item'));
+                items.forEach(function (a) { group.parentNode.insertBefore(a, group); });
+                group.remove();
             });
         }
-    })();
+    }
 </script>
