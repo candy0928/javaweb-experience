@@ -476,3 +476,24 @@
 }
 /* 成员页操作列比列表页窄一些（只有移出/重新加入） */
 .sz-member-page .sz-table .sz-actions-column { width: 130px; }
+
+/* ===== 样点列表列宽：经纬度两行数字、海拔各留够宽度，表头不再挤成一串 ===== */
+.sz-list-page .sz-table th.sz-coord-col,
+.sz-list-page .sz-table td.sz-coord-cell,
+.sz-list-page .sz-table th.sz-elevation-col,
+.sz-list-page .sz-table td.sz-elevation-cell {
+    white-space: nowrap;
+}
+.sz-list-page .sz-table th.sz-coord-col,
+.sz-list-page .sz-table td.sz-coord-cell { min-width: 118px; }
+.sz-list-page .sz-table th.sz-elevation-col,
+.sz-list-page .sz-table td.sz-elevation-cell { min-width: 92px; }
+/* 名称与所属区域也各留一行的宽度，长名字才不至于挤成竖排 */
+.sz-list-page .sz-site-table th:nth-child(3),
+.sz-list-page .sz-site-table td:nth-child(3),
+.sz-list-page .sz-site-table th:nth-child(4),
+.sz-list-page .sz-site-table td:nth-child(4) { min-width: 132px; }
+/* 不设整表最小宽度：靠各列 min-width 兜底，宽屏下不出横向滚动条 */
+.sz-list-page .sz-site-table { min-width: 0; }
+
+.sz-list-page .sz-table-scroll { overflow-x: auto; }

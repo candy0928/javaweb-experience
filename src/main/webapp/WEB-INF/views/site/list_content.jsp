@@ -8,7 +8,7 @@
 <c:set var="listKeywordLabel" value="编号/名称" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'areaId': filterAreaId, 'orgId': filterOrgId}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209g">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261209i">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="site-list"
          data-list-ui
@@ -73,15 +73,15 @@
 </form>
 
 <div class="sz-table-scroll" role="region" aria-label="样点列表，可横向滚动" tabindex="0">
-    <table class="sz-table sz-wide-table">
+    <table class="sz-table sz-wide-table sz-site-table">
         <thead>
         <tr>
             <th class="sz-check-column"><input type="checkbox" data-list-all aria-label="全选本页"></th>
             <th>编号</th>
             <th>样点名称</th>
             <th>所属区域</th>
-            <th>经纬度 (WGS84)</th>
-            <th>海拔(m)</th>
+            <th class="sz-coord-col">经纬度</th>
+            <th class="sz-elevation-col">海拔(m)</th>
             <th>生境</th>
             <th class="sz-actions-column">操作</th>
         </tr>
@@ -97,7 +97,7 @@
                     <c:out value="${s.lng}"/><br>
                     <c:out value="${s.lat}"/>
                 </td>
-                <td>
+                <td class="sz-elevation-cell">
                     <c:choose>
                         <c:when test="${empty s.elevation}">-</c:when>
                         <c:otherwise><c:out value="${s.elevation}"/></c:otherwise>
