@@ -1,11 +1,10 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<section class="sz-panel sz-list-ui" id="community-reports" data-list-ui data-can-delete="false"
+<section class="sz-list-page sz-list-ui" id="community-reports" data-list-ui data-can-delete="false"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <c:url var="posts" value="/admin/community/post/list"/>
     <c:url var="list" value="${listBasePath}"/>
-    <p><a href="<c:out value='${posts}'/>">帖子审核</a></p>
-    <form method="get" action="<c:out value='${list}'/>" data-list-filter>
+    <form class="sz-list-filter sz-config-filter" method="get" action="<c:out value='${list}'/>" data-list-filter>
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
         <input type="hidden" name="bizType" value="<c:out value='${listFilters.bizType}'/>"><input type="hidden" name="tab" value="reports">
         <label>帖子标题或举报原因 <input name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
@@ -20,7 +19,7 @@
     </form>
     <c:if test="${empty page.list}"><p class="sz-state sz-state-empty">没有符合条件的举报</p></c:if>
     <c:if test="${not empty page.list}">
-        <div class="sz-table-wrap"><table class="sz-table">
+        <div class="sz-table-wrap"><table class="sz-table sz-wide-table sz-report-table">
             <thead><tr><th scope="col">举报编号</th><th scope="col">帖子</th><th scope="col">状态</th><th scope="col">操作</th></tr></thead>
             <tbody>
             <c:forEach items="${page.list}" var="item">

@@ -1724,3 +1724,9 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-mod-tab:hover { color: var(--color-primary); }
 .sz-mod-tab.is-active { color: #3f8f7d; border-bottom-color: #5fb3a1; }
 .sz-mod-count { min-width: 20px; padding: 0 6px; border-radius: 10px; background: #e8f5f1; color: #3f8f7d; font-size: 12px; line-height: 20px; text-align: center; }
+
+/* 举报管理表格 */
+.sz-report-table th:nth-child(1), .sz-report-table td:nth-child(1) { width: 10%; }
+.sz-report-table th:nth-child(2), .sz-report-table td:nth-child(2) { width: 44%; }
+.sz-report-table th:nth-child(3), .sz-report-table td:nth-child(3) { width: 14%; white-space: nowrap; }
+.sz-report-table th:nth-child(4), .sz-report-table td:nth-child(4) { width: 32%; white-space: nowrap; }
