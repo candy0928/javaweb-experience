@@ -1790,3 +1790,38 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
     .sz-sidebar nav[data-nav-root] .sz-nav-group > .sz-nav-item { flex: 0 0 auto !important; }
     .sz-sidebar nav[data-nav-root] .sz-nav-group { display: contents !important; }
 }
+
+/* ===== 全局字体统一（2026-12-10）：表格、输入框、按钮与正文使用同一字体栈 ===== */
+:root {
+    --font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Segoe UI",
+                   "Microsoft YaHei", "Helvetica Neue", Arial, sans-serif;
+}
+body,
+button,
+input,
+select,
+textarea,
+table,
+thead,
+tbody,
+tfoot,
+tr,
+th,
+td,
+.sz-table,
+.sz-form,
+.sz-list-page {
+    font-family: var(--font-family);
+}
+/* 表单控件不因浏览器默认样式变成另一种字体 */
+input,
+select,
+textarea {
+    font-size: var(--font-base, 14px);
+    font-weight: 400;
+}
+/* 表格正文与表头保持同一字体，仅用字号/字重区分层级 */
+.sz-table th,
+.sz-table td {
+    font-family: var(--font-family);
+}
