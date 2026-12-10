@@ -20,9 +20,8 @@
                     <option value="<c:out value='${s.nameCn}'/>"><c:if test="${not empty s.nameLatin}"><c:out value="${s.nameLatin}"/></c:if></option>
                 </c:forEach>
             </datalist>
-            <small class="m2-muted">可自己输入名称（与图鉴中的中文名或学名一致即可）；输入时会出现候选。</small>
         </label>
-        <label>字段
+        <label>修改内容
             <select class="sz-field" name="fieldCode" required>
                 <c:forEach items="${fields}" var="f"><option value="${f.key}"><c:out value="${f.value}"/></option></c:forEach>
             </select>
