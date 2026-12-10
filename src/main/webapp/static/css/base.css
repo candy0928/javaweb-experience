@@ -1717,3 +1717,13 @@ body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 .sz-config-table th:nth-child(6), .sz-config-table td:nth-child(6) { width: 74px; white-space: nowrap; }
 .sz-config-table th:nth-child(7), .sz-config-table td:nth-child(7) { width: 260px; }
 .sz-config-table th:nth-child(8), .sz-config-table td:nth-child(8) { width: 110px; white-space: nowrap; }
+
+/* 操作日志表格列宽（百分比，保证不横向溢出） */
+.sz-log-table th:nth-child(1), .sz-log-table td:nth-child(1) { width: 15%; white-space: nowrap; }
+.sz-log-table th:nth-child(2), .sz-log-table td:nth-child(2) { width: 13%; }
+.sz-log-table th:nth-child(3), .sz-log-table td:nth-child(3) { width: 10%; }
+.sz-log-table th:nth-child(4), .sz-log-table td:nth-child(4) { width: 15%; word-break: break-all; }
+.sz-log-table th:nth-child(5), .sz-log-table td:nth-child(5) { width: 15%; word-break: break-all; }
+.sz-log-table th:nth-child(6), .sz-log-table td:nth-child(6) { width: 8%; white-space: nowrap; }
+.sz-log-table th:nth-child(7), .sz-log-table td:nth-child(7) { width: 11%; }
+.sz-log-table th:nth-child(8), .sz-log-table td:nth-child(8) { width: 13%; white-space: nowrap; }

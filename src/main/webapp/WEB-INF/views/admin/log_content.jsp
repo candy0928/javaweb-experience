@@ -2,17 +2,10 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
 <c:url var="baseUrl" value="/admin/log"/>
 <section class="sz-list-page">
-    <header class="sz-page-heading">
-        <div>
-            <p class="sz-eyebrow">管理 · 审计</p>
-            <h1>操作日志</h1>
-        </div>
-        <p class="sz-count">共 <c:out value="${total}"/> 条</p>
-    </header>
-
-    <form class="sz-filter-bar" method="get" action="${baseUrl}">
+    <form class="sz-filter-bar sz-config-filter" method="get" action="${baseUrl}">
         <label>操作人
             <input type="text" name="operator" value="<c:out value='${filters.operator}'/>" placeholder="账号或姓名">
         </label>
@@ -42,7 +35,7 @@
     </form>
 
     <div class="sz-table-scroll" role="region" aria-label="操作日志列表，可横向滚动" tabindex="0">
-        <table class="sz-table">
+        <table class="sz-table sz-wide-table sz-log-table">
             <thead><tr>
                 <th>时间</th><th>操作人</th><th>身份</th><th>业务</th><th>动作</th>
                 <th>结果</th><th>失败原因</th><th>IP</th>
