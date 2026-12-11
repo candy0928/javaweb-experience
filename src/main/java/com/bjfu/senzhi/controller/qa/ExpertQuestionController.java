@@ -98,9 +98,16 @@ public class ExpertQuestionController {
         return "qa/question_list";
     }
     @RequestMapping(value="/create",method=RequestMethod.POST) public String create(@RequestParam(value="title",required=false) String title,@RequestParam(value="direction",required=false) String direction,@RequestParam(value="background",required=false) String background,@RequestParam(value="csrfToken",required=false) String csrf,@RequestParam(value="formToken",required=false) String nonce,HttpServletRequest request){
-        verify(request,csrf);HttpSession s=request.getSession();Long id;
+        verify(request,csrf);
+        requireQuestionFields(direction, background);
+        HttpSession s=request.getSession();Long id;
         synchronized(s){Map<String,Long> pending=forms(s);String key=CurrentUser.id()+":"+nonce;if(nonce==null || !pending.containsKey(key))throw new BizException(409,"提问表单已失效，请刷新");id=pending.get(key);if(id==null){id=createWithRetry(title,direction,background);pending.put(key,id);}}
         return "redirect:/expert/question/"+id;
+    }
+    /** 页面三颗星与后端校验保持一致：标题、方向、背景都必填。 */
+    private void requireQuestionFields(String direction,String background){
+        if(direction==null || direction.trim().isEmpty())throw new BizException(422,"请选择专业方向");
+        if(background==null || background.trim().isEmpty())throw new BizException(422,"请填写背景说明");
     }
     private Long createWithRetry(String title,String direction,String background){
         for(int attempt=0;attempt<3;attempt++){
@@ -137,7 +144,9 @@ public class ExpertQuestionController {
             @RequestParam(value="fileIds",required=false) String fileIds,
             @RequestParam(value="csrfToken",required=false) String csrf,
             @RequestParam(value="formToken",required=false) String nonce,HttpServletRequest request){
-        verify(request,csrf);HttpSession session=request.getSession();Long id;
+        verify(request,csrf);
+        requireQuestionFields(direction, background);
+        HttpSession session=request.getSession();Long id;
         synchronized(session){
             Map<String,Long> pending=forms(session);String key=CurrentUser.id()+":"+nonce;
             if(nonce==null || !pending.containsKey(key))throw new BizException(409,"提问表单已失效，请刷新");
