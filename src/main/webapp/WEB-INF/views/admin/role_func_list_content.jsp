@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <section class="sz-list-page">
     <c:if test="${param.ok == '1'}"><p class="sz-alert sz-alert-success" role="status">权限已保存。</p></c:if>
 

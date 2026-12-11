@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <c:if test="${not empty okMsg}"><div class="sz-alert sz-alert-info" role="status"><c:out value="${okMsg}"/></div></c:if>
 <c:if test="${not empty errMsg}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${errMsg}"/></div></c:if>
 <c:set var="listBasePath" value="/admin/user/list" scope="request"/>

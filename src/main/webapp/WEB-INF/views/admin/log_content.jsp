@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <c:url var="baseUrl" value="/admin/log"/>
 <section class="sz-list-page">
     <form class="sz-filter-bar sz-log-filter" method="get" action="${baseUrl}">

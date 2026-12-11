@@ -9,7 +9,7 @@
 <c:set var="listStatusOptions" value="${statusOptions}" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'orgId': filterOrgId, 'status': filterStatus}}" scope="request"/>
 
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <%-- 本页专用小样式：只画状态标签，不动成员3 的 base.css --%>
 <style>
@@ -38,14 +38,16 @@
         </a>
     </c:if>
     <button type="button" class="sz-entry-card" data-filter-toggle
-            aria-expanded="${(empty filterKeyword and empty filterStatus and empty filterOrgId) ? 'false' : 'true'}">
+            aria-expanded="${filterSubmitted ? 'true' : 'false'}">
         <span class="sz-entry-card-text">筛选查询</span>
         <img class="sz-entry-card-img" src="${ctx}/static/img/m7/card-search.jpg" alt="" loading="lazy" width="118" height="70">
     </button>
 </div>
 
+<div class="sz-list-stats-row">
 <p class="sz-list-stats">
     共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
+</p>
     <c:if test="${not empty scopeOrgId}">
         <details class="sz-tip">
             <summary aria-label="说明">i</summary>
@@ -54,11 +56,11 @@
             </div>
         </details>
     </c:if>
-</p>
+</div>
 
 <%-- 承担单位筛选：GET 直提，服务端渲染；默认收起，点「筛选查询」展开 --%>
 <form class="sz-list-filters" method="get" action="${ctx}/admin/project/list" role="search" aria-label="项目筛选"
-      data-filter-panel<c:if test="${empty filterKeyword and empty filterStatus and empty filterOrgId}"> hidden</c:if>>
+      data-filter-panel<c:if test="${not filterSubmitted}"> hidden</c:if>>
     <div class="sz-filter-field">
         <label class="sz-search-label">承担单位
             <select class="sz-field" name="orgId">
@@ -181,7 +183,7 @@
         <c:if test="${empty page.list}">
             <tr><td colspan="11" class="sz-state sz-state-empty">
                 <c:choose>
-                    <c:when test="${not empty filterKeyword or not empty filterStatus or not empty filterOrgId}">没有符合条件的项目</c:when>
+                    <c:when test="${filterSubmitted}">没有符合条件的项目</c:when>
                     <c:otherwise>暂无项目<c:if test="${canManage}"><a class="sz-button sz-button-primary" href="${ctx}/admin/project/new">新建项目</a></c:if></c:otherwise>
                 </c:choose>
             </td></tr>

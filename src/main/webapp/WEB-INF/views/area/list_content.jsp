@@ -7,7 +7,7 @@
 <c:set var="listFilterEnabled" value="true" scope="request"/>
 <c:set var="listKeywordLabel" value="名称/编码" scope="request"/>
 <c:set var="listFilters" value="${{'keyword': filterKeyword, 'status': filterStatus}}" scope="request"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210u">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <script src="${ctx}/static/js/m7-list.js?v=20261209a" defer></script>
 <section class="sz-panel sz-list-ui sz-list-page" id="area-list"
          data-list-ui

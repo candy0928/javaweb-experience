@@ -81,6 +81,13 @@ public class ProjectController {
         model.addAttribute("statusOptions", com.bjfu.senzhi.util.StatusDict.options(com.bjfu.senzhi.util.StatusDict.PROJECT));
         model.addAttribute("canManage", canManage(request));
         model.addAttribute("scopeOrgId", scopeOrgId);
+        // 筛选面板默认收起：判据必须是"用户这次真的提交了筛选项"，不能用 effectiveOrgId。
+        // effectiveOrgId 在单位管理者身上恒非空（等于本单位），拿它判断会让单位管理者一进页面
+        // 就看到展开的筛选框（2026-12-11 orgmgrA 实测复现）。
+        boolean filterSubmitted = (keyword != null && !keyword.trim().isEmpty())
+                || (status != null && !status.trim().isEmpty())
+                || orgId != null;
+        model.addAttribute("filterSubmitted", filterSubmitted);
         return "project/list";
     }
 

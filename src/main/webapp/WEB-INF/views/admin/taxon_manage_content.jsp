@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261210a">
+<link rel="stylesheet" href="${ctx}/static/css/m7-glance.css?v=20261211a">
 <section class="sz-list-page sz-list-ui" data-list-ui data-can-delete="true"
            data-delete-url="${ctx}/admin/taxon/batchDelete" data-object-label="分类"
            data-delete-impact="有子分类或关联物种的分类会被拒绝删除。"

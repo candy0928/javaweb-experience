@@ -1,6 +1,6 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/m7-glance.css?v=20261210a">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/m7-glance.css?v=20261211a">
 <section class="sz-list-page sz-list-ui" id="community-review" data-list-ui data-can-delete="false"
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>

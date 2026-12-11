@@ -647,3 +647,18 @@
     .sz-list-page .sz-area-table :is(th, td):nth-child(2) { min-width: 130px; }
     .sz-list-page .sz-area-table :is(th, td):nth-child(5) { min-width: 140px; }
 }
+
+/* ===== 列表页"统计行 + ⓘ 说明"整行（2026-12-11） =====
+   <details> 是块级元素，直接塞进 <p class="sz-list-stats"> 会另起一行、正好悬在筛选框左上角，
+   视觉上像贴在框边上。项目页把它提到 <p> 外面，用 flex 排在同一行右侧。 */
+.sz-list-page .sz-list-stats-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin: 0 0 16px;
+}
+.sz-list-page .sz-list-stats-row .sz-list-stats { margin: 0; }
+.sz-list-page .sz-list-stats-row .sz-tip { margin-left: 0; }
+/* 筛选框与统计行之间留一点呼吸，避免"框顶着上一行文字" */
+.sz-list-page .sz-list-filters { margin: 6px 0 18px; }
