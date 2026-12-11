@@ -2206,3 +2206,9 @@ textarea {
     font-size: 28px !important;
     font-weight: 750 !important;
 }
+
+/* 选择文件与上传附件完全一致：字号 14、圆角 4 */
+.m5-ask .m5-file-pick {
+    font-size: 14px !important;
+    border-radius: 4px !important;
+}
