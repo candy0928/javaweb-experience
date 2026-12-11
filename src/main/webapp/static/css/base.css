@@ -2189,3 +2189,20 @@ textarea {
     box-shadow: none !important;
     cursor: pointer;
 }
+
+/* 聊天详情与智能问答列表同宽、标题同位置同字号 */
+.m5-chatroom {
+    max-width: 1144px !important;
+    margin: 28px auto 0 !important;
+}
+.m5-chatroom .m5-chat-title {
+    font-size: 28px;
+    font-weight: 750;
+    line-height: 1.25;
+    color: #16332c;
+}
+
+.m5-chatroom .m5-chat-title {
+    font-size: 28px !important;
+    font-weight: 750 !important;
+}
