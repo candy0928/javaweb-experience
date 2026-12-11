@@ -2137,3 +2137,22 @@ textarea {
 .m5-ask .m5-ask-field textarea.sz-field {
     flex-basis: 100%;
 }
+
+/* 向专家提问：补充附件标题、附件按钮、提交按钮三行间距一致 */
+.m5-ask .m5-attachment-upload {
+    gap: 0;
+    margin-top: 0;
+}
+.m5-ask .m5-attachment-upload h3 {
+    margin: 0 0 16px;
+}
+.m5-ask .m5-attach-actions {
+    margin: 0;
+}
+.m5-ask .m5-attachment-status:empty,
+.m5-ask .m5-attachment-list:empty {
+    display: none;
+}
+.m5-ask .m5-ask-submit {
+    margin-top: 0;
+}
