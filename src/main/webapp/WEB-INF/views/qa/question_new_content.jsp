@@ -33,7 +33,6 @@
 </label>
 
 <div class="m5-attachment-upload" data-m5-upload data-upload-url="${ctx}/api/file/upload" data-upload-csrf="<c:out value='${uploadCsrf}'/>">
-    <h3>补充附件</h3>
     <div class="m5-attach-actions">
         <label class="m5-file-pick">选择文件<input type="file" accept="image/jpeg,image/png,audio/mpeg,audio/wav" data-m5-upload-input hidden></label>
         <button type="button" class="sz-button" data-m5-upload-button>上传附件</button>
