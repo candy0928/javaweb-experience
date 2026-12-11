@@ -1999,3 +1999,65 @@ textarea {
 .sz-public > .sz-public-main {
     flex: 1 0 auto;
 }
+
+/* 知道预览页：标语与输入框在标题下方垂直居中 */
+.sz-public-main:has(.m5-pv2) {
+    display: flex;
+    flex-direction: column;
+}
+.m5-pv2 {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+.m5-pv2 .m5-pv2-slogan {
+    margin-top: auto;
+}
+.m5-pv2 .m5-pv2-ask {
+    margin-bottom: auto;
+}
+
+/* 知道预览页：让外层包装也撑满，标语与输入框才能真正垂直居中 */
+.sz-public-main:has(.m5-pv2) .sz-web68-page,
+.sz-public-main:has(.m5-pv2) .sz-web68-page-main {
+    flex: 1 0 auto;
+    display: flex;
+    flex-direction: column;
+}
+
+/* 居中后保持输入框原宽度 */
+.m5-pv2 .m5-pv2-slogan {
+    width: 100%;
+}
+.m5-pv2 .m5-pv2-ask {
+    width: 100%;
+    max-width: 860px;
+    margin-left: 0;
+    margin-right: 0;
+    align-self: center;
+}
+
+/* 覆盖 m5-question.css 的居中样式，避免 flex 自动外边距把输入框压窄 */
+.m5-pv2 .m5-pv2-slogan {
+    width: 100% !important;
+}
+.m5-pv2 .m5-pv2-ask {
+    width: 100% !important;
+    max-width: 860px !important;
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-bottom: auto !important;
+    align-self: center !important;
+}
+
+.sz-public-main:has(.m5-pv2) .sz-web68-page-main {
+    width: 100% !important;
+    align-items: stretch !important;
+}
+.m5-pv2 {
+    width: 100% !important;
+}
+.m5-pv2 .m5-pv2-ask {
+    width: 860px !important;
+    max-width: 100% !important;
+}
