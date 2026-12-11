@@ -21,7 +21,7 @@
                 <c:set var="fIdentify" value="/identify/file/list"/>
                 <c:set var="fAudio" value="/audio/task/new"/>
                 <c:set var="fQa" value="/qa/session/list"/>
-                <c:set var="fExpert" value="/expert/question/list"/>
+                <c:set var="fExpert" value="/expert/question/hub"/>
                 <c:set var="fField" value="/field/task"/>
             </c:otherwise>
         </c:choose>
