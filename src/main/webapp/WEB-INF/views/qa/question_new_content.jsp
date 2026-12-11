@@ -46,7 +46,6 @@
 
 <button class="sz-button sz-button-primary m5-ask-submit" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
 </form>
-<c:url var="list" value="/expert/question/list"/><a class="m5-ask-back" href="${list}">返回我的专家问题</a>
 <script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
 </section>
 </section>

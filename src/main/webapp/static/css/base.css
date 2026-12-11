@@ -2082,3 +2082,43 @@ textarea {
 .m5-ask-wrap .m5-qa-title {
     margin: 0 0 18px;
 }
+
+/* 向专家提问：去掉顶部分隔线，标题对齐专家问答；框内字号放大，星号跟标题同一行 */
+.m5-ask-wrap {
+    border-top: 0 !important;
+    padding-top: 8px !important;
+    margin: 20px auto 0 !important;
+}
+.m5-ask .m5-ask-field {
+    display: block;
+    font-size: 16px;
+}
+.m5-ask .m5-ask-field .m5-req {
+    display: inline;
+    margin-left: 4px;
+}
+.m5-ask .m5-ask-field .sz-field {
+    display: block;
+    margin-top: 8px;
+    font-size: 16px;
+}
+.m5-ask .m5-ask-hint,
+.m5-ask .m5-attachment-upload h3,
+.m5-ask .m5-file-pick,
+.m5-ask .m5-attachment-status,
+.m5-ask .m5-ask-submit {
+    font-size: 16px;
+}
+
+.m5-ask .m5-ask-field {
+    display: block !important;
+    font-size: 16px !important;
+}
+.m5-ask .m5-ask-field .m5-req {
+    display: inline !important;
+    margin-left: 4px;
+}
+.m5-ask .m5-ask-field .sz-field {
+    display: block !important;
+    margin-top: 8px;
+}
