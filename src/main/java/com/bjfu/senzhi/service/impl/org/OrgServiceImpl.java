@@ -1,11 +1,11 @@
-package com.bjfu.senzhi.service.impl;
+package com.bjfu.senzhi.service.impl.org;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.OrgMapper;
-import com.bjfu.senzhi.service.OrgService;
+import com.bjfu.senzhi.mapper.org.OrgMapper;
+import com.bjfu.senzhi.service.org.OrgService;
 import com.bjfu.senzhi.util.StatusDict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

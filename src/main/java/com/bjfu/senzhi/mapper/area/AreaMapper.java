@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.mapper;
+package com.bjfu.senzhi.mapper.area;
 
 import com.bjfu.senzhi.entity.WorkArea;
 import org.apache.ibatis.annotations.Param;

@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.mapper;
+package com.bjfu.senzhi.mapper.site;
 
 import com.bjfu.senzhi.entity.SurveySite;
 import com.bjfu.senzhi.entity.WorkArea;

@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.mapper;
+package com.bjfu.senzhi.mapper.project;
 
 import com.bjfu.senzhi.entity.SurveyProject;
 import org.apache.ibatis.annotations.Param;

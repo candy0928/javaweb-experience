@@ -5,7 +5,7 @@
   SurveySiteMapper.xml —— 成员7：样点（survey_site）
   对 work_area / observation 只读。
 -->
-<mapper namespace="com.bjfu.senzhi.mapper.SurveySiteMapper">
+<mapper namespace="com.bjfu.senzhi.mapper.site.SurveySiteMapper">
 
     <resultMap id="siteMap" type="com.bjfu.senzhi.entity.SurveySite">
         <id     column="id"              property="id"/>

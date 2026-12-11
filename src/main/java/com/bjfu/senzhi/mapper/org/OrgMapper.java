@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.mapper;
+package com.bjfu.senzhi.mapper.org;
 
 import com.bjfu.senzhi.entity.SysOrg;
 import org.apache.ibatis.annotations.Param;

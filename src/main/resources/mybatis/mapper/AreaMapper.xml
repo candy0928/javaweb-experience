@@ -5,7 +5,7 @@
   AreaMapper.xml —— 成员7：作业区（区域 / 分区）SQL
   约定：SQL 只写在这里，Controller / JSP 内禁止拼 SQL
 -->
-<mapper namespace="com.bjfu.senzhi.mapper.AreaMapper">
+<mapper namespace="com.bjfu.senzhi.mapper.area.AreaMapper">
 
     <resultMap id="areaMap" type="com.bjfu.senzhi.entity.WorkArea">
         <id     column="id"                property="id"/>

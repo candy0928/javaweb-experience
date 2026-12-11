@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.service;
+package com.bjfu.senzhi.service.project;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;

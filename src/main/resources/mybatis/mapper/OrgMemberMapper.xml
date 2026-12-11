@@ -5,7 +5,7 @@
   OrgMemberMapper.xml —— 成员7：单位成员（sys_org_member）
   对 sys_user 只读，不写。
 -->
-<mapper namespace="com.bjfu.senzhi.mapper.OrgMemberMapper">
+<mapper namespace="com.bjfu.senzhi.mapper.org.OrgMemberMapper">
 
     <resultMap id="memberMap" type="com.bjfu.senzhi.entity.SysOrgMember">
         <id     column="id"          property="id"/>

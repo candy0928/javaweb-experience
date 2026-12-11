@@ -1,12 +1,12 @@
-package com.bjfu.senzhi.service.impl;
+package com.bjfu.senzhi.service.impl.site;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.SurveySite;
 import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.SurveySiteMapper;
-import com.bjfu.senzhi.service.SurveySiteService;
+import com.bjfu.senzhi.mapper.site.SurveySiteMapper;
+import com.bjfu.senzhi.service.site.SurveySiteService;
 import com.bjfu.senzhi.util.GeoUtil;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

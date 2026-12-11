@@ -10,7 +10,7 @@ import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.util.BatchDeleteRunner;
 import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.RoleService;
-import com.bjfu.senzhi.service.SurveyProjectService;
+import com.bjfu.senzhi.service.project.SurveyProjectService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;

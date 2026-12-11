@@ -1,11 +1,11 @@
-package com.bjfu.senzhi.service.impl;
+package com.bjfu.senzhi.service.impl.project;
 
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.SurveyProject;
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.SurveyProjectMapper;
-import com.bjfu.senzhi.service.SurveyProjectService;
+import com.bjfu.senzhi.mapper.project.SurveyProjectMapper;
+import com.bjfu.senzhi.service.project.SurveyProjectService;
 import com.bjfu.senzhi.util.StatusDict;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -7,7 +7,7 @@ import com.bjfu.senzhi.entity.SysOrg;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.DataScopeService;
-import com.bjfu.senzhi.service.OrgService;
+import com.bjfu.senzhi.service.org.OrgService;
 import com.bjfu.senzhi.service.RoleService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;

@@ -1,4 +1,5 @@
 package com.bjfu.senzhi.service.identify;
+import com.bjfu.senzhi.service.org.OrgService;
 import com.bjfu.senzhi.dto.*;
 import com.bjfu.senzhi.dto.identify.*;
 import com.bjfu.senzhi.entity.identify.*;
@@ -20,7 +21,7 @@ public class IdentifyPageService {
  @Autowired(required=false) private IdentifyDemoSpecies demo;
  @Autowired(required=false) private IdentifySpecialService special;
  @Autowired(required=false) private IndividualService individuals;
- @Autowired(required=false) private com.bjfu.senzhi.service.OrgService organizations;
+ @Autowired(required=false) private com.bjfu.senzhi.service.org.OrgService organizations;
  @Autowired(required=false) private IdentifySearchService search;
  private final IdentifyTaskService tasks;private final IdentifyFileService files;private final RoleService roles;private final IdentifyPageMapper reviews;
  @Autowired public IdentifyPageService(IdentifyTaskService tasks,IdentifyFileService files,RoleService roles,IdentifyPageMapper reviews){this.tasks=tasks;this.files=files;this.roles=roles;this.reviews=reviews;}
