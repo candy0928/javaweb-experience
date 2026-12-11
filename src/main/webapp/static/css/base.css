@@ -2061,3 +2061,8 @@ textarea {
     width: 860px !important;
     max-width: 100% !important;
 }
+
+/* 知道预览页标题与识图页标题垂直对齐 */
+.m5-pv2 .m5-pv2-title {
+    margin-top: 0 !important;
+}
