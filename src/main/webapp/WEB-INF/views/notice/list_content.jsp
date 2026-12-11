@@ -12,6 +12,7 @@
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <header class="sz-panel-heading">
         <span class="sz-count">未读 <c:out value="${unreadCount}"/> 条 · 共 <c:out value="${page.total}"/> 条</span>
+          <button type="button" class="sz-notice-read-all" data-notice-read-all>本页全部标为已读</button>
     </header>
 
     <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
@@ -25,7 +26,7 @@
         <table class="sz-table">
             <thead><tr>
                 <th class="sz-check-column">选择</th>
-                <th>类型</th><th>标题</th><th>内容</th><th>时间</th><th>状态</th>
+                <th>类型</th><th>标题</th><th>内容</th><th>时间</th><th>状态</th><th class="sz-actions-column">操作</th>
             </tr></thead>
             <tbody>
             <c:forEach items="${page.list}" var="n">
@@ -46,10 +47,15 @@
                             <c:otherwise><span class="sz-badge sz-badge-danger">未读</span></c:otherwise>
                         </c:choose>
                     </td>
+                        <td class="sz-actions-column">
+                            <c:if test="${n.readFlag != 1}">
+                                <button type="button" class="sz-notice-read" data-notice-read="${n.id}">标为已读</button>
+                            </c:if>
+                        </td>
                 </tr>
             </c:forEach>
             <c:if test="${empty page.list}">
-                <tr><td colspan="6"><div class="sz-state sz-state-empty">暂无通知</div></td></tr>
+                <tr><td colspan="7"><div class="sz-state sz-state-empty">暂无通知</div></td></tr>
             </c:if>
             </tbody>
         </table>
@@ -58,4 +64,37 @@
     <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp">
         <jsp:param name="part" value="pager"/>
     </jsp:include>
+
+<style>
+.sz-notice-read, .sz-notice-read-all { border: 0; background: none; color: var(--color-primary); cursor: pointer; padding: 0; font-size: 14px; }
+.sz-notice-read:hover, .sz-notice-read-all:hover { text-decoration: underline; }
+.sz-notice-read-all { margin-left: 12px; font-size: 13px; }
+</style>
+<script>
+(function () {
+    function mark(ids) {
+        if (!ids.length) return;
+        var body = new URLSearchParams();
+        ids.forEach(function (id) { body.append('ids[]', id); });
+        fetch('${ctx}/notice/read', {
+            method: 'POST', credentials: 'same-origin',
+            headers: {'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest'},
+            body: body.toString()
+        }).then(function (r) { return r.json(); })
+          .then(function (data) {
+              if (!data || data.code !== 0) throw new Error((data && data.message) || '标记失败');
+              location.reload();
+          }).catch(function (e) { alert(e.message || '标记失败，请刷新重试'); });
+    }
+    document.addEventListener('click', function (e) {
+        var one = e.target.closest('[data-notice-read]');
+        if (one) { mark([one.getAttribute('data-notice-read')]); return; }
+        var all = e.target.closest('[data-notice-read-all]');
+        if (all) {
+            var ids = Array.prototype.slice.call(document.querySelectorAll('[data-list-row]')).map(function (c) { return c.value; });
+            mark(ids);
+        }
+    });
+})();
+</script>
 </section>
