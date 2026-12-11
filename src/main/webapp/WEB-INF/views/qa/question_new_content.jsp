@@ -37,13 +37,12 @@
         <label class="m5-file-pick">选择文件<input type="file" accept="image/jpeg,image/png,audio/mpeg,audio/wav" data-m5-upload-input hidden></label>
         <button type="button" class="sz-button" data-m5-upload-button>上传附件</button>
         <button type="button" class="sz-button" data-m5-upload-clear>移除已选</button>
+                <button class="sz-button sz-button-primary m5-ask-submit" type="submit">提交问题</button>
     </div>
     <p class="m5-attachment-status" data-m5-upload-status role="status"></p>
     <ul class="m5-attachment-list" data-m5-upload-list></ul>
     <input type="hidden" name="fileIds" data-m5-upload-ids value="">
-</div>
-
-<button class="sz-button sz-button-primary m5-ask-submit" type="submit">提交问题</button><span role="status" data-question-loading hidden>正在提交…</span>
+</div><span role="status" data-question-loading hidden>正在提交…</span>
 </form>
 <script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
 </section>

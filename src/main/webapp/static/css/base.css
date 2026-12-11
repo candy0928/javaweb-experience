@@ -2156,3 +2156,20 @@ textarea {
 .m5-ask .m5-ask-submit {
     margin-top: 0;
 }
+
+/* 附件按钮与提交同一行；非主按钮黑字，选择文件无底色无边框 */
+.m5-ask .m5-attach-actions {
+    align-items: center;
+}
+.m5-ask .m5-attach-actions .sz-button:not(.sz-button-primary) {
+    color: var(--color-text) !important;
+}
+.m5-ask .m5-file-pick {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--color-text) !important;
+    box-shadow: none !important;
+}
+.m5-ask .m5-attach-actions .m5-ask-submit {
+    margin-top: 0;
+}
