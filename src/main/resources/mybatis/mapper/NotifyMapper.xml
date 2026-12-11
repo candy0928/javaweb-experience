@@ -28,6 +28,11 @@
         </if>
     </sql>
 
+    <select id="selectMine" resultMap="notifyMap">
+        SELECT * FROM notification
+        WHERE id = #{id} AND receiver_id = #{receiverId} AND deleted = 0
+    </select>
+
     <select id="selectPage" resultMap="notifyMap">
         SELECT id, biz_type, biz_id, title, content, read_flag, create_time
         FROM notification

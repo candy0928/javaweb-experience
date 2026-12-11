@@ -61,6 +61,9 @@ public interface NotifyService {
     /** 标记已读，返回实际更新条数 */
     int markRead(Long receiverId, List<Long> ids);
 
+    /** 取当前用户的一条通知（用于点开跳转）。 */
+    com.bjfu.senzhi.dto.NotifyRow get(Long receiverId, Long id);
+
     /**
      * 批量删除自己的通知（软删，移出默认视图，保留审计）。
      * 返回统一的批量删除结果，供列表组件展示成功/失败明细。

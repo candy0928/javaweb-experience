@@ -67,6 +67,34 @@ public class NoticeController {
         return "notice/list";
     }
 
+    /** 点开通知：先标记已读，再跳到对应业务页面 */
+    @GetMapping("/{id}/open")
+    public String open(@PathVariable("id") Long id) {
+        Long me = me();
+        NotifyRow row = notifyService.get(me, id);
+        if (row == null) {
+            return "redirect:/notice/list";
+        }
+        notifyService.markRead(me, java.util.Collections.singletonList(id));
+        String type = row.getBizType();
+        Long bizId = row.getBizId();
+        String target = "/notice/list";
+        if (NotifyService.BIZ_TASK_ASSIGN.equals(type) && bizId != null) {
+            target = "/field/task?id=" + bizId;
+        } else if (NotifyService.BIZ_EXPERT_AUDIT.equals(type) || NotifyService.BIZ_EXPERT_REAUDIT.equals(type)) {
+            target = "/expert/cert/mine";
+        } else if (NotifyService.BIZ_REPLY.equals(type) || NotifyService.BIZ_SUPPLEMENT.equals(type)
+                || NotifyService.BIZ_SUPPLEMENT_DONE.equals(type) || NotifyService.BIZ_EXPERT_ASSIGN.equals(type)
+                || NotifyService.BIZ_EXPERT_CLOSE.equals(type)) {
+            if (bizId != null) {
+                target = "/expert/question/" + bizId;
+            }
+        } else if (NotifyService.BIZ_REVIEW_RETURN.equals(type) && bizId != null) {
+            target = "/community/post/edit?id=" + bizId;
+        }
+        return "redirect:" + target;
+    }
+
     /** 批量删除（POST + ids[] 表单，返回 JSON，供 list-ui.js 使用） */
     @PostMapping("/batchDelete")
     @ResponseBody

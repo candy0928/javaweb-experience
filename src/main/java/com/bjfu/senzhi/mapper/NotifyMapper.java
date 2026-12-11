@@ -16,6 +16,8 @@ public interface NotifyMapper {
                      @Param("title") String title,
                      @Param("content") String content);
 
+    NotifyRow selectMine(@Param("receiverId") Long receiverId, @Param("id") Long id);
+
     List<NotifyRow> selectPage(@Param("receiverId") Long receiverId,
                                @Param("readFlag") String readFlag,
                                @Param("offset") int offset,

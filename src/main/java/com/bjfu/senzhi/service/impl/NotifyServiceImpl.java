@@ -88,6 +88,11 @@ public class NotifyServiceImpl implements NotifyService {
     }
 
     @Override
+    public com.bjfu.senzhi.dto.NotifyRow get(Long receiverId, Long id) {
+        return notifyMapper.selectMine(receiverId, id);
+    }
+
+    @Override
     public int markRead(Long receiverId, List<Long> ids) {
         if (receiverId == null || ids == null || ids.isEmpty()) {
             throw new BizException(422, "请选择要标记的通知");

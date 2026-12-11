@@ -35,7 +35,7 @@
                     <td><c:out value="${n.bizTypeLabel}"/></td>
                     <td>
                         <details class="sz-notice-detail">
-                            <summary><c:out value="${n.title}"/></summary>
+                            <summary><a class="sz-notice-open" href="${ctx}/notice/${n.id}/open"><c:out value="${n.title}"/></a></summary>
                             <p class="sz-notice-body"><c:out value="${n.content}"/></p>
                         </details>
                     </td>
@@ -69,6 +69,8 @@
 .sz-notice-read, .sz-notice-read-all { border: 0; background: none; color: var(--color-primary); cursor: pointer; padding: 0; font-size: 14px; }
 .sz-notice-read:hover, .sz-notice-read-all:hover { text-decoration: underline; }
 .sz-notice-read-all { margin-left: 12px; font-size: 13px; }
+.sz-notice-open { color: inherit; text-decoration: none; }
+.sz-notice-open:hover { color: var(--color-primary); }
 </style>
 <script>
 (function () {
