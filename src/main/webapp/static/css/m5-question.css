@@ -30,8 +30,13 @@
 .m5-question .m5-attachments audio { max-width: 100%; height: auto; }
 .m5-question .m5-attachments figcaption { color: var(--color-text); opacity: .72; }
 
+/* 专家问题列表：标题保持可点击，但去掉下划线 */
+.m5-question .sz-table a { text-decoration: none; }
+.m5-question .sz-table a:hover { text-decoration: underline; }
+
 /* ===== 2026-12-08 智能问答会话列表（仅本页作用域 .m5-chat-page，不影响其他模块） ===== */
-.m5-chat-page { display: grid; gap: 24px; min-width: 0; }
+.m5-chat-page { display: grid; gap: 24px; min-width: 0; max-width: 1080px; margin: 0 auto; }
+.m5-qa-title { margin: 0 0 18px; font-size: 28px; color: #16332c; }
 .m5-chat-page h2 { margin: 0; font-size: 20px; line-height: 1.4; }
 .m5-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
 
@@ -121,7 +126,7 @@
 .m5-chat-hint { margin: 0; padding: 8px 12px; border-radius: 8px; background: #f4faf8; color: #6b7f79; font-size: 13px; }
 .m5-chat-error { margin: 0; color: var(--color-danger); }
 
-.m5-chat-body { padding: 20px; border: 1px solid var(--color-border); border-radius: 10px; background: #fff; min-height: 340px; }
+.m5-chat-body { padding: 20px; border: 3px solid #d4f0eb; border-radius: 8px; background: #fff; min-height: 340px; }
 
 .m5-chat-welcome { padding: 34px 12px 14px; text-align: center; }
 .m5-chat-welcome-mark { display: inline-grid; place-items: center; width: 52px; height: 52px; margin-bottom: 14px; border-radius: 50%; background: #e8f5f1; color: #3f8d7f; }
@@ -149,7 +154,7 @@
 .m5-transfer:hover { text-decoration: underline; }
 
 .m5-composer { position: sticky; bottom: 12px; display: flex; align-items: flex-end; gap: 10px; padding: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: #fff; box-shadow: 0 6px 18px rgba(20, 60, 50, .06); }
-.m5-composer textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 11px 14px; border: 1px solid transparent; border-radius: 10px; background: #f5f9f7; color: var(--color-text); font: inherit; line-height: 1.5; resize: none; }
+.m5-composer textarea { flex: 1; min-width: 0; min-height: 44px; max-height: 160px; padding: 11px 14px; border: 1px solid transparent; border-radius: 10px; background: #f5f9f7; color: var(--color-text); font: inherit; line-height: 1.5; resize: none; overflow-y: auto; scrollbar-width: thin; }
 .m5-composer textarea:focus { outline: none; border-color: var(--color-primary); background: #fff; box-shadow: 0 0 0 3px rgba(95, 179, 161, .15); }
 .m5-send { display: grid; place-items: center; width: 44px; height: 44px; flex: none; border: 0; border-radius: 50%; background: var(--color-primary); color: #fff; cursor: pointer; }
 .m5-send:hover { background: #4fa392; }
@@ -161,5 +166,122 @@
     .m5-msg { max-width: 92%; }
     .m5-composer { bottom: 0; }
 }
+
+/* ===== 专家认证 / 向专家提问：精简说明、增大字号、优化表单 ===== */
+.m5-cert .sz-panel { max-width: 720px; }
+.m5-cert-lead { margin: 0 0 14px; color: #5c736c; font-size: 15px; }
+.m5-cert h2 { margin: 0 0 10px; font-size: 18px; }
+.m5-cert p { font-size: 14px; line-height: 1.9; }
+.m5-cert-status { margin-bottom: 18px; padding: 16px 18px; border: 1px solid #e3ece8; border-radius: 10px; background: #f7fbfa; }
+.m5-cert-form { display: grid; gap: 8px; max-width: 560px; margin-top: 6px; }
+.m5-cert-form label { margin-top: 10px; color: #1f3b34; font-size: 15px; }
+.m5-cert-form .sz-field { min-height: 44px; font-size: 15px; }
+.m5-cert-form textarea.sz-field { padding: 12px 14px; line-height: 1.7; }
+.m5-cert-form .sz-button { justify-self: start; margin-top: 14px; min-height: 42px; padding: 0 22px; }
+.m5-cert-state { color: #6b7f79; }
+.m5-cert-audit { margin-top: 18px; }
+
+.m5-ask form { max-width: 720px; gap: 14px; }
+.m5-ask form label { color: #1f3b34; font-size: 14px; }
+.m5-ask .sz-field { font-size: 14px; }
+.m5-ask textarea.sz-field { padding: 12px 14px; line-height: 1.7; }
+.m5-ask .m5-ask-hint { margin: 0 0 10px; color: #5c736c; font-size: 13px; }
+
+/* ===== 2026-12-11 向专家提问：统一表单与附件区 ===== */
+.m5-ask { border: 3px solid #d4f0eb; border-radius: 8px; padding: 24px; }
+.m5-ask form { max-width: none; gap: 16px; margin-top: 6px; }
+.m5-ask-field { display: grid; gap: 8px; color: #1f3b34; font-size: 14px; }
+.m5-ask .m5-req { margin-left: 2px; color: #c0392b; font-style: normal; }
+.m5-ask .sz-field { width: 100%; min-height: 40px; font-size: 14px; }
+.m5-ask textarea.sz-field { padding: 12px 14px; line-height: 1.7; resize: vertical; }
+.m5-ask-species { margin: 0 0 12px; padding: 12px 14px; border: 1px solid #e3ece8; border-radius: 8px; }
+.m5-ask-species h3 { margin: 0 0 4px; font-size: 15px; }
+.m5-ask-species p { margin: 0; color: #6b7f79; font-size: 13px; }
+.m5-attachment-upload { display: grid; gap: 10px; margin-top: 4px; }
+.m5-attachment-upload h3 { margin: 0; color: #1f3b34; font-size: 14px; }
+.m5-attach-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.m5-file-pick { display: inline-flex; align-items: center; min-height: 36px; padding: 0 16px; border: 1px solid #5fb3a1; border-radius: 8px; background: #e8f5f1; color: #2f6f62; font-size: 14px; cursor: pointer; }
+.m5-file-pick:hover { background: #d4f0eb; }
+.m5-attach-actions .sz-button { min-height: 36px; padding: 0 16px; }
+.m5-attachment-status { margin: 0; color: #5c736c; font-size: 13px; }
+.m5-attachment-list { margin: 0; padding-left: 18px; color: #5a6f68; font-size: 13px; }
+.m5-ask-submit { justify-self: start; min-height: 42px; margin-top: 6px; padding: 0 24px; }
+.m5-ask-back { display: inline-block; margin-top: 14px; font-size: 13px; }
+
+/* ===== 2026-12-11 知道预览页：居中式布局（参考 DeepSeek 首页） ===== */
+.m5-pv2 { border-top: 0; }
+.m5-pv2-title { margin: 0 0 6px 24px; }
+.m5-pv2-center { max-width: 900px; margin: 46px auto 30px; text-align: center; }
+.m5-pv2-slogan {
+    display: flex;
+    justify-content: center;
+    gap: 18px;
+    margin: 30px 0 54px;
+    color: #16332c;
+    font-size: clamp(20px, 2.2vw, 28px);
+    font-weight: 500;
+    letter-spacing: .22em;
+}
+.m5-pv2-ask { position: relative; width: 100%; max-width: 860px; margin: 0 auto; text-align: left; }
+.m5-pv2-ask textarea {
+    display: block;
+    width: 100%;
+    min-height: 132px;
+    padding: 20px 24px 62px;
+    border: 1px solid #d9e7e1;
+    border-radius: 14px;
+    background: #fff;
+    color: #1f3b34;
+    font: inherit;
+    font-size: 15px;
+    line-height: 1.8;
+    resize: vertical;
+}
+.m5-pv2-ask textarea:focus { outline: none; border-color: #5fb3a1; box-shadow: 0 0 0 3px rgba(95, 179, 161, .12); }
+.m5-pv2-send { position: absolute; right: 16px; bottom: 16px; height: 40px; min-width: 104px; padding: 0 18px; }
+
+@media (max-width: 640px) {
+    .m5-pv2-center { margin-top: 28px; }
+    .m5-pv2-slogan { gap: 10px; letter-spacing: .12em; }
+    .m5-pv2-ask textarea { min-height: 118px; padding: 16px 16px 58px; }
+}
+
+
+
+/* ===== 2026-12-11 知道游客预览（自然科学风格，作用域 .m5-pv） ===== */
+.m5-pv { display: grid; gap: 34px; padding-top: 0; border-top: 0; }
+.m5-pv-hero { display: grid; grid-template-columns: minmax(0, 1fr) 280px; gap: 28px; align-items: center; padding: 44px 48px; border-radius: 12px; background: #e8f5f1; }
+.m5-pv-eyebrow { margin: 0 0 10px; color: #4c7f72; font-size: 12px; letter-spacing: .12em; }
+.m5-pv-title { margin: 0 0 12px; font-size: clamp(28px, 3.4vw, 44px); line-height: 1.25; color: #16332c; }
+.m5-pv-sub { margin: 0 0 26px; color: #4d625c; font-size: 16px; line-height: 1.8; }
+.m5-pv-note { margin: 14px 0 0; color: #5c736c; font-size: 13px; }
+.m5-pv-ask { display: flex; gap: 10px; max-width: 560px; }
+.m5-pv-ask input { flex: 1 1 auto; min-width: 0; height: 50px; padding: 0 16px; border: 1px solid #cfe3dc; border-radius: 8px; background: #fff; color: #1f3b34; font: inherit; }
+.m5-pv-ask input:focus { outline: none; border-color: #5fb3a1; box-shadow: 0 0 0 3px rgba(95, 179, 161, .16); }
+.m5-pv-ask .m5-chat-btn { height: 50px; min-width: 118px; }
+.m5-pv-art { align-self: end; }
+.m5-pv-art svg { display: block; width: 100%; max-width: 280px; height: auto; margin-left: auto; }
+
+.m5-pv-questions h2 { margin: 0 0 16px; font-size: 19px; }
+.m5-pv-questions ul { display: grid; grid-template-columns: 1fr 1fr; gap: 12px 18px; margin: 0; padding: 0; list-style: none; }
+.m5-pv-questions a { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid #e3ece8; border-radius: 8px; background: #fff; color: #1f3b34; text-decoration: none; transition: border-color .15s ease, background .15s ease; }
+.m5-pv-questions a:hover { border-color: #5fb3a1; background: #f7fbfa; }
+.m5-pv-questions a span:last-child { color: #8aa79e; }
+
+.m5-pv-features { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; padding-top: 22px; border-top: 1px solid #e6efe9; }
+.m5-pv-feature h3 { margin: 0 0 6px; color: #1f3b34; font-size: 15px; }
+.m5-pv-feature p { margin: 0; color: #6b7f79; font-size: 13px; line-height: 1.8; }
+
+@media (max-width: 900px) {
+    .m5-pv-hero { grid-template-columns: 1fr; padding: 28px; }
+    .m5-pv-art { display: none; }
+    .m5-pv-features { grid-template-columns: 1fr; gap: 18px; }
+}
+@media (max-width: 640px) {
+    .m5-pv-questions ul { grid-template-columns: 1fr; }
+    .m5-pv-ask { flex-direction: column; }
+    .m5-pv-ask .m5-chat-btn { width: 100%; }
+}
+
 
 

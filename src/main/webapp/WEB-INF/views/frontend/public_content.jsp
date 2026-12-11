@@ -16,7 +16,7 @@
             <a href="${ctx}/identify/task/new?shell=public"><strong>识图</strong><span>图像物种识别</span></a>
             <a href="${ctx}/audio/task/new?shell=public"><strong>知音</strong><span>野生动物辨声</span></a>
             <a href="${ctx}/species/list"><strong>知识</strong><span>物种分类图鉴</span></a>
-            <a href="${ctx}${empty loginUser ? '/preview/qa' : '/qa/session/list'}"><strong>知道</strong><span>自然知识问答</span></a>
+            <a href="${ctx}/qa"><strong>知道</strong><span>自然知识问答</span></a>
             <a href="${ctx}/community/posts"><strong>自然社区</strong><span>观察交流分享</span></a>
             <a href="${ctx}/expert/question/hub"><strong>专家问答</strong><span>专家鉴定求证</span></a>
             <a href="${ctx}${empty loginUser ? '/preview/field' : '/field/tasks'}"><strong>野外作业</strong><span>调查采集验收</span></a>

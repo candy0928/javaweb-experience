@@ -12,7 +12,7 @@
                 <c:set var="fSpecies" value="/species/list"/>
                 <c:set var="fIdentify" value="/identify/task/new?shell=public"/>
                 <c:set var="fAudio" value="/audio/task/new?shell=public"/>
-                <c:set var="fQa" value="/preview/qa"/>
+                <c:set var="fQa" value="/qa"/>
                 <c:set var="fExpert" value="/expert/question/hub"/>
                 <c:set var="fField" value="/preview/field"/>
             </c:when>
@@ -20,7 +20,7 @@
                 <c:set var="fSpecies" value="/species/list"/>
                 <c:set var="fIdentify" value="/identify/file/list"/>
                 <c:set var="fAudio" value="/audio/task/new"/>
-                <c:set var="fQa" value="/qa/session/list"/>
+                <c:set var="fQa" value="/qa"/>
                 <c:set var="fExpert" value="/expert/question/hub"/>
                 <c:set var="fField" value="/field/task"/>
             </c:otherwise>
