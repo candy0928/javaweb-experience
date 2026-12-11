@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261208e">
+<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211g">
 <section class="sz-public-section m5-hub">
     <h1 class="sz-serif" style="font-size:clamp(32px,3.2vw,46px);margin:14px 0 12px">专家问答</h1>
     <p style="color:var(--color-muted);font-size:18px;line-height:2;max-width:760px">

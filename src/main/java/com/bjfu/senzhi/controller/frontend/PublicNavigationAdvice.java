@@ -22,7 +22,7 @@ public class PublicNavigationAdvice {
             menu("identify","识图","/identify/task/new"+PUBLIC_SHELL),
             menu("audio","知音","/audio/task/new"+PUBLIC_SHELL),
             menu("atlas","知识","/species/list"),
-            menu("qa","知道","/qa/session/list"),
+            menu("qa","知道","/qa"),
             menu("community","自然社区","/community/posts"),
             menu("expertQ","专家问答","/expert/question/hub"),
             menu("field","野外作业","/field/task"));

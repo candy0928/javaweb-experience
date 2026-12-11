@@ -13,20 +13,22 @@
     .sz-scene-body p { margin: 4px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.9; }
     @media (max-width: 900px) { .sz-preview-scenes { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<c:if test="${previewModule eq 'qa'}"><link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261208c"></c:if>
-<section class="sz-public-section sz-preview">
+<c:if test="${previewModule eq 'qa'}"><link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211e"></c:if>
+<section class="sz-public-section sz-preview${previewModule eq 'qa' ? ' m5-pv2' : ''}">
     <c:if test="${previewModule ne 'qa' and previewModule ne 'field'}"><p class="sz-eyebrow">游客预览</p></c:if>
-    <h1 class="sz-preview-title sz-serif">
+    <h1 class="sz-preview-title sz-serif${previewModule eq 'qa' ? ' m5-pv2-title' : ''}">
         <c:out value="${previewTitle}"/>
         <c:if test="${previewModule ne 'qa' and previewModule ne 'field'}"><span class="sz-preview-badge">需登录</span></c:if>
     </h1>
-    <p class="sz-preview-lead"><c:choose><c:when test="${previewModule eq 'qa'}">心有所问，知有所源。</c:when><c:otherwise><c:out value="${previewLead}"/></c:otherwise></c:choose></p>
+    <c:choose><c:when test="${previewModule eq 'qa'}"><p class="m5-pv2-slogan"><span>心有所问</span><span>知有所源</span></p></c:when><c:otherwise><p class="sz-preview-lead"><c:out value="${previewLead}"/></p></c:otherwise></c:choose>
 
+    <c:if test="${previewModule ne 'qa'}">
     <ul class="sz-preview-points">
         <c:forEach items="${previewPoints}" var="point">
             <li><c:out value="${point}"/></li>
         </c:forEach>
     </ul>
+    </c:if>
 
 <c:choose>
 <c:when test="${previewModule eq 'field'}">
@@ -65,14 +67,14 @@
             </div>
         </c:when>
 <c:otherwise>
-    <%-- 知道：游客可直接输入问题，点「新建对话」走现有登录路由（不建游客会话、不调问答接口） --%>
+    <%-- 知道：居中式提问区，只跳登录，不建会话、不调问答接口 --%>
     <c:if test="${previewModule eq 'qa'}">
-    <section class="m5-guest-ask">
+    <form class="m5-pv2-ask" action="${ctx}/login" method="get">
+        <input type="hidden" name="redirect" value="/qa/session/list">
         <label class="m5-visually-hidden" for="guest-question">输入你的问题</label>
-        <input id="guest-question" class="m5-guest-ask-input" type="text" maxlength="200" autocomplete="off" placeholder="有什么想了解的？输入你的问题……">
-        <a id="guest-ask-submit" class="m5-chat-btn m5-chat-btn-primary" href="${ctx}/login?redirect=%2Fqa%2Fsession%2Flist">新建对话</a>
-    </section>
-    <script>(function(){var i=document.getElementById('guest-question');var b=document.getElementById('guest-ask-submit');if(!i||!b)return;i.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();window.location.href=b.getAttribute('href');}});})();</script>
+        <textarea id="guest-question" maxlength="2000" autocomplete="off" placeholder="有什么想了解的？输入你的问题……"></textarea>
+        <button type="submit" class="m5-chat-btn m5-chat-btn-primary m5-pv2-send">新建对话</button>
+    </form>
     </c:if>
 
     <%-- 示意卡片：全部为示例文案，不查询任何业务数据；「知道」不需要示例卡 --%>
@@ -121,9 +123,11 @@
         </section>
     </c:if>
 
-    <div class="sz-preview-actions${previewModule eq 'qa' ? ' m5-guest-actions' : ''}">
-        <a class="sz-button sz-button-primary" href="${ctx}${previewTarget}" data-auth-open="login">${previewModule eq 'qa' ? '登录' : '登录后开始使用'}</a>
+    <c:if test="${previewModule ne 'qa'}">
+    <div class="sz-preview-actions">
+        <a class="sz-button sz-button-primary" href="${ctx}${previewTarget}" data-auth-open="login">登录后开始使用</a>
         <a class="sz-text-link" href="${ctx}/species/list">先逛逛物种图鉴 →</a>
     </div>
+    </c:if>
     <c:if test="${previewModule ne 'qa' and previewModule ne 'field'}"><p class="sz-preview-note">提示：该模块的操作需要登录账号。游客可以浏览图鉴、科普与公开社区，无需登录。</p></c:if>
 </section>

@@ -88,7 +88,7 @@
             <a href="${ctx}/species/list">物种图鉴</a>
             <a href="${ctx}/identify/file/list">识图</a>
             <a href="${ctx}/audio/task/new">知音</a>
-            <a href="${ctx}/qa/session/list">知道</a>
+            <a href="${ctx}/qa">知道</a>
         </nav>
         <nav class="sz-footer-col" aria-label="参与">
             <h4>参与</h4>

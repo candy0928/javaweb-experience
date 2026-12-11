@@ -95,7 +95,6 @@ public class MenuRegistry {
         list.add(new Def("favorites", "我的收藏", "/my/favorites",           null, G_MINE));
         // 2026-12-06 注册用户工作台收口：识图/知音等从顶部导航进入，左栏只放"我的"记录
         list.add(new Def("myIdentify",  "我的识别",    "/identify/task/list",   null, G_MINE));
-        list.add(new Def("myQuestions", "我的提问",    "/qa/session/list",      null, G_MINE));
         list.add(new Def("myPosts",     "我的社区分享", "/community/post/mine",  null, G_MINE));
         // 以下入口已确认位置，页面待实现：统一指向占位页，避免 404
         list.add(new Def("speciesSuggest","物种知识建议","/expert/suggestion",     "SPECIES_SUGGEST", E_BUILD));

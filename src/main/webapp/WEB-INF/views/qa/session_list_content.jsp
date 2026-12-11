@@ -2,8 +2,9 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261209a">
+<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211g">
 <section class="m5-chat-page">
+<h1 class="m5-qa-title">智能问答</h1>
 <c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
 <c:if test="${not empty errorMessage}"><p class="sz-alert sz-alert-error" role="alert"><c:out value="${errorMessage}"/></p></c:if>
 
@@ -20,15 +21,12 @@
 </section>
 
 <div class="m5-chat-quick">
-    <c:forEach items="${workbenchMenus}" var="menu"><c:if test="${menu.key == 'expertQ' and menu.allowed}">
-    <c:url var="questionUrl" value="${menu.path}"/>
-    <a class="m5-chat-quick-card" href="${questionUrl}">
+    <a class="m5-chat-quick-card" href="${ctx}/expert/question/list">
         <span class="m5-chat-quick-icon" aria-hidden="true">
             <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.4A8 8 0 1 1 21 12z"/><path d="M8.5 11h7M8.5 14h4.5"/></svg>
         </span>
         <span class="m5-chat-quick-text"><strong>我的专家问题</strong><small>查看专家协作与问题处理进度</small></span>
     </a>
-    </c:if></c:forEach>
 
     <c:url var="certUrl" value="/expert/cert/mine"/>
     <a class="m5-chat-quick-card" href="${certUrl}">

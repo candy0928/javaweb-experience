@@ -47,7 +47,12 @@ public class ChatSessionController {
     }
 
     @RequestMapping(method = RequestMethod.GET)
-    public String index() { return "redirect:/qa/session/list"; }
+    public String index(HttpServletRequest request) {
+        // 统一入口：未登录看预览页，已登录进正式主页面
+        return request.getAttribute("loginUser") == null
+                ? "redirect:/preview/qa"
+                : "redirect:/qa/session/list";
+    }
 
     @RequestMapping(value = "/session/list", method = RequestMethod.GET)
     public String list(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
@@ -68,12 +73,17 @@ public class ChatSessionController {
                          HttpServletRequest request, RedirectAttributes flash) {
         Long userId = loginId(request);
         verifyCsrf(request, csrfToken);
+        Long createdId = null;
         try {
-            chatSessionService.create(userId, title);
+            createdId = chatSessionService.create(userId, title);
             flash.addFlashAttribute("successMessage", "会话已保存");
         } catch (BizException e) {
             if (e.getCode() != 422) { throw e; }
             flash.addFlashAttribute("errorMessage", e.getMessage());
+        }
+        // 创建成功后直接进入该会话的前台聊天页；失败仍回列表显示错误
+        if (createdId != null) {
+            return "redirect:/qa/session/" + createdId;
         }
         // POST/Redirect/GET：刷新列表不会再次提交创建。
         return "redirect:/qa/session/list";
