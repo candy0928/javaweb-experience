@@ -1,7 +1,7 @@
 package com.bjfu.senzhi.service.impl;
 
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.org.OrgMapper;
+import com.bjfu.senzhi.mapper.OrgMapper;
 import com.bjfu.senzhi.service.DataScopeService;
 import com.bjfu.senzhi.service.RoleService;
 import org.slf4j.Logger;

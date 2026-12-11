@@ -5,7 +5,7 @@ import com.bjfu.senzhi.entity.SurveySite;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.site.SurveySiteMapper;
+import com.bjfu.senzhi.mapper.SurveySiteMapper;
 import com.bjfu.senzhi.service.RoleService;
 import com.bjfu.senzhi.service.site.SurveySiteService;
 import com.bjfu.senzhi.util.GeoUtil;

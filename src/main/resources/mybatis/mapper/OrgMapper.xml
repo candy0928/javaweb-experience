@@ -5,7 +5,7 @@
   OrgMapper.xml —— 成员7：单位（sys_org）
   约定：SQL 只写在这里，Controller / JSP 内禁止拼 SQL
 -->
-<mapper namespace="com.bjfu.senzhi.mapper.org.OrgMapper">
+<mapper namespace="com.bjfu.senzhi.mapper.OrgMapper">
 
     <resultMap id="orgMap" type="com.bjfu.senzhi.entity.SysOrg">
         <id     column="id"           property="id"/>

@@ -4,7 +4,7 @@ import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.entity.WorkArea;
 import com.bjfu.senzhi.exception.BizException;
-import com.bjfu.senzhi.mapper.area.AreaMapper;
+import com.bjfu.senzhi.mapper.AreaMapper;
 import com.bjfu.senzhi.service.area.AreaService;
 import com.bjfu.senzhi.service.BizHistoryService;
 import com.bjfu.senzhi.util.StatusDict;

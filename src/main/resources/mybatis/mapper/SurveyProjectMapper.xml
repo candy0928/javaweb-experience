@@ -5,7 +5,7 @@
   SurveyProjectMapper.xml —— 成员7：调查项目（survey_project + project_area）
   约定：SQL 只写在这里，Controller / JSP 内禁止拼 SQL
 -->
-<mapper namespace="com.bjfu.senzhi.mapper.project.SurveyProjectMapper">
+<mapper namespace="com.bjfu.senzhi.mapper.SurveyProjectMapper">
 
     <resultMap id="projectMap" type="com.bjfu.senzhi.entity.SurveyProject">
         <id     column="id"           property="id"/>
