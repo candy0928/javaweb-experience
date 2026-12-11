@@ -1,4 +1,4 @@
-package com.bjfu.senzhi.controller;
+package com.bjfu.senzhi.controller.project;
 
 import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PageQuery;
