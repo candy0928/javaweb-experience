@@ -2122,3 +2122,18 @@ textarea {
     display: block !important;
     margin-top: 8px;
 }
+
+/* 向专家提问：标题、星号与输入框排在同一行 */
+.m5-ask .m5-ask-field {
+    display: flex !important;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+.m5-ask .m5-ask-field .sz-field {
+    flex: 1 1 260px;
+    margin-top: 0;
+}
+.m5-ask .m5-ask-field textarea.sz-field {
+    flex-basis: 100%;
+}
