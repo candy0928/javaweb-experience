@@ -33,6 +33,5 @@
 <c:otherwise><p class="m5-cert-state">当前状态不允许自行修改；如需变更，请联系管理员。</p></c:otherwise>
 </c:choose>
 
-<c:if test="${canAudit}"><c:url var="review" value="/expert/cert/review"/><p class="m5-cert-audit"><a class="sz-text-link" href="${review}">前往认证审核列表 →</a></p></c:if>
 <p class="sz-state sz-state-error" role="alert" hidden>请求失败，请刷新后核对状态。</p>
 </section></div>
