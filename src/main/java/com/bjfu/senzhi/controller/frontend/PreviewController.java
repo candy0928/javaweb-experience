@@ -46,6 +46,10 @@ public class PreviewController {
 
     @GetMapping("/preview/{module}")
     public String preview(@PathVariable("module") String module, Model model) {
+        // 专家问答统一走公开问答 hub，不再保留单独的预览布局
+        if ("expertQ".equals(module)) {
+            return "redirect:/expert/question/hub";
+        }
         // 已登录用户直接去真实页面，预览页只服务游客
         SysUser me = CurrentUser.get();
         if (me != null && MODULES.containsKey(module)) {

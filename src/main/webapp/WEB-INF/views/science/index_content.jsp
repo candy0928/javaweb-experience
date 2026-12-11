@@ -2,7 +2,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-public-section">
-    <p class="sz-eyebrow">科普</p>
     <h1 class="sz-serif" style="font-size:clamp(30px,3vw,44px);margin:14px 0 12px">把好奇，变成可以复查的记录。</h1>
     <p style="color:var(--color-muted);font-size:17px;line-height:2;max-width:760px">
         观察方法、物种常识与野外记录规范。以下两篇是最常被问到的两个问题。

@@ -2,7 +2,6 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-public-section">
-    <p class="sz-eyebrow">森知公告</p>
     <h1 class="sz-serif" style="font-size:clamp(30px,3vw,44px);margin:12px 0 10px">平台公告</h1>
     <p class="sz-hint">这里发布平台维护、数据更新与活动通知。</p>
 
