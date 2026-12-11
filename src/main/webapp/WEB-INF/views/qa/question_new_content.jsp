@@ -2,6 +2,8 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211f">
+<section class="sz-public-section m5-ask-wrap">
+<h1 class="m5-qa-title">向专家提问</h1>
 <section class="sz-panel m5-question m5-ask">
 <c:if test="${not empty prefill.sourceId and prefill.sourceType == 'IDENTIFY'}"><p class="m5-ask-hint">已从识别结果预填，可修改；机器结果不代表专家结论。</p></c:if>
 <c:if test="${not empty prefill.sourceId and prefill.sourceType == 'CHAT_MESSAGE'}"><p class="m5-ask-hint">已从问答记录预填，可修改；模拟回答不代表专家结论。</p></c:if>
@@ -46,4 +48,5 @@
 </form>
 <c:url var="list" value="/expert/question/list"/><a class="m5-ask-back" href="${list}">返回我的专家问题</a>
 <script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
+</section>
 </section>

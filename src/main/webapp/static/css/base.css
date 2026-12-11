@@ -2066,3 +2066,19 @@ textarea {
 .m5-pv2 .m5-pv2-title {
     margin-top: 0 !important;
 }
+
+
+/* 智能问答会话列表：内容宽度与标题位置对齐自然社区 */
+.m5-chat-page {
+    max-width: 1144px !important;
+    margin: 28px auto 0 !important;
+}
+
+/* 向专家提问（前台布局）：内容宽度与标题对齐其它公共页 */
+.m5-ask-wrap {
+    max-width: 1144px;
+    margin: 28px auto 0;
+}
+.m5-ask-wrap .m5-qa-title {
+    margin: 0 0 18px;
+}
