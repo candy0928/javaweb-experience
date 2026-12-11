@@ -100,7 +100,9 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
                 if(message==null)throw new BizException(404,"来源不存在或不可访问");
                 original=sourceMessages.questionBeforeBot(sourceId,user);
                 if(original==null)throw new BizException(404,"来源不存在或不可访问");
-                background="原问题：\n"+original+"\n\n模拟回答（非专家结论）：\n"+message.getContent();
+                String answerLabel = "REMOTE_MODEL".equalsIgnoreCase(message.getAnswerMode())
+                    ? "大模型回答（非专家结论，可能不准确）" : "模拟回答（非专家结论）";
+            background="原问题：\n"+original+"\n\n"+answerLabel+"：\n"+message.getContent();
                 if(background.length()>4000)background=background.substring(0,3970)+"\n（内容已截取，可修改）";
             }else{
                 // IDENTIFY：只按“结果ID + 当前用户”取真实结果，任务归属、删除标记与成功状态都在SQL内过滤。

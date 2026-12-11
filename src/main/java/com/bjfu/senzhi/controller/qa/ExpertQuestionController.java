@@ -28,7 +28,7 @@ public class ExpertQuestionController {
     private void verify(HttpServletRequest request,String csrf){HttpSession s=request.getSession(false);if(s==null || csrf==null || !csrf.equals(s.getAttribute(CSRF)))throw new BizException(403,"页面已失效，请刷新");}
     @SuppressWarnings("unchecked") private Map<String,Long> forms(HttpSession s){if(s.getAttribute(FORMS)==null)s.setAttribute(FORMS,new LinkedHashMap<String,Long>());return (Map<String,Long>)s.getAttribute(FORMS);}
     private void view(HttpServletRequest request,Model model){
-        model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());
+        model.addAttribute("csrfToken",token(request));model.addAttribute("actorId",CurrentUser.id());model.addAttribute("canDispatch",service.canDispatch());model.addAttribute("canClose",service.canClose());model.addAttribute("isExpert",service.isExpert());model.addAttribute("canAsk",service.canAsk());
     }
     private String uploadCsrf(HttpServletRequest request){
         HttpSession session=request.getSession();
@@ -73,6 +73,7 @@ public class ExpertQuestionController {
         model.addAttribute("publicQuestions",publicQaMapper.selectPublic(5));
         model.addAttribute("publicTitle","专家问答");
         model.addAttribute("publicActive","expertQ");
+        if(request.getAttribute("loginUser")!=null){model.addAttribute("canAsk",service.canAsk());}
         return "qa/question_hub";
     }
 
@@ -93,7 +94,7 @@ public class ExpertQuestionController {
         model.addAttribute("page",service.page(scope,status,kind,new PageQuery(pageNum,pageSize)));view(request,model);
         model.addAttribute("kind",kind==null?"":kind);
         model.addAttribute("scope",scope);model.addAttribute("status",status);model.addAttribute("statusOptions",StatusDict.options(StatusDict.QUESTION));model.addAttribute("pageSizes",Arrays.asList(10,20,50,100));
-        Map<String,String> filters=new LinkedHashMap<>();filters.put("scope",scope);filters.put("status",status);model.addAttribute("listFilters",filters);
+        Map<String,String> filters=new LinkedHashMap<>();filters.put("scope",scope);filters.put("status",status);filters.put("kind",kind==null?"":kind);model.addAttribute("listFilters",filters);
         HttpSession s=request.getSession();synchronized(s){Map<String,Long> pending=forms(s);String nonce=UUID.randomUUID().toString();pending.put(CurrentUser.id()+":"+nonce,null);while(pending.size()>100)pending.remove(pending.keySet().iterator().next());model.addAttribute("formToken",nonce);}
         return "qa/question_list";
     }
