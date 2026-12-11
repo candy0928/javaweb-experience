@@ -2217,3 +2217,12 @@ textarea {
 .m5-cert .sz-panel {
     max-width: none !important;
 }
+
+/* 我的专家认证：表单占满卡片宽度，消除右侧空白 */
+.m5-cert .m5-cert-form {
+    max-width: none !important;
+    width: 100%;
+}
+.m5-cert .m5-cert-form .sz-field {
+    width: 100%;
+}
