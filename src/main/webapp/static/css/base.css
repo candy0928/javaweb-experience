@@ -1989,3 +1989,13 @@ textarea {
     background: var(--color-soft);
     border-color: var(--color-primary);
 }
+
+/* 公共页：内容不足一屏时页脚也贴底，避免下方留白 */
+.sz-public {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+.sz-public > .sz-public-main {
+    flex: 1 0 auto;
+}

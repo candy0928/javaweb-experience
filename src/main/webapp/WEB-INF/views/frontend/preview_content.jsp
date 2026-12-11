@@ -69,12 +69,11 @@
 <c:otherwise>
     <%-- 知道：居中式提问区，只跳登录，不建会话、不调问答接口 --%>
     <c:if test="${previewModule eq 'qa'}">
-    <form class="m5-pv2-ask" action="${ctx}/login" method="get">
-        <input type="hidden" name="redirect" value="/qa/session/list">
+    <div class="m5-pv2-ask">
         <label class="m5-visually-hidden" for="guest-question">输入你的问题</label>
         <textarea id="guest-question" maxlength="2000" autocomplete="off" placeholder="有什么想了解的？输入你的问题……"></textarea>
-        <button type="submit" class="m5-chat-btn m5-chat-btn-primary m5-pv2-send">新建对话</button>
-    </form>
+        <button type="button" class="m5-chat-btn m5-chat-btn-primary m5-pv2-send" data-auth-open="login">新建对话</button>
+    </div>
     </c:if>
 
     <%-- 示意卡片：全部为示例文案，不查询任何业务数据；「知道」不需要示例卡 --%>
