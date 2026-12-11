@@ -2212,3 +2212,8 @@ textarea {
     font-size: 14px !important;
     border-radius: 4px !important;
 }
+
+/* 我的专家认证：内容区占满主区域，右侧不再留大空白 */
+.m5-cert .sz-panel {
+    max-width: none !important;
+}

@@ -36,3 +36,14 @@
 
 
 </div>
+
+<script>
+(function () {
+    // 状态/范围/类型下拉一旦变化立即提交筛选，避免选了但没点查询
+    var form = document.querySelector('form[data-list-filter]');
+    if (!form) return;
+    form.querySelectorAll('select').forEach(function (select) {
+        select.addEventListener('change', function () { form.submit(); });
+    });
+})();
+</script>
