@@ -87,3 +87,21 @@
         }
     }
 </script>
+
+<script>
+    // 桌面端记住侧栏分组的展开状态，切换页面后保持原来的展开/收起
+    (function () {
+        if (window.matchMedia('(max-width: 768px)').matches) return;
+        var KEY = 'sz-nav-groups', saved = {};
+        try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (ignored) { saved = {}; }
+        document.querySelectorAll('.sz-nav-group').forEach(function (group) {
+            var key = group.getAttribute('data-nav-group');
+            if (saved[key] === true) { group.open = true; }
+            if (group.querySelector('.sz-nav-item.is-active')) { group.open = true; }
+            group.addEventListener('toggle', function () {
+                saved[key] = group.open;
+                try { localStorage.setItem(KEY, JSON.stringify(saved)); } catch (ignored) { }
+            });
+        });
+    })();
+</script>
