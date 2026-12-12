@@ -18,8 +18,6 @@ public class ChatConversationServiceImpl implements ChatConversationService {
     @Autowired private ChatSessionMapper sessionMapper;
     @Autowired private ChatMessageMapper messageMapper;
     @Autowired private MockAnswerEngine answerEngine;
-    /** 可选大模型：api_config 启用时才调用，未启用/失败自动回退本地模板。 */
-    @Autowired(required = false) private com.bjfu.senzhi.service.qa.LlmChatClient llm;
     @Autowired private ChatKnowledgeSource knowledgeSource;
     private void identity(Long userId, Long sessionId) {
         if (userId==null || userId<=0) { throw new BizException(401,"请先登录"); }
@@ -64,11 +62,8 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         for (AnswerReference ref : verified) {
             if (ref != null && ref.getRefDesc() != null) context.add(ref.getRefDesc());
         }
-        // 默认走本地模板；只有 api_config 显式启用大模型时才调用，失败自动回退模板
-        String llmAnswer = llm == null ? null : llm.ask(text, context);
-        MockAnswerEngine.Answer answer = llmAnswer == null
-                ? answerEngine.answer(text)
-                : new MockAnswerEngine.Answer("REMOTE_MODEL", llmAnswer);
+        // 只走本地模板回答：不调用任何外部大模型，答案来源固定为模板/关键词
+        MockAnswerEngine.Answer answer = answerEngine.answer(text);
         ChatMessage user=message(sessionId,"USER",text,null);
         save(user);
         ChatMessage bot=message(sessionId,"BOT",answer.content,answer.mode);
