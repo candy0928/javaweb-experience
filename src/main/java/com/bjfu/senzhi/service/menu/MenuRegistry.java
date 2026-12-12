@@ -76,7 +76,6 @@ public class MenuRegistry {
         // 成员7：单位与成员管理（ORG_MEMBER 取自初始化数据里 ORG_MANAGER 角色的授权列表）
         list.add(new Def("org",     "单位管理",   "/admin/org/list",         "ORG_MEMBER", G_SURVEY));
         // 成员7：调查项目（承担单位 + 负责人 + 作业区绑定），权限码沿用 ORG_MANAGER 授权里的 PROJECT
-        list.add(new Def("roleFunc", "身份与权限", "/admin/role/func/list",  "ROLE_GRANT", G_SYS));
         list.add(new Def("log",     "操作日志",   "/admin/log",              "LOG", G_SYS));
         list.add(new Def("config",  "接口配置",   "/admin/config",           "CONFIG", G_SYS));
         list.add(new Def("project", "项目管理",   "/admin/project/list",     "PROJECT", G_SURVEY));
@@ -84,6 +83,7 @@ public class MenuRegistry {
         list.add(new Def("certAudit","认证审核",  "/expert/cert/review",     "ROLE_GRANT", G_EXPERT));
         list.add(new Def("postAudit","内容审核与举报", "/admin/community/post/list", "CONTENT_AUDIT", G_KNOWLEDGE));
         list.add(new Def("users",   "账号管理",   "/admin/user/list",        "USER_ADMIN", G_SYS));
+        list.add(new Def("roleFunc", "身份与权限", "/admin/role/func/list",  "ROLE_GRANT", G_SYS));
         // 任务书 8(1)：分类、物种资料、知识关系、科普内容、公告（框架已建，内容待接入）
         list.add(new Def("speciesMgr",  "物种资料", "/admin/species/manage",     "SPECIES_MANAGE",  G_KNOWLEDGE));
         list.add(new Def("speciesSuggestReview","物种建议审核","/admin/suggestion/list","SPECIES_MANAGE", G_KNOWLEDGE));
@@ -248,7 +248,7 @@ public class MenuRegistry {
 
     /** 系统管理员的归组：账号与权限 / 内容与审核 / 单位维护 / 系统维护 / 个人 */
     private static String adminGroupOf(Def def) {
-        if ("users".equals(def.key)) return A_ACCOUNT;
+        if ("users".equals(def.key) || "roleFunc".equals(def.key)) return A_ACCOUNT;
         if ("postAudit".equals(def.key) || "expertQ".equals(def.key) || "certAudit".equals(def.key)
                 || "scienceMgr".equals(def.key) || "announceMgr".equals(def.key)) return A_CONTENT;
         if (def.group != null && def.group.equals(G_KNOWLEDGE)) return A_KNOWLEDGE;
