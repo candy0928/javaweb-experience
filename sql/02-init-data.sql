@@ -76,6 +76,9 @@ SELECT DISTINCT r.id, f.id
 FROM sys_role r
 JOIN sys_func f ON FIND_IN_SET(f.func_code, REPLACE(r.perm_flags, ' ', '')) > 0
 WHERE r.is_super = 0;
+-- 超管同样落行，便于「身份与权限」页展示和配置（代码仍默认全量放行）
+INSERT INTO sys_role_func(role_id, func_id)
+SELECT r.id, f.id FROM sys_role r JOIN sys_func f WHERE r.role_code = 'SUPER_ADMIN';
 
 INSERT INTO sys_user_role (user_id, role_id, status, grant_by, grant_time) VALUES
 (1, 6, 'ACTIVE', 1, NOW()),

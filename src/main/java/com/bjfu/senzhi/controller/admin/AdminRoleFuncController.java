@@ -87,9 +87,6 @@ public class AdminRoleFuncController {
             if (String.valueOf(roleIdFinal).equals(String.valueOf(row.get("id")))) { target = row; break; }
         }
         if (target == null) throw new BizException(404, "身份不存在");
-        if ("1".equals(String.valueOf(target.get("isSuper")))) {
-            throw new BizException(409, "超级管理员拥有全部权限，不能单独配置");
-        }
         mapper.deleteByRole(roleIdFinal);
         if (funcIds != null) {
             Set<Long> unique = new LinkedHashSet<Long>(funcIds);

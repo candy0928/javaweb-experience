@@ -7,20 +7,16 @@
 
     <div class="sz-table-scroll" role="region" aria-label="身份与权限列表" tabindex="0">
         <table class="sz-table sz-wide-table sz-role-table">
-            <thead><tr><th>ID</th><th>身份码</th><th>身份名称</th><th>关联账号数</th><th>权限数</th><th>操作</th></tr></thead>
+            <thead><tr><th>ID</th><th>身份名称</th><th>关联账号数</th><th>权限数</th><th>操作</th></tr></thead>
             <tbody>
             <c:forEach items="${roles}" var="r">
                 <tr>
                     <td><c:out value="${r.id}"/></td>
-                    <td><code><c:out value="${r.roleCode}"/></code></td>
                     <td><c:out value="${r.roleName}"/></td>
                     <td><c:out value="${r.userCount}"/></td>
                     <td><c:out value="${r.funcCount}"/></td>
                     <td>
-                        <c:choose>
-                            <c:when test="${r.isSuper == 1}"><span class="sz-hint">全部权限（不可配置）</span></c:when>
-                            <c:otherwise><a class="sz-button" href="${ctx}/admin/role/${r.id}/func">配置权限</a></c:otherwise>
-                        </c:choose>
+                        <a class="sz-button" href="${ctx}/admin/role/${r.id}/func">配置权限</a>
                     </td>
                 </tr>
             </c:forEach>
