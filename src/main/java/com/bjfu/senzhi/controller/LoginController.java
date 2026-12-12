@@ -83,6 +83,10 @@ public class LoginController {
             session.setAttribute(LoginInterceptor.SESSION_USER, user);
             session.setMaxInactiveInterval(30 * 60); // 30 分钟
 
+            // 超管登录后固定进系统概览，不回到登录前页面
+            if (roleService.hasRole(user.getId(), "SUPER_ADMIN")) {
+                return "redirect:/admin/overview";
+            }
             if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
                 return "redirect:" + redirect;
             }
