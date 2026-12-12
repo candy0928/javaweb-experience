@@ -62,15 +62,16 @@ public class OverviewServiceImpl implements OverviewService {
         String category = asString(f.get("category"));
         String from = asString(f.get("from"));
         String to = asString(f.get("to"));
+        String mediaType = asString(f.get("mediaType"));
 
         int page = pageNum < 1 ? 1 : pageNum;
-        int total = mapper.countSample(speciesId, orgId, areaId, category, from, to);
+        int total = mapper.countSample(speciesId, orgId, areaId, category, mediaType, from, to);
         int totalPages = total == 0 ? 1 : (total + pageSize - 1) / pageSize;
         if (page > totalPages) {
             page = totalPages;
         }
         List<Map<String, Object>> rows =
-                mapper.selectSamplePage(speciesId, orgId, areaId, category, from, to, (page - 1) * pageSize, pageSize);
+                mapper.selectSamplePage(speciesId, orgId, areaId, category, mediaType, from, to, (page - 1) * pageSize, pageSize);
 
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("rows", rows == null ? new ArrayList<Map<String, Object>>() : rows);
@@ -88,6 +89,8 @@ public class OverviewServiceImpl implements OverviewService {
         for (Map<String, Object> row : rows) {
             long value = toLong(row.get("total"));
             row.put("total", Long.valueOf(value));
+            row.put("image", Long.valueOf(toLong(row.get("image"))));
+            row.put("audio", Long.valueOf(toLong(row.get("audio"))));
             if (value > max) {
                 max = value;
             }

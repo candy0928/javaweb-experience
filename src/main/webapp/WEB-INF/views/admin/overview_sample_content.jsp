@@ -25,6 +25,7 @@
         · 分类 <c:out value="${empty filter.category ? '不限' : filter.category}"/>
         · 单位 <c:out value="${empty filter.orgId ? '不限' : filter.orgId}"/>
         · 作业区 <c:out value="${empty filter.areaId ? '不限' : filter.areaId}"/>
+        · 介质 <c:out value="${empty filter.mediaType ? '不限' : (filter.mediaType eq 'AUDIO' ? '音频' : '图像')}"/>
         · 日期 <c:out value="${empty filter.from ? '不限' : filter.from}"/> ~ <c:out value="${empty filter.to ? '不限' : filter.to}"/>
     </p>
 
@@ -49,24 +50,32 @@
     <div class="sz-table-scroll" role="region" aria-label="样本明细，可横向滚动" tabindex="0">
         <table class="sz-table">
             <thead><tr>
-                <th>样本 ID</th><th>物种</th><th>学名</th><th>介质</th><th>状态</th><th>来源</th><th>采集时间</th><th>作业区</th><th>单位</th>
+                <th>样本 ID</th><th>物种</th><th>学名</th><th>介质</th><th>状态</th><th>来源</th><th>采集时间</th><th>单位</th><th>操作</th>
             </tr></thead>
             <tbody>
             <c:forEach items="${rows}" var="r">
                 <tr>
                     <td><c:out value="${r.id}"/></td>
-                    <td><c:out value="${empty r.speciesName ? '待鉴定' : r.speciesName}"/></td>
+                    <td>
+                        <c:choose>
+                            <c:when test="${empty r.speciesName}">待鉴定</c:when>
+                            <c:otherwise><a class="sz-text-link" href="${ctx}/species/${r.speciesId}"><c:out value="${r.speciesName}"/></a></c:otherwise>
+                        </c:choose>
+                    </td>
                     <td><c:out value="${r.latinName}"/></td>
                     <td><c:out value="${r.mediaType eq 'AUDIO' ? '音频' : '图像'}"/></td>
                     <td><c:out value="${r.sampleStatus}"/></td>
-                    <td><c:out value="${r.sourceType}"/></td>
+                    <td><c:out value="${r.sourceType eq 'IDENTIFY' ? '识别任务' : r.sourceType}"/></td>
                     <td><c:out value="${r.collectTime}"/></td>
-                    <td><c:out value="${r.areaName}"/></td>
-                    <td><c:out value="${r.orgName}"/></td>
+                    <td><c:out value="${empty r.orgName ? '—' : r.orgName}"/></td>
+                    <td>
+                        <a class="sz-text-link" href="${ctx}/identify/task/${r.id}">样本详情</a>
+                        <c:if test="${not empty r.speciesId}"><a class="sz-text-link" href="${ctx}/species/${r.speciesId}">物种介绍</a></c:if>
+                    </td>
                 </tr>
             </c:forEach>
             <c:if test="${empty rows}">
-                <tr><td colspan="9" class="sz-state sz-state-empty">当前条件下没有样本。样本灌入后这里会列出真实记录</td></tr>
+                <tr><td colspan="9" class="sz-state sz-state-empty">当前条件下没有样本。</td></tr>
             </c:if>
             </tbody>
         </table>
@@ -77,12 +86,14 @@
         <c:url var="prevUrl" value="/admin/overview/sample">
             <c:param name="speciesId" value="${filter.speciesId}"/><c:param name="category" value="${filter.category}"/>
             <c:param name="orgId" value="${filter.orgId}"/><c:param name="areaId" value="${filter.areaId}"/>
+            <c:param name="mediaType" value="${filter.mediaType}"/>
             <c:param name="from" value="${filter.from}"/><c:param name="to" value="${filter.to}"/>
             <c:param name="pageNum" value="${pageNum - 1}"/>
         </c:url>
         <c:url var="nextUrl" value="/admin/overview/sample">
             <c:param name="speciesId" value="${filter.speciesId}"/><c:param name="category" value="${filter.category}"/>
             <c:param name="orgId" value="${filter.orgId}"/><c:param name="areaId" value="${filter.areaId}"/>
+            <c:param name="mediaType" value="${filter.mediaType}"/>
             <c:param name="from" value="${filter.from}"/><c:param name="to" value="${filter.to}"/>
             <c:param name="pageNum" value="${pageNum + 1}"/>
         </c:url>

@@ -87,7 +87,7 @@
 .sz-ov2-filter label > span { padding-left: 2px; }
 .sz-ov2-filter select, .sz-ov2-filter input { min-height: 38px; padding: 0 10px; border: 1px solid #dfe7e4; border-radius: 6px; background: #fff; font-size: 14px; color: #1f3b34; }
 .sz-ov2-filter .sz-button { min-height: 38px; }
-.sz-ov2-kpis { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 14px; }
+.sz-ov2-kpis { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
 .sz-ov2-kpi { display: block; padding: 18px 20px; border: 1px solid #e4ece8; border-radius: 12px; background: var(--color-card); }
 .sz-ov2-ico { flex: none; width: 38px; height: 38px; display: grid; place-items: center; border-radius: 50%; background: #eaf5ef; color: #2f7d5e; }
 .sz-ov2-ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
@@ -95,10 +95,12 @@
 .sz-ov2-kpi-value { margin: 6px 0 4px; font-size: 26px; line-height: 1.1; font-weight: 700; color: #1f3b34; letter-spacing: .2px; }
 .sz-ov2-kpi-value span { font-size: 15px; font-weight: 500; color: #7b8f87; }
 .sz-ov2-kpi-sub { margin: 0; font-size: 12px; line-height: 1.6; color: #73877f; }
-.sz-ov2-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); grid-template-areas: "map side" "top5 top5"; gap: 16px; align-items: stretch; }
+.sz-ov2-grid { display: grid; grid-template-columns: minmax(0, 1.42fr) minmax(0, 1fr); grid-template-areas: "map side" "samples top5"; gap: 16px; align-items: stretch; }
 .sz-ov2-map-panel { grid-area: map; }
-.sz-ov2-side { grid-area: side; display: grid; gap: 16px; grid-template-rows: auto auto; align-content: start; }
+
 .sz-ov2-top5-panel { grid-area: top5; }
+.sz-ov2-task-panel { grid-area: side; }
+.sz-ov2-samples-panel { grid-area: samples; }
 .sz-ov2-panel { padding: 18px 20px; border: 1px solid #e4ece8; border-radius: 12px; background: var(--color-card); min-width: 0; }
 .sz-ov2-panel h2 { margin: 0 0 14px; font-size: 16px; font-weight: 650; color: #1f3b34; }
 .sz-ov2-empty { margin: 0; padding: 22px; border: 1px dashed #dfe7e4; border-radius: 8px; color: #7b8f87; font-size: 13px; }
@@ -162,3 +164,22 @@
 .sz-ov2-kpi-label { margin-bottom: 2px; }
 .sz-ov2-side .sz-ov2-panel { align-self: start; }
 .sz-ov2-side .sz-ov2-samples { gap: 13px; }
+
+/* 各物种样本量 + 样本统计明细 */
+.sz-ov2-bars { list-style: none; margin: 4px 0 0; padding: 0; display: grid; gap: 16px; }
+.sz-ov2-bars li { display: grid; grid-template-columns: 72px minmax(0, 1fr) 44px; align-items: center; gap: 12px; }
+.sz-ov2-bar-name { font-size: 13px; color: #3f554e; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sz-ov2-bar-name a { color: inherit; text-decoration: none; }
+.sz-ov2-bar-name a:hover { color: #2f7d5e; }
+.sz-ov2-bar-track { height: 14px; border-radius: 3px; background: #f1f5f3; }
+.sz-ov2-bar-total { display: flex; height: 100%; border-radius: 3px; overflow: hidden; }
+.sz-ov2-bar-total .is-image { background: #2f7d5e; }
+.sz-ov2-bar-total .is-audio { background: #b9dfca; }
+.sz-ov2-bar-value { text-align: right; font-size: 13px; font-weight: 600; color: #3f554e; }
+.sz-ov2-legend-line { display: flex; align-items: center; gap: 6px; margin: 16px 0 0; font-size: 12px; color: #73877f; }
+.sz-ov2-legend-line span { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+.sz-ov2-legend-line .is-image { background: #2f7d5e; margin-left: 4px; }
+.sz-ov2-legend-line .is-audio { background: #b9dfca; margin-left: 12px; }
+.sz-ov2-count { color: #2f7d5e; font-weight: 600; text-decoration: none; }
+.sz-ov2-count:hover { text-decoration: underline; }
+.sz-ov2-table td:first-child { min-width: 120px; }

@@ -108,7 +108,9 @@
     </select>
 
     <select id="topSpeciesSamples" resultType="java.util.LinkedHashMap">
-        SELECT sp.id AS speciesId, sp.name_cn AS name, sp.category AS category, COUNT(DISTINCT t.id) AS total
+        SELECT sp.id AS speciesId, sp.name_cn AS name, sp.category AS category, COUNT(DISTINCT t.id) AS total,
+               COUNT(DISTINCT CASE WHEN t.media_type = 'IMAGE' THEN t.id END) AS image,
+               COUNT(DISTINCT CASE WHEN t.media_type = 'AUDIO' THEN t.id END) AS audio
         FROM identify_result r
         JOIN identify_task t ON t.id = r.task_id AND t.deleted = 0
         JOIN species sp ON sp.id = r.species_id AND sp.deleted = 0
@@ -182,34 +184,36 @@
     </select>
 
     <sql id="sampleWhere">
-        WHERE s2.deleted = 0
-        <if test="speciesId != null">AND s2.species_id = #{speciesId}</if>
-        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
-        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+        WHERE t.deleted = 0
+        <if test="speciesId != null">AND r.species_id = #{speciesId}</if>
+        <if test="orgId != null">AND t.org_id = #{orgId}</if>
         <if test="category != null and category != ''">AND sp.category = #{category}</if>
-        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
-        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+        <if test="mediaType != null and mediaType != ''">AND t.media_type = #{mediaType}</if>
+        <if test="from != null and from != ''">AND t.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND t.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
     </sql>
 
     <select id="selectSamplePage" resultType="java.util.LinkedHashMap">
-        SELECT s2.id AS id, s2.media_type AS mediaType, s2.sample_status AS sampleStatus,
-               s2.source_type AS sourceType, s2.audit_status AS auditStatus,
-               DATE_FORMAT(s2.collect_time, '%Y-%m-%d %H:%i') AS collectTime,
-               s2.file_id AS fileId, sp.name_cn AS speciesName, sp.name_latin AS latinName,
-               a.area_name AS areaName, o.org_name AS orgName
-        FROM species_sample s2
-        LEFT JOIN species sp ON sp.id = s2.species_id
-        LEFT JOIN work_area a ON a.id = s2.work_area_id
-        LEFT JOIN sys_org o ON o.id = s2.org_id
+        SELECT t.id AS id, t.media_type AS mediaType, t.status AS sampleStatus,
+               'IDENTIFY' AS sourceType, NULL AS auditStatus,
+               DATE_FORMAT(t.create_time, '%Y-%m-%d %H:%i') AS collectTime,
+               t.file_id AS fileId, r.species_id AS speciesId, sp.name_cn AS speciesName, sp.name_latin AS latinName,
+               NULL AS areaName, o.org_name AS orgName
+        FROM identify_task t
+        LEFT JOIN identify_result r ON r.task_id = t.id AND r.deleted = 0
+        LEFT JOIN species sp ON sp.id = r.species_id
+        LEFT JOIN sys_org o ON o.id = t.org_id
         <include refid="sampleWhere"/>
-        ORDER BY s2.id DESC
+        GROUP BY t.id
+        ORDER BY t.id DESC
         LIMIT #{offset}, #{limit}
     </select>
 
     <select id="countSample" resultType="int">
-        SELECT COUNT(*)
-        FROM species_sample s2
-        LEFT JOIN species sp ON sp.id = s2.species_id
+        SELECT COUNT(DISTINCT t.id)
+        FROM identify_task t
+        LEFT JOIN identify_result r ON r.task_id = t.id AND r.deleted = 0
+        LEFT JOIN species sp ON sp.id = r.species_id
         <include refid="sampleWhere"/>
     </select>
 

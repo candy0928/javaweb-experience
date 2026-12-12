@@ -54,11 +54,13 @@ public interface OverviewMapper {
                                                @Param("orgId") Long orgId, @Param("areaId") Long areaId,
                                                @Param("category") String category,
                                                @Param("from") String from, @Param("to") String to,
+                                                 @Param("mediaType") String mediaType,
                                                @Param("offset") int offset, @Param("limit") int limit);
 
     int countSample(@Param("speciesId") Long speciesId,
                     @Param("orgId") Long orgId, @Param("areaId") Long areaId,
                     @Param("category") String category,
+                      @Param("mediaType") String mediaType,
                     @Param("from") String from, @Param("to") String to);
 
     /** 筛选下拉用的作业区列表 */
