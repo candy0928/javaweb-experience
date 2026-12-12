@@ -201,3 +201,6 @@
 @media (max-width: 640px) {
     .sz-ov2-top .sz-ov2-kpis { grid-template-columns: 1fr; }
 }
+
+/* 待办数量：有积压标红，0 保持常规颜色 */
+.sz-ov2-todos li b.is-alert { color: #c0392b; }

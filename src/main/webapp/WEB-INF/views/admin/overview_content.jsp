@@ -70,9 +70,9 @@
         <article class="sz-ov2-panel sz-ov2-todos">
         <h2>待办</h2>
         <ul>
-            <li><span>待审核帖文</span><b><c:out value="${todos.postsPending}"/></b><a href="${ctx}/admin/community/post/list">内容审核台 →</a></li>
-            <li><span>待分派专家问题</span><b><c:out value="${todos.questionsUnassigned}"/></b><a href="${ctx}/expert/question/list">专家问题 →</a></li>
-            <li><span>待验收任务</span><b><c:out value="${todos.tasksPendingCheck}"/></b><a href="${ctx}/field/task/list">任务列表 →</a></li>
+            <li><span>待审核帖文</span><b class="${todos.postsPending > 0 ? 'is-alert' : ''}"><c:out value="${todos.postsPending}"/></b><a href="${ctx}/admin/community/post/list">内容审核台 →</a></li>
+            <li><span>待分派专家问题</span><b class="${todos.questionsUnassigned > 0 ? 'is-alert' : ''}"><c:out value="${todos.questionsUnassigned}"/></b><a href="${ctx}/expert/question/list">专家问题 →</a></li>
+            <li><span>待验收任务</span><b class="${todos.tasksPendingCheck > 0 ? 'is-alert' : ''}"><c:out value="${todos.tasksPendingCheck}"/></b><a href="${ctx}/field/task/list">任务列表 →</a></li>
         </ul>
     </article>
     </div>
