@@ -204,3 +204,14 @@
 
 /* 待办数量：有积压标红，0 保持常规颜色 */
 .sz-ov2-todos li b.is-alert { color: #c0392b; }
+
+/* 作业任务状态：放大环形图并在卡片内垂直居中 */
+.sz-ov2-task-panel { display: flex; flex-direction: column; }
+.sz-ov2-task-panel .sz-ov2-donut-wrap {
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    gap: 30px;
+}
+.sz-ov2-task-panel .sz-ov2-donut { width: 190px; height: 190px; }
+.sz-ov2-task-panel .sz-ov2-donut::after { inset: 36px; }
