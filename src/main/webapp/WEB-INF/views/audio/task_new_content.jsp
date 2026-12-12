@@ -13,7 +13,7 @@
                 <div class="sz-audio-file-row"><label for="sound-file">选择音频</label><input id="sound-file" name="file" type="file" accept=".mp3,.wav,audio/mpeg,audio/wav,audio/x-wav" data-sound-file><button type="submit" class="sz-button sz-audio-primary" data-sound-upload-button>上传音频</button></div>
                 <progress max="100" value="0" data-sound-progress aria-label="音频上传进度" hidden></progress>
             </form>
-            <p class="sz-sound-feedback" data-sound-feedback role="status" aria-live="polite"><c:choose><c:when test="${not empty uploadedFile}">已载入你的音频，可直接试听并开始辨识。</c:when><c:otherwise>上传成功后，点击下方按钮开始辨识。</c:otherwise></c:choose></p>
+            <p class="sz-sound-feedback" data-sound-feedback role="status" aria-live="polite"><c:choose><c:when test="${not empty uploadedFile}">已载入你的音频，可直接试听并开始辨识。</c:when><c:otherwise></c:otherwise></c:choose></p>
         </section>
         <section class="sz-audio-preview" data-sound-player <c:if test="${empty uploadedFile}">hidden</c:if> aria-labelledby="sound-preview-title">
             <div class="sz-audio-preview-title"><h2 id="sound-preview-title">音频试听</h2><span>先听一听，再开始</span></div>

@@ -92,6 +92,8 @@
     var lock = e.target.closest('[data-guest-lock="true"]');
     if (!lock) { return; }
     if (e.target.closest('[data-auth-open], a[href*="/login"]')) { return; }
+    // 只有点到按钮/链接/表单控件才提示登录；点空白区域不打扰
+    if (!e.target.closest('button, a, input, select, textarea, label, [role="button"]')) { return; }
     e.preventDefault();
     e.stopPropagation();
     // 就在当前页弹登录框，登录成功后停留在本页（不跳回首页）
