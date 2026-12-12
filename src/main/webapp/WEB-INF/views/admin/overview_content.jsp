@@ -147,6 +147,8 @@
                     <c:set var="otherImage" value="${ov.samples.image - topImage > 0 ? ov.samples.image - topImage : 0}"/>
                     <c:set var="otherAudio" value="${ov.samples.audio - topAudio > 0 ? ov.samples.audio - topAudio : 0}"/>
                     <c:set var="otherTotal" value="${otherImage + otherAudio}"/>
+                    <c:set var="barMax" value="${empty ov.topSpecies[0] ? 0 : ov.topSpecies[0].total}"/>
+                    <c:if test="${otherTotal > barMax}"><c:set var="barMax" value="${otherTotal}"/></c:if>
                     <ul class="sz-ov2-bars">
                         <c:forEach items="${ov.topSpecies}" var="row">
                             <li>
@@ -157,7 +159,7 @@
                         </c:forEach>
                         <li>
                             <span class="sz-ov2-bar-name">其他物种</span>
-                            <span class="sz-ov2-bar-track"><span class="sz-ov2-bar-total" style="width:${empty ov.topSpecies[0] ? 0 : (ov.topSpecies[0].total == 0 ? 0 : otherTotal * 100 / ov.topSpecies[0].total)}%"><span class="is-image" style="width:${otherTotal == 0 ? 0 : otherImage * 100 / otherTotal}%"></span><span class="is-audio" style="width:${otherTotal == 0 ? 0 : otherAudio * 100 / otherTotal}%"></span></span></span>
+                            <span class="sz-ov2-bar-track"><span class="sz-ov2-bar-total" style="width:${empty ov.topSpecies[0] ? 0 : (otherTotal * 100 / ov.topSpecies[0].total > 100 ? 100 : otherTotal * 100 / ov.topSpecies[0].total)}%"><span class="is-image" style="width:${otherTotal == 0 ? 0 : otherImage * 100 / otherTotal}%"></span><span class="is-audio" style="width:${otherTotal == 0 ? 0 : otherAudio * 100 / otherTotal}%"></span></span></span>
                             <span class="sz-ov2-bar-value"><c:out value="${otherTotal}"/></span>
                         </li>
                     </ul>
@@ -212,7 +214,6 @@
                         </c:if>
                         </tbody>
                     </table>
-                    <p class="sz-ov2-hint">点击数量进入同一筛选条件下的样本明细</p>
                 </c:otherwise>
             </c:choose>
         </article>
