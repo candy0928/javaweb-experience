@@ -42,7 +42,7 @@
         SELECT
             COUNT(*)                                                              AS total,
             SUM(CASE WHEN o.status IN ('APPROVED','PUBLISHED') THEN 1 ELSE 0 END)  AS approved,
-            SUM(CASE WHEN o.status IN ('PENDING','REVIEW') THEN 1 ELSE 0 END)      AS pending,
+            SUM(CASE WHEN o.status NOT IN ('APPROVED','PUBLISHED') THEN 1 ELSE 0 END) AS pending,
             COUNT(DISTINCT o.species_id)                                          AS coveredSpecies
         FROM observation o
         LEFT JOIN species sp ON sp.id = o.species_id

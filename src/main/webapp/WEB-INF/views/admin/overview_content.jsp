@@ -34,37 +34,47 @@
     </form>
 
     <%-- ① 关键指标 --%>
-    <div class="sz-ov2-kpis">
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">物种总数</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.species.total}"/></p>
-            <p class="sz-ov2-kpi-sub">动物 <c:out value="${ov.species.animal}"/> · 植物 <c:out value="${ov.species.plant}"/></p>
-        </article>
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">样本总数</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.samples.total}"/></p>
-            <p class="sz-ov2-kpi-sub">图像 <c:out value="${ov.samples.image}"/> · 音频 <c:out value="${ov.samples.audio}"/></p>
-        </article>
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">作业任务</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.field.tasks}"/></p>
-            <p class="sz-ov2-kpi-sub">进行中 <c:out value="${ov.field.tasksRunning}"/> · 已完成 <c:out value="${ov.field.tasksDone}"/></p>
-        </article>
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">作业区 / 样点</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.field.areas}"/> <span>/ <c:out value="${ov.field.sites}"/></span></p>
-            <p class="sz-ov2-kpi-sub">分区 <c:out value="${ov.field.zones}"/> · 覆盖单位 <c:out value="${ov.field.orgs}"/> 个</p>
-        </article>
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">观察记录</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.observations.total}"/></p>
-            <p class="sz-ov2-kpi-sub">已通过 <c:out value="${ov.observations.approved}"/> · 待审核 <c:out value="${ov.observations.pending}"/></p>
-        </article>
-        <article class="sz-ov2-kpi">
-            <p class="sz-ov2-kpi-label">单位 / 用户</p>
-            <p class="sz-ov2-kpi-value"><c:out value="${ov.field.orgs}"/> <span>/ <c:out value="${ov.users.total}"/></span></p>
-            <p class="sz-ov2-kpi-sub">启用 <c:out value="${ov.users.enabled}"/> · 禁用 <c:out value="${ov.users.disabled}"/></p>
-        </article>
+    <div class="sz-ov2-top">
+        <div class="sz-ov2-kpis">
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">物种总数</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.species.total}"/></p>
+                <p class="sz-ov2-kpi-sub">动物 <c:out value="${ov.species.animal}"/> · 植物 <c:out value="${ov.species.plant}"/></p>
+            </article>
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">样本总数</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.samples.total}"/></p>
+                <p class="sz-ov2-kpi-sub">图像 <c:out value="${ov.samples.image}"/> · 音频 <c:out value="${ov.samples.audio}"/></p>
+            </article>
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">作业区 / 样点</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.field.areas}"/> <span>/ <c:out value="${ov.field.sites}"/></span></p>
+                <p class="sz-ov2-kpi-sub">分区 <c:out value="${ov.field.zones}"/> · 覆盖单位 <c:out value="${ov.field.orgs}"/> 个</p>
+            </article>
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">观察记录</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.observations.total}"/></p>
+                <p class="sz-ov2-kpi-sub">已通过 <c:out value="${ov.observations.approved}"/> · 待审核 <c:out value="${ov.observations.pending}"/></p>
+            </article>
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">作业任务</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.field.tasks}"/></p>
+                <p class="sz-ov2-kpi-sub">进行中 <c:out value="${ov.field.tasksRunning}"/> · 已完成 <c:out value="${ov.field.tasksDone}"/></p>
+            </article>
+            <article class="sz-ov2-kpi">
+                <p class="sz-ov2-kpi-label">单位 / 用户</p>
+                <p class="sz-ov2-kpi-value"><c:out value="${ov.field.orgs}"/> <span>/ <c:out value="${ov.users.total}"/></span></p>
+                <p class="sz-ov2-kpi-sub">启用 <c:out value="${ov.users.enabled}"/> · 禁用 <c:out value="${ov.users.disabled}"/></p>
+            </article>
+        </div>
+        <article class="sz-ov2-panel sz-ov2-todos">
+        <h2>待办</h2>
+        <ul>
+            <li><span>待审核帖文</span><b><c:out value="${todos.postsPending}"/></b><a href="${ctx}/admin/community/post/list">内容审核台 →</a></li>
+            <li><span>待分派专家问题</span><b><c:out value="${todos.questionsUnassigned}"/></b><a href="${ctx}/expert/question/list">专家问题 →</a></li>
+            <li><span>待验收任务</span><b><c:out value="${todos.tasksPendingCheck}"/></b><a href="${ctx}/field/task/list">任务列表 →</a></li>
+        </ul>
+    </article>
     </div>
 
     <div class="sz-ov2-grid">
@@ -220,15 +230,7 @@
     </div>
 
     <%-- ③ 待办 --%>
-    <article class="sz-ov2-panel sz-ov2-todos">
-        <h2>待办</h2>
-        <ul>
-            <li><span>待审核帖文</span><b><c:out value="${todos.postsPending}"/></b><a href="${ctx}/admin/community/post/list">内容审核台 →</a></li>
-            <li><span>待分派专家问题</span><b><c:out value="${todos.questionsUnassigned}"/></b><a href="${ctx}/expert/question/list">专家问题 →</a></li>
-            <li><span>待验收任务</span><b><c:out value="${todos.tasksPendingCheck}"/></b><a href="${ctx}/field/task/list">任务列表 →</a></li>
-            <li><span>需补正任务</span><b><c:out value="${todos.tasksCorrecting}"/></b><a href="${ctx}/field/task/list">任务列表 →</a></li>
-        </ul>
-    </article>
+    
 
 </section>
 
