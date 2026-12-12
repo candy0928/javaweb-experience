@@ -249,14 +249,14 @@ public class UserServiceImpl implements UserService {
         if (rawOld == null || rawOld.isEmpty()) {
             throw new BizException(422, "请输入原密码");
         }
+        if (rawNew != null && rawNew.equals(rawOld)) {
+            throw new BizException(422, "新密码不能与原密码相同");
+        }
         if (rawNew == null || rawNew.length() < 6 || rawNew.length() > 32) {
             throw new BizException(422, "新密码长度需为 6-32 位");
         }
         if (!rawNew.matches(".*[A-Za-z].*") || !rawNew.matches(".*\\d.*")) {
             throw new BizException(422, "新密码需同时包含字母和数字");
-        }
-        if (rawNew.equals(rawOld)) {
-            throw new BizException(422, "新密码不能与原密码相同");
         }
         SysUser user = userMapper.selectById(userId);
         if (user == null) {
