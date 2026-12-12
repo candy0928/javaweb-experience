@@ -37,7 +37,6 @@
     <%-- ① 关键指标 --%>
     <div class="sz-ov2-kpis">
         <article class="sz-ov2-kpi">
-            <span class="sz-ov2-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20 4C11 4 5 8 5 15c0 3 2 5 5 5 7 0 10-6 10-16Z"/><path d="M4 21c2-6 6-9 11-11"/></svg></span>
             <div>
                 <p class="sz-ov2-kpi-label">物种总数</p>
                 <p class="sz-ov2-kpi-value"><c:out value="${ov.species.total}"/></p>
@@ -45,7 +44,6 @@
             </div>
         </article>
         <article class="sz-ov2-kpi">
-            <span class="sz-ov2-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 21s7-6 7-12a7 7 0 1 0-14 0c0 6 7 12 7 12Z"/><circle cx="12" cy="9" r="2.5"/></svg></span>
             <div>
                 <p class="sz-ov2-kpi-label">作业区 / 分区 / 样点</p>
                 <p class="sz-ov2-kpi-value"><c:out value="${ov.field.areas}"/> / <c:out value="${ov.field.zones}"/> / <c:out value="${ov.field.sites}"/></p>
@@ -53,7 +51,6 @@
             </div>
         </article>
         <article class="sz-ov2-kpi">
-            <span class="sz-ov2-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8 10h8M8 14h8M8 18h5"/></svg></span>
             <div>
                 <p class="sz-ov2-kpi-label">任务总数</p>
                 <p class="sz-ov2-kpi-value"><c:out value="${ov.field.tasks}"/></p>
@@ -61,7 +58,6 @@
             </div>
         </article>
         <article class="sz-ov2-kpi">
-            <span class="sz-ov2-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 9 5-9 5-9-5 9-5Z"/><path d="m4 13 8 4 8-4M4 17l8 4 8-4"/></svg></span>
             <div>
                 <p class="sz-ov2-kpi-label">样本总数</p>
                 <p class="sz-ov2-kpi-value"><c:out value="${ov.samples.total}"/></p>
@@ -69,7 +65,6 @@
             </div>
         </article>
         <article class="sz-ov2-kpi">
-            <span class="sz-ov2-ico" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16 14.6c2.8.2 5 2.2 5 5.4"/></svg></span>
             <div>
                 <p class="sz-ov2-kpi-label">用户与单位</p>
                 <p class="sz-ov2-kpi-value"><c:out value="${ov.users.total}"/> <span>/ <c:out value="${ov.field.orgs}"/></span></p>
@@ -145,19 +140,7 @@
                 </c:choose>
             </article>
 
-            <article class="sz-ov2-panel">
-                <h2>近 7 天观察记录趋势</h2>
-                <div class="sz-ov2-trend" data-ov-trend></div>
-                <c:set var="trendJson" value="["/>
-                <c:forEach items="${ov.trend}" var="p" varStatus="st">
-                    <c:set var="trendJson" value="${trendJson}${st.first ? '' : ','}{\"label\":\"${p.label}\",\"total\":${p.total}}"/>
-                </c:forEach>
-                <c:set var="trendJson" value="${trendJson}]"/>
-                <script type="application/json" id="sz-ov-trend-data"><c:out value="${trendJson}" escapeXml="false"/></script>
-            </article>
-        </div>
-
-        <article class="sz-ov2-panel sz-ov2-samples-panel">
+            <article class="sz-ov2-panel sz-ov2-samples-panel">
             <h2>各类样本数量</h2>
             <c:choose>
                 <c:when test="${ov.samples.total == 0}">
@@ -185,6 +168,9 @@
                 </c:otherwise>
             </c:choose>
         </article>
+        </div>
+
+        
 
         <article class="sz-ov2-panel sz-ov2-top5-panel">
             <h2>物种样本明细（Top 5）</h2>
@@ -239,40 +225,4 @@
     <p class="sz-ov2-meta">统计时间：<c:out value="${statTime}"/> ｜ 口径：物种/观察按 ID 去重；样本按识别任务去重（图像/音频），逻辑删不计入。</p>
 </section>
 
-<script>
-(function () {
-    var box = document.querySelector('[data-ov-trend]');
-    var dataNode = document.getElementById('sz-ov-trend-data');
-    if (!box || !dataNode) { return; }
-    var data;
-    try { data = JSON.parse(dataNode.textContent || '[]'); } catch (e) { return; }
-    if (!data.length) { return; }
-    var w = 560, h = 180, pl = 36, pr = 14, pt = 14, pb = 28;
-    var max = 0;
-    data.forEach(function (d) { max = Math.max(max, Number(d.total) || 0); });
-    if (max <= 0) {
-        box.innerHTML = '<p class="sz-ov2-trend-empty">近 7 天暂无观察记录</p>';
-        return;
-    }
-    var stepX = (w - pl - pr) / Math.max(1, data.length - 1);
-    var pts = data.map(function (d, i) {
-        return [pl + i * stepX, pt + (h - pt - pb) * (1 - (Number(d.total) || 0) / max)];
-    });
-    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
-    var area = pl + ',' + (h - pb) + ' ' + line + ' ' + (pl + (data.length - 1) * stepX) + ',' + (h - pb);
-    var svg = '<svg viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="none" role="img" aria-label="近7天观察记录趋势">';
-    svg += '<line x1="' + pl + '" y1="' + (h - pb) + '" x2="' + (w - pr) + '" y2="' + (h - pb) + '" class="sz-ov2-axis"/>';
-    svg += '<line x1="' + pl + '" y1="' + (h - pb) / 2 + '" x2="' + (w - pr) + '" y2="' + (h - pb) / 2 + '" class="sz-ov2-gridline"/>';
-    svg += '<polygon points="' + area + '" class="sz-ov2-area"/>';
-    svg += '<polyline points="' + line + '" class="sz-ov2-line"/>';
-    pts.forEach(function (p) { svg += '<circle cx="' + p[0] + '" cy="' + p[1] + '" r="3" class="sz-ov2-point"/>'; });
-    svg += '<text x="' + (pl - 8) + '" y="' + (pt + 4) + '" text-anchor="end" class="sz-ov2-ytick">' + max + '</text>';
-    svg += '<text x="' + (pl - 8) + '" y="' + (h - pb) + '" text-anchor="end" class="sz-ov2-ytick">0</text>';
-    data.forEach(function (d, i) {
-        if (i % Math.ceil(data.length / 7) !== 0 && i !== data.length - 1) { return; }
-        svg += '<text x="' + (pl + i * stepX) + '" y="' + (h - 8) + '" text-anchor="middle" class="sz-ov2-xtick">' + d.label + '</text>';
-    });
-    svg += '</svg>';
-    box.innerHTML = svg;
-})();
-</script>
+
