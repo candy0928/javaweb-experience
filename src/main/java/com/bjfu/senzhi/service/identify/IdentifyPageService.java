@@ -62,5 +62,10 @@ public class IdentifyPageService {
   view.put("results",results);view.put("hasResults",!results.isEmpty());return view;
  }
  public static boolean canTransferObservation(String status,String type,boolean validSpecies){return "SUCCESS".equals(status)&&Arrays.asList("ANIMAL_ID","PLANT_ID").contains(type)&&validSpecies;}
- private Map<String,Object> task(IdentifyTask t){Map<String,Object> row=new LinkedHashMap<>();row.put("id",t.id);row.put("taskNo",t.taskNo);row.put("taskType",t.taskType);row.put("typeLabel",StatusDict.label(StatusDict.IDENTIFY_TYPE,t.taskType));row.put("mediaType",t.mediaType);row.put("status",t.status);row.put("statusLabel",StatusDict.label(StatusDict.IDENTIFY_TASK,t.status));row.put("callMode",t.callMode);row.put("createTime",t.createTime);row.put("finishTime",t.finishTime);row.put("errorReason",t.errorReason);return row;}
+ private static boolean flag(Object value){return Boolean.TRUE.equals(value)||(value instanceof Number && ((Number)value).intValue()!=0);}
+ private Map<String,Object> task(IdentifyTask t){Map<String,Object> row=new LinkedHashMap<>();row.put("id",t.id);row.put("taskNo",t.taskNo);row.put("taskType",t.taskType);row.put("typeLabel",StatusDict.label(StatusDict.IDENTIFY_TYPE,t.taskType));row.put("mediaType",t.mediaType);row.put("status",t.status);row.put("statusLabel",StatusDict.label(StatusDict.IDENTIFY_TASK,t.status));row.put("callMode",t.callMode);row.put("createTime",t.createTime);row.put("finishTime",t.finishTime);row.put("errorReason",t.errorReason);
+  Map<String,Object> state=reviews.deletionStateOwned(t.id,CurrentUser.id());
+  row.put("protectedResult",state==null||flag(state.get("protectedResult")));
+  if(state!=null && "SUCCESS".equals(t.status) && Arrays.asList("ANIMAL_ID","PLANT_ID").contains(t.taskType) && !flag(state.get("hasSpecies")))row.put("statusLabel","待鉴定");
+  return row;}
 }

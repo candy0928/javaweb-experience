@@ -1,9 +1,18 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifyTaskDeleteMapper">
+ <sql id="protectedResult">
+  SELECT 1 FROM identify_result r WHERE r.task_id=identify_task.id
+  AND (identify_task.task_type NOT IN ('ANIMAL_ID','PLANT_ID') OR r.species_id IS NOT NULL
+   OR EXISTS(SELECT 1 FROM verification v WHERE v.object_type='IDENTIFY_RESULT' AND v.object_id=r.id AND v.deleted=0)
+   OR EXISTS(SELECT 1 FROM observation o WHERE o.source_type='IDENTIFY' AND o.source_id=r.id AND o.deleted=0)
+   OR EXISTS(SELECT 1 FROM biz_history h JOIN expert_question q ON q.id=h.obj_id
+    WHERE h.obj_type='EXPERT_QUESTION' AND q.source_type='IDENTIFY' AND q.deleted=0
+    AND h.reason LIKE CONCAT('本人识别结果转专家，结果ID=',r.id,'，%')))
+ </sql>
  <update id="deleteEmptyOwned">
   UPDATE identify_task SET deleted=1,update_by=#{actor},update_time=CURRENT_TIMESTAMP
   WHERE id=#{id} AND submitter_id=#{actor} AND deleted=0
-  AND NOT EXISTS(SELECT 1 FROM identify_result r WHERE r.task_id=identify_task.id)
+  AND NOT EXISTS(<include refid="protectedResult"/>)
  </update>
 </mapper>

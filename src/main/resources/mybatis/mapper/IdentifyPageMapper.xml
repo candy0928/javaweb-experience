@@ -1,6 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="com.bjfu.senzhi.mapper.identify.IdentifyPageMapper">
+ <select id="deletionStateOwned" resultType="map">
+ SELECT EXISTS(<include refid="com.bjfu.senzhi.mapper.identify.IdentifyTaskDeleteMapper.protectedResult"/>) AS protectedResult,
+ EXISTS(SELECT 1 FROM identify_result r WHERE r.task_id=identify_task.id AND r.deleted=0 AND r.species_id IS NOT NULL) AS hasSpecies
+ FROM identify_task WHERE id=#{task} AND submitter_id=#{actor} AND deleted=0
+ </select>
  <select id="reviewsOwned" resultType="map">
  SELECT v.id,v.object_id AS resultId,v.conclusion,v.opinion,v.create_time AS reviewedAt
  FROM verification v JOIN identify_result r ON r.id=v.object_id JOIN identify_task t ON t.id=r.task_id

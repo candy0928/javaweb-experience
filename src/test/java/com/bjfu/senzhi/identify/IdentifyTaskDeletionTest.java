@@ -18,7 +18,7 @@ public class IdentifyTaskDeletionTest {
   };service=new IdentifyTaskDeletionService(tasks,mapper,roles,tx);
  }
  @After public void clean(){RequestContextHolder.resetRequestAttributes();}
- @Test public void batchPartiallySucceedsAndRollsBackFailedItem(){DeleteResult r=service.deleteMine(Arrays.asList(1L,2L,3L,4L));assertEquals(1,r.getSuccessCount());assertEquals(3,r.getFailList().size());assertEquals(4,r.getTotal());assertTrue(deleted.get(1L));assertFalse(deleted.get(3L));assertEquals(4,begins);assertEquals(3,commits);assertEquals(1,rollbacks);assertEquals("已有识别结果，不能删除",r.getFailList().get(0).getReason());assertEquals("删除失败，请稍后重试",r.getFailList().get(1).getReason());}
+ @Test public void batchPartiallySucceedsAndRollsBackFailedItem(){DeleteResult r=service.deleteMine(Arrays.asList(1L,2L,3L,4L));assertEquals(1,r.getSuccessCount());assertEquals(3,r.getFailList().size());assertEquals(4,r.getTotal());assertTrue(deleted.get(1L));assertFalse(deleted.get(3L));assertEquals(4,begins);assertEquals(3,commits);assertEquals(1,rollbacks);assertEquals("已有有效识别结果或关联记录，不能删除",r.getFailList().get(0).getReason());assertEquals("删除失败，请稍后重试",r.getFailList().get(1).getReason());}
  @Test public void duplicateRequestCannotCountTwoSuccesses(){DeleteResult r=service.deleteMine(Arrays.asList(1L,1L));assertEquals(1,r.getSuccessCount());assertEquals(1,r.getFailList().size());}
  @Test public void noPermissionDoesNotStartTransaction(){permission=false;try{service.deleteMine(Arrays.asList(1L));fail();}catch(BizException e){assertEquals(403,e.getCode());}assertEquals(0,begins);}
  @Test public void noLoginRejected(){RequestContextHolder.resetRequestAttributes();try{service.deleteMine(Arrays.asList(1L));fail();}catch(BizException e){assertEquals(401,e.getCode());}}

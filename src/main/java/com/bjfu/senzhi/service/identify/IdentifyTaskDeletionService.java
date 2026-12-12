@@ -28,7 +28,7 @@ public class IdentifyTaskDeletionService {
     Long owner=actor();if(id<1)return "任务编号无效";
     // saveResult采用相同父任务锁；先锁任务再检查结果，避免保存结果与删除交错。
     if(tasks.lockOwned(id,owner)==null)return "任务不存在或无权删除";
-    if(deletes.deleteEmptyOwned(id,owner)!=1)return "已有识别结果，不能删除";
+    if(deletes.deleteEmptyOwned(id,owner)!=1)return "已有有效识别结果或关联记录，不能删除";
     return null;
    });}catch(BizException e){return e.getMessage();}
    catch(RuntimeException e){org.slf4j.LoggerFactory.getLogger(getClass()).warn("识别任务删除失败 id={}",id,e);return "删除失败，请稍后重试";}
