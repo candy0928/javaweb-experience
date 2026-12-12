@@ -31,7 +31,6 @@
         <label><span>结束日期</span><input type="date" name="to" value="<c:out value='${filter.to}'/>"></label>
         <button type="submit" class="sz-button sz-button-primary">查询</button>
         <a class="sz-button" href="${ctx}/admin/overview">重置</a>
-        <c:if test="${filterActive}"><span class="sz-badge">筛选中</span></c:if>
     </form>
 
     <%-- ① 关键指标 --%>
@@ -230,7 +229,6 @@
         </ul>
     </article>
 
-    <p class="sz-ov2-meta">统计时间：<c:out value="${statTime}"/> ｜ 口径：物种/观察按 ID 去重；样本按识别任务去重（图像/音频），逻辑删不计入。</p>
 </section>
 
 
