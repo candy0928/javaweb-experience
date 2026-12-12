@@ -14,11 +14,14 @@
 
     <div class="sz-preview-actions" style="margin:8px 0 10px">
         <c:choose>
-            <c:when test="${not empty loginUser}">
+            <c:when test="${empty loginUser}">
+                <button class="sz-button sz-button-primary" type="button" data-auth-open="login">登录后提问</button>
+            </c:when>
+            <c:when test="${canAsk}">
                 <a class="sz-button sz-button-primary" href="${ctx}/expert/question/new">提出我的问题</a>
             </c:when>
             <c:otherwise>
-                <button class="sz-button sz-button-primary" type="button" data-auth-open="login">登录后提问</button>
+                <span class="sz-hint">当前账号没有提问权限</span>
             </c:otherwise>
         </c:choose>
         <a class="sz-text-link" href="${ctx}/species/list">先逛逛物种图鉴 →</a>

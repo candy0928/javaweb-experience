@@ -20,6 +20,7 @@
     <a class="<c:if test="${kind == 'QA'}">is-active</c:if>" href="${ctx}/expert/question/list?scope=${scope}&kind=QA">问答</a>
 </nav>
 <form action="${ctx}/expert/question/list" method="get" data-list-filter>
+<input type="hidden" name="kind" value="<c:out value='${kind}'/>">
 <label>范围<select class="sz-field" name="scope"><option value="mine" ${scope == 'mine' ? 'selected' : ''}>我的问题</option><c:if test="${isExpert}"><option value="assigned" ${scope == 'assigned' ? 'selected' : ''}>分派给我</option></c:if><c:if test="${canDispatch or canClose}"><option value="manage" ${scope == 'manage' ? 'selected' : ''}>全部管理</option></c:if></select></label>
 <label>状态<select class="sz-field" name="status"><option value="">全部</option><c:forEach items="${statusOptions}" var="option"><option value="${option.key}" ${status == option.key ? 'selected' : ''}><c:out value="${option.value}"/></option></c:forEach></select></label><button class="sz-button" type="submit">查询</button></form>
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"/>
@@ -31,7 +32,7 @@
 <div class="sz-state sz-state-error" role="alert" hidden data-list-error>加载失败，请刷新重试。</div><div class="sz-state sz-state-loading" role="status" hidden data-list-loading>正在加载…</div>
 
 </section>
-<p class="m5-question-ask"><a class="sz-text-link" href="${ctx}/expert/question/new">前去问问题 →</a></p>
+<c:if test="${canAsk}"><p class="m5-question-ask"><a class="sz-text-link" href="${ctx}/expert/question/new">前去问问题 →</a></p></c:if>
 <script src="${ctx}/static/js/m5-question.js?v=20261206b" defer></script>
 
 

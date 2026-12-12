@@ -6,7 +6,7 @@
 <h1 class="m5-qa-title">向专家提问</h1>
 <section class="sz-panel m5-question m5-ask">
 <c:if test="${not empty prefill.sourceId and prefill.sourceType == 'IDENTIFY'}"><p class="m5-ask-hint">已从识别结果预填，可修改；机器结果不代表专家结论。</p></c:if>
-<c:if test="${not empty prefill.sourceId and prefill.sourceType == 'CHAT_MESSAGE'}"><p class="m5-ask-hint">已从问答记录预填，可修改；模拟回答不代表专家结论。</p></c:if>
+<c:if test="${not empty prefill.sourceId and prefill.sourceType == 'CHAT_MESSAGE'}"><p class="m5-ask-hint">已从问答记录预填，可修改；原回答不代表专家结论。</p></c:if>
 <c:if test="${not empty prefill.speciesName}"><aside class="m5-ask-species" aria-label="物种引用" data-species-id="<c:out value='${prefill.speciesId}'/>"><h3><c:out value="${prefill.speciesName}"/></h3><p>档案建设中</p></aside></c:if>
 
 <c:url var="submit" value="/expert/question/create-from-source"/>
