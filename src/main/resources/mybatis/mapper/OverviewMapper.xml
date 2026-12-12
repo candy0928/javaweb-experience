@@ -23,19 +23,19 @@
 
     <select id="sampleCounts" resultType="java.util.LinkedHashMap">
         SELECT
-            COUNT(*)                                                                     AS total,
-            SUM(CASE WHEN s2.media_type = 'IMAGE' THEN 1 ELSE 0 END)                     AS image,
-            SUM(CASE WHEN s2.media_type = 'AUDIO' THEN 1 ELSE 0 END)                     AS audio,
-            SUM(CASE WHEN s2.sample_status = 'UNIDENTIFIED' OR s2.species_id IS NULL THEN 1 ELSE 0 END) AS unidentified,
-            COUNT(DISTINCT s2.species_id)                                                AS coveredSpecies
-        FROM species_sample s2
-        LEFT JOIN species sp ON sp.id = s2.species_id
-        WHERE s2.deleted = 0
-        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
-        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+            COUNT(DISTINCT t.id)                                                        AS total,
+            COUNT(DISTINCT CASE WHEN t.media_type = 'IMAGE' THEN t.id END)              AS image,
+            COUNT(DISTINCT CASE WHEN t.media_type = 'AUDIO' THEN t.id END)              AS audio,
+            COUNT(DISTINCT CASE WHEN r.species_id IS NULL THEN t.id END)                AS unidentified,
+            COUNT(DISTINCT r.species_id)                                                AS coveredSpecies
+        FROM identify_task t
+        LEFT JOIN identify_result r ON r.task_id = t.id AND r.deleted = 0 AND r.species_id IS NOT NULL
+        LEFT JOIN species sp ON sp.id = r.species_id AND sp.deleted = 0
+        WHERE t.deleted = 0
+        <if test="orgId != null">AND t.org_id = #{orgId}</if>
         <if test="category != null and category != ''">AND sp.category = #{category}</if>
-        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
-        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+        <if test="from != null and from != ''">AND t.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND t.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
     </select>
 
     <select id="observationCounts" resultType="java.util.LinkedHashMap">
@@ -108,15 +108,15 @@
     </select>
 
     <select id="topSpeciesSamples" resultType="java.util.LinkedHashMap">
-        SELECT sp.id AS speciesId, sp.name_cn AS name, sp.category AS category, COUNT(*) AS total
-        FROM species_sample s2
-        JOIN species sp ON sp.id = s2.species_id AND sp.deleted = 0
-        WHERE s2.deleted = 0
-        <if test="orgId != null">AND s2.org_id = #{orgId}</if>
-        <if test="areaId != null">AND s2.work_area_id = #{areaId}</if>
+        SELECT sp.id AS speciesId, sp.name_cn AS name, sp.category AS category, COUNT(DISTINCT t.id) AS total
+        FROM identify_result r
+        JOIN identify_task t ON t.id = r.task_id AND t.deleted = 0
+        JOIN species sp ON sp.id = r.species_id AND sp.deleted = 0
+        WHERE r.deleted = 0 AND r.species_id IS NOT NULL
+        <if test="orgId != null">AND t.org_id = #{orgId}</if>
         <if test="category != null and category != ''">AND sp.category = #{category}</if>
-        <if test="from != null and from != ''">AND s2.collect_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
-        <if test="to != null and to != ''">AND s2.collect_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
+        <if test="from != null and from != ''">AND t.create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
+        <if test="to != null and to != ''">AND t.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
         GROUP BY sp.id, sp.name_cn, sp.category
         ORDER BY total DESC, sp.id ASC
         LIMIT #{limit}

@@ -236,7 +236,7 @@
         </ul>
     </article>
 
-    <p class="sz-ov2-meta">统计时间：<c:out value="${statTime}"/> ｜ 口径：物种/样本/观察按 ID 去重，逻辑删不计入，无样本物种显示 0。</p>
+    <p class="sz-ov2-meta">统计时间：<c:out value="${statTime}"/> ｜ 口径：物种/观察按 ID 去重；样本按识别任务去重（图像/音频），逻辑删不计入。</p>
 </section>
 
 <script>
