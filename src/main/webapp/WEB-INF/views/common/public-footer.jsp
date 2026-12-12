@@ -43,7 +43,6 @@
             <a href="${ctx}/#explore">平台简介</a>
             <a href="${ctx}/science">科普内容</a>
             <a href="${ctx}/announcements">平台公告</a>
-            <a href="${ctx}/hello">系统状态</a>
         </nav>
     </div>
     <div class="sz-public-footer-bottom">
