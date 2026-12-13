@@ -33,6 +33,9 @@ public interface UserService {
     /** 当前登录人最新信息（每次从库读，保证禁用/改角色即时生效） */
     SysUser getById(Long id);
 
+    /** 账号是否已存在（注册页失焦校验用，不暴露其它用户信息） */
+    boolean existsByAccount(String account);
+
     /** 账号列表（不分页，骨架自检用） */
     List<UserRow> listAll();
 

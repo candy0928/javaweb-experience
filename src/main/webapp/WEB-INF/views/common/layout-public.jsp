@@ -13,7 +13,7 @@
     <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208h">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
-    <script src="${ctx}/static/js/auth-dialog.js?v=20261206h" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261213c" defer></script>
     <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261208c"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>

@@ -134,6 +134,29 @@
       if (sw) { e.preventDefault(); switchTo(sw.getAttribute('data-auth-switch')); }
     });
 
+    // 注册账号失焦时查重：/auth/check-account 返回 false 表示已存在
+    var regAcc = q('[data-auth-form="register"] input[name="account"]', root);
+    if (regAcc) {
+      regAcc.addEventListener('input', function () { regAcc.setCustomValidity(''); });
+      regAcc.addEventListener('blur', function () {
+        var val = regAcc.value.trim();
+        if (!/^[A-Za-z0-9_]{4,20}$/.test(val)) { regAcc.setCustomValidity(''); return; }
+        var base = root.getAttribute('data-context') || '';
+        fetch(base + '/auth/check-account?account=' + encodeURIComponent(val), { credentials: 'same-origin' })
+          .then(function (r) { return r.json(); })
+          .then(function (res) {
+            if (res && res.code === 0 && res.data === false) {
+              regAcc.setCustomValidity('该账号已被注册');
+              showError('该账号已被注册');
+            } else {
+              regAcc.setCustomValidity('');
+              showError('');
+            }
+          })
+          .catch(function () { /* 网络异常时交给提交兜底 */ });
+      });
+    }
+
     root.addEventListener('submit', function (e) {
       var form = e.target;
       if (form.getAttribute('data-auth-form') !== 'register') return;

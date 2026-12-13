@@ -60,6 +60,7 @@ public class AdminContentController {
         String kw = blank(keyword);
         String cat = blank(category);
         SpeciesAdminService.SpeciessPage page = speciesAdminService.page(kw, cat, pageNum, 20);
+
         model.addAttribute("pageTitle", "物种资料");
         model.addAttribute("pageDesc", "维护物种的中文名、学名、保护级别、生境与形态、资料来源；保存后前台图鉴立即生效。");
         model.addAttribute("pagePerm", PERM_SPECIES);
@@ -77,6 +78,7 @@ public class AdminContentController {
     public String speciesEdit(@RequestParam("id") Long id, Model model) {
         requirePerm(PERM_SPECIES);
         System.out.print("");   // 保持与列表页相同的权限语义
+        //给视图传数据专用；
         model.addAttribute("pageTitle", "编辑物种资料");
         model.addAttribute("pageDesc", "保存后前台图鉴与该物种详情页立即生效。");
         model.addAttribute("pagePerm", PERM_SPECIES);

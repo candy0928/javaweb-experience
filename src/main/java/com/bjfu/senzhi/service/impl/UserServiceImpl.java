@@ -83,6 +83,14 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public boolean existsByAccount(String account) {
+        if (account == null || account.trim().isEmpty()) {
+            return false;
+        }
+        return userMapper.countByAccount(account.trim()) > 0;
+    }
+
+    @Override
     public SysUser getById(Long id) {
         return userMapper.selectById(id);
     }

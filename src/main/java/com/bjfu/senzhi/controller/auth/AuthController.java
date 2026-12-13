@@ -53,6 +53,7 @@ public class AuthController {
         if (account == null || !account.trim().matches("^[A-Za-z0-9_]{4,20}$")) {
             return Result.ok(Boolean.FALSE);
         }
-        return Result.ok(Boolean.TRUE);
+        // true = 可用；false = 已被注册
+        return Result.ok(!userService.existsByAccount(account.trim()));
     }
 }
