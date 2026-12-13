@@ -8,13 +8,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213b">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
     <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208h">
     <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
-    <script src="${ctx}/static/js/master-detail.js?v=20261204c" defer></script>
+    <script src="${ctx}/static/js/master-detail.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261213c" defer></script>
-    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261208c"></c:if>
+    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261213d"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">

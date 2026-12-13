@@ -10,10 +10,10 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#5fb3a1">
     <title><c:out value="${mobileTitle}"/> · 森知移动端</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213b">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
-    <script src="${ctx}/static/js/atlas-ui.js" defer></script>
+    <script src="${ctx}/static/js/atlas-ui.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/mobile-ui.js" defer></script>
 </head>
 <body class="sz-mobile-body">

@@ -4,12 +4,6 @@
 <section class="sz-panel" data-atlas-category-view>
     <header class="sz-species-heading">
         <div>
-            <p class="sz-eyebrow">
-                <c:choose>
-                    <c:when test="${not empty currentTaxon}"><c:out value="${currentTaxon.rankLabel}"/>级分类浏览</c:when>
-                    <c:otherwise>全部物种</c:otherwise>
-                </c:choose>
-            </p>
             <h1>
                 <c:choose>
                     <c:when test="${not empty currentTaxon}"><c:out value="${currentTaxon.nameCn}"/></c:when>
@@ -27,7 +21,8 @@
     </header>
 
     <c:url var="listUrl" value="/species/list"/>
-    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter" data-list-filter role="search" aria-label="图鉴筛选">
+    <%-- data-master-bypass：图鉴筛选必须整页提交，否则 master-detail 只刷新右栏，左树定位/展开/高亮会不同步（任务书 3(2)） --%>
+    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter" data-list-filter data-master-bypass role="search" aria-label="图鉴筛选">
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
         <c:if test="${not empty listFilters.taxonId}">
             <input type="hidden" name="taxonId" value="<c:out value='${listFilters.taxonId}'/>">
