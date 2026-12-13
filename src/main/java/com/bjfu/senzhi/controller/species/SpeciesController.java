@@ -73,18 +73,20 @@ public class SpeciesController {
         Long nodeId = SpeciesRequest.parseOptionalId(taxonId);
         // 任务书 3(2)：中文名/学名搜索要能定位分类节点并展开祖先路径。
         // 左栏不放搜索框（避免两个搜索入口），改为右栏关键词命中分类节点时自动展开、高亮该节点。
+        // 关键词命中节点时优先定位（覆盖链接/表单带入的旧 taxonId）；未命中则沿用原 taxonId 组合筛选。
         com.bjfu.senzhi.dto.species.TaxonNodeView matchedTaxon = null;
-        if (nodeId == null && keyword != null && !keyword.trim().isEmpty()) {
+        if (keyword != null && !keyword.trim().isEmpty()) {
             java.util.List<com.bjfu.senzhi.dto.species.TaxonNodeView> hits = taxonService.search(keyword.trim(), 5);
             for (com.bjfu.senzhi.dto.species.TaxonNodeView hit : hits) {
                 if (keyword.trim().equalsIgnoreCase(safeName(hit))) {
                     matchedTaxon = hit;
-                    nodeId = hit.getId();
                     break;
                 }
             }
             if (matchedTaxon == null && hits.size() == 1) {
                 matchedTaxon = hits.get(0);
+            }
+            if (matchedTaxon != null) {
                 nodeId = matchedTaxon.getId();
             }
         }

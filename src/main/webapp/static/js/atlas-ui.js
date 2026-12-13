@@ -85,8 +85,13 @@
         });
         try {
             var saved = JSON.parse(sessionStorage.getItem(storageKey));
+            // 服务端按“关键词命中节点”渲染了定位高亮/祖先展开时（物种图鉴筛选），
+            // 不回放缓存里的树展开偏好，避免覆盖定位结果。
+            var serverLocated = !!tree.querySelector('[aria-current="page"], .sz-taxon-leaf.is-active, .sz-taxon-link.is-active');
+            if (saved && !serverLocated && Array.isArray(saved.open)) {
+                tree.querySelectorAll('details').forEach(function (branch) { branch.open = saved.open.includes(branch.dataset.taxonId); });
+            }
             if (saved) {
-                if (Array.isArray(saved.open)) tree.querySelectorAll('details').forEach(function (branch) { branch.open = saved.open.includes(branch.dataset.taxonId); });
                 if (tabs.some(function (tab) { return tab.dataset.atlasTab === saved.tab; })) state.tab = saved.tab;
                 if (Array.from(tree.querySelectorAll('[data-atlas-category]')).some(function (button) { return button.dataset.atlasCategory === saved.category; })) state.category = saved.category;
             }

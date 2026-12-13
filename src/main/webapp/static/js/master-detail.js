@@ -45,12 +45,16 @@
         url.searchParams.delete('fragment');
         return url;
     }
-    function markCategory(url) {
+    function markCategory(url, trustServerTaxon) {
         if (url && isDetail(url)) return;
         var fragment = panel.querySelector('[data-master-fragment]');
         var selectedUrl = new URL(url || lastListUrl, location.href);
         var current = fragment && fragment.dataset.masterCategoryValue || selectedUrl.searchParams.get('category') || '';
+        // 整页渲染时服务端可能已按“关键词命中节点”标记了物种定位高亮（物种图鉴筛选）；
+        // 此时以服务端标记为准，不再按 URL 的 taxonId 重算，避免抹掉定位高亮。AJAX 局部刷新后树未重新渲染，仍按 URL 重算。
+        var serverMarkedTaxon = trustServerTaxon ? root.querySelector('.sz-master-aside a[data-taxon-id][aria-current="page"]') : null;
         root.querySelectorAll('[data-master-category], .sz-master-aside a[href*="/community/posts"], .sz-master-aside a[data-taxon-id]').forEach(function (link) {
+            if (serverMarkedTaxon && link.hasAttribute('data-taxon-id')) return;
             var params = new URL(link.href).searchParams;
             var selected = link.hasAttribute('data-taxon-id') ? link.dataset.taxonId === selectedUrl.searchParams.get('taxonId') : (params.get('category') || '') === current;
             if (selected) link.setAttribute('aria-current', 'page');
@@ -126,6 +130,7 @@
     root.addEventListener('submit', function (event) {
         var form = event.target;
         if (!form.matches('[data-master-filter], .sz-list-filter') || form.method.toLowerCase() !== 'get') return;
+        if (form.hasAttribute('data-master-bypass')) return; // 整页提交：筛选结果需要服务端同步渲染左树（如物种图鉴定位）
         var url = cleanUrl(form.action);
         new FormData(form).forEach(function (value, key) { if (typeof value === 'string') url.searchParams.set(key, value); });
         url.searchParams.set('pageNum', '1'); url.searchParams.delete('item');
@@ -134,5 +139,5 @@
     root.querySelector('[data-master-retry]').addEventListener('click', function () { if (retryUrl) load(retryUrl, retryPush); });
     window.addEventListener('popstate', function () { load(location.href, false); });
     window.addEventListener('pagehide', function () { if (controller) controller.abort(); });
-    markCategory(location.href);
+    markCategory(location.href, true);
 }());
