@@ -57,6 +57,12 @@ public interface OverviewMapper {
                                                  @Param("mediaType") String mediaType,
                                                @Param("offset") int offset, @Param("limit") int limit);
 
+    java.util.Map<String, Object> sampleFilteredCounts(@Param("speciesId") Long speciesId,
+                                                       @Param("orgId") Long orgId, @Param("areaId") Long areaId,
+                                                       @Param("category") String category,
+                                                       @Param("mediaType") String mediaType,
+                                                       @Param("from") String from, @Param("to") String to);
+
     int countSample(@Param("speciesId") Long speciesId,
                     @Param("orgId") Long orgId, @Param("areaId") Long areaId,
                     @Param("category") String category,

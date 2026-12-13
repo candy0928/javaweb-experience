@@ -193,6 +193,18 @@
         <if test="to != null and to != ''">AND t.create_time &lt;= CONCAT(#{to}, ' 23:59:59')</if>
     </sql>
 
+    <select id="sampleFilteredCounts" resultType="java.util.LinkedHashMap">
+        SELECT COUNT(DISTINCT t.id) AS total,
+               COUNT(DISTINCT CASE WHEN t.media_type = 'IMAGE' THEN t.id END) AS image,
+               COUNT(DISTINCT CASE WHEN t.media_type = 'AUDIO' THEN t.id END) AS audio,
+               COUNT(DISTINCT CASE WHEN r.species_id IS NULL THEN t.id END) AS unidentified,
+               COUNT(DISTINCT r.species_id) AS coveredSpecies
+        FROM identify_task t
+        LEFT JOIN identify_result r ON r.task_id = t.id AND r.deleted = 0
+        LEFT JOIN species sp ON sp.id = r.species_id
+        <include refid="sampleWhere"/>
+    </select>
+
     <select id="selectSamplePage" resultType="java.util.LinkedHashMap">
         SELECT t.id AS id, t.media_type AS mediaType, t.status AS sampleStatus,
                'IDENTIFY' AS sourceType, NULL AS auditStatus,

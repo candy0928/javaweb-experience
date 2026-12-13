@@ -78,7 +78,7 @@ public class OverviewServiceImpl implements OverviewService {
         out.put("total", Integer.valueOf(total));
         out.put("pageNum", Integer.valueOf(page));
         out.put("totalPages", Integer.valueOf(totalPages));
-        out.put("counts", nz(mapper.sampleCounts(orgId, areaId, category, from, to)));
+        out.put("counts", nz(mapper.sampleFilteredCounts(speciesId, orgId, areaId, category, mediaType, from, to)));
         return out;
     }
 

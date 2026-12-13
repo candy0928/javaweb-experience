@@ -5,4 +5,5 @@
 <c:set var="workbenchDescription" value="与概览同筛选条件的样本清单" scope="request"/>
 <c:set var="workbenchActive" value="overview" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/admin/overview_sample_content.jsp" scope="request"/>
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/overview.css?v=20261213b">
 <jsp:include page="/WEB-INF/views/common/layout-workbench.jsp"/>
