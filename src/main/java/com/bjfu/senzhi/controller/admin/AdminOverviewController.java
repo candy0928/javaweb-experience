@@ -31,12 +31,13 @@ public class AdminOverviewController {
     private static final String PERM_SUPER = "SUPER_ADMIN";
 
     @Autowired
-    private OverviewService overviewService;
+    private OverviewService overviewService;//依赖注入 所有的统计查询都交给该服务
 
     @Autowired
     private RoleService roles;
 
     @GetMapping("/admin/overview")
+    //从url拿参数
     public String overview(@RequestParam(value = "from", required = false) String from,
                            @RequestParam(value = "to", required = false) String to,
                            @RequestParam(value = "orgId", required = false) Long orgId,
@@ -59,6 +60,7 @@ public class AdminOverviewController {
         filter.put("category", blank(category));
         
         Map<String, Object> data = overviewService.overview(filter);
+        //model方法参数，放到request域里面，给jsp用，jsp用`${filter}`可以读到
         model.addAttribute("ov", data);
         model.addAttribute("todos", data.get("todos"));
         model.addAttribute("areasJson", toJson(data.get("areas")));

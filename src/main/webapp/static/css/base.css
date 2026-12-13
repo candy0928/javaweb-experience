@@ -2263,3 +2263,27 @@ textarea {
 /* 接口配置：只有返回按钮时右对齐 */
 .sz-api-form-head { justify-content: flex-end; }
 .sz-api-form-grid { align-items: start; }
+
+/* ===== 物种编辑页 ===== */
+.sz-species-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sz-species-name { margin: 0 0 4px; font-size: 20px; font-weight: 700; color: #1f3b34; }
+.sz-species-name span { margin-left: 10px; font-size: 13px; font-weight: 400; font-style: italic; color: #8a9b94; }
+.sz-species-path { margin: 0 0 2px; font-size: 13px; color: #5c7169; }
+.sz-species-note { margin: 0; font-size: 12px; color: #8a9b94; }
+.sz-species-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+.sz-species-form .sz-api-field textarea {
+    width: 100%;
+    min-height: 150px;
+    padding: 12px;
+    border: 1px solid #dfe7e4;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f3b34;
+    font-size: 14px;
+    line-height: 1.7;
+    resize: vertical;
+}
+.sz-species-form .sz-api-field textarea:focus { outline: none; border-color: #2f7d5e; box-shadow: 0 0 0 3px rgba(47, 125, 94, .12); }
+@media (max-width: 720px) {
+    .sz-species-head { flex-direction: column; }
+}
