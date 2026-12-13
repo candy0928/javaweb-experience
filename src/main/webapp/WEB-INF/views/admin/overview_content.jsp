@@ -208,17 +208,17 @@
                                 <c:param name="to" value="${filter.to}"/>
                             </c:url>
                             <tr>
-                                <td><a class="sz-ov2-species" href="${ctx}/species/${row.speciesId}"><c:out value="${row.name}"/></a></td>
-                                <td><a class="sz-ov2-count" href="${imageUrl}"><c:out value="${row.image}"/></a></td>
-                                <td><a class="sz-ov2-count" href="${audioUrl}"><c:out value="${row.audio}"/></a></td>
+                                <td><c:out value="${row.name}"/></td>
+                                <td><c:out value="${row.image}"/></td>
+                                <td><c:out value="${row.audio}"/></td>
                                 <td><c:out value="${row.total}"/></td>
                             </tr>
                         </c:forEach>
                         <c:if test="${otherTotal > 0}">
                             <tr>
                                 <td>其他物种</td>
-                                <td><a class="sz-ov2-count" href="${ctx}/admin/overview/sample?mediaType=IMAGE&category=${filter.category}&orgId=${filter.orgId}&areaId=${filter.areaId}&from=${filter.from}&to=${filter.to}"><c:out value="${otherImage}"/></a></td>
-                                <td><a class="sz-ov2-count" href="${ctx}/admin/overview/sample?mediaType=AUDIO&category=${filter.category}&orgId=${filter.orgId}&areaId=${filter.areaId}&from=${filter.from}&to=${filter.to}"><c:out value="${otherAudio}"/></a></td>
+                                <td><c:out value="${otherImage}"/></td>
+                                <td><c:out value="${otherAudio}"/></td>
                                 <td><c:out value="${otherTotal}"/></td>
                             </tr>
                         </c:if>
