@@ -2287,3 +2287,17 @@ textarea {
 @media (max-width: 720px) {
     .sz-species-head { flex-direction: column; }
 }
+
+/* ===== 找回密码 ===== */
+.sz-forgot { padding: 40px 0 60px; display: grid; place-items: center; }
+.sz-forgot-card { width: min(460px, 100%); padding: 30px 32px 26px; border: 1px solid #e4ece8; border-radius: 14px; background: var(--color-card); }
+.sz-forgot-card h1 { margin: 0 0 6px; font-size: 24px; color: #1f3b34; }
+.sz-forgot-lead { margin: 0 0 20px; font-size: 13px; color: #73877f; }
+.sz-forgot-field { display: grid; gap: 7px; margin-bottom: 14px; font-size: 13px; color: #3f554e; }
+.sz-forgot-field span { font-weight: 600; color: #1f3b34; }
+.sz-forgot-field input { width: 100%; min-height: 42px; padding: 0 12px; border: 1px solid #dfe7e4; border-radius: 6px; font-size: 14px; }
+.sz-forgot-field input:focus { outline: none; border-color: #2f7d5e; box-shadow: 0 0 0 3px rgba(47,125,94,.12); }
+.sz-forgot-submit { width: 100%; min-height: 42px; margin-top: 4px; }
+.sz-forgot-back { display: inline-block; margin-top: 14px; font-size: 13px; color: #2f7d5e; text-decoration: none; }
+.sz-auth__forgot { color: #5fb3a1; text-decoration: none; }
+.sz-auth__forgot:hover { text-decoration: underline; }

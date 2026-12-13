@@ -32,7 +32,7 @@
 
     <sql id="userColumns">
         id, account, password_hash, real_name, email, phone, status,
-        security_question, login_fail_cnt, last_login_time, create_time
+        security_question, security_answer_hash, login_fail_cnt, last_login_time, create_time
     </sql>
 
     <!-- 列表筛选条件：关键词（账号/姓名）+ 状态 -->

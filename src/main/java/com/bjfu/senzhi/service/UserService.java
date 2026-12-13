@@ -33,6 +33,10 @@ public interface UserService {
     /** 当前登录人最新信息（每次从库读，保证禁用/改角色即时生效） */
     SysUser getById(Long id);
 
+    /** 通过密保答案重置密码（找回密码） */
+    void resetPasswordBySecurity(String account, String answer,
+                                 String newPassword, String confirmPassword);
+
     /** 账号是否已存在（注册页失焦校验用，不暴露其它用户信息） */
     boolean existsByAccount(String account);
 

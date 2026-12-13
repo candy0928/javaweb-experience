@@ -45,7 +45,7 @@
         <div class="sz-auth__field"><label for="sz-pwd">密码</label>
           <input id="sz-pwd" name="password" type="password" required maxlength="64" placeholder="请输入密码" autocomplete="current-password"></div>
         <button type="submit" class="sz-auth__submit">登录</button>
-        <p class="sz-auth__switch">还没有账号？<button type="button" data-auth-switch="register">立即注册</button></p>
+        <p class="sz-auth__switch">还没有账号？<button type="button" data-auth-switch="register">立即注册</button> · <a class="sz-auth__forgot" href="${pageContext.request.contextPath}/auth/forgot">忘记密码？</a></p>
         <p class="sz-auth__hint">游客可以浏览图鉴与公开内容，无需登录。</p>
       </form>
 

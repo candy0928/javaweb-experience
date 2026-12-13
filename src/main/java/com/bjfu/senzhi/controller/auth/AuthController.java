@@ -6,6 +6,7 @@ import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
+import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.LinkedHashMap;
@@ -44,6 +45,29 @@ public class AuthController {
         data.put("account", user.getAccount());
         data.put("realName", user.getRealName());
         return Result.ok(data);
+    }
+
+    /** 找回密码页 */
+    @GetMapping("/forgot")
+    public String forgotPage() {
+        return "auth/forgot";
+    }
+
+    /** 通过密保答案重置密码 */
+    @PostMapping("/forgot")
+    public String resetPassword(@RequestParam(value = "account", required = false) String account,
+                                @RequestParam(value = "answer", required = false) String answer,
+                                @RequestParam(value = "newPassword", required = false) String newPassword,
+                                @RequestParam(value = "confirmPassword", required = false) String confirmPassword,
+                                Model model) {
+        try {
+            userService.resetPasswordBySecurity(account, answer, newPassword, confirmPassword);
+            return "redirect:/login?reset=1";
+        } catch (BizException e) {
+            model.addAttribute("errMsg", e.getMessage());
+            model.addAttribute("account", account);
+            return "auth/forgot";
+        }
     }
 
     /** 账号是否可用（注册表单失焦校验） */

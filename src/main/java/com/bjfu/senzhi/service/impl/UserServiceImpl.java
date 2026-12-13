@@ -83,6 +83,33 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    @Transactional
+    public void resetPasswordBySecurity(String account, String answer,
+                                        String newPassword, String confirmPassword) {
+        SysUser user = account == null ? null : userMapper.selectByAccount(account.trim());
+        if (user == null || user.getSecurityQuestion() == null || user.getSecurityAnswerHash() == null
+                || answer == null || !PasswordUtil.matches(answer.trim().toLowerCase(), user.getSecurityAnswerHash())) {
+            throw new BizException(422, "账号或密保答案不正确");
+        }
+        if ("DISABLED".equals(user.getStatus())) {
+            throw new BizException(403, "该账号已被禁用，请联系管理员");
+        }
+        if (newPassword == null || newPassword.length() < 8
+                || !newPassword.matches(".*[A-Za-z].*") || !newPassword.matches(".*\\d.*")) {
+            throw new BizException(422, "新密码至少 8 位，且包含字母和数字");
+        }
+        if (!newPassword.equals(confirmPassword)) {
+            throw new BizException(422, "两次输入的新密码不一致");
+        }
+        userMapper.updatePassword(user.getId(), PasswordUtil.encode(newPassword));
+        userMapper.resetFailCnt(user.getId());
+        if ("LOCKED".equals(user.getStatus())) {
+            userMapper.updateStatus(user.getId(), "ENABLED");
+        }
+        log.info("通过密保重置密码 userId={}", user.getId());
+    }
+
+    @Override
     public boolean existsByAccount(String account) {
         if (account == null || account.trim().isEmpty()) {
             return false;
