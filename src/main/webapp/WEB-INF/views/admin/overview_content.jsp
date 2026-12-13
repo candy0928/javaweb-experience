@@ -209,8 +209,8 @@
                             </c:url>
                             <tr>
                                 <td><c:out value="${row.name}"/></td>
-                                <td><c:out value="${row.image}"/></td>
-                                <td><c:out value="${row.audio}"/></td>
+                                <td><a class="sz-ov2-count" href="${imageUrl}"><c:out value="${row.image}"/></a></td>
+                                <td><a class="sz-ov2-count" href="${audioUrl}"><c:out value="${row.audio}"/></a></td>
                                 <td><c:out value="${row.total}"/></td>
                             </tr>
                         </c:forEach>
