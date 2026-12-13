@@ -9,7 +9,7 @@
         <c:if test="${not empty errMsg}"><p class="sz-alert sz-alert-danger"><c:out value="${errMsg}"/></p></c:if>
         <c:if test="${param.ok eq '1'}"><p class="sz-alert sz-alert-success">密码已重置，请用新密码登录。</p></c:if>
 
-        <form method="post" action="${ctx}/forgot">
+        <form method="post" action="${ctx}/auth/forgot">
             <label class="sz-forgot-field">
                 <span>账号</span>
                 <input type="text" name="account" value="<c:out value='${account}'/>" required maxlength="50" placeholder="请输入账号">
