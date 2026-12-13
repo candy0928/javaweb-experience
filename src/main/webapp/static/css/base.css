@@ -2259,3 +2259,7 @@ textarea {
     .sz-api-form-grid { grid-template-columns: 1fr; }
     .sz-api-form-card { padding: 20px; }
 }
+
+/* 接口配置：只有返回按钮时右对齐 */
+.sz-api-form-head { justify-content: flex-end; }
+.sz-api-form-grid { align-items: start; }

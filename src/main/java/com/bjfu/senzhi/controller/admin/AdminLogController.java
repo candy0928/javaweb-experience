@@ -36,6 +36,7 @@ public class AdminLogController {
     private com.bjfu.senzhi.service.RoleService roleService;
 
     @GetMapping("/admin/log")
+    //从 operation_log 表里读数据，渲染成后台页面。
     public String list(@RequestParam(value = "operator", required = false) String operator,
                        @RequestParam(value = "bizType", required = false) String bizType,
                        @RequestParam(value = "result", required = false) String result,

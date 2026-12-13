@@ -26,9 +26,9 @@ import java.util.List;
 @Controller
 public class AdminConfigController {
 
-    private static final String PERM_CONFIG = "CONFIG";
+    private static final String PERM_CONFIG = "CONFIG";//只有拥有这个权限才能进来
     private static final int PAGE_SIZE = 20;
-
+    //注入的两个服务
     @Autowired
     private ApiConfigService apiConfigService;
 
@@ -40,7 +40,7 @@ public class AdminConfigController {
                        @RequestParam(value = "status", required = false) String status,
                        @RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                        Model model) {
-        requirePerm();
+        requirePerm();//先校验登录 + 是否拥有 `CONFIG` 权限；
         String kw = blank(keyword);
         String st = blank(status);
         int total = apiConfigService.count(kw, st);

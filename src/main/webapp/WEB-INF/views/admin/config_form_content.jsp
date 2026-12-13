@@ -3,7 +3,6 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="sz-api-form">
     <div class="sz-api-form-head">
-        <p class="sz-api-form-lead">维护识别接口的地址、调用方式与启停状态。密钥只写不回显，留空表示保持原值。</p>
         <a class="sz-button" href="${ctx}/admin/config">返回列表</a>
     </div>
 
@@ -16,7 +15,6 @@
                 <label class="sz-api-field">
                     <span>接口编码 <em>*</em></span>
                     <input type="text" name="apiCode" value="<c:out value='${config.apiCode}'/>" required maxlength="50" placeholder="例如 SPECIES_IDENTIFY">
-                    <small>唯一标识，保存时自动转大写</small>
                 </label>
                 <label class="sz-api-field">
                     <span>接口名称 <em>*</em></span>
