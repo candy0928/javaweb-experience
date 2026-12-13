@@ -49,15 +49,18 @@ public class OperationLogAspect {
     };
 
     @Autowired
+    //把日志写进log
     private OperationLogMapper operationLogMapper;
 
     @Autowired
+    //把日志写进log
     private RoleService roleService;
 
     /** 递归保护：取身份时要调 RoleService，避免自己再触发一次切面 */
     private static final ThreadLocal<Boolean> IN_ASPECT = new ThreadLocal<Boolean>();
 
     @Around("execution(* com.bjfu.senzhi.service..*.*(..))")
+    //切点：拦截哪些方法
     public Object logAround(ProceedingJoinPoint pjp) throws Throwable {
         if (Boolean.TRUE.equals(IN_ASPECT.get())) {
             return pjp.proceed();          // 切面内部调用不再重复记录
