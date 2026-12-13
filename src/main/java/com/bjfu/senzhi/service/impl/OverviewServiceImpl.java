@@ -71,7 +71,7 @@ public class OverviewServiceImpl implements OverviewService {
             page = totalPages;
         }
         List<Map<String, Object>> rows =
-                mapper.selectSamplePage(speciesId, orgId, areaId, category, mediaType, from, to, (page - 1) * pageSize, pageSize);
+                mapper.selectSamplePage(speciesId, orgId, areaId, category, from, to, mediaType, (page - 1) * pageSize, pageSize);
 
         Map<String, Object> out = new LinkedHashMap<String, Object>();
         out.put("rows", rows == null ? new ArrayList<Map<String, Object>>() : rows);

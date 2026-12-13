@@ -57,7 +57,7 @@ public class AdminOverviewController {
         filter.put("orgId", orgId);
         filter.put("areaId", areaId);
         filter.put("category", blank(category));
-
+        
         Map<String, Object> data = overviewService.overview(filter);
         model.addAttribute("ov", data);
         model.addAttribute("todos", data.get("todos"));
@@ -79,6 +79,7 @@ public class AdminOverviewController {
                          @RequestParam(value = "orgId", required = false) Long orgId,
                          @RequestParam(value = "areaId", required = false) Long areaId,
                          @RequestParam(value = "category", required = false) String category,
+                         @RequestParam(value = "mediaType", required = false) String mediaType,
                          @RequestParam(value = "pageNum", required = false, defaultValue = "1") int pageNum,
                          Model model) {
         SysUser me = CurrentUser.get();
@@ -95,6 +96,7 @@ public class AdminOverviewController {
         filter.put("orgId", orgId);
         filter.put("areaId", areaId);
         filter.put("category", blank(category));
+        filter.put("mediaType", blank(mediaType));
 
         Map<String, Object> result = overviewService.sampleDetail(filter, pageNum, 20);
         model.addAttribute("rows", result.get("rows"));
