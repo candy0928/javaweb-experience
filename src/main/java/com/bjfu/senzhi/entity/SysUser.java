@@ -11,7 +11,7 @@ import java.util.Date;
  * 以便在 JSP 中用 EL（${user.realName}）直接取值。</p>
  */
 public class SysUser {
-
+	//私有成员变量
     private Long id;
     private String account;
     /** 密码摘要，绝不返回给前端、不写日志 */
@@ -27,7 +27,7 @@ public class SysUser {
     private Date createTime;
     /** 创建人（注册时填自己） */
     private Long createBy;
-
+    //无参构造
     public SysUser() {
     }
 
@@ -38,7 +38,7 @@ public class SysUser {
     public void setId(Long id) {
         this.id = id;
     }
-
+    //提供对应的get和set方法 get取值 set赋值
     public String getAccount() {
         return account;
     }

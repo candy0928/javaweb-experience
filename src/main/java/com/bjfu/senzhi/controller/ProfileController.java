@@ -35,7 +35,7 @@ public class ProfileController {
         model.addAttribute("roleNames", profileUserService.roleNamesOf(me.getId()));
         return "profile/index";
     }
-
+    //修改姓名/邮箱/手机
     @PostMapping("/profile/info")
     public String updateInfo(@RequestParam("realName") String realName,
                              @RequestParam(value = "email", required = false) String email,

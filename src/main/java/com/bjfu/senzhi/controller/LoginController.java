@@ -37,7 +37,6 @@ public class LoginController {
     /** 登录页 */
     /**
      * 登录入口不再有独立页面：统一回到公开首页并在页面上弹出登录框。
-     *
      * <p>保留 /login 这个地址是为了兼容拦截器的 {@code ?redirect=} 跳转：
      * 未登录访问受限页时会 302 到 {@code /login?redirect=/xxx}，
      * 这里再转到首页并带上同样的 redirect，登录成功后仍能回到原页面。</p>

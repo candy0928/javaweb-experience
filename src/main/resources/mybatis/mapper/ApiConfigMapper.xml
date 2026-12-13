@@ -4,17 +4,17 @@
 <mapper namespace="com.bjfu.senzhi.mapper.ApiConfigMapper">
 
     <resultMap id="apiConfigMap" type="com.bjfu.senzhi.entity.ApiConfig">
-        <id column="id" property="id"/>
-        <result column="api_code" property="apiCode"/>
-        <result column="api_name" property="apiName"/>
-        <result column="base_url" property="baseUrl"/>
-        <result column="model_name" property="modelName"/>
-        <result column="secret_key" property="secretKey"/>
-        <result column="call_mode" property="callMode"/>
-        <result column="status" property="status"/>
-        <result column="remark" property="remark"/>
-        <result column="create_time" property="createTime"/>
-        <result column="deleted" property="deleted"/>
+        <id column="id" property="id"></id>
+        <result column="api_code" property="apiCode"></result>
+        <result column="api_name" property="apiName"></result>
+        <result column="base_url" property="baseUrl"></result>
+        <result column="model_name" property="modelName"></result>
+        <result column="secret_key" property="secretKey"></result>
+        <result column="call_mode" property="callMode"></result>
+        <result column="status" property="status"></result>
+        <result column="remark" property="remark"></result>
+        <result column="create_time" property="createTime"></result>
+        <result column="deleted" property="deleted"></result>
     </resultMap>
 
     <sql id="listWhere">

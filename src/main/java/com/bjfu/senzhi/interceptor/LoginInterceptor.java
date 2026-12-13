@@ -29,7 +29,7 @@ public class LoginInterceptor implements HandlerInterceptor {
     public static final String SESSION_USER = "loginUser";
 
     private static final Logger log = LoggerFactory.getLogger(LoginInterceptor.class);
-
+    //注入用户服务，用来去数据库实时查用户最新状态。
     @Autowired
     private UserService userService;
 
@@ -42,7 +42,7 @@ public class LoginInterceptor implements HandlerInterceptor {
 
         if (cached instanceof SysUser) {
             SysUser current = (SysUser) cached;
-            // 每次请求回库校验：账号被禁用 / 删除后立即失效（任务书 2 节）
+            // 每次请求重新查数据库库校验：账号被禁用 / 删除后立即失效（任务书 2 节）
             SysUser fresh = userService.getById(current.getId());
             if (fresh != null && "ENABLED".equals(fresh.getStatus())) {
                 session.setAttribute(SESSION_USER, fresh);

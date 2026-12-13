@@ -95,6 +95,7 @@ public class AdminUserController {
     }
 
     /** 角色授权页面：显示用户当前角色 + 全部可选角色 */
+    //上面的类路径和这的方法路径拼起来
     @RequestMapping(value = "/role", method = RequestMethod.GET)
     public String rolePage(@RequestParam("id") Long id, Model model, HttpServletRequest request) {
         SysUser current = requireFunc(request, "ROLE_GRANT");
