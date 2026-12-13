@@ -17,6 +17,7 @@ import java.util.*;
 public class AdminRoleFuncController {
 
     @Autowired private RoleFuncMapper mapper;
+    //是 Spring 的自动注入注解；让Spring帮你把已经创建好的对象送进来，不用自己 `new`。
     @Autowired private RoleService roles;
 
     private Long actor() {
@@ -43,7 +44,9 @@ public class AdminRoleFuncController {
         Object v = r.getSession().getAttribute("m9RoleFuncCsrf");
         if (v == null || token == null || !v.toString().equals(token)) throw new BizException(403, "页面已失效，请刷新");
     }
-
+   
+    
+    //看第一层页面
     @GetMapping("/admin/role/func/list")
     public String list(HttpServletRequest request, Model model) {
         requireGrant();
@@ -51,7 +54,7 @@ public class AdminRoleFuncController {
         model.addAttribute("csrfToken", csrf(request));
         return "admin/role_func_list";
     }
-
+    //进入配置权限里面
     @GetMapping("/admin/role/{id}/func")
     public String edit(@PathVariable("id") Long roleId, HttpServletRequest request, Model model) {
         requireGrant();
@@ -71,7 +74,7 @@ public class AdminRoleFuncController {
         model.addAttribute("role", role);
         model.addAttribute("funcs", funcs);
         model.addAttribute("csrfToken", csrf(request));
-        return "admin/role_func_edit";
+        return "admin/role_func_edit";//返回编辑页
     }
 
     @PostMapping("/admin/role/{id}/func")
@@ -87,6 +90,7 @@ public class AdminRoleFuncController {
             if (String.valueOf(roleIdFinal).equals(String.valueOf(row.get("id")))) { target = row; break; }
         }
         if (target == null) throw new BizException(404, "身份不存在");
+        //先删后增：把这个角色旧的全部权限关联记录删掉。
         mapper.deleteByRole(roleIdFinal);
         if (funcIds != null) {
             Set<Long> unique = new LinkedHashSet<Long>(funcIds);

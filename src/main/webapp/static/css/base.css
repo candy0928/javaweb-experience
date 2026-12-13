@@ -2226,3 +2226,36 @@ textarea {
 .m5-cert .m5-cert-form .sz-field {
     width: 100%;
 }
+
+/* ===== 接口配置表单 ===== */
+.sz-api-form { max-width: 980px; display: grid; gap: 14px; }
+.sz-api-form-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.sz-api-form-lead { margin: 0; font-size: 14px; color: #5c736c; line-height: 1.7; }
+.sz-api-form-card { display: grid; gap: 22px; padding: 24px 26px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); }
+.sz-api-form-section { display: grid; gap: 14px; }
+.sz-api-form-section h2 { margin: 0; padding-bottom: 10px; border-bottom: 1px solid #eff4f1; font-size: 16px; font-weight: 650; color: #1f3b34; }
+.sz-api-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 18px; }
+.sz-api-field { display: grid; gap: 7px; min-width: 0; font-size: 14px; color: #3f554e; }
+.sz-api-field.is-full { grid-column: 1 / -1; }
+.sz-api-field > span { font-size: 14px; font-weight: 600; color: #1f3b34; }
+.sz-api-field > span em { color: #c0392b; font-style: normal; }
+.sz-api-field input,
+.sz-api-field select {
+    width: 100%;
+    min-height: 42px;
+    padding: 0 12px;
+    border: 1px solid #dfe7e4;
+    border-radius: 6px;
+    background: #fff;
+    color: #1f3b34;
+    font-size: 14px;
+}
+.sz-api-field input:focus,
+.sz-api-field select:focus { outline: none; border-color: #2f7d5e; box-shadow: 0 0 0 3px rgba(47, 125, 94, .12); }
+.sz-api-field small { font-size: 12px; color: #8a9b94; line-height: 1.6; }
+.sz-api-form-actions { display: flex; gap: 10px; padding-top: 18px; border-top: 1px solid #eff4f1; }
+.sz-api-form-actions .sz-button { min-height: 40px; }
+@media (max-width: 720px) {
+    .sz-api-form-grid { grid-template-columns: 1fr; }
+    .sz-api-form-card { padding: 20px; }
+}
