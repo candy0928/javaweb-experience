@@ -82,6 +82,11 @@ public class ChatConversationServiceImpl implements ChatConversationService {
         if (messageMapper.insert(value)!=1 || value.getId()==null) { throw new IllegalStateException("消息写入失败"); }
     }
     private ChatMessage message(Long sessionId,String type,String content,String mode) {
-        ChatMessage value=new ChatMessage();value.setSessionId(sessionId);value.setMsgType(type);value.setContent(content);value.setAnswerMode(mode);return value;
+        ChatMessage value=new ChatMessage();
+        value.setSessionId(sessionId);
+        value.setMsgType(type);
+        value.setContent(content);
+        value.setAnswerMode(mode);
+        return value;
     }
 }

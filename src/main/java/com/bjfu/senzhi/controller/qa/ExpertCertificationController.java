@@ -32,18 +32,28 @@ public class ExpertCertificationController {
     }
     @ExceptionHandler(BizException.class)
     public ModelAndView error(BizException e) {
-        ModelAndView view=new ModelAndView("error");view.addObject("code",e.getCode());view.addObject("message",e.getMessage());view.setStatus(HttpStatus.valueOf(e.getCode()));return view;
+        ModelAndView view=new ModelAndView("error");
+        view.addObject("code",e.getCode());
+        view.addObject("message",e.getMessage());
+        view.setStatus(HttpStatus.valueOf(e.getCode()));
+        return view;
     }
     @RequestMapping(value="/mine",method=RequestMethod.GET)
     public String mine(HttpServletRequest request,Model model) {
-        model.addAttribute("profile",service.mine());model.addAttribute("canAudit",service.canAudit());model.addAttribute("csrfToken",token(request));return "qa/expert_cert_mine";
+        model.addAttribute("profile",service.mine());
+        model.addAttribute("canAudit",service.canAudit());
+        model.addAttribute("csrfToken",token(request));
+        return "qa/expert_cert_mine";
     }
     @RequestMapping(value="/apply",method=RequestMethod.POST)
     public String apply(@RequestParam(value="direction",required=false) String direction,
                         @RequestParam(value="intro",required=false) String intro,
                         @RequestParam(value="csrfToken",required=false) String csrfToken,
                         HttpServletRequest request,RedirectAttributes flash) {
-        verify(request,csrfToken);service.apply(direction,intro);flash.addFlashAttribute("successMessage","申请已提交，请查看当前状态");return "redirect:/expert/cert/mine";
+        verify(request,csrfToken);
+        service.apply(direction,intro);
+        flash.addFlashAttribute("successMessage","申请已提交，请查看当前状态");
+        return "redirect:/expert/cert/mine";
     }
     @RequestMapping(value="/review",method=RequestMethod.GET)
     public String review(@RequestParam(value="status",defaultValue="PENDING") String status,
@@ -51,14 +61,19 @@ public class ExpertCertificationController {
                          @RequestParam(value="pageSize",defaultValue="10") int pageSize,
                          HttpServletRequest request,Model model) {
         model.addAttribute("page",service.page(status,new PageQuery(pageNum,pageSize)));
-        model.addAttribute("status",status);model.addAttribute("statusOptions",StatusDict.options(StatusDict.CERT));
-        model.addAttribute("csrfToken",token(request));return "qa/expert_cert_review";
+        model.addAttribute("status",status);
+        model.addAttribute("statusOptions",StatusDict.options(StatusDict.CERT));
+        model.addAttribute("csrfToken",token(request));
+        return "qa/expert_cert_review";
     }
     @RequestMapping(value="/{id}/audit",method=RequestMethod.POST)
     public String audit(@PathVariable("id") Long id,@RequestParam(value="decision",required=false) String decision,
                         @RequestParam(value="opinion",required=false) String opinion,
                         @RequestParam(value="csrfToken",required=false) String csrfToken,
                         HttpServletRequest request,RedirectAttributes flash) {
-        verify(request,csrfToken);service.audit(id,decision,opinion);flash.addFlashAttribute("successMessage","审核已保存；后续结果以申请状态页为准");return "redirect:/expert/cert/review";
+        verify(request,csrfToken);
+        service.audit(id,decision,opinion);
+        flash.addFlashAttribute("successMessage","审核已保存；后续结果以申请状态页为准");
+        return "redirect:/expert/cert/review";
     }
 }

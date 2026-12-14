@@ -42,7 +42,12 @@
                                 <c:if test="${not empty q.expertName}">答复专家：<c:out value="${q.expertName}"/></c:if>
                                 <c:if test="${not empty q.answeredDate}"> · <c:out value="${q.answeredDate}"/></c:if>
                             </p>
-                            <p class="sz-qa-excerpt"><c:choose><c:when test="${not empty q.firstReply}"><c:out value="${q.firstReply}"/></c:when><c:otherwise>暂无答复内容</c:otherwise></c:choose></p>
+                            <p class="sz-qa-excerpt">
+    <c:choose>
+        <c:when test="${not empty q.firstReply}"><c:out value="${q.firstReply}"/></c:when>
+        <c:otherwise>暂无答复内容</c:otherwise>
+    </c:choose>
+</p>
                         </article>
                     </c:forEach>
                 </div>
