@@ -34,7 +34,7 @@
         <property name="username" value="${jdbc.username}"/>
         <property name="password" value="${jdbc.password}"/>
         <property name="initialSize" value="2"/>
-        <property name="maxTotal" value="20"/>
+        <property name="maxTotal" value="20"/><!-- 最大连接数 -->
         <property name="maxIdle" value="10"/>
         <property name="minIdle" value="2"/>
         <property name="maxWaitMillis" value="5000"/>
@@ -45,7 +45,7 @@
 
     <!-- 4. MyBatis SqlSessionFactory -->
     <bean id="sqlSessionFactory" class="org.mybatis.spring.SqlSessionFactoryBean">
-        <property name="dataSource" ref="dataSource"/>
+        <property name="dataSource" ref="dataSource"/><!-- 注入上面的数据库连接池； -->
         <property name="configLocation" value="classpath:mybatis/mybatis-config.xml"/>
         <property name="mapperLocations" value="classpath:mybatis/mapper/*.xml"/>
     </bean>
@@ -59,7 +59,8 @@
     <!-- 5.5 开启 @Aspect 注解切面（课程知识点：AOP 记录操作日志） -->
     <aop:aspectj-autoproxy/>
 
-    <!-- 6. 事务管理器 + 注解事务（Service 层 @Transactional 生效） -->
+    <!-- 6. 事务管理器 + 注解事务（Service 层 @Transactional 生效） 
+    事务一般加在 Service 层，不是 Controller、Mapper。-->
     <bean id="transactionManager" class="org.springframework.jdbc.datasource.DataSourceTransactionManager">
         <property name="dataSource" ref="dataSource"/>
     </bean>

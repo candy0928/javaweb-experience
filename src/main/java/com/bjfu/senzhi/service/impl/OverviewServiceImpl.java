@@ -17,11 +17,11 @@ import java.util.Map;
 @Service
 public class OverviewServiceImpl implements OverviewService {
 
-    @Autowired
+    @Autowired//自动注入mapper，用来发 SQL。
     private OverviewMapper mapper;
 
-    @Override
-    @Transactional(readOnly = true)
+    @Override//重写接口定义的方法
+    @Transactional(readOnly = true)//只读事务。告诉数据库：这个方法只查询、不改数据；
     public Map<String, Object> overview(Map<String, Object> f) {
         Long orgId = asLong(f.get("orgId"));
         Long areaId = asLong(f.get("areaId"));

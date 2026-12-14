@@ -4,6 +4,7 @@
 <mapper namespace="com.bjfu.senzhi.mapper.OverviewMapper">
 
     <!-- 通用：日期区间 + 单位（样本/观察/任务共用列名 org_id） -->
+    <!-- `#{xxx}`：MyBatis 的参数占位符，安全，防止 SQL 注入 -->
     <sql id="orgDate">
         <if test="orgId != null">AND org_id = #{orgId}</if>
         <if test="from != null and from != ''">AND create_time &gt;= CONCAT(#{from}, ' 00:00:00')</if>
