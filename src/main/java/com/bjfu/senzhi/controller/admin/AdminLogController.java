@@ -77,6 +77,7 @@ public class AdminLogController {
         model.addAttribute("filters", filters(kw, bt, rs, df, dt));
         model.addAttribute("bizTypes", operationLogMapper.distinctBizTypes());
         model.addAttribute("resultOptions", Arrays.asList("SUCCESS", "FAIL"));
+        model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         return "admin/log";
     }
 

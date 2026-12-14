@@ -76,7 +76,7 @@
     <nav class="sz-pagination" aria-label="分页">
         <span>共 <c:out value="${total}"/> 条，第 <c:out value="${pageNum}"/> / <c:out value="${totalPages}"/> 页</span>
         <span>每页
-            <c:forEach items="${[10,20,50,100]}" var="s">
+            <c:forEach items="${pageSizes}" var="s">
                 <c:url var="sizeUrl" value="/admin/log">
                     <c:param name="operator" value="${filters.operator}"/>
                     <c:param name="bizType" value="${filters.bizType}"/>

@@ -23,6 +23,7 @@ import java.util.List;
  *
  * <p>课程知识点：Spring IoC —— 由容器注入 Mapper；Spring 事务 —— 写操作方法加 @Transactional。</p>
  */
+//Spring 标记这是业务层 Bean，启动放进 IoC 容器，可以 `@Autowired` 注入。
 @Service
 public class UserServiceImpl implements UserService {
 
@@ -43,6 +44,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    //- Spring 事务注解。这个方法里面多条数据库操作，要么全部成功，出错就整体回滚。
     public SysUser login(String account, String rawPassword) {
         // L0 参数校验（前后端都要做，这里兜底）
         if (account == null || account.trim().isEmpty()) {
