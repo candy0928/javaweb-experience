@@ -16,6 +16,10 @@ public interface FieldIntegration {
     /** 单位内可分派的作业人员，返回 id/name 供页面展示。 */
     default List<java.util.Map<String,Object>> workers(Long orgId){return java.util.Collections.emptyList();}
     default List<java.util.Map<String,Object>> speciesOptions(){return java.util.Collections.emptyList();}
+    /** 新建草稿下拉：项目/区域/样点，按当前账号的授权单位过滤。 */
+    default List<java.util.Map<String,Object>> projectOptions(Long actorId,boolean all){return java.util.Collections.emptyList();}
+    default List<java.util.Map<String,Object>> areaOptions(Long projectId,Long actorId,boolean all){return java.util.Collections.emptyList();}
+    default List<java.util.Map<String,Object>> siteOptions(Long actorId,boolean all){return java.util.Collections.emptyList();}
     boolean mayExecute(Long userId, Long orgId, Long workAreaId);
     boolean speciesExists(Long speciesId);
     /** 只统计真实、有效且已关联该观察的原始媒体，不能相信前端传数量。 */

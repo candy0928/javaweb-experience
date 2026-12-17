@@ -8,6 +8,7 @@ import java.util.*;
 /** WGS84局部调查区域几何。拒绝跨日期变更线/极区多边形，不混用GCJ02。 */
 public final class FieldGeometry {
     private FieldGeometry() { }
+    //提交的坐标的数值校验
     public static void coordinate(Double lon, Double lat) {
         if (lon == null || lat == null || !Double.isFinite(lon) || !Double.isFinite(lat)
                 || Math.abs(lon) > 180 || Math.abs(lat) > 90)

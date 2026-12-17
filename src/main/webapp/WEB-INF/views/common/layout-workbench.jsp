@@ -31,6 +31,7 @@
             </c:if>
         </header>
         <%-- 内容路径只能由服务端JSP/Controller设置，禁止从param读取。 --%>
+        <!-- 这里才把edit_content.jsp插进来 -->
         <c:choose>
             <c:when test="${not empty requestScope.workbenchContent}">
                 <jsp:include page="${requestScope.workbenchContent}"/>

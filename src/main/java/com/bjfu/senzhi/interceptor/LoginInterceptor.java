@@ -33,23 +33,32 @@ public class LoginInterceptor implements HandlerInterceptor {
     @Autowired
     private UserService userService;
 
+    /**
+     * 登录拦截器入口
+     * 执行时机：DispatcherServlet找到handler之后、真正调用Controller方法之前
+     * 返回值:true=放行继续；false=请求就此终止，不再进入Controller
+     */
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler)
             throws Exception {
 
+    	//取当前会话，没有就返回null，不需要新建
         HttpSession session = request.getSession(false);
+        //SESSION_USER是常量loginUser，登录成功时存进去SysUser
         Object cached = (session == null) ? null : session.getAttribute(SESSION_USER);
-
+        //判空和类型校验
         if (cached instanceof SysUser) {
             SysUser current = (SysUser) cached;
-            // 每次请求回库校验：账号被禁用 / 删除后立即失效（任务书 2 节）
+            // 每次请求回库校验：账号被禁用 / 删除后立即失效，不需要等到session失效
             SysUser fresh = userService.getById(current.getId());
             if (fresh != null && "ENABLED".equals(fresh.getStatus())) {
-                session.setAttribute(SESSION_USER, fresh);
+                //这样用户改了昵称、角色后，会话里面的信息也能及时同步。
+            	session.setAttribute(SESSION_USER, fresh);
                 request.setAttribute("loginUser", fresh);
                 return true;
             }
             log.info("会话失效：账号状态变更 userId={}", current.getId());
+            //销毁会话，清除掉其中的所有属性，防止残留数据被后续代码误用
             session.invalidate();
         }
 
