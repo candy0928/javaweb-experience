@@ -379,6 +379,128 @@
 
       const bounds = L.latLngBounds([]);
 
+      // ---- 交互所需元素：只有草稿任务才能继续加点、画样线 ----
+      const planForm = $('form[action$="/field/point/save"]');
+      const lineField = $('#task-lines textarea[name=coordinatesJson]');
+      const draftable = !!(d.task && d.task.status === 'DRAFT');
+      const panelOf = el => (el ? el.closest('[data-detail-panel]') : null);
+      const planVisible = () => !!(planForm && panelOf(planForm) && !panelOf(planForm).hidden);
+      const lineEditing = () => !!(lineField && lineField.closest('details')
+          && lineField.closest('details').open
+          && panelOf(lineField) && !panelOf(lineField).hidden);
+
+      // 样线草稿预览：折线 + 每个顶点的小圆点，避免第一个点点了没反应
+      const draftLine = L.polyline([], {
+        color: '#c58b2f', weight: 3, dashArray: '6 4', interactive: false
+      }).addTo(map);
+      const draftVertexLayer = L.layerGroup().addTo(map);
+      const readLine = () => {
+        try {
+          const v = JSON.parse((lineField && lineField.value) || '[]');
+          return Array.isArray(v) && v.every(p => Array.isArray(p) && p.length === 2
+              && Number.isFinite(p[0]) && Number.isFinite(p[1])) ? v : [];
+        } catch (_) {
+          return [];
+        }
+      };
+      const drawLineDraft = () => {
+        if (!lineField) return;
+        const points = readLine().map(toMapLatLng);
+        draftLine.setLatLngs(points);
+        draftVertexLayer.clearLayers();
+        points.forEach(p => L.marker(p, {
+          icon: vertexIcon(), interactive: false, keyboard: false
+        }).addTo(draftVertexLayer));
+      };
+      if (lineField) {
+        lineField.addEventListener('input', drawLineDraft);
+        drawLineDraft();
+      }
+
+      // 计划点草稿标记：手输或点击后立即在图上预览
+      let draftMarker = null;
+      const showDraftPoint = () => {
+        if (!planForm) return;
+        const lon = Number(planForm.elements.longitude.value);
+        const lat = Number(planForm.elements.latitude.value);
+        if (!Number.isFinite(lon) || !Number.isFinite(lat)
+            || Math.abs(lon) > 180 || Math.abs(lat) > 90) return;
+        const latlng = toMapLatLng([lon, lat]);
+        if (draftMarker) draftMarker.setLatLng(latlng);
+        else draftMarker = L.marker(latlng, {
+          icon: pointIcon('#c58b2f'), interactive: false, keyboard: false
+        }).addTo(map);
+      };
+      if (planForm) {
+        planForm.addEventListener('input', event => {
+          if (['longitude', 'latitude'].includes(event.target.name)) showDraftPoint();
+        });
+        showDraftPoint();
+      }
+
+      // 到达核验：核验面板可见时，点地图或点计划点即填入核验表单
+      const checkForm = $('#task-checks form[action$="/field/check"]');
+      const pickingCheck = () => !!(checkForm && panelOf(checkForm) && !panelOf(checkForm).hidden);
+      const beijingTime = date => new Date(date.getTime() + 8 * 3600000).toISOString().slice(0, 16);
+      // 核验选点的草稿标记：点了地图要能看见点到哪了
+      let checkMarker = null;
+      const showCheckDraft = (lon, lat) => {
+        const latlng = toMapLatLng([lon, lat]);
+        if (checkMarker) {
+          checkMarker.setLatLng(latlng);
+          return;
+        }
+        checkMarker = L.marker(latlng, {
+          icon: vertexIcon(), interactive: false, keyboard: false
+        }).addTo(map);
+        checkMarker.bindTooltip('核验位置', { direction: 'top', offset: [0, -10] });
+      };
+
+      const pickCheck = (lon, lat, pointId) => {
+        if (!Number.isFinite(lon) || !Number.isFinite(lat)
+            || Math.abs(lon) > 180 || Math.abs(lat) > 90) return;
+        const fields = checkForm.elements;
+        if (pointId && fields.pointId
+            && Array.from(fields.pointId.options).some(option => option.value === pointId))
+          fields.pointId.value = pointId;
+        fields.longitude.value = Number(lon).toFixed(6);
+        fields.latitude.value = Number(lat).toFixed(6);
+        // 原来是 GPS 定位的，被地图选点覆盖后清空精度，避免来源与精度不一致
+        if (fields.locationSource.value === 'GPS' && fields.accuracy) fields.accuracy.value = '';
+        fields.locationSource.value = 'MANUAL';
+        fields.locatedAt.value = beijingTime(new Date());
+        const status = checkForm.querySelector('[data-location-status]');
+        if (status) status.textContent = '';
+        showCheckDraft(lon, lat);                 // 图上标出选定位置
+        say('已填入地图坐标（图中标记处）。请补充精度和原因，提交后按人工定位例外处理。');
+      };
+
+      // 点击底图：核验选点 > 样线顶点 > 计划点坐标；坐标一律转回 WGS84
+      map.on('click', event => {
+        const wgs = fromMapLatLng(event.latlng);
+        if (pickingCheck()) {
+          pickCheck(wgs[0], wgs[1], null);
+          return;
+        }
+        if (!draftable) return;
+        if (lineEditing()) {
+          const vertices = readLine();
+          vertices.push([round6(wgs[0]), round6(wgs[1])]);
+          lineField.value = JSON.stringify(vertices);
+          drawLineDraft();
+          say('已选 ' + vertices.length + ' 个样线顶点，填写名称后保存。');
+          return;
+        }
+        if (planVisible()) {
+          planForm.elements.longitude.value = round6(wgs[0]).toFixed(6);
+          planForm.elements.latitude.value = round6(wgs[1]).toFixed(6);
+          const details = planForm.closest('details');
+          if (details) details.open = true;
+          showDraftPoint();
+          say('坐标已填入计划点表单，填写名称和顺序号后保存。');
+        }
+      });
+
       // 分区参考边界：金色虚线
       if (areaRing.length) {
         const layer = L.polygon(areaRing.map(toMapLatLng), {
@@ -416,10 +538,38 @@
       marks.forEach(p => {
         const color = p.kind === 'plan' ? '#0f766e' : '#dc2626';
         const latlng = toMapLatLng([p.longitude, p.latitude]);
-        const marker = L.marker(latlng, { icon: pointIcon(color), title: p.label }).addTo(map);
+        // 草稿状态下计划点可拖动；拖动只回填表单，点“保存计划点”才写库
+        const movable = draftable && p.kind === 'plan' && !!planForm;
+        const marker = L.marker(latlng, {
+          icon: pointIcon(color), title: p.label, draggable: movable
+        }).addTo(map);
         marker.bindTooltip(esc(p.label), { direction: 'right', offset: [8, 0] });
-        marker.on('click', () => say(p.label + ' · 经度 ' + Number(p.longitude).toFixed(6) +
-            ' 纬度 ' + Number(p.latitude).toFixed(6) + ' WGS84'));
+        marker.on('click', () => {
+          // 核验选点优先：点计划点即把该点带入核验表单
+          if (pickingCheck() && p.kind === 'plan') {
+            pickCheck(Number(p.longitude), Number(p.latitude), String(p.id));
+            return;
+          }
+          say(p.label + ' · 经度 ' + Number(p.longitude).toFixed(6) +
+              ' 纬度 ' + Number(p.latitude).toFixed(6) + ' WGS84');
+        });
+        if (movable) {
+          marker.on('dragend', () => {
+            const moved = fromMapLatLng(marker.getLatLng());
+            ['name', 'sortNo', 'pointType', 'requiredFlag', 'arrivalRadius', 'minPhotos',
+              'instructions'].forEach(k => {
+              if (p[k] !== undefined && planForm.elements[k]) planForm.elements[k].value = p[k];
+            });
+            planForm.elements.longitude.value = moved[0].toFixed(6);
+            planForm.elements.latitude.value = moved[1].toFixed(6);
+            const details = planForm.closest('details');
+            if (details) details.open = true;
+            p.longitude = moved[0];
+            p.latitude = moved[1];
+            showDraftPoint();
+            say('点位已移动，需点击“保存计划点”才会写入数据库。');
+          });
+        }
         bounds.extend(latlng);
       });
 

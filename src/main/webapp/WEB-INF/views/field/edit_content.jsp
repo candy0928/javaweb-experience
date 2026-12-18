@@ -10,7 +10,7 @@
      Leaflet 未加载或初始化失败时，页面继续使用上面的 SVG 网格编辑器 -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="${ctx}/static/js/field-leaflet.js?v=20261217b" defer></script>
+<script src="${ctx}/static/js/field-leaflet.js?v=20261220" defer></script>
 <!-- 项目 / 区域 / 样点三级联动：选项已由后端按权限过滤，这里只做按父级过滤 -->
 <script src="${ctx}/static/js/field-options.js?v=20261217b" defer></script>
 

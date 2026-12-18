@@ -9,7 +9,7 @@
      Leaflet 未加载或初始化失败时，页面继续使用下面的 SVG 空间视图 -->
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-<script src="${ctx}/static/js/field-leaflet.js?v=20261217" defer></script>
+<script src="${ctx}/static/js/field-leaflet.js?v=20261220" defer></script>
 
 <div class="container m8-workbench-content" data-context="${ctx}" data-user="${loginUser.id}">
     <!-- id是唯一标识,JS靠这个id找到它 -->
