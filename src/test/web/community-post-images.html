@@ -1,0 +1,66 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>社区图片表单回归</title>
+<section>
+  <form>
+    <input name="clearImages" type="hidden" value="false">
+    <input id="postUploadCsrf" type="hidden" value="test">
+    <div data-upload-url="/unused">
+      <input id="postImageInput" type="file" multiple>
+      <p id="postImageHint"></p>
+      <div id="postImageList">
+        <figure><img alt=""><input name="imageFileId" type="hidden" value="41"><button type="button" data-remove-image>移除</button></figure>
+      </div>
+    </div>
+    <button type="submit">保存</button>
+  </form>
+  <form><button type="submit">提审</button></form>
+</section>
+<pre id="result">运行中</pre>
+<script>
+const uploads = [];
+window.fetch = () => new Promise((resolve, reject) => uploads.push({resolve, reject}));
+</script>
+<script src="../../main/webapp/static/js/community-post-images.js"></script>
+<script>
+async function test() {
+    const input = document.querySelector('input[type=file]');
+    const form = input.form;
+    const buttons = Array.from(document.querySelectorAll('[type=submit]'));
+    const data = () => new FormData(form);
+    const wait = () => new Promise(resolve => setTimeout(resolve, 0));
+    function check(ok, message) { if (!ok) throw new Error(message); }
+    function choose(n) {
+        const transfer = new DataTransfer();
+        for (let i = 0; i < n; i++) transfer.items.add(new File(['test'], i + '.png', {type: 'image/png'}));
+        input.files = transfer.files;
+        input.dispatchEvent(new Event('change'));
+    }
+    function succeed(index) {
+        uploads[index].resolve({ok: true, json: async () => ({data: {fileId: 100 + index}})});
+    }
+    check(data().get('imageFileId') === '41', '初始表单应直接携带已有图片');
+    choose(4);
+    choose(3);
+    check(uploads.length === 5, '并行上传应预留名额');
+    check(buttons.every(button => button.disabled), '上传期间应锁定保存及提审');
+    check(!form.dispatchEvent(new Event('submit', {cancelable: true})), '回车提交也应阻止');
+    uploads[1].reject(new Error('上传中断'));
+    for (const i of [3, 2, 0]) succeed(i);
+    await wait();
+    check(buttons.every(button => button.disabled), '仍有上传未结束');
+    succeed(4);
+    await wait();
+    check(buttons.every(button => !button.disabled), '最终请求结束后应解锁');
+    check(document.getElementById('postImageHint').textContent.includes('上传中断'), '并行成功不能覆盖失败提示');
+    check(data().getAll('imageFileId').length === 5, '失败图片不可提交');
+    choose(1);
+    succeed(5);
+    await wait();
+    check(data().getAll('imageFileId').length === 6, '失败后应能重试');
+    document.querySelectorAll('[data-remove-image]').forEach(button => button.click());
+    check(!data().has('imageFileId') && data().get('clearImages') === 'true', '移除最后一张应显式清空');
+}
+test().then(() => document.getElementById('result').textContent = 'PASS',
+            error => document.getElementById('result').textContent = 'FAIL ' + error.message);
+</script>

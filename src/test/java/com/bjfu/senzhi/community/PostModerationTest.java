@@ -19,6 +19,12 @@ import com.bjfu.senzhi.entity.ReportRecord;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.mapper.PostMapper;
+import com.bjfu.senzhi.mapper.PostImageMapper;
+import com.bjfu.senzhi.mapper.PostRevisionMapper;
+import com.bjfu.senzhi.entity.PostRevision;
+import com.bjfu.senzhi.entity.identify.FileInfo;
+import com.bjfu.senzhi.service.identify.IdentifyFileService;
+import org.springframework.web.servlet.mvc.support.RedirectAttributesModelMap;
 import com.bjfu.senzhi.mapper.ReportMapper;
 import com.bjfu.senzhi.service.BizHistoryService;
 import com.bjfu.senzhi.service.NotifyService;
@@ -70,6 +76,9 @@ public class PostModerationTest {
     private final State state = new State("DRAFT");
     private final Map<String, Object> session = new HashMap<>();
     private PostService service;
+    private IdentifyFileService files;
+    private final List<Long> images = new ArrayList<>();
+    private PostRevision pending;
     private ReportService reportService;
     private final List<String> lockOrder = new ArrayList<>();
     private boolean failReportHistory;
@@ -119,6 +128,9 @@ public class PostModerationTest {
                 case "submitOwned":
                 case "sendOfflineToReview":
                     state.status = "REVIEW";
+                    return 1;
+                case "updateOwnedStatus":
+                    state.status = (String) args[3];
                     return 1;
                 case "countPublished":
                     return isPublic() ? (publishedPage == null ? 1L : (long) publishedPage.size()) : 0L;
@@ -228,7 +240,32 @@ public class PostModerationTest {
             }
         });
         MemoryTransactions manager = new MemoryTransactions();
-        service = transactional(PostService.class, new PostServiceImpl(mapper, history, roles, notify), manager);
+        PostImageMapper imageMapper = proxy(PostImageMapper.class, (obj, method, args) -> {
+            assertEquals(7L, args[0]);
+            switch (method.getName()) {
+                case "listFileIds": return new ArrayList<>(images);
+                case "deleteByPost": images.clear(); return 1;
+                case "insert": images.add((Long) args[1]); return 1;
+                default: throw new AssertionError(method.getName());
+            }
+        });
+        PostRevisionMapper revisions = proxy(PostRevisionMapper.class, (obj, method, args) -> {
+            switch (method.getName()) {
+                case "findPending": return pending;
+                case "insert":
+                case "updatePending": pending = (PostRevision) args[0]; return 1;
+                default: throw new AssertionError(method.getName());
+            }
+        });
+        files = proxy(IdentifyFileService.class, (obj, method, args) -> {
+            assertEquals("metadataMine", method.getName());
+            assertEquals(3L, args[0]);
+            FileInfo info = new FileInfo();
+            info.setMediaType("IMAGE");
+            return info;
+        });
+        service = transactional(PostService.class,
+                new PostServiceImpl(mapper, history, roles, notify, imageMapper, files, revisions), manager);
         reportService = transactional(ReportService.class,
                 new ReportServiceImpl(reportMapper, mapper, service, history, roles), manager);
     }
@@ -236,6 +273,56 @@ public class PostModerationTest {
     @After
     public void clearRequest() {
         RequestContextHolder.resetRequestAttributes();
+    }
+
+    @Test
+    public void draftFormPreservesReplacesAndExplicitlyClearsImages() {
+        PostController controller = new PostController(service, roles, files);
+        ExtendedModelMap editor = new ExtendedModelMap();
+        images.add(41L);
+        controller.editPost("7", request(3L, null), editor);
+        assertEquals(Collections.singletonList(41L), editor.get("postImages"));
+        PostDraftRequest draft = (PostDraftRequest) editor.get("draft");
+        draft.setCategory("SCIENCE");
+        draft.setTitle("改标题");
+        draft.setContent("正文");
+        HttpServletRequest req = request(3L, (String) editor.get("csrfToken"));
+        RedirectAttributesModelMap redirect = new RedirectAttributesModelMap();
+        assertEquals("redirect:/community/post/mine", controller.saveForm(draft, null, false, req, editor, redirect));
+        assertEquals(Collections.singletonList(41L), images);
+        controller.saveForm(draft, Collections.emptyList(), false, req, editor, redirect);
+        assertEquals(Collections.singletonList(41L), images);
+        controller.saveForm(draft, Arrays.asList(41L, 42L), false, req, editor, redirect);
+        assertEquals(Arrays.asList(41L, 42L), images);
+        controller.saveForm(draft, Collections.singletonList(42L), false, req, editor, redirect);
+        controller.saveForm(draft, null, true, req, editor, redirect);
+        assertTrue(images.isEmpty());
+    }
+
+    @Test
+    public void revisionRetainsSelectionAndRedisplaysSubmittedContentAfterValidationError() {
+        state.status = "PUBLISHED";
+        images.add(41L);
+        service.saveRevision(3L, 7L, "SCIENCE", "标题", "修订正文", null);
+        assertEquals("41", pending.getImageIds());
+        service.saveRevision(3L, 7L, "SCIENCE", "标题", "移除图片", Collections.emptyList());
+        service.saveRevision(3L, 7L, "SCIENCE", "仅改标题", "正文", null);
+        assertTrue(pending.imageFileIds().isEmpty());
+        PostController controller = new PostController(service, roles, files);
+        ExtendedModelMap editor = new ExtendedModelMap();
+        controller.editPost("7", request(3L, null), editor);
+        assertEquals(Collections.emptyList(), editor.get("postImages"));
+        PostDraftRequest draft = (PostDraftRequest) editor.get("draft");
+        draft.setTitle("");
+        draft.setContent("校验失败时保留这段修改");
+        ExtendedModelMap failed = new ExtendedModelMap();
+        assertEquals("community/post_edit", controller.saveForm(draft, Arrays.asList(42L, 43L), false,
+                request(3L, (String) editor.get("csrfToken")), failed, new RedirectAttributesModelMap()));
+        assertSame(draft, failed.get("draft"));
+        assertNotNull(failed.get("error"));
+        assertEquals(true, failed.get("revisionMode"));
+        assertEquals(Arrays.asList(42L, 43L), failed.get("postImages"));
+        assertEquals(Collections.singletonList(41L), images);
     }
 
     @Test
@@ -280,7 +367,7 @@ public class PostModerationTest {
             assertTrue(sql(config, statement, params).contains("author_id = ? AND deleted = 0 AND status = ?"));
         }
         for (String statement : Arrays.asList("countPublished", "selectPublishedPage", "selectPublishedById")) {
-            assertTrue(sql(config, statement, params).contains("p.status = 'PUBLISHED' AND p.deleted = 0"));
+            assertTrue(sql(config, statement, params).contains("p.status IN ('PUBLISHED','REVISION_REVIEW') AND p.deleted = 0"));
         }
         params.put("postIds", Arrays.asList(7L, 8L));
         String counts = sql(config, "selectInteractionCounts", params);
@@ -305,7 +392,7 @@ public class PostModerationTest {
 
     @Test
     public void batchRequiresOriginAndAjaxHeaderAndRejectsMalformedId() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, files);
         request(3L, null);
         Map<String, String> headers = new HashMap<>();
         AtomicReference<String> host = new AtomicReference<>("127.0.0.1");
@@ -356,7 +443,7 @@ public class PostModerationTest {
     @Test
     public void batchGetIsRejectedBySpringMapping() throws Exception {
         try (StaticApplicationContext context = new StaticApplicationContext()) {
-            context.getBeanFactory().registerSingleton("posts", new PostController(service, roles));
+            context.getBeanFactory().registerSingleton("posts", new PostController(service, roles, files));
             context.refresh();
             RequestMappingHandlerMapping mapping = new RequestMappingHandlerMapping();
             mapping.setApplicationContext(context);
@@ -447,7 +534,7 @@ public class PostModerationTest {
 
     @Test
     public void guestViewsAndFragmentsHideWriteFormAndUnpublishedPosts() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, files);
         HttpServletRequest guest = proxy(HttpServletRequest.class, (obj, method, args) -> {
             if ("getSession".equals(method.getName()) && (args == null || !Boolean.FALSE.equals(args[0]))) {
                 fail("游客公开访问不应创建会话");
@@ -488,7 +575,7 @@ public class PostModerationTest {
     @Test
     public void publicDetailUsesPermissionAndOwnershipForReportForm() {
         state.status = "PUBLISHED";
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, files);
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         for (Long userId : Arrays.asList(3L, 5L, 6L)) {
             ExtendedModelMap model = new ExtendedModelMap();
@@ -551,7 +638,7 @@ public class PostModerationTest {
     @Test
     public void interactionRequiresPermissionAndCsrf() {
         state.status = "PUBLISHED";
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, files);
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         HttpServletRequest noToken = request(6L, null);
         assertError(403, () -> controller.comment("7", "缺少令牌", noToken));
@@ -620,7 +707,7 @@ public class PostModerationTest {
 
     @Test
     public void writesRequireSessionToken() {
-        PostController controller = new PostController(service, roles);
+        PostController controller = new PostController(service, roles, files);
         HttpServletRequest noToken = request(3L, null);
         ExtendedModelMap model = new ExtendedModelMap();
         controller.newPost(noToken, model);
@@ -753,8 +840,8 @@ public class PostModerationTest {
 
     @Test
     public void reportAndNewPostActionsRejectMissingCsrf() {
-        PostController posts = new PostController(service, roles);
-        ReportController reports = new ReportController(reportService);
+        PostController posts = new PostController(service, roles, files);
+        ReportController reports = new ReportController(reportService, service);
         HttpServletRequest request = request(4L, null);
         assertError(403, () -> reports.submitApiForm("POST", "7", "举报原因", request));
         assertError(403, () -> posts.deleteApi("7", request));

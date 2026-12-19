@@ -42,6 +42,7 @@ public class PostController {
     private final RoleService roles;
     private final com.bjfu.senzhi.service.identify.IdentifyFileService files;
 
+    // 构造方法：注入帖子、角色权限和文件服务。
     public PostController(PostService posts, RoleService roles,
                           com.bjfu.senzhi.service.identify.IdentifyFileService files) {
         this.posts = posts;
@@ -49,11 +50,13 @@ public class PostController {
         this.files = files;
     }
 
+    // 限制草稿表单允许绑定的字段。
     @InitBinder("draft")
     public void bindDraft(WebDataBinder binder) {
         binder.setAllowedFields("id", "category", "title", "content");
     }
 
+    // 打开新建帖子页面，检查发帖权限并准备编辑数据。
     @GetMapping("/community/post/new")
     public String newPost(HttpServletRequest request, Model model) {
         requirePostPermission();
@@ -61,6 +64,7 @@ public class PostController {
         return EDIT_VIEW;
     }
 
+    // 打开帖子编辑页面，加载草稿、已发布内容或待审修订稿。
     @GetMapping("/community/post/{id}/edit")
     public String editPost(@PathVariable("id") String id, HttpServletRequest request, Model model) {
         Long postId = parseId(id);
@@ -81,18 +85,13 @@ public class PostController {
         draft.setTitle(revision != null ? revision.getTitle() : post.getTitle());
         draft.setContent(revision != null ? revision.getContent() : post.getContent());
         editorState(model, post);
-        if (revision != null && revision.getImageIds() != null) {
-            java.util.List<Long> ids = new java.util.ArrayList<Long>();
-            for (String part : revision.getImageIds().split(",")) {
-                try { long v = Long.parseLong(part.trim()); if (v > 0) ids.add(v); } catch (NumberFormatException ignored) { }
-            }
-            model.addAttribute("postImages", ids);
-        }
+        if (revision != null) model.addAttribute("postImages", revision.imageFileIds());
         model.addAttribute("revisionMode", "PUBLISHED".equals(post.getStatus()) || "REVISION_REVIEW".equals(post.getStatus()));
         prepareEditor(request, model, draft);
         return EDIT_VIEW;
     }
 
+    // 查询本人帖子列表，支持状态、关键词和分页筛选。
     @GetMapping("/community/post/list")
     public String list(@RequestParam(value = "status", required = false) String status,
                        @RequestParam(value = "keyword", required = false) String keyword,
@@ -103,6 +102,7 @@ public class PostController {
         return "community/post_list";
     }
 
+    // 查询本人草稿箱，固定筛选 DRAFT 状态。
     @GetMapping("/community/post/drafts")
     public String drafts(@RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
                          @RequestParam(value = "keyword", required = false) String keyword,
@@ -113,6 +113,7 @@ public class PostController {
         return "community/post_drafts";
     }
 
+    // 打开我的帖子页面，查询本人帖子并准备缩略图。
     @GetMapping("/community/post/mine")
     public String mine(@RequestParam(value = "status", required = false) String status,
                        @RequestParam(value = "keyword", required = false) String keyword,
@@ -134,6 +135,7 @@ public class PostController {
         return "community/post_mine";
     }
 
+    // 处理页面表单的草稿删除请求，删除后跳转草稿箱。
     @PostMapping("/community/post/{id}/delete")
     public String deleteForm(@PathVariable("id") String id, HttpServletRequest request,
                              RedirectAttributes redirect) {
@@ -143,6 +145,7 @@ public class PostController {
         return "redirect:/community/post/drafts";
     }
 
+    // 处理草稿删除 API 请求，返回统一结果。
     @PostMapping("/api/post/{id}/delete")
     @ResponseBody
     public Result<Void> deleteApi(@PathVariable("id") String id, HttpServletRequest request) {
@@ -208,20 +211,29 @@ public class PostController {
         }
     }
 
+    // 处理帖子保存表单，保存草稿或提交已发布帖修订审核。
     @PostMapping("/community/post/save")
     public String saveForm(@ModelAttribute("draft") PostDraftRequest draft,
                            @RequestParam(value = "imageFileId", required = false) java.util.List<Long> imageFileIds,
+                           @RequestParam(value = "clearImages", defaultValue = "false") boolean clearImages,
                            HttpServletRequest request,
                            Model model, RedirectAttributes redirect) {
         verifyCsrf(request);
+
+        if (imageFileIds == null || imageFileIds.isEmpty()) {
+            imageFileIds = clearImages ? java.util.Collections.emptyList() : null;
+        }
+
+        Post existing = null;
+        boolean revision = false;
         try {
             Long draftId = draft.getId() == null ? null : parseId(draft.getId());
-            boolean revision = false;
             if (draftId != null) {
-                try {
-                    Post existing = posts.ownedByAuthor(actor(), draftId);
-                    revision = "PUBLISHED".equals(existing.getStatus()) || "REVISION_REVIEW".equals(existing.getStatus());
-                } catch (RuntimeException ignored) { }
+                existing = posts.ownedByAuthor(actor(), draftId);
+                revision = "PUBLISHED".equals(existing.getStatus()) || "REVISION_REVIEW".equals(existing.getStatus());
+            }
+            if (imageFileIds != null && imageFileIds.stream().anyMatch(id -> id == null || id <= 0)) {
+                throw new BizException(422, "无效的帖子图片");
             }
             Post saved = revision
                     ? posts.saveRevision(actor(), draftId, draft.getCategory(), draft.getTitle(), draft.getContent(), imageFileIds)
@@ -231,8 +243,17 @@ public class PostController {
             if (e.getCode() != 422) {
                 throw e;
             }
-            if (draft.getId() != null) {
-                editorState(model, posts.getOwnedDraft(actor(), parseId(draft.getId())));
+            if (existing != null) {
+                editorState(model, existing);
+                model.addAttribute("revisionMode", revision);
+                if (revision && imageFileIds == null) {
+                    com.bjfu.senzhi.entity.PostRevision pending = posts.pendingRevision(existing.getId());
+                    if (pending != null) model.addAttribute("postImages", pending.imageFileIds());
+                }
+            }
+            if (imageFileIds != null) {
+                model.addAttribute("postImages", imageFileIds);
+                model.addAttribute("clearImages", imageFileIds.isEmpty());
             }
             prepareEditor(request, model, draft);
             model.addAttribute("error", e.getMessage());
@@ -241,6 +262,7 @@ public class PostController {
         return OWNED_REDIRECT;
     }
 
+    // 批量删除本人草稿，校验请求及所选记录数量。
     @PostMapping("/community/post/batchDelete")
     @ResponseBody
     public Result<DeleteResult> batchDelete(@RequestParam(value = "ids[]", required = false) List<String> ids,
@@ -254,6 +276,7 @@ public class PostController {
         return Result.ok(posts.batchDeleteDrafts(actor(), postIds));
     }
 
+    // 处理草稿提审表单，提交后返回我的帖子并保留分页。
     @PostMapping("/community/post/{id}/submit")
     public String submitForm(@PathVariable("id") String id,
                              @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
@@ -268,6 +291,7 @@ public class PostController {
         return OWNED_REDIRECT;
     }
 
+    // 接收 JSON 格式的草稿保存 API 请求。
     @PostMapping(value = "/api/post/save", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Result<Map<String, Object>> saveJson(@RequestBody(required = false) PostDraftRequest draft,
@@ -277,6 +301,7 @@ public class PostController {
         return writeResult(saved.getId(), saved.getStatus());
     }
 
+    // 接收表单格式的草稿保存 API 请求。
     @PostMapping(value = "/api/post/save", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     @ResponseBody
     public Result<Map<String, Object>> saveApiForm(@ModelAttribute("draft") PostDraftRequest draft,
@@ -286,6 +311,7 @@ public class PostController {
         return writeResult(saved.getId(), saved.getStatus());
     }
 
+    // 处理草稿提交审核 API 请求。
     @PostMapping("/api/post/{id}/submit")
     @ResponseBody
     public Result<Map<String, Object>> submitApi(@PathVariable("id") String id, HttpServletRequest request) {
@@ -295,6 +321,7 @@ public class PostController {
         return writeResult(postId, "REVIEW");
     }
 
+    // 查询公开帖子分页数据的 API（要求登录）。
     @GetMapping("/api/post/list")
     @ResponseBody
     public Result<PageResult<PublicPost>> publicApi(
@@ -306,6 +333,7 @@ public class PostController {
         return Result.ok(posts.pagePublished(category, keyword, new PageQuery(pageNum, pageSize)));
     }
 
+    // 查询单个公开帖子数据的 API（要求登录）。
     @GetMapping("/api/post/{id}")
     @ResponseBody
     public Result<PublicPost> publicDetailApi(@PathVariable("id") String id) {
@@ -313,6 +341,7 @@ public class PostController {
         return Result.ok(posts.getPublished(parseId(id)));
     }
 
+    // 处理发表评论请求，校验 CSRF 后调用评论业务。
     @PostMapping("/api/post/{id}/comment")
     @ResponseBody
     public Result<Void> comment(@PathVariable("id") String id,
@@ -323,6 +352,7 @@ public class PostController {
         return Result.ok();
     }
 
+    // 处理点赞或取消点赞请求，校验 liked 参数。
     @PostMapping("/api/post/{id}/like")
     @ResponseBody
     public Result<PostLikeResult> like(@PathVariable("id") String id,
@@ -335,25 +365,34 @@ public class PostController {
         return Result.ok(posts.setLiked(actor(), parseId(id), "true".equals(liked)));
     }
 
+    // 接收公开帖子列表的GET请求
     @GetMapping(PUBLIC_PATH)
     public String publicPage(@RequestParam(value = "category", required = false) String category,
-                             @RequestParam(value = "keyword", required = false) String keyword,
-                             @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
-                             @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
-                             @RequestParam(value = "fragment", required = false) String fragment,
-                             Model model) {
+                            @RequestParam(value = "keyword", required = false) String keyword,
+                            @RequestParam(value = "pageNum", defaultValue = "1") int pageNum,
+                            @RequestParam(value = "pageSize", defaultValue = "10") int pageSize,
+                            @RequestParam(value = "fragment", required = false) String fragment,
+                            Model model) {
         // 游客可浏览公开帖子（任务书 3(1)）；此处不调用 actor()
         PageResult<PublicPost> page = posts.pagePublished(category, keyword, new PageQuery(pageNum, pageSize));
+        // 提供帖子查询结果及分页相关数据
         pageModel(model, page, PUBLIC_PATH);
+        // 提供筛选条件及分类、状态选项
         filters(model, null, category, keyword);
+        // 记录当前选中的分类
         model.addAttribute("activeCategory", category);
+        // 获取当前用户ID并判断登录状态
         Long viewer = CurrentUser.id();
         boolean signedIn = viewer != null && viewer > 0;
+        // 设置社区导航及个人帖子查看、发帖权限标识
         communityNavigation(model, "public", signedIn, signedIn && roles.hasFunc(viewer, "POST"));
+        // 设置实际分页导航数据
         publicNavigation(model, page.getPageNum(), page.getPageSize());
+        // 根据请求参数决定返回完整页面还是列表片段
         return "1".equals(fragment) ? "community/list_fragment" : "community/public_posts";
     }
 
+    // 打开公开帖子详情，准备评论、图片及互动权限数据。
     @GetMapping(PUBLIC_PATH + "/{id}")
     public String publicDetail(@PathVariable("id") String id,
                                @RequestParam(value = "category", required = false) String category,
@@ -390,11 +429,13 @@ public class PostController {
         return "1".equals(fragment) ? "community/detail_fragment" : "community/public_post";
     }
 
+    // 向 Model 写入返回公开列表时使用的分页参数。
     private void publicNavigation(Model model, int pageNum, int pageSize) {
         model.addAttribute("listPageNum", pageNum);
         model.addAttribute("listPageSize", pageSize);
     }
 
+    // 查询管理员帖子审核队列的分页 API。
     @GetMapping("/api/admin/post/list")
     @ResponseBody
     public Result<PageResult<Post>> reviewApi(@RequestParam(value = "status", defaultValue = "REVIEW") String status,
@@ -405,6 +446,7 @@ public class PostController {
         return Result.ok(posts.pageReviewQueue(actor(), status, category, keyword, new PageQuery(pageNum, pageSize)));
     }
 
+    // 打开后台帖子审核列表，准备分页结果和筛选条件。
     @GetMapping(REVIEW_PATH)
     public String reviewPage(@RequestParam(value = "status", defaultValue = "REVIEW") String status,
                              @RequestParam(value = "category", required = false) String category,
@@ -418,6 +460,7 @@ public class PostController {
         return "community/post_review_list";
     }
 
+    // 打开帖子审核详情，加载原帖、待审修订及图片。
     @GetMapping("/admin/community/post/{id}")
     public String reviewDetail(@PathVariable("id") String id, HttpServletRequest request, Model model) {
         com.bjfu.senzhi.entity.Post reviewPost = posts.getForReview(actor(), parseId(id));
@@ -436,6 +479,7 @@ public class PostController {
         return "community/post_review_detail";
     }
 
+    // 处理已下线帖子重新送审的 API 请求。
     @PostMapping("/api/admin/post/{id}/resubmit")
     @ResponseBody
     public Result<Map<String, Object>> resubmitOfflineApi(@PathVariable("id") String id,
@@ -446,6 +490,7 @@ public class PostController {
         return writeResult(postId, "REVIEW");
     }
 
+    // 处理已下线帖子重新送审的页面表单请求。
     @PostMapping("/admin/community/post/{id}/resubmit")
     public String resubmitOfflineForm(@PathVariable("id") String id, HttpServletRequest request,
                                       RedirectAttributes redirect) {
@@ -455,6 +500,7 @@ public class PostController {
         return "redirect:" + REVIEW_PATH;
     }
 
+    // 接收 JSON 格式的帖子审核请求并返回审核结果。
     @PostMapping(value = "/api/admin/post/review", consumes = MediaType.APPLICATION_JSON_VALUE)
     @ResponseBody
     public Result<Map<String, Object>> reviewJson(@RequestBody ReviewRequest review, HttpServletRequest request) {
@@ -462,6 +508,7 @@ public class PostController {
         return Result.ok(posts.review(actor(), review.getPostId(), review.getResult(), review.getOpinion()));
     }
 
+    // 接收表单格式的帖子审核 API 请求并返回审核结果。
     @PostMapping(value = "/api/admin/post/review", consumes = MediaType.APPLICATION_FORM_URLENCODED_VALUE)
     @ResponseBody
     public Result<Map<String, Object>> reviewApiForm(@RequestParam("postId") String id,
@@ -471,6 +518,7 @@ public class PostController {
         return Result.ok(posts.review(actor(), parseId(id), result, opinion));
     }
 
+    // 处理后台审核页面表单，保存审核结果后返回审核列表。
     @PostMapping("/admin/community/post/review")
     public String reviewForm(@RequestParam("postId") String id, @RequestParam("result") String result,
                              @RequestParam("opinion") String opinion, HttpServletRequest request,
@@ -481,11 +529,13 @@ public class PostController {
         return "redirect:" + REVIEW_PATH;
     }
 
+    // 捕获业务异常，交由公共错误响应方法处理。
     @ExceptionHandler(BizException.class)
     public Object handleBiz(BizException e, HttpServletRequest request) {
         return error(e, request);
     }
 
+    // 捕获请求格式、参数绑定等异常，统一转换为 422 错误。
     @ExceptionHandler({HttpMessageNotReadableException.class,
             org.springframework.web.bind.MissingServletRequestParameterException.class,
             org.springframework.web.bind.MethodArgumentNotValidException.class,
@@ -495,6 +545,7 @@ public class PostController {
         return handleBiz(new BizException(422, "请求格式或参数不正确"), request);
     }
 
+    // 复用本人帖子查询逻辑，准备分页、筛选、导航及 CSRF 数据。
     private void owned(String status, String keyword, int pageNum, int pageSize, String path,
                        HttpServletRequest request, Model model) {
         Long owner = actor();
@@ -505,22 +556,28 @@ public class PostController {
         model.addAttribute("csrfToken", csrf(request));
     }
 
+    // 准备列表页面所需数据
     private void pageModel(Model model, PageResult<?> page, String path) {
         model.addAttribute("page", page);
         model.addAttribute("pageSizes", Arrays.asList(10, 20, 50, 100));
         model.addAttribute("listBasePath", path);
     }
 
+    // 准备页面筛选条件及字典选项
     private void filters(Model model, String status, String category, String keyword) {
+        // 创建Map集合，保存有效的筛选条件
         Map<String, String> filters = new LinkedHashMap<>();
         if (status != null && !status.isEmpty()) filters.put("status", status);
         if (category != null && !category.isEmpty()) filters.put("category", category);
         if (keyword != null && !keyword.isEmpty()) filters.put("keyword", keyword);
+
+        // 将筛选条件和字典选项添加到Model
         model.addAttribute("listFilters", filters);
         model.addAttribute("statusOptions", StatusDict.options(StatusDict.POST));
         model.addAttribute("categories", StatusDict.options(StatusDict.POST_CATEGORY));
     }
 
+    // 准备新建或编辑页面的数据、分类选项和 CSRF Token。
     private void prepareEditor(HttpServletRequest request, Model model, PostDraftRequest draft) {
         javax.servlet.http.HttpSession session = request.getSession();
         synchronized (session) {
@@ -540,6 +597,7 @@ public class PostController {
         model.addAttribute("csrfToken", csrf(request));
     }
 
+    // 准备编辑状态、已有图片、补正标记和驳回意见。
     private void editorState(Model model, Post post) {
         if (post != null && post.getId() != null) {
             model.addAttribute("postImages", posts.imageFileIds(post.getId()));
@@ -550,16 +608,19 @@ public class PostController {
         model.addAttribute("rejectionOpinion", post.getReviewOpinion());
     }
 
+    // 向 Model 写入当前社区导航及个人管理、发帖权限标记。
     private void communityNavigation(Model model, String active, boolean canViewOwned, boolean canPost) {
         model.addAttribute("communityNav", active);
         model.addAttribute("canViewOwned", canViewOwned);
         model.addAttribute("canPost", canPost);
     }
 
+    // 保存不额外传入图片列表的草稿，复用重载方法。
     private Post save(PostDraftRequest draft) {
         return save(draft, null);
     }
 
+    // 校验草稿对象、解析帖子 ID，调用 Service 保存可编辑帖子。
     private Post save(PostDraftRequest draft, java.util.List<Long> imageFileIds) {
         if (draft == null) {
             throw new BizException(422, "请填写草稿内容");
@@ -569,12 +630,14 @@ public class PostController {
     }
 
 
+    // 检查当前用户的发帖权限，无权限时抛出 403 异常。
     private void requirePostPermission() {
         if (!roles.hasFunc(actor(), "POST")) {
             throw new BizException(403, "没有发帖权限");
         }
     }
 
+    // 封装帖子 ID 和状态，返回统一成功响应。
     private Result<Map<String, Object>> writeResult(Long id, String status) {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("id", id);
@@ -587,11 +650,17 @@ public class PostController {
         private String result;
         private String opinion;
 
+        // 获取待审核帖子 ID。
         public Long getPostId() { return postId; }
+        // 设置待审核帖子 ID。
         public void setPostId(Long postId) { this.postId = postId; }
+        // 获取审核结果。
         public String getResult() { return result; }
+        // 设置审核结果。
         public void setResult(String result) { this.result = result; }
+        // 获取审核意见。
         public String getOpinion() { return opinion; }
+        // 设置审核意见。
         public void setOpinion(String opinion) { this.opinion = opinion; }
     }
 }

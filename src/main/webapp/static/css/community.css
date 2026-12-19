@@ -302,3 +302,230 @@
     outline-offset: 2px;
 }
 #postImageHint:empty { display: none; }
+
+/* 后台审核台：仅作用于社区审核/举报页面，不改变公共表格和全局链接规则。 */
+.community-admin-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 10px;
+    margin: 0 0 var(--space-lg);
+}
+.community-admin-nav-button {
+    min-height: 38px;
+    padding: 8px 16px;
+    border-radius: 9px;
+}
+.community-admin-filter {
+    align-items: flex-end;
+    gap: 12px 16px;
+    margin: 0 0 var(--space-lg);
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+}
+.community-admin-filter .community-admin-filter-field {
+    flex: 0 1 190px;
+}
+.community-admin-filter .community-admin-filter-keyword {
+    flex: 2 1 300px;
+}
+.community-admin-filter .community-admin-filter-field > input,
+.community-admin-filter .community-admin-filter-field > select {
+    box-sizing: border-box;
+    min-height: 40px;
+    margin-top: 6px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    color: var(--color-text);
+    background: var(--color-card);
+}
+.community-admin-filter .community-admin-filter-field > input:focus,
+.community-admin-filter .community-admin-filter-field > select:focus {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+}
+.community-admin-filter-submit {
+    min-height: 40px;
+    margin-bottom: 0;
+}
+.community-admin-table {
+    table-layout: fixed;
+}
+.community-admin-table th,
+.community-admin-table td {
+    vertical-align: middle;
+    overflow-wrap: anywhere;
+}
+.community-review-table th:nth-child(1),
+.community-review-table td:nth-child(1) { width: 34%; }
+.community-review-table th:nth-child(2),
+.community-review-table td:nth-child(2) { width: 17%; }
+.community-review-table th:nth-child(3),
+.community-review-table td:nth-child(3) { width: 14%; }
+.community-review-table th:nth-child(4),
+.community-review-table td:nth-child(4) { width: 17%; }
+.community-review-table th:nth-child(5),
+.community-review-table td:nth-child(5) { width: 18%; }
+.community-report-table th:nth-child(1),
+.community-report-table td:nth-child(1) { width: 14%; }
+.community-report-table th:nth-child(2),
+.community-report-table td:nth-child(2) { width: 52%; }
+.community-report-table th:nth-child(3),
+.community-report-table td:nth-child(3) { width: 16%; }
+.community-report-table th:nth-child(4),
+.community-report-table td:nth-child(4) { width: 18%; }
+.community-admin-action {
+    min-height: 34px;
+    padding: 6px 12px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+.community-admin-action:hover,
+.community-admin-action:focus-visible { text-decoration: none; }
+.community-admin-filter + .sz-state-empty { margin: var(--space-lg) 0; }
+
+@media (max-width: 760px) {
+    .community-admin-filter .community-admin-filter-field,
+    .community-admin-filter .community-admin-filter-keyword {
+        flex: 1 1 100%;
+    }
+    .community-admin-filter-submit { width: 100%; }
+    .community-admin-table { table-layout: auto; }
+    .community-review-table { min-width: 760px; }
+    .community-report-table { min-width: 640px; }
+}
+
+/* 举报详情中的目标帖子：复用审核详情的卡片基调，但不提供帖子审核操作。 */
+.community-report-target-header {
+    display: grid;
+    gap: var(--space-sm);
+    margin: var(--space-md) 0 0;
+}
+.community-report-target-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+.community-report-target-header .community-meta { gap: var(--space-sm) var(--space-md); }
+.community-report-target-body {
+    min-height: 8rem;
+    margin-top: var(--space-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    line-height: 1.9;
+}
+.community-report-target .sz-post-image-gallery { margin: var(--space-lg) 0 0; }
+
+/* 公开帖子详情：与编辑页使用相同的工作区宽度和留白节奏。 */
+.community-detail {
+    box-sizing: border-box;
+    width: min(100%, 1180px);
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: var(--space-xl);
+    gap: var(--space-lg);
+}
+.community-detail > .community-return-button {
+    align-self: flex-start;
+    justify-self: start;
+    width: max-content;
+    margin: 0 0 var(--space-sm);
+}
+.community-detail-header {
+    display: grid;
+    gap: var(--space-md);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+}
+.community-detail-header .sz-badge { width: max-content; }
+.community-detail-header h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.community-detail-header .community-meta { gap: var(--space-sm) 16px; }
+.community-detail .sz-post-image-gallery { margin: 0; }
+.community-detail .community-post-body {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 10rem;
+    margin: 0;
+    padding: var(--space-xl);
+    background: var(--color-card);
+    line-height: 1.9;
+}
+.community-post-actions {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg) 0 var(--space-xl);
+    border-bottom: 1px solid var(--color-border);
+}
+.community-post-actions .community-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+    gap: var(--space-lg);
+}
+.community-post-actions .community-actions > p {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+.community-post-actions .community-actions form {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+}
+.community-post-actions .community-actions form > p[role="status"] { margin: 0; }
+.community-detail .community-report {
+    margin: 0;
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+}
+.community-detail .community-report summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    font-weight: 650;
+    line-height: 1.5;
+}
+.community-detail .community-report summary::-webkit-details-marker { display: none; }
+.community-detail .community-report[open] summary,
+.community-detail .community-report summary:hover,
+.community-detail .community-report summary:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+    outline: none;
+}
+.community-detail .community-report .community-form { margin-top: var(--space-md); }
+.community-comments-section {
+    margin-top: var(--space-md);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+}
+.community-comments-section > h2 { margin: 0 0 var(--space-md); }
+.community-comments-section > .sz-state-empty {
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+}
+.community-comments-section > .community-form { margin-top: var(--space-lg); }
+.community-comments-section .community-comment:last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+    .community-detail { width: 100%; padding: var(--space-lg); }
+    .community-comments-section { padding: var(--space-md); }
+}

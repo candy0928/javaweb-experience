@@ -160,8 +160,16 @@ public class PostInteractionConcurrencyTest {
             @Override protected void doCommit(DefaultTransactionStatus status) { }
             @Override protected void doRollback(DefaultTransactionStatus status) { }
         };
-        ProxyFactory factory = new ProxyFactory(new PostServiceImpl(mapper, null, roles, null));
+        ProxyFactory factory = new ProxyFactory(new PostServiceImpl(mapper, null, roles, null,
+                unused(com.bjfu.senzhi.mapper.PostImageMapper.class),
+                unused(com.bjfu.senzhi.service.identify.IdentifyFileService.class),
+                unused(com.bjfu.senzhi.mapper.PostRevisionMapper.class)));
         factory.addAdvice(new TransactionInterceptor(transactions, new AnnotationTransactionAttributeSource()));
         return (PostService) factory.getProxy();
+    }
+
+    private static <T> T unused(Class<T> type) {
+        return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type},
+                (obj, method, args) -> { throw new AssertionError(method.getName()); }));
     }
 }

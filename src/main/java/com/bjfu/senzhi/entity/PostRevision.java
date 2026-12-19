@@ -25,6 +25,19 @@ public class PostRevision {
     public void setContent(String content) { this.content = content; }
     public String getImageIds() { return imageIds; }
     public void setImageIds(String imageIds) { this.imageIds = imageIds; }
+    public java.util.List<Long> imageFileIds() {
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        if (imageIds == null) return ids;
+        for (String part : imageIds.split(",")) {
+            try {
+                long id = Long.parseLong(part.trim());
+                if (id > 0) ids.add(id);
+            } catch (NumberFormatException ignored) {
+                // 兼容历史记录中的空项。
+            }
+        }
+        return ids;
+    }
     public String getStatus() { return status; }
     public void setStatus(String status) { this.status = status; }
     public String getReviewOpinion() { return reviewOpinion; }

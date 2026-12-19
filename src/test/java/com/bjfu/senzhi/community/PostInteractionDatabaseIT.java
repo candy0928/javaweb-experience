@@ -311,7 +311,8 @@ public class PostInteractionDatabaseIT {
     public void controllerUsesRealRolePermissionsAndCsrf() {
         long postId = post("PUBLISHED", 0);
         String id = Long.toString(postId);
-        PostController controller = new PostController(posts, context.getBean(RoleService.class));
+        PostController controller = new PostController(posts, context.getBean(RoleService.class),
+                context.getBean(com.bjfu.senzhi.service.identify.IdentifyFileService.class));
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         Map<String, Object> session = new HashMap<>();
         try {
