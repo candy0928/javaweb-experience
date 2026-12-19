@@ -1,6 +1,9 @@
 package com.bjfu.senzhi.community;
 
 import com.bjfu.senzhi.controller.community.PostController;
+import com.bjfu.senzhi.controller.community.ReportController;
+import com.bjfu.senzhi.entity.Post;
+import com.bjfu.senzhi.service.identify.IdentifyFileService;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.DeleteResult;
 import com.bjfu.senzhi.dto.PostLikeResult;
@@ -308,10 +311,43 @@ public class PostInteractionDatabaseIT {
     }
 
     @Test
+    public void reportDetailAndQueueUseTheUnifiedModerationWorkbench() {
+        ReportService reports = context.getBean(ReportService.class);
+        long postId = post("PUBLISHED", 0);
+        String reason = "统一审核台-" + UUID.randomUUID();
+        Long reportId = reports.submit(8L, "POST", postId, reason);
+        HttpServletRequest admin = request(2L, new HashMap<>(), null);
+        RequestContextHolder.setRequestAttributes(new ServletRequestAttributes(admin));
+        try {
+            PostController queue = new PostController(posts, context.getBean(RoleService.class),
+                    context.getBean(IdentifyFileService.class), reports);
+            for (String tab : Arrays.asList("posts", "reports")) {
+                ExtendedModelMap model = new ExtendedModelMap();
+                assertEquals("community/moderation_page", queue.reviewPage(tab, "", null, reason, 1, 10, model));
+                assertEquals(tab, model.get("tab"));
+                assertEquals(tab, ((Map<?, ?>) model.get("listFilters")).get("tab"));
+                assertTrue(((Number) model.get("reportPending")).longValue() >= 1);
+                assertNotNull(model.get("postPending"));
+            }
+            ReportController detail = new ReportController(reports, posts);
+            assertEquals("redirect:/admin/community/post/list?tab=reports", detail.list(null, null));
+            ExtendedModelMap model = new ExtendedModelMap();
+            assertEquals("community/report_detail", detail.detail(reportId.toString(), admin, model));
+            Post target = (Post) model.get("targetPost");
+            assertEquals(Long.valueOf(postId), target.getId());
+            assertEquals("隔离库临时数据", target.getContent());
+            assertEquals(Collections.emptyList(), model.get("targetPostImages"));
+        } finally {
+            RequestContextHolder.resetRequestAttributes();
+        }
+    }
+
+    @Test
     public void controllerUsesRealRolePermissionsAndCsrf() {
         long postId = post("PUBLISHED", 0);
         String id = Long.toString(postId);
-        PostController controller = new PostController(posts, context.getBean(RoleService.class), noFiles(), context.getBean(ReportService.class));
+        PostController controller = new PostController(posts, context.getBean(RoleService.class),
+                context.getBean(IdentifyFileService.class), context.getBean(ReportService.class));
         HttpServletResponse response = proxy(HttpServletResponse.class, (obj, method, args) -> null);
         Map<String, Object> session = new HashMap<>();
         try {
@@ -411,11 +447,5 @@ public class PostInteractionDatabaseIT {
 
     private static <T> T proxy(Class<T> type, InvocationHandler handler) {
         return type.cast(Proxy.newProxyInstance(type.getClassLoader(), new Class<?>[]{type}, handler));
-    }
-
-    /** PostController 新增了附件服务参数；社区交互用例不涉及附件，用空实现占位。 */
-    private static com.bjfu.senzhi.service.identify.IdentifyFileService noFiles() {
-        return proxy(com.bjfu.senzhi.service.identify.IdentifyFileService.class,
-                (obj, method, args) -> null);
     }
 }

@@ -467,62 +467,62 @@ public class PostServiceImpl implements PostService {
         if (content.getBytes(StandardCharsets.UTF_8).length > MAX_CONTENT_BYTES) {
             throw new BizException(422, "正文最多 65,535 个 UTF-8 字节");
         }
+        // 锁定本人帖子，仅允许已发布或修订待审状态。
         Post post = requirePost(postMapper.lockOwnedById(postId, authorId));
         String status = post.getStatus();
         if (!"PUBLISHED".equals(status) && !"REVISION_REVIEW".equals(status)) {
             throw new BizException(409, "只有已发布的帖子可以提交修改");
         }
+        // 清理图片 ID，校验数量、归属和类型。
+        com.bjfu.senzhi.entity.PostRevision pending = postRevisionMapper.findPending(postId);
+        if (imageFileIds == null) {
+            imageFileIds = pending == null ? imageFileIds(postId) : pending.imageFileIds();
+        }
         java.util.List<Long> cleaned = new java.util.ArrayList<Long>();
-        if (imageFileIds != null) {
-            for (Long fileId : imageFileIds) {
-                if (fileId != null && fileId > 0 && !cleaned.contains(fileId)) cleaned.add(fileId);
-            }
+        for (Long fileId : imageFileIds) {
+            if (fileId != null && fileId > 0 && !cleaned.contains(fileId)) cleaned.add(fileId);
         }
         if (cleaned.size() > 6) throw new BizException(422, "最多上传 6 张图片");
         for (Long fileId : cleaned) {
             com.bjfu.senzhi.entity.identify.FileInfo info = fileService.metadataMine(authorId, fileId);
             if (!"IMAGE".equals(info.getMediaType())) throw new BizException(422, "帖子图片只支持图像文件");
         }
+        // 将图片 ID 拼接成逗号分隔的字符串，供修订稿保存。
         StringBuilder images = new StringBuilder();
         for (Long fileId : cleaned) {
             if (images.length() > 0) images.append(',');
             images.append(fileId);
         }
+        // 封装修订稿数据，已有待审稿则更新，否则新增。
         com.bjfu.senzhi.entity.PostRevision revision = new com.bjfu.senzhi.entity.PostRevision();
         revision.setPostId(postId);
         revision.setTitle(t);
         revision.setContent(content);
         revision.setImageIds(images.length() == 0 ? null : images.toString());
-        if (postRevisionMapper.findPending(postId) != null) {
+        if (pending != null) {
             postRevisionMapper.updatePending(revision);
         } else {
             postRevisionMapper.insert(revision);
         }
+        // 首次提交修订时切换到修订待审状态。
         if ("PUBLISHED".equals(status)
                 && postMapper.updateOwnedStatus(postId, authorId, "PUBLISHED", "REVISION_REVIEW") != 1) {
             throw new BizException(409, "帖子状态已变化，请刷新后重试");
         }
+        // 记录修订历史，返回原帖子对象。
         history.record(BizHistoryService.OBJ_POST, postId, status, "REVISION_REVIEW", "USER", "提交修订");
         return post;
     }
 
+    // 读取待审修订稿中的图片 ID 列表。
     @Override
     @Transactional(readOnly = true)
     public java.util.List<Long> pendingRevisionImageIds(Long postId) {
         com.bjfu.senzhi.entity.PostRevision revision = postRevisionMapper.findPending(postId);
-        java.util.List<Long> ids = new java.util.ArrayList<Long>();
-        if (revision == null || revision.getImageIds() == null || revision.getImageIds().trim().isEmpty()) {
-            return ids;
-        }
-        for (String part : revision.getImageIds().split(",")) {
-            try {
-                long value = Long.parseLong(part.trim());
-                if (value > 0) ids.add(value);
-            } catch (NumberFormatException ignored) { }
-        }
-        return ids;
+        return revision == null ? java.util.Collections.emptyList() : revision.imageFileIds();
     }
 
+    // 根据作者 ID 和帖子 ID 查询本人帖子。
     @Override
     @Transactional(readOnly = true)
     public Post ownedByAuthor(Long authorId, Long postId) {
@@ -541,16 +541,11 @@ public class PostServiceImpl implements PostService {
     private void applyPendingRevision(Post post) {
         com.bjfu.senzhi.entity.PostRevision revision = postRevisionMapper.findPending(post.getId());
         if (revision == null) return;
+        // 将修订后的标题和正文写回帖子。
         postMapper.applyRevision(post.getId(), revision.getTitle(), revision.getContent());
-        java.util.List<Long> ids = new java.util.ArrayList<Long>();
-        if (revision.getImageIds() != null && !revision.getImageIds().trim().isEmpty()) {
-            for (String part : revision.getImageIds().split(",")) {
-                try {
-                    long value = Long.parseLong(part.trim());
-                    if (value > 0) ids.add(value);
-                } catch (NumberFormatException ignored) { }
-            }
-        }
+        // 解析修订稿保存的图片 ID。
+        java.util.List<Long> ids = revision.imageFileIds();
+        // 替换原图片关联并移除待审修订稿。
         postImageMapper.deleteByPost(post.getId());
         int sort = 0;
         for (Long fileId : ids) postImageMapper.insert(post.getId(), fileId, post.getAuthorId(), sort++);

@@ -115,7 +115,7 @@
                                         <button type="submit" class="sz-button community-row-action">提交审核</button>
                                     </form>
                                 </c:if>
-                                <c:if test="${item.status eq 'PUBLISHED'}">
+                                <c:if test="${item.status eq 'PUBLISHED' or item.status eq 'REVISION_REVIEW'}">
                                     <c:url var="detail" value="/community/posts/${item.id}"/>
                                     <a class="sz-button community-row-action" href="<c:out value='${detail}'/>">查看公开帖子</a>
                                 </c:if>
