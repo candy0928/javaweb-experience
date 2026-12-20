@@ -32,7 +32,8 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     @Autowired private com.bjfu.senzhi.mapper.qa.ExpertQuestionSourceMapper identifySources;
     @Autowired private com.bjfu.senzhi.service.identify.IdentifyFileService files;
     /** 只读附件列表（成员2 公共 Service）；用 ObjectProvider 延迟解析，避免与授权策略形成构造期循环。 */
-    @Autowired(required=false) private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.FileAccessService> attachmentReads;
+    @Autowired(required=false)
+    private org.springframework.beans.factory.ObjectProvider<com.bjfu.senzhi.service.identify.FileAccessService> attachmentReads;
     @Autowired private com.bjfu.senzhi.service.qa.StaticSpeciesCards speciesCards;
 
     private Long actor() {
@@ -41,17 +42,37 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         if(!"ENABLED".equals(user.getStatus()))throw new BizException(403,"账号不可用");
         return user.getId();
     }
-    private boolean admin(Long id,String permission) {return roles.hasAnyRole(id,"ADMIN","SUPER_ADMIN") && roles.hasFunc(id,permission);}
+    private boolean admin(Long id,String permission) {
+        return roles.hasAnyRole(id,"ADMIN","SUPER_ADMIN") && roles.hasFunc(id,permission);
+    }
     public boolean canDispatch(){return canDispatch(actor());}
     public boolean canDispatch(Long userId){return userId!=null && admin(userId,"EXPERT_DISPATCH");}
     public boolean canClose(){return canClose(actor());}
     public boolean canClose(Long userId){return userId!=null && admin(userId,"EXPERT_CLOSE");}
-    public boolean validExpert(Long id){return id!=null && roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;}
+    public boolean validExpert(Long id){
+        return id!=null && roles.hasRole(id,"EXPERT") && roles.hasFunc(id,"EXPERT_REPLY") && mapper.approved(id)>0;
+    }
     public boolean isExpert(){return validExpert(actor());}
-    private String identity(Long id){return roles.hasRole(id,"SUPER_ADMIN") ? "SUPER_ADMIN" : roles.hasRole(id,"ADMIN") ? "ADMIN" : roles.hasRole(id,"EXPERT") ? "EXPERT" : "USER";}
-    private String text(String value,int max,boolean required){String s=value==null?"":value.trim();if((required&&s.isEmpty()) || s.length()>max)throw new BizException(422,"正文或字段长度不符合要求");return s;}
-    private ExpertQuestion locked(Long id){actor();if(id==null || id<=0)throw new BizException(404,"问题不存在");ExpertQuestion q=mapper.lock(id);if(q==null)throw new BizException(404,"问题不存在");return q;}
-    private void state(ExpertQuestion q,String expected){if(!expected.equals(q.getStatus()))throw new BizException(409,"问题状态已变化，请刷新");}
+    private String identity(Long id){
+        return roles.hasRole(id,"SUPER_ADMIN") ? "SUPER_ADMIN"
+                : roles.hasRole(id,"ADMIN") ? "ADMIN"
+                : roles.hasRole(id,"EXPERT") ? "EXPERT" : "USER";
+    }
+    private String text(String value,int max,boolean required){
+        String s=value==null?"":value.trim();
+        if((required&&s.isEmpty()) || s.length()>max)throw new BizException(422,"正文或字段长度不符合要求");
+        return s;
+    }
+    private ExpertQuestion locked(Long id){
+        actor();
+        if(id==null || id<=0)throw new BizException(404,"问题不存在");
+        ExpertQuestion q=mapper.lock(id);
+        if(q==null)throw new BizException(404,"问题不存在");
+        return q;
+    }
+    private void state(ExpertQuestion q,String expected){
+        if(!expected.equals(q.getStatus()))throw new BizException(409,"问题状态已变化，请刷新");
+    }
     private void assigned(ExpertQuestion q,Long id){
         if(!id.equals(q.getExpertId()) || mapper.lockExpert(id)==null || !validExpert(id))throw new BizException(403,"仅当前有效受理专家可操作");
     }
@@ -70,14 +91,26 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         String before=q.getStatus();
         if(mapper.transition(q.getId(),before,next,expert)!=1)throw new BizException(409,"问题状态已变化，请刷新");
         history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),before,next,identity(actor()),reason);
-        q.setStatus(next);q.setExpertId(expert);
+        q.setStatus(next);
+        q.setExpertId(expert);
     }
-    private int round(ExpertQuestion q,String before,String after){int n=mapper.rounds(q.getId(),before,after);if(n<1)throw new IllegalStateException("缺少本次操作历史");return n;}
+    private int round(ExpertQuestion q,String before,String after){
+        int n=mapper.rounds(q.getId(),before,after);
+        if(n<1)throw new IllegalStateException("缺少本次操作历史");
+        return n;
+    }
     private void notifyAfterCommit(final Long receiver,final String type,final Long id,final String key,final String title){
         if(!TransactionSynchronizationManager.isSynchronizationActive())throw new IllegalStateException("缺少业务事务");
         if(key.length()>160)throw new IllegalStateException("通知幂等键超长");
         TransactionSynchronizationManager.registerSynchronization(new TransactionSynchronizationAdapter(){
-            @Override public void afterCommit(){try{if(!notifications.push(receiver,type,id,key,title,"请进入专家问题详情查看最新进度。"))log.warn("专家问题通知未新增，id={} key={}",id,key);}catch(RuntimeException error){log.warn("专家问题已提交，通知失败，id="+id,error);}}
+            @Override public void afterCommit(){
+                try{
+                    if(!notifications.push(receiver,type,id,key,title,"请进入专家问题详情查看最新进度。"))log.warn("专家问题通知未新增，id={} key={}",id,key);
+                }
+                catch(RuntimeException error){
+                    log.warn("专家问题已提交，通知失败，id="+id,error);
+                }
+            }
         });
     }
     @Transactional(readOnly=true)
@@ -88,7 +121,8 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     }
     private ExpertQuestionPrefill validatedSource(Long user,String type,Long sourceId,Long speciesId,Long fileId,String title,boolean lock){
         String sourceType=type==null?"":type.trim();
-        if(!sourceType.isEmpty() && !"CHAT_MESSAGE".equals(sourceType) && !"IDENTIFY".equals(sourceType))throw new BizException(422,"暂不支持该来源类型");
+        if(!sourceType.isEmpty() && !"CHAT_MESSAGE".equals(sourceType) && !"IDENTIFY".equals(sourceType))
+            throw new BizException(422,"暂不支持该来源类型");
         if(sourceType.isEmpty() != (sourceId==null))throw new BizException(422,"来源类型与来源编号必须同时提供");
         if(sourceId!=null && sourceId<=0)throw new BizException(422,"来源编号无效");
         if(speciesId!=null && speciesId<=0)throw new BizException(422,"物种编号无效");
@@ -102,7 +136,7 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
                 if(original==null)throw new BizException(404,"来源不存在或不可访问");
                 String answerLabel = "REMOTE_MODEL".equalsIgnoreCase(message.getAnswerMode())
                     ? "大模型回答（非专家结论，可能不准确）" : "模拟回答（非专家结论）";
-            background="原问题：\n"+original+"\n\n"+answerLabel+"：\n"+message.getContent();
+                background="原问题：\n"+original+"\n\n"+answerLabel+"：\n"+message.getContent();
                 if(background.length()>4000)background=background.substring(0,3970)+"\n（内容已截取，可修改）";
             }else{
                 // IDENTIFY：只按“结果ID + 当前用户”取真实结果，任务归属、删除标记与成功状态都在SQL内过滤。
@@ -111,14 +145,16 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
                 // 物种/文件以结果和任务真实记录为准：显式传入只做一致性校验，不能借参数改写来源或绕过归属。
                 if(speciesId!=null && !speciesId.equals(result.getSpeciesId()))throw new BizException(422,"物种编号与识别结果不一致");
                 if(fileId!=null && !fileId.equals(result.getFileId()))throw new BizException(422,"文件编号与识别任务不一致");
-                speciesId=result.getSpeciesId();fileId=result.getFileId();
+                speciesId=result.getSpeciesId();
+                fileId=result.getFileId();
                 String name=speciesCards.name(speciesId);
                 original=name!=null?"请专家确认识别结果："+name
                         :speciesId!=null?"请专家确认物种 "+speciesId+" 的识别结果":"请专家确认识别结果";
                 background=identifyBackground(result,name);
             }
         }
-        if(fileId!=null)files.metadataMine(user,fileId); // Owner check belongs to member 2; no bind/readRelated.
+        if(fileId!=null)files.metadataMine(user,fileId);
+        // Owner check belongs to member 2; no bind/readRelated.
         String value=text(title,200,false);
         if(value.isEmpty())value=original.length()>200?original.substring(0,200):original;
         String name=speciesId==null?null:speciesCards.name(speciesId);
@@ -128,8 +164,13 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     private String identifyBackground(IdentifySourceView result,String speciesName){
         StringBuilder value=new StringBuilder("本人识别结果（机器识别，非专家结论）：\n");
         value.append("任务编号：").append(result.getTaskNo()==null?"未知":result.getTaskNo()).append("\n");
-        value.append("物种：").append(speciesName!=null?speciesName:result.getSpeciesId()==null?"未识别":"物种ID "+result.getSpeciesId()).append("\n");
-        if(result.getConfidence()!=null)value.append("置信度：").append(result.getConfidence().stripTrailingZeros().toPlainString()).append("\n");
+        value.append("物种：")
+                .append(speciesName!=null?speciesName:result.getSpeciesId()==null?"未识别":"物种ID "+result.getSpeciesId())
+                .append("\n");
+        if(result.getConfidence()!=null)
+            value.append("置信度：")
+                    .append(result.getConfidence().stripTrailingZeros().toPlainString())
+                    .append("\n");
         if(result.getResultSource()!=null)value.append("结果来源：").append(result.getResultSource()).append("\n");
         value.append("文件编号：").append(result.getFileId()).append("\n");
         String description=result.getDescription()==null?"":result.getDescription().trim();
@@ -138,28 +179,41 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         String text=value.toString();
         return text.length()>4000?text.substring(0,3970)+"\n（内容已截取，可修改）":text;
     }
-    @Transactional(readOnly=true) public boolean canAsk(){return roles.hasFunc(actor(),"ASK");}
+    @Transactional(readOnly=true) public boolean canAsk(){
+        return roles.hasFunc(actor(),"ASK");
+    }
     @Transactional public Long create(String title,String direction,String background){
         return saveQuestion(title,direction,background,null,null,null,null,Collections.<Long>emptyList());
     }
-    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId){
+    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,
+                                                Long sourceId,Long speciesId,Long fileId){
         return createFromSource(title,direction,background,sourceType,sourceId,speciesId,fileId,null);
     }
-    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
+    @Transactional public Long createFromSource(String title,String direction,String background,String sourceType,
+                                                Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
         return saveQuestion(title,direction,background,sourceType,sourceId,speciesId,fileId,attachmentFileIds);
     }
-    private Long saveQuestion(String title,String direction,String background,String sourceType,Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
-        Long id=actor();if(!roles.hasFunc(id,"ASK"))throw new BizException(403,"没有提问权限");
+    private Long saveQuestion(String title,String direction,String background,String sourceType,
+                              Long sourceId,Long speciesId,Long fileId,List<Long> attachmentFileIds){
+        Long id=actor();
+        if(!roles.hasFunc(id,"ASK"))throw new BizException(403,"没有提问权限");
         String t=text(title,200,true),d=text(direction,50,false),b=text(background,4000,false);
         if(mapper.lockUser(id)==null)throw new BizException(403,"账号不可用");
         // Source is checked under the creation transaction, even when GET was bypassed.
         ExpertQuestionPrefill source=validatedSource(id,sourceType,sourceId,speciesId,fileId,t,true);
-        ExpertQuestion q=new ExpertQuestion();q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));q.setAskerId(id);q.setTitle(t);q.setDirection(d);q.setBackground(b);q.setFromChatMsgId("CHAT_MESSAGE".equals(source.getSourceType())?source.getSourceId():null);
-          q.setSourceType(source.getSourceType()==null || source.getSourceType().isEmpty() ? "MANUAL" : source.getSourceType());
+        ExpertQuestion q=new ExpertQuestion();
+        q.setQuestionNo("EQ"+UUID.randomUUID().toString().replace("-",""));
+        q.setAskerId(id);
+        q.setTitle(t);
+        q.setDirection(d);
+        q.setBackground(b);
+        q.setFromChatMsgId("CHAT_MESSAGE".equals(source.getSourceType())?source.getSourceId():null);
+        q.setSourceType(source.getSourceType()==null || source.getSourceType().isEmpty() ? "MANUAL" : source.getSourceType());
         if(mapper.insert(q)!=1 || q.getId()==null)throw new IllegalStateException("问题保存失败");
         // 同一事务内绑定：来源文件取自 validatedSource 的服务端真值，不接受前端改写。
         bindAttachments(q.getId(),source.getFileId(),attachmentFileIds,id);
-        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),provenance(source));return q.getId();
+        history.record(BizHistoryService.OBJ_EXPERT_QUESTION,q.getId(),null,"UNASSIGNED",identity(id),provenance(source));
+        return q.getId();
     }
     /** 附件绑定唯一入口：类型固定 QUESTION、bizId=问题ID、TreeSet 升序去重；异常向外抛出，由外层事务整体回滚。 */
     private void bindAttachments(Long questionId,Long sourceFileId,List<Long> attachmentFileIds,Long actor){
@@ -197,7 +251,8 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         return page(scope,status,null,query);
     }
     @Transactional(readOnly=true) public PageResult<ExpertQuestion> page(String scope,String status,String kind,PageQuery query){
-        Long id=actor();String s=scope==null?"mine":scope;
+        Long id=actor();
+        String s=scope==null?"mine":scope;
         if(!Arrays.asList("mine","assigned","manage").contains(s))throw new BizException(422,"列表范围无效");
         if("manage".equals(s) && !canDispatch() && !canClose())throw new BizException(403,"没有管理权限");
         if("assigned".equals(s) && !isExpert())throw new BizException(403,"没有有效专家资格");
@@ -205,12 +260,18 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
         if(filter!=null && !StatusDict.isValid(StatusDict.QUESTION,filter))throw new BizException(422,"问题状态无效");
         PageQuery p=query==null?new PageQuery():new PageQuery(query.getPageNum(),query.getPageSize());
         String k=("IDENTIFY".equals(kind)||"QA".equals(kind))?kind:null;
-        int total=mapper.count(id,s,filter,k);p.setPageNum(Math.min(p.getPageNum(),Math.max(1,(int)(((long)total+p.getPageSize()-1)/p.getPageSize()))));
+        int total=mapper.count(id,s,filter,k);
+        p.setPageNum(Math.min(p.getPageNum(),Math.max(1,(int)(((long)total+p.getPageSize()-1)/p.getPageSize()))));
         return PageResult.of(total,p,mapper.page(id,s,filter,k,p.getOffset(),p.getPageSize()));
     }
     @Transactional(readOnly=true) public ExpertQuestion detail(Long id){
-        Long user=actor();ExpertQuestion q=id==null?null:mapper.find(id);if(q==null)throw new BizException(404,"问题不存在");
-        boolean owner=user.equals(q.getAskerId());if(!owner && !canDispatch() && !canClose() && !(user.equals(q.getExpertId()) && validExpert(user)))throw new BizException(403,"无权查看该问题");return q;
+        Long user=actor();
+        ExpertQuestion q=id==null?null:mapper.find(id);
+        if(q==null)throw new BizException(404,"问题不存在");
+        boolean owner=user.equals(q.getAskerId());
+        if(!owner && !canDispatch() && !canClose() && !(user.equals(q.getExpertId()) && validExpert(user)))
+            throw new BizException(403,"无权查看该问题");
+        return q;
     }
     @Transactional(readOnly=true) public List<java.util.Map<String,Object>> eligibleExpertsWithDirection(){
         if(!canDispatch())throw new BizException(403,"没有分派权限");
@@ -218,81 +279,167 @@ public class ExpertQuestionServiceImpl implements ExpertQuestionService {
     }
 
     @Transactional(readOnly=true) public List<SysUser> eligibleExperts(){
-        if(!canDispatch())throw new BizException(403,"没有分派权限");List<SysUser> result=new ArrayList<>();
-        for(SysUser u:mapper.candidates())if(roles.hasRole(u.getId(),"EXPERT") && roles.hasFunc(u.getId(),"EXPERT_REPLY"))result.add(u);return result;
+        if(!canDispatch())throw new BizException(403,"没有分派权限");
+        List<SysUser> result=new ArrayList<>();
+        for(SysUser u:mapper.candidates())if(roles.hasRole(u.getId(),"EXPERT") && roles.hasFunc(u.getId(),"EXPERT_REPLY"))result.add(u);
+        return result;
     }
     @Transactional public void assign(Long id,Long expertId){
-        if(!canDispatch())throw new BizException(403,"没有分派权限");ExpertQuestion q=locked(id);state(q,"UNASSIGNED");
-        if(expertId==null || mapper.lockExpert(expertId)==null || !roles.hasRole(expertId,"EXPERT") || !roles.hasFunc(expertId,"EXPERT_REPLY"))throw new BizException(422,"目标专家账号、认证或角色无效");
-        change(q,"ASSIGNED",expertId,"分派专家ID="+expertId);int n=round(q,"UNASSIGNED","ASSIGNED");
+        if(!canDispatch())throw new BizException(403,"没有分派权限");
+        ExpertQuestion q=locked(id);
+        state(q,"UNASSIGNED");
+        if(expertId==null || mapper.lockExpert(expertId)==null || !roles.hasRole(expertId,"EXPERT") || !roles.hasFunc(expertId,"EXPERT_REPLY"))
+            throw new BizException(422,"目标专家账号、认证或角色无效");
+        change(q,"ASSIGNED",expertId,"分派专家ID="+expertId);
+        int n=round(q,"UNASSIGNED","ASSIGNED");
         notifyAfterCommit(expertId,NotifyService.BIZ_EXPERT_ASSIGN,id,"EXPERT_ASSIGN#"+id+"#A"+n,"专家问题分派");
     }
-    @Transactional public void accept(Long id){Long user=actor();ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");change(q,"IN_PROGRESS",user,"专家接收");}
+    @Transactional public void accept(Long id){
+        Long user=actor();
+        ExpertQuestion q=locked(id);
+        assigned(q,user);
+        state(q,"ASSIGNED");
+        change(q,"IN_PROGRESS",user,"专家接收");
+    }
     @Transactional public void reject(Long id,String reason){
-        Long user=actor();String r=text(reason,400,true);ExpertQuestion q=locked(id);assigned(q,user);state(q,"ASSIGNED");
+        Long user=actor();
+        String r=text(reason,400,true);
+        ExpertQuestion q=locked(id);
+        assigned(q,user);
+        state(q,"ASSIGNED");
         change(q,"UNASSIGNED",null,"专家ID="+user+"拒收："+r);
     }
     /** 提问人在问题答复后可选择是否公开（公开后才出现在专家问答公开页）。 */
     @Transactional public void setPublic(Long id,boolean isPublic){
-        Long user=actor();ExpertQuestion q=locked(id);
+        Long user=actor();
+        ExpertQuestion q=locked(id);
         if(!user.equals(q.getAskerId()))throw new BizException(403,"只有提问人可以设置是否公开");
         if(!"ANSWERED".equals(q.getStatus()) && !"CLOSED".equals(q.getStatus()))throw new BizException(409,"问题答复后才能选择公开");
         if(mapper.setPublic(id,isPublic?1:0)!=1)throw new BizException(404,"问题不存在");
     }
 
-    @Transactional(readOnly=true) public List<ExpertReply> replies(Long id){detail(id);return mapper.replies(id);}
-    @Transactional(readOnly=true) public List<ExpertQuestionSupplement> supplements(Long id){detail(id);return mapper.supplements(id);}
-    private void reply(ExpertQuestion q,String content,String type){ExpertReply r=new ExpertReply();r.setQuestionId(q.getId());r.setAuthorId(actor());r.setContent(content);r.setReplyType(type);if(mapper.insertReply(r)!=1)throw new IllegalStateException("答复保存失败");}
+    @Transactional(readOnly=true) public List<ExpertReply> replies(Long id){
+        detail(id);
+        return mapper.replies(id);
+    }
+    @Transactional(readOnly=true) public List<ExpertQuestionSupplement> supplements(Long id){
+        detail(id);
+        return mapper.supplements(id);
+    }
+    private void reply(ExpertQuestion q,String content,String type){
+        ExpertReply r=new ExpertReply();
+        r.setQuestionId(q.getId());
+        r.setAuthorId(actor());
+        r.setContent(content);
+        r.setReplyType(type);
+        if(mapper.insertReply(r)!=1)throw new IllegalStateException("答复保存失败");
+    }
     @Transactional public void requestSupplement(Long id,String content){
-        Long user=actor();String value=text(content,4000,true);lockWriteActor(user,"REQUEST");ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
-        reply(q,value,"ASK_SUPPLEMENT");change(q,"NEED_SUPPLEMENT",q.getExpertId(),"专家请求补充");int n=round(q,"IN_PROGRESS","NEED_SUPPLEMENT");
+        Long user=actor();
+        String value=text(content,4000,true);
+        lockWriteActor(user,"REQUEST");
+        ExpertQuestion q=locked(id);
+        assigned(q,user);
+        state(q,"IN_PROGRESS");
+        reply(q,value,"ASK_SUPPLEMENT");
+        change(q,"NEED_SUPPLEMENT",q.getExpertId(),"专家请求补充");
+        int n=round(q,"IN_PROGRESS","NEED_SUPPLEMENT");
         notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_SUPPLEMENT,id,"SUPPLEMENT#"+id+"#S"+n,"专家请求补充材料");
     }
     @Transactional public void supplement(Long id,String content){
         supplement(id,content,null);
     }
     @Transactional public void supplement(Long id,String content,List<Long> attachmentFileIds){
-        Long user=actor();String value=text(content,4000,true);ExpertQuestion q=locked(id);
-        if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");state(q,"NEED_SUPPLEMENT");
-        ExpertQuestionSupplement s=new ExpertQuestionSupplement();s.setQuestionId(id);s.setAuthorId(user);s.setContent(value);if(mapper.insertSupplement(s)!=1)throw new IllegalStateException("补充保存失败");
+        Long user=actor();
+        String value=text(content,4000,true);
+        ExpertQuestion q=locked(id);
+        if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");
+        state(q,"NEED_SUPPLEMENT");
+        ExpertQuestionSupplement s=new ExpertQuestionSupplement();
+        s.setQuestionId(id);
+        s.setAuthorId(user);
+        s.setContent(value);
+        if(mapper.insertSupplement(s)!=1)throw new IllegalStateException("补充保存失败");
         // 补充材料与附件绑定同一事务：失败会连同补充正文一起回滚。
         bindAttachments(id,null,attachmentFileIds,user);
-        change(q,"IN_PROGRESS",q.getExpertId(),"提问者补充");int n=round(q,"NEED_SUPPLEMENT","IN_PROGRESS");
+        change(q,"IN_PROGRESS",q.getExpertId(),"提问者补充");
+        int n=round(q,"NEED_SUPPLEMENT","IN_PROGRESS");
         notifyAfterCommit(q.getExpertId(),NotifyService.BIZ_SUPPLEMENT_DONE,id,"SUPPLEMENT_DONE#"+id+"#S"+n,"提问者已补充材料");
     }
     @Transactional public void answer(Long id,String content){
-        Long user=actor();String value=text(content,4000,true);lockWriteActor(user,"ANSWER");ExpertQuestion q=locked(id);assigned(q,user);state(q,"IN_PROGRESS");
-        reply(q,value,"ANSWER");change(q,"ANSWERED",q.getExpertId(),"专家正式答复");
+        Long user=actor();
+        String value=text(content,4000,true);
+        lockWriteActor(user,"ANSWER");
+        ExpertQuestion q=locked(id);
+        assigned(q,user);
+        state(q,"IN_PROGRESS");
+        reply(q,value,"ANSWER");
+        change(q,"ANSWERED",q.getExpertId(),"专家正式答复");
         notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_REPLY,id,"REPLY#"+id,"专家已答复");
     }
     @Transactional public void close(Long id,String reason){
-        Long user=actor();lockWriteActor(user,"CLOSE");ExpertQuestion q=locked(id);boolean owner=user.equals(q.getAskerId());
-        if(!owner && !canCloseForUpdate(user))throw new BizException(403,"没有关闭权限");state(q,"ANSWERED");String value=text(reason,400,!owner);
+        Long user=actor();
+        lockWriteActor(user,"CLOSE");
+        ExpertQuestion q=locked(id);
+        boolean owner=user.equals(q.getAskerId());
+        if(!owner && !canCloseForUpdate(user))throw new BizException(403,"没有关闭权限");
+        state(q,"ANSWERED");
+        String value=text(reason,400,!owner);
         change(q,"CLOSED",q.getExpertId(),owner?"提问者确认关闭":"管理员代关："+value);
         if(!owner)notifyAfterCommit(q.getAskerId(),NotifyService.BIZ_EXPERT_CLOSE,id,"EXPERT_CLOSE#"+id,"管理员已关闭专家问题");
     }
     @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion){
         execute(id,action,expertId,content,expectedVersion,null);
     }
-    @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion,List<Long> attachmentFileIds){
-        Long user=actor();lockWriteActor(user,action);ExpertQuestion q=locked(id);
+    @Transactional public void execute(Long id,String action,Long expertId,String content,Long expectedVersion,
+                                       List<Long> attachmentFileIds){
+        Long user=actor();
+        lockWriteActor(user,action);
+        ExpertQuestion q=locked(id);
         switch(action){
-            case "ASSIGN":if(!canDispatch())throw new BizException(403,"没有分派权限");break;
-            case "ACCEPT":case "REJECT":case "REQUEST":case "ANSWER":assigned(q,user);break;
-            case "SUPPLEMENT":if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");break;
-            case "CLOSE":if(!user.equals(q.getAskerId()) && !canCloseForUpdate(user))throw new BizException(403,"没有关闭权限");break;
-            default:throw new BizException(422,"操作无效");
+            case "ASSIGN":
+                if(!canDispatch())throw new BizException(403,"没有分派权限");
+                break;
+            case "ACCEPT":
+            case "REJECT":
+            case "REQUEST":
+            case "ANSWER":
+                assigned(q,user);
+                break;
+            case "SUPPLEMENT":
+                if(!user.equals(q.getAskerId()))throw new BizException(403,"仅提问者本人可补充");
+                break;
+            case "CLOSE":
+                if(!user.equals(q.getAskerId()) && !canCloseForUpdate(user))throw new BizException(403,"没有关闭权限");
+                break;
+            default:
+                throw new BizException(422,"操作无效");
         }
         if(expectedVersion==null || expectedVersion.longValue()!=mapper.historyVersion(id))throw new BizException(409,"页面版本已变化，请刷新后操作");
         switch(action){
-            case "ASSIGN":assign(id,expertId);break;
-            case "ACCEPT":accept(id);break;
-            case "REJECT":reject(id,content);break;
-            case "REQUEST":requestSupplement(id,content);break;
-            case "SUPPLEMENT":supplement(id,content,attachmentFileIds);break;
-            case "ANSWER":answer(id,content);break;
-            case "CLOSE":close(id,content);break;
-            default:throw new IllegalStateException("未知操作");
+            case "ASSIGN":
+                assign(id,expertId);
+                break;
+            case "ACCEPT":
+                accept(id);
+                break;
+            case "REJECT":
+                reject(id,content);
+                break;
+            case "REQUEST":
+                requestSupplement(id,content);
+                break;
+            case "SUPPLEMENT":
+                supplement(id,content,attachmentFileIds);
+                break;
+            case "ANSWER":
+                answer(id,content);
+                break;
+            case "CLOSE":
+                close(id,content);
+                break;
+            default:
+                throw new IllegalStateException("未知操作");
         }
     }
 }
