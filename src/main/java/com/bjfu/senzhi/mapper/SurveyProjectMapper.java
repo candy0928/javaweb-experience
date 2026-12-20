@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * 调查项目 Mapper —— 成员7 · 任务包E。
+ * 调查项目 Mapper —— 成员7。
  *
  * <p>项目本身在 {@code survey_project}，与作业区的关系在 {@code project_area}（多对多）。</p>
  */
@@ -66,10 +66,10 @@ public interface SurveyProjectMapper {
                           @Param("areaId") Long areaId,
                           @Param("operatorId") Long operatorId);
 
-    /** 把区域的"主项目"补上（work_area.project_id 为空时才写，不抢别人的） */
+    /* 把区域的"主项目"补上（work_area.project_id 为空时才写，不抢别人的） */
     int fillAreaMainProject(@Param("areaId") Long areaId, @Param("projectId") Long projectId);
 
-    /** 解绑时清掉 work_area.project_id（只在它指向本项目时才清） */
+    /* 解绑时清掉 work_area.project_id（只在它指向本项目时才清） */
     int clearAreaMainProject(@Param("areaId") Long areaId, @Param("projectId") Long projectId);
 
     /* ==================== 引用检查 ==================== */

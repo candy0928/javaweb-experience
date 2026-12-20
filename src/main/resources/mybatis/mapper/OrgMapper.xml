@@ -83,6 +83,12 @@
         <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
     </select>
 
+    <select id="countByCode" resultType="int">
+        SELECT COUNT(*) FROM sys_org
+        WHERE org_code = #{orgCode} AND deleted = 0
+        <if test="excludeId != null">AND id &lt;&gt; #{excludeId}</if>
+    </select>
+
     <select id="countAreas" resultType="int">
         SELECT COUNT(*) FROM work_area
         WHERE org_id = #{orgId} AND deleted = 0 AND node_type = 'AREA'

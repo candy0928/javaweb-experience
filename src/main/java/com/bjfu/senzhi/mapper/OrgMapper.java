@@ -54,6 +54,14 @@ public interface OrgMapper {
      */
     int countByName(@Param("orgName") String orgName, @Param("excludeId") Long excludeId);
 
+    /**
+     * 单位编号重复计数。
+     *
+     * <p>{@code sys_org} 上没有 org_code 的唯一键，只能靠服务端在保存前查一次；
+     * 这里带 {@code deleted=0}：逻辑删除的单位不再占用旧编号，方便重新启用同名编号。</p>
+     */
+    int countByCode(@Param("orgCode") String orgCode, @Param("excludeId") Long excludeId);
+
     /** 该单位下未删除的作业区（node_type='AREA'）数量 */
     int countAreas(@Param("orgId") Long orgId);
 

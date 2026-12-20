@@ -3,7 +3,7 @@ package com.bjfu.senzhi.service;
 import com.bjfu.senzhi.exception.BizException;
 
 /**
- * 数据范围（成员7）—— 2026-12-04 组长裁定第 2 条：单位管理者只能看/改本单位数据。
+ * 数据范围（成员7）：单位管理者只能看/改本单位数据。
  *
  * <p>依据任务书第 91 行："超级管理员具备所有功能及全系统数据范围，
  * 其他账号仍遵守本人、本单位或所授范围"。</p>

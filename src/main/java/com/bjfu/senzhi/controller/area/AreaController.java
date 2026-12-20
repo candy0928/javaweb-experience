@@ -95,10 +95,9 @@ public class AreaController {
                        @RequestParam(value = "keyword", required = false) String keyword,
                        @RequestParam(value = "status", required = false) String status,
                        Model model, HttpServletRequest request) {
-        // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp）。漏了这一道的话，
-        // 普通用户手输 URL 就能看到全部作业区，菜单隐藏挡不住。
+        // 第一道：没有 AREA 功能位直接 403（页面走 error.jsp）。若没有，普通用户手输 URL 就能看到全部作业区。
         requireFunc(request, PERM_AREA);
-        // 第二道：范围。null=全量（超管），非空=本单位
+        // 第二道：范围。null=全量（超管superadmin），非空=本单位，只能看到本单位的记录（单位管理者admin）
         Long scopeOrgId = dataScopeService.readScope(currentUserId(request), PERM_AREA);
         PageQuery query = new PageQuery(pageNum, pageSize);
         PageResult<WorkArea> page = areaService.page(query, scopeOrgId, keyword, status);
@@ -203,7 +202,7 @@ public class AreaController {
     }
 
     /**
-     * 批量删除（逻辑删），契约照《批量删除规范》§3：
+     * 批量删除（逻辑删）：
      * <pre>
      *   POST ids[]
      *   { code:0, data:{ successCount:3, failList:[{id:12, reason:"..."}] } }

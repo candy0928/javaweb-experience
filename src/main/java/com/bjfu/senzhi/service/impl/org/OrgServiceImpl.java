@@ -153,6 +153,9 @@ public class OrgServiceImpl implements OrgService {
         if (!code.isEmpty() && code.length() > MAX_CODE) {
             throw new BizException(422, "单位编号不能超过 " + MAX_CODE + " 字");
         }
+        if (!code.isEmpty() && orgMapper.countByCode(code, excludeId) > 0) {
+            throw new BizException(409, "单位编号「" + code + "」已被占用，换一个");
+        }
         form.setOrgCode(code.isEmpty() ? null : code);
 
         String contact = trim(form.getContact());

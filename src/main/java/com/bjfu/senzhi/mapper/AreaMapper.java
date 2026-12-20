@@ -89,6 +89,9 @@ public interface AreaMapper {
      */
     int countSites(@Param("id") Long id);
 
+    /** 该区域被几个项目引用（project_area 中间表，未删除的绑定） */
+    int countProjectBindings(@Param("id") Long id);
+
     /** 该区域下还有几个未删除的分区 */
     int countZones(@Param("parentId") Long parentId);
 
