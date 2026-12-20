@@ -10,10 +10,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.workbenchTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261220b">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261220c">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
     <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261220a">
     <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
+    <script src="${ctx}/static/js/header-menu.js?v=20261220c" defer></script>
 </head>
 <body class="sz-workbench<c:if test="${consoleMode}"> sz-console</c:if><c:if test="${topbarOnly}"> sz-topbar-only</c:if>">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>

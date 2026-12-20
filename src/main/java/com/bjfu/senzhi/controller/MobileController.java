@@ -99,7 +99,6 @@ public class MobileController {
     private List<Map<String, Object>> tabs(boolean loggedIn) {
         return Arrays.asList(
                 entry("home", "首页", "/mobile"),
-                entry("identify", "识图", loggedIn ? "/identify/file/list" : "/preview/identify"),
                 entry("community", "社区", "/community/posts"),
                 entry("mine", "我的", "/mobile/mine"));
     }
