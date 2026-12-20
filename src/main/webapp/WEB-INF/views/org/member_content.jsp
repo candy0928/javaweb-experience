@@ -153,4 +153,4 @@
     <div class="sz-state sz-state-error" id="memberError" role="alert" hidden></div>
 </section>
 <script src="${ctx}/static/js/org-member.js?v=20261209e" defer></script>
-<script src="${ctx}/static/js/list-ui.js?v=20261209e"></script>
+<script src="${ctx}/static/js/list-ui.js?v=20261220b"></script>
