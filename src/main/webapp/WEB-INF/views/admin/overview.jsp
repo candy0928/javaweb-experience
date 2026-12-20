@@ -5,5 +5,5 @@
 <c:set var="workbenchActive" value="overview" scope="request"/>
 <c:set var="workbenchContent" value="/WEB-INF/views/admin/overview_content.jsp" scope="request"/>
 <link rel="stylesheet" href="${pageContext.request.contextPath}/static/vendor/leaflet/leaflet.css">
-<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/overview.css?v=20261212a">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/overview.css?v=20261220a">
 <jsp:include page="/WEB-INF/views/common/layout-workbench.jsp"/>
