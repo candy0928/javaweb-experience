@@ -26,7 +26,7 @@
     <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
     <header class="sz-mobile-header" data-mobile-background>
         <c:choose>
-            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></a></c:when>
+            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></a><c:if test="${empty loginUser}"><a class="sz-button sz-mobile-header-login" href="${ctx}/login" data-auth-open="login">登录</a></c:if></c:when>
             <c:otherwise><a class="sz-mobile-back" href="<c:out value='${mobileHomeUrl}'/>" aria-label="返回移动首页">‹</a><h1><c:out value="${mobileTitle}"/></h1></c:otherwise>
         </c:choose>
         <button type="button" class="sz-button sz-mobile-menu-button" data-drawer-open="menu" aria-controls="mobile-drawer" aria-expanded="false" aria-label="打开功能菜单">菜单 <span aria-hidden="true">☰</span></button>

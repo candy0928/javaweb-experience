@@ -2321,3 +2321,14 @@ textarea {
 
 /* H5 端：英文条在移动壳层不显示（2026-12-20） */
 body.sz-mobile-body .sz-web68-strip { display: none; }
+
+/* H5 首页与桌面端统一：头部登录按钮、首页间距（2026-12-20） */
+.sz-mobile-header .sz-mobile-header-login { margin-left: auto; min-height: 40px; padding: 0 16px; }
+.sz-mobile-header .sz-mobile-header-login + .sz-mobile-menu-button { margin-left: 0; }
+.sz-mobile-body .sz-web68-hero { margin-bottom: 14px; }
+.sz-mobile-body .sz-web68-hero h1 { font-size: clamp(24px, 7vw, 34px); }
+.sz-mobile-body .sz-web68-module-grid a { min-height: 84px; padding: 12px 14px; }
+.sz-mobile-body .sz-web68-module-grid a:nth-child(n) { grid-column: span 1; }
+.sz-mobile-body .sz-web68-module-grid a:last-child { grid-column: 1 / -1; }
+.sz-mobile-body .sz-web68-module-grid strong { font-size: 20px; }
+.sz-mobile-body .sz-web68-module-grid span { font-size: 14px; }
