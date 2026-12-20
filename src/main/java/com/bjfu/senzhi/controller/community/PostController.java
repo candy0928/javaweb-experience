@@ -85,18 +85,13 @@ public class PostController {
         draft.setTitle(revision != null ? revision.getTitle() : post.getTitle());
         draft.setContent(revision != null ? revision.getContent() : post.getContent());
         editorState(model, post);
-        if (revision != null && revision.getImageIds() != null) {
-            java.util.List<Long> ids = new java.util.ArrayList<Long>();
-            for (String part : revision.getImageIds().split(",")) {
-                try { long v = Long.parseLong(part.trim()); if (v > 0) ids.add(v); } catch (NumberFormatException ignored) { }
-            }
-            model.addAttribute("postImages", ids);
-        }
+        if (revision != null) model.addAttribute("postImages", revision.imageFileIds());
         model.addAttribute("revisionMode", "PUBLISHED".equals(post.getStatus()) || "REVISION_REVIEW".equals(post.getStatus()));
         prepareEditor(request, model, draft);
         return EDIT_VIEW;
     }
 
+    // 查询本人帖子列表，支持状态、关键词和分页筛选。
     @GetMapping("/community/post/list")
     public String list(@RequestParam(value = "status", required = false) String status,
                        @RequestParam(value = "keyword", required = false) String keyword,
@@ -212,20 +207,29 @@ public class PostController {
         }
     }
 
+    // 处理帖子保存表单，保存草稿或提交已发布帖修订审核。
     @PostMapping("/community/post/save")
     public String saveForm(@ModelAttribute("draft") PostDraftRequest draft,
                            @RequestParam(value = "imageFileId", required = false) java.util.List<Long> imageFileIds,
+                           @RequestParam(value = "clearImages", defaultValue = "false") boolean clearImages,
                            HttpServletRequest request,
                            Model model, RedirectAttributes redirect) {
         verifyCsrf(request);
+
+        if (imageFileIds == null || imageFileIds.isEmpty()) {
+            imageFileIds = clearImages ? java.util.Collections.emptyList() : null;
+        }
+
+        Post existing = null;
+        boolean revision = false;
         try {
             Long draftId = draft.getId() == null ? null : parseId(draft.getId());
-            boolean revision = false;
             if (draftId != null) {
-                try {
-                    Post existing = posts.ownedByAuthor(actor(), draftId);
-                    revision = "PUBLISHED".equals(existing.getStatus()) || "REVISION_REVIEW".equals(existing.getStatus());
-                } catch (RuntimeException ignored) { }
+                existing = posts.ownedByAuthor(actor(), draftId);
+                revision = "PUBLISHED".equals(existing.getStatus()) || "REVISION_REVIEW".equals(existing.getStatus());
+            }
+            if (imageFileIds != null && imageFileIds.stream().anyMatch(id -> id == null || id <= 0)) {
+                throw new BizException(422, "无效的帖子图片");
             }
             Post saved = revision
                     ? posts.saveRevision(actor(), draftId, draft.getCategory(), draft.getTitle(), draft.getContent(), imageFileIds)
@@ -235,8 +239,17 @@ public class PostController {
             if (e.getCode() != 422) {
                 throw e;
             }
-            if (draft.getId() != null) {
-                editorState(model, posts.getOwnedDraft(actor(), parseId(draft.getId())));
+            if (existing != null) {
+                editorState(model, existing);
+                model.addAttribute("revisionMode", revision);
+                if (revision && imageFileIds == null) {
+                    com.bjfu.senzhi.entity.PostRevision pending = posts.pendingRevision(existing.getId());
+                    if (pending != null) model.addAttribute("postImages", pending.imageFileIds());
+                }
+            }
+            if (imageFileIds != null) {
+                model.addAttribute("postImages", imageFileIds);
+                model.addAttribute("clearImages", imageFileIds.isEmpty());
             }
             prepareEditor(request, model, draft);
             model.addAttribute("error", e.getMessage());

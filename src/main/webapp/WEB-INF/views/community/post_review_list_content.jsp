@@ -6,8 +6,9 @@
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
 
     <c:url var="listUrl" value="${listBasePath}"/>
-    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter sz-config-filter" data-list-filter>
+    <form method="get" action="<c:out value='${listUrl}'/>" class="sz-list-filter sz-filter-bar sz-config-filter" data-list-filter role="search">
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
+        <label>标题关键词 <input type="search" placeholder="请输入关键词" name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
         <label>状态
             <select name="status">
                 <c:forEach items="${statusOptions}" var="option">
@@ -23,7 +24,6 @@
                 </c:forEach>
             </select>
         </label>
-        <label>标题关键词 <input name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
         <button class="sz-button" type="submit">筛选</button>
     </form>
     <c:if test="${empty page.list}"><p class="sz-state sz-state-empty">没有符合条件的帖子</p></c:if>
@@ -36,7 +36,7 @@
                 <c:url var="detail" value="/admin/community/post/${item.id}"/>
                 <tr><td><c:out value="${item.title}"/></td><td><c:out value="${item.categoryLabel}"/></td>
                     <td><c:out value="${item.authorId}"/></td><td><c:out value="${item.statusLabel}"/></td>
-                    <td><a href="<c:out value='${detail}'/>">查看详情</a></td></tr>
+                    <td><a class="sz-button" href="<c:out value='${detail}'/>">查看详情</a></td></tr>
             </c:forEach>
             </tbody>
         </table></div>

@@ -93,7 +93,12 @@
         <c:forEach items="${page.list}" var="item">
 
             <%-- 根据当前帖子ID生成详情访问链接 --%>
-            <c:url var="detail" value="/community/posts/${item.id}"/>
+            <c:url var="detail" value="/community/posts/${item.id}">
+                <c:if test="${not empty listFilters.category}"><c:param name="category" value="${listFilters.category}"/></c:if>
+                <c:if test="${not empty listFilters.keyword}"><c:param name="keyword" value="${listFilters.keyword}"/></c:if>
+                <c:param name="pageNum" value="${page.pageNum}"/>
+                <c:param name="pageSize" value="${page.pageSize}"/>
+            </c:url>
 
             <%-- 单个帖子卡片 --%>
             <li class="community-post-card">

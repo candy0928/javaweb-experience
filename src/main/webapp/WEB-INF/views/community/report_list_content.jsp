@@ -4,10 +4,10 @@
          data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
     <c:url var="posts" value="/admin/community/post/list"/>
     <c:url var="list" value="${listBasePath}"/>
-    <form class="sz-list-filter sz-config-filter" method="get" action="<c:out value='${list}'/>" data-list-filter>
+    <form class="sz-list-filter sz-filter-bar sz-config-filter" method="get" action="<c:out value='${list}'/>" data-list-filter role="search">
         <input type="hidden" name="pageSize" value="<c:out value='${page.pageSize}'/>">
         <input type="hidden" name="bizType" value="<c:out value='${listFilters.bizType}'/>"><input type="hidden" name="tab" value="reports">
-        <label>帖子标题或举报原因 <input name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
+        <label>帖子标题或举报原因 <input type="search" placeholder="请输入关键词" name="keyword" maxlength="200" value="<c:out value='${listFilters.keyword}'/>"></label>
         <label>举报状态
             <select name="status">
                 <c:forEach items="${statusOptions}" var="option">
@@ -27,7 +27,7 @@
                 <tr><td><c:out value="${item.id}"/></td>
                     <td><c:out value="${item.postTitle}" default="帖子不可用"/>（<c:out value="${item.bizId}"/>）</td>
                     <td><c:out value="${item.statusLabel}"/></td>
-                    <td><a href="<c:out value='${detail}'/>">举报详情</a></td></tr>
+                    <td><a class="sz-button" href="<c:out value='${detail}'/>">举报详情</a></td></tr>
             </c:forEach>
             </tbody>
         </table></div>
