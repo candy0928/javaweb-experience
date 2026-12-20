@@ -2405,3 +2405,19 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 @media (max-width: 768px) {
   body.sz-public .sz-web68-strip { display: none; }
 }
+
+/* 管理台（console 壳）手机端：侧栏账号区被隐藏，保留一个“浏览首页”入口（2026-12-20） */
+.sz-console-home-mobile { display: none; }
+@media (max-width: 768px) {
+  .sz-sidebar .sz-console-home-mobile {
+    display: inline-flex; align-items: center;
+    margin: 0 16px 8px; padding: 7px 14px;
+    border: 1px solid var(--color-border); border-radius: 999px;
+    background: #fff; color: var(--color-text);
+    font-size: 13px; text-decoration: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sz-sidebar .sz-console-home-mobile { align-self: flex-start; margin: 10px 16px 6px; }
+}

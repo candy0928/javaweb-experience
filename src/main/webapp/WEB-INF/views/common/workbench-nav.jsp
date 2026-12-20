@@ -11,6 +11,8 @@
             </a>
             <span class="sz-console-role">管理台</span>
         </div>
+        <%-- 管理台侧栏在手机上不显示账号区，单独留一个“浏览首页”入口，避免进管理台后回不去 --%>
+        <a class="sz-console-home-mobile" href="${ctx}/">浏览首页</a>
     </c:if>
     <p class="sz-sidebar-caption">工作空间</p>
     <nav aria-label="功能菜单" data-nav-root>
