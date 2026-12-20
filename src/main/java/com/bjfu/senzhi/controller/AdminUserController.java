@@ -21,7 +21,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * 管理员账号列表 —— 用来验证「未登录访问 → 被拦截」这条验收标准。
+ * 
  *
  * <p>本页演示 MyBatis LIMIT 分页 + 统一 PageQuery/PageResult 的用法，
  * 后面 8 个模块的分页一律照抄这个写法，禁止各写一套。
@@ -128,8 +128,8 @@ public class AdminUserController {
         }
         requireTargetNotSuper(current, id);
         try {
-            Set<String> currentRoles = roleService.rolesOf(id);
-            Set<String> target = (roleCodes == null) ? new HashSet<String>() : new HashSet<String>(roleCodes);
+            Set<String> currentRoles = roleService.rolesOf(id);// currentRoles 
+            Set<String> target = (roleCodes == null) ? new HashSet<String>() : new HashSet<String>(roleCodes);// target
             boolean superOperator = roleService.hasRole(operatorId, "SUPER_ADMIN");
             if (!superOperator && target.contains("SUPER_ADMIN")) {
                 throw new BizException(403, "只有超级管理员可以授予超级管理员身份");

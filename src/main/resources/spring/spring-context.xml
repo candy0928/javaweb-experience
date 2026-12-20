@@ -25,6 +25,7 @@
             ignore-resource-not-found="true"/>
 
     <!-- 2. 扫描 Service（Controller 交给 spring-mvc.xml） -->
+    <!-- 让 Spring 自动扫描这个包下面的类，把打上 `@Service`、`@Aspect` 这类注解的类，自动创建对象放进 Spring 容器。 -->
     <context:component-scan base-package="com.bjfu.senzhi.service,com.bjfu.senzhi.aspect"/>
 
     <!-- 3. 数据源：课程环境统一用 commons-dbcp2（不要私自换 Druid/HikariCP） -->

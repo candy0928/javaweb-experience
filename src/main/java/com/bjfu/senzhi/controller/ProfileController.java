@@ -44,6 +44,7 @@ public class ProfileController {
                              HttpSession session, RedirectAttributes ra) {
         SysUser me = requireLogin();
         try {
+        	//校验
             profileUserService.updateProfile(me.getId(), realName, email, phone);
             // 同步会话里的用户对象，右上角姓名立即刷新
             SysUser fresh = userService.getById(me.getId());

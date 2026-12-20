@@ -38,7 +38,7 @@ public class SysUser {
     public void setId(Long id) {
         this.id = id;
     }
-    //提供对应的get和set方法 get取值 set赋值
+    //提供对应的getter和set方法 get取值 set赋值
     public String getAccount() {
         return account;
     }

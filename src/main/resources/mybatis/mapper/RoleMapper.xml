@@ -32,7 +32,7 @@
           AND ur.status = 'ACTIVE'
     </select>
 
-    <select id="lockUserRow" resultType="java.lang.Long">
+    <select id="lockUserRow" resultType="java.lang.Long"><!-- 上锁，防止两个管理员同时给同一个人授权/撤销 -->
         SELECT id FROM sys_user WHERE id = #{userId} FOR UPDATE
     </select>
 

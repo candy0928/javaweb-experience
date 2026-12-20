@@ -189,6 +189,8 @@
                         <thead><tr><th>物种</th><th>图像</th><th>音频</th><th>合计</th></tr></thead>
                         <tbody>
                         <c:forEach items="${ov.topSpecies}" var="row">
+                        
+                        
                             <c:url var="imageUrl" value="/admin/overview/sample">
                                 <c:param name="speciesId" value="${row.speciesId}"/>
                                 <c:param name="mediaType" value="IMAGE"/>
@@ -209,6 +211,8 @@
                             </c:url>
                             <tr>
                                 <td><c:out value="${row.name}"/></td>
+                                
+                                <!-- 超链接，点击就跳转到拼好的 `/admin/overview/sample?xxx` -->
                                 <td><a class="sz-ov2-count" href="${imageUrl}"><c:out value="${row.image}"/></a></td>
                                 <td><a class="sz-ov2-count" href="${audioUrl}"><c:out value="${row.audio}"/></a></td>
                                 <td><c:out value="${row.total}"/></td>
