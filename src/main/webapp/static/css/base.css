@@ -2355,3 +2355,15 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 .sz-workbench-header .sz-back-public { white-space: nowrap; flex: 0 0 auto; }
 .sz-workbench-header .sz-topbar-account .sz-user-name,
 .sz-workbench-header .sz-topbar-account .sz-logout { white-space: nowrap; }
+
+/* 页脚在手机上改为“品牌一行 + 三列并排”（2026-12-20） */
+@media (max-width: 600px) {
+  .sz-public-footer .sz-public-footer-inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .sz-public-footer .sz-footer-brand { grid-column: 1 / -1; }
+  .sz-public-footer .sz-footer-col h4 { margin-bottom: 6px; font-size: 13px; }
+  .sz-public-footer .sz-footer-col a { padding: 4px 0; font-size: 12px; }
+  .sz-public-footer .sz-public-footer-bottom { flex-direction: column; gap: 2px; font-size: 12px; }
+}
