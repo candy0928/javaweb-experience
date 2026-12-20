@@ -10,13 +10,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#5fb3a1">
     <title><c:out value="${mobileTitle}"/> · 森知移动端</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261220a">
+    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261220a">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/mobile-ui.js" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261220a" defer></script>
 </head>
-<body class="sz-mobile-body">
+<body class="sz-mobile-body" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <div class="sz-mobile-shell" data-mobile-shell data-atlas-ui
      data-mobile-section="<c:out value='${mobileSection}'/>"
      data-mobile-atlas-url="<c:out value='${mobileAtlasUrl}'/>"
@@ -52,6 +53,7 @@
         </c:forEach>
     </nav>
     <jsp:include page="/WEB-INF/views/common/mobile/layout-drawer.jsp"/>
+  <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
 </div>
 </body>
 </html>

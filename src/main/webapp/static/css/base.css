@@ -2302,3 +2302,22 @@ textarea {
 .sz-forgot-back { display: inline-block; margin-top: 14px; font-size: 13px; color: #2f7d5e; text-decoration: none; }
 .sz-auth__forgot { color: #5fb3a1; text-decoration: none; }
 .sz-auth__forgot:hover { text-decoration: underline; }
+
+/* ==========================================================================
+   H5 端完善（2026-12-20）：我的页、更多入口、抽屉登录与工作台分组
+   ========================================================================== */
+.sz-mobile-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sz-mobile-more-links { margin-top: 4px; }
+.sz-mobile-search { display: flex; gap: 8px; margin: 14px 0 10px; }
+.sz-mobile-search .sz-field { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.sz-mobile-search .sz-button { flex: 0 0 auto; min-height: 44px; }
+.sz-mobile-drawer-group { margin: 18px 0 2px; font-size: 12px; letter-spacing: .08em; color: var(--color-muted); }
+.sz-mobile-drawer-subgroup { margin: 14px 0 0; font-size: 12px; color: var(--color-primary-dark); }
+.sz-mobile-account { padding-bottom: 6px; }
+.sz-mobile-account .sz-drawer-user { margin: 8px 0 10px; }
+.sz-mobile-account-name { display: block; font-size: 12px; color: var(--color-muted); }
+.sz-mobile-account .sz-mobile-menu-link { border-bottom: 1px solid var(--color-border); }
+.sz-mobile-card nav { display: block; }
+
+/* H5 端：英文条在移动壳层不显示（2026-12-20） */
+body.sz-mobile-body .sz-web68-strip { display: none; }

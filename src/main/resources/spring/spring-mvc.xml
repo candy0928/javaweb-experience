@@ -85,6 +85,8 @@
             <!-- 只放行移动端入口；移动端业务页一律要求登录 -->
             <mvc:exclude-mapping path="/mobile"/>
             <mvc:exclude-mapping path="/mobile/index"/>
+            <mvc:exclude-mapping path="/mobile/directory"/>
+            <mvc:exclude-mapping path="/mobile/mine"/>
             <bean class="com.bjfu.senzhi.interceptor.LoginInterceptor"/>
         </mvc:interceptor>
     </mvc:interceptors>
