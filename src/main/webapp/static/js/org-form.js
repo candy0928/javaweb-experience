@@ -97,6 +97,13 @@
                 if (!res || res.code !== 0) {
                     throw new Error((res && res.message) || '保存失败');
                 }
+                // 成功要有回执：直接跳走用户不知道存没存上
+                var d = res.data || {};
+                btn.disabled = false;
+                btn.textContent = oldText;
+                window.alert((mode === 'edit' ? '修改已保存：' : '单位已创建：')
+                    + (d.orgName || payload.orgName)
+                    + '\n即将返回单位列表');
                 location.href = backUrl;
             }).catch(function (error) {
                 btn.disabled = false;

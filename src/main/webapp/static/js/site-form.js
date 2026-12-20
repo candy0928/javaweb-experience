@@ -27,6 +27,15 @@
     var stat = document.getElementById('pickStat');
     var err = document.getElementById('formErr');
 
+    /*
+     * GPS 来源的防伪标记：
+     * 「GPS」这个值只能由浏览器真实定位取得，人工点图 / 改坐标 / 拖标记都会把标记打回 false，
+     * 提交时若来源是 GPS 却没有真实定位过，直接拦住——避免手工坐标被打上 GPS 标签。
+     */
+    var gpsCaptured = false;
+    var gpsAccuracy = null;
+    var gpsButton = document.getElementById('btnGps');
+
     var map = null;
     var marker = null;
     var outline = null;
@@ -60,12 +69,17 @@
         var lng = parseFloat(lngInput.value);
         var lat = parseFloat(latInput.value);
         if (!isNaN(lng) && !isNaN(lat)) {
-            setPoint(lng, lat, true);
+            setPoint(lng, lat, true, true);
         }
     }
 
-    /** 在地图上落点并回填输入框；moveMap=false 表示是用户点的，不要跳视野 */
-    function setPoint(lng, lat, moveMap) {
+    /**
+     * 在地图上落点并回填输入框；moveMap=false 表示是用户点的，不要跳视野。
+     * fromGps=true 只有一处调用：定位成功后回填。其余任何来源（点图、拖标记、手填、按坐标定位）
+     * 都会把 gpsCaptured 打回 false——坐标一旦被人工改动，它就不再是"GPS 采集的坐标"了。
+     */
+    function setPoint(lng, lat, moveMap, fromGps) {
+        if (!fromGps) { gpsCaptured = false; }
         lngInput.value = lng.toFixed(6);
         latInput.value = lat.toFixed(6);
         if (!map) { return; }
@@ -96,9 +110,12 @@
         var lng0 = parseFloat(root.getAttribute('data-site-lng'));
         var lat0 = parseFloat(root.getAttribute('data-site-lat'));
         if (!isNaN(lng0) && !isNaN(lat0)) {
-            setPoint(lng0, lat0, true);
+            // 编辑页恢复到库里的坐标：它是历史来源，不因"重置"而丢掉 GPS 标记
+            setPoint(lng0, lat0, true, true);
             return;
         }
+        gpsCaptured = false;
+        gpsAccuracy = null;
         lngInput.value = '';
         latInput.value = '';
         if (map && marker) {
@@ -151,9 +168,56 @@
         areaSelect.addEventListener('change', function () { drawArea(areaSelect.value); });
     }
 
+    /* ---------- 取点方式（选 GPS 就必须真的定位） ---------- */
+    var presetSource = root.getAttribute('data-site-source') || '';
     if (sourceSelect) {
-        var presetSource = root.getAttribute('data-site-source');
         if (presetSource) { sourceSelect.value = presetSource; }
+        // 编辑页原来源就是 GPS：它是当初真实采集的，允许原样保存，不强迫重新定位
+        gpsCaptured = (presetSource === 'GPS');
+        sourceSelect.addEventListener('change', function () {
+            if (sourceSelect.value === 'GPS') {
+                requestGps();          // 选中即尝试定位，失败会自动退回地图取点
+            } else {
+                gpsCaptured = false;
+                gpsAccuracy = null;
+            }
+        });
+    }
+
+    /** 定位失败 / 设备不支持 / 权限被拒：把来源退回地图取点，避免"选了 GPS 却提交手工坐标" */
+    function fallbackToMapPick() {
+        gpsCaptured = false;
+        gpsAccuracy = null;
+        if (sourceSelect) { sourceSelect.value = 'MAP_PICK'; }
+    }
+
+    /** 调浏览器定位回填经纬度；只有成功才把 gpsCaptured 置 true */
+    function requestGps() {
+        if (!navigator.geolocation) {
+            fail('这台设备 / 浏览器不支持定位，已改回「地图取点」。');
+            fallbackToMapPick();
+            return;
+        }
+        if (stat) { stat.textContent = '正在获取 GPS，请在弹窗里允许定位权限…'; }
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var c = pos.coords;
+            clearFail();
+            setPoint(c.longitude, c.latitude, true, true);
+            gpsCaptured = true;
+            gpsAccuracy = c.accuracy;
+            if (stat) {
+                stat.textContent = 'GPS 已获取：' + c.longitude.toFixed(6) + ', ' + c.latitude.toFixed(6)
+                    + '，精度约 ' + c.accuracy.toFixed(1) + ' 米';
+            }
+            if (c.accuracy > 200) {
+                fail('定位精度较差（约 ' + Math.round(c.accuracy) + ' 米）。若这不是现场采集，请改用「地图取点」。');
+            }
+        }, function (e) {
+            var reason = (!e || e.code === 2) ? '定位不可用'
+                       : (e.code === 1 ? '定位权限被拒绝' : '定位超时');
+            fail(reason + '，已改回「地图取点」。也可以用「手工录入」。');
+            fallbackToMapPick();
+        }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 0 });
     }
 
     /* ---------- 按坐标定位 / 重置 ---------- */
@@ -167,6 +231,14 @@
             if (isNaN(lng) || isNaN(lat)) { fail('先把经度和纬度填上，再点定位'); return; }
             clearFail();
             setPoint(lng, lat, true);
+        });
+    }
+
+    /* 「获取当前位置」：先切到 GPS 来源，再请求定位；失败会自动回退成地图取点 */
+    if (gpsButton) {
+        gpsButton.addEventListener('click', function () {
+            if (sourceSelect && sourceSelect.value !== 'GPS') { sourceSelect.value = 'GPS'; }
+            requestGps();
         });
     }
 
@@ -199,6 +271,11 @@
             var lat = parseFloat(latInput.value);
             if (isNaN(lng) || isNaN(lat)) { fail('请在地图上取点，或填写经纬度'); return; }
             if (!nameInput.value.trim()) { fail('请填写样点名称'); return; }
+            if (sourceSelect && sourceSelect.value === 'GPS' && !gpsCaptured) {
+                fail('取点方式是「GPS 定位」，但当前坐标不是定位拿到的。请点「获取当前位置」，'
+                     + '或把取点方式改成「地图取点 / 手工录入」。');
+                return;
+            }
 
             var payload = {
                 areaId: parseInt(areaId, 10),
@@ -223,6 +300,14 @@
                 if (!res || res.code !== 0) {
                     throw new Error((res && res.message) || '保存失败');
                 }
+                // 成功要有回执：直接跳走用户不知道存没存上
+                var d = res.data || {};
+                btn.disabled = false;
+                btn.textContent = old;
+                window.alert((MODE === 'edit' ? '修改已保存：' : '样点已创建：')
+                    + (d.siteCode ? d.siteCode + '　' : '')
+                    + (d.siteName || payload.siteName)
+                    + '\n即将返回样点列表');
                 location.href = CTX + '/admin/site/list';
             }).catch(function (e) {
                 btn.disabled = false;

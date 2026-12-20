@@ -40,7 +40,7 @@
     共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
 </p>
 
-<%-- 筛选：直接 GET 提交，服务端渲染，不依赖 JS；默认收起，点「筛选查询」展开 --%>
+<%-- 筛选查询：直接 GET 提交，服务端渲染，不依赖 JS；默认收起 --%>
 <form class="sz-list-filters" method="get" action="${ctx}/area/list" role="search" aria-label="作业区筛选"
       data-filter-panel ${(empty filterKeyword and empty filterStatus) ? 'hidden' : ''}>
     <div class="sz-filter-field">

@@ -24,7 +24,7 @@
 
     /**
      * 位置来源：页面要能说清"当前中心经纬度是怎么来的"。
-     * 三种情况分开报：从数据库读出来的已保存边界 / 地图上点或拖出来的 / 手输数字后定位的。
+     * 三种情况：从数据库读出来的已保存边界 / 地图上点或拖出来的 / 手输数字后定位的。
      */
     function setSource(src) {
         if (!srcEl) { return; }
@@ -102,8 +102,7 @@
     function circleRing(center, radiusM, n) {
         n = n || 64;
         var pts = [];
-        // metersPerLng / M_PER_LAT 已经是「每度多少米」，半径除以它就直接是度数，
-        // 不要再乘 180/π（之前踩过这个坑，圆会大 57 倍）
+        // metersPerLng / M_PER_LAT 已经是「每度多少米」，半径除以它就直接是度数
         var dLat = radiusM / M_PER_LAT;
         var dLng = radiusM / metersPerLng(center[1]);
         for (var i = 0; i < n; i++) {

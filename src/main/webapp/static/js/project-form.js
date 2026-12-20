@@ -25,7 +25,6 @@
     var leaderSelect = document.getElementById('leaderId');
     var leaderHint = document.getElementById('leaderHint');
     var areaPicker = document.getElementById('areaPicker');
-    var areaHint = document.getElementById('areaHint');
     var nameInput = document.getElementById('projectName');
     var codeInput = document.getElementById('projectCode');
     var startInput = document.getElementById('startDate');
@@ -47,12 +46,17 @@
     function fail(msg) {
         if (!err) { window.alert(msg); return; }
         err.textContent = msg;
-        err.style.display = 'block';
+        // base.css 里有 [hidden]{display:none !important}，style.display 压不住它，
+        // 这里必须去掉 hidden 属性才能真正显示出来
+        err.hidden = false;
         err.scrollIntoView({ block: 'nearest' });
     }
 
     function clearFail() {
-        if (err) { err.style.display = 'none'; }
+        if (err) {
+            err.textContent = '';
+            err.hidden = true;
+        }
     }
 
     /** 小字只在需要解释异常时才出；正常状态一律留白 */
@@ -92,14 +96,19 @@
                     html += '<option value="' + u.id + '">' + escapeHtml(u.name) + duty + '</option>';
                 });
                 // 库里的负责人可能已经离岗（不在本单位在岗成员里）：保留一个占位项，
-                // 否则一进编辑页就会静默把负责人改成"暂不指定"
+                // 否则一进编辑页就会静默把负责人改成"暂不指定"。但占位项本身是不能保存的，
+                // 所以在下拉和提示里都把话说明白，别让用户以为原样保存就能过。
                 if (keepLeaderId && !found) {
-                    html += '<option value="' + keepLeaderId + '">原负责人（不在本单位在岗成员中）</option>';
+                    html += '<option value="' + keepLeaderId + '" data-invalid="1">原负责人（已不在本单位在岗，请重新选择）</option>';
                 }
                 leaderSelect.innerHTML = html;
                 if (keepLeaderId) { leaderSelect.value = String(keepLeaderId); }
-                // 有人就不出字（下拉里已经能看见他）；一个人都没有才提示一句
-                setHint(leaderHint, list.length ? '' : '该单位还没有在岗成员。');
+                if (keepLeaderId && !found) {
+                    setHint(leaderHint, '原负责人已不在本单位在岗成员中，不能原样保存；请重新选择，或选「暂不指定」。');
+                } else {
+                    // 有人就不出字（下拉里已经能看见他）；一个人都没有才提示一句
+                    setHint(leaderHint, list.length ? '' : '该单位还没有在岗成员。');
+                }
             })
             .catch(function (e) { fail('加载负责人失败：' + e.message); });
     }
@@ -242,6 +251,14 @@
             btn.textContent = '保存中…';
             post(url, payload).then(function (res) {
                 if (!res || res.code !== 0) { throw new Error((res && res.message) || '保存失败'); }
+                // 成功就要有明确回执：直接跳走的话用户根本不知道到底存没存
+                var d = res.data || {};
+                btn.disabled = false;
+                btn.textContent = old;
+                window.alert((MODE === 'edit' ? '修改已保存：' : '项目已创建：')
+                    + (d.projectCode ? d.projectCode + '　' : '')
+                    + (d.projectName || payload.projectName)
+                    + '\n即将返回项目列表');
                 location.href = panel.getAttribute('data-back-url');
             }).catch(function (e) {
                 btn.disabled = false;

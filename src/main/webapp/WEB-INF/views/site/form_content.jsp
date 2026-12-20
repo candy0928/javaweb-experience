@@ -38,7 +38,7 @@
             <span>取点方式</span>
             <select id="locationSource">
                 <option value="MAP_PICK">地图取点</option>
-                <option value="GPS">GPS 上报</option>
+                <option value="GPS">GPS 定位（自动获取）</option>
                 <option value="MANUAL">手工录入</option>
                 <option value="SIMULATED">模拟点</option>
             </select>
@@ -50,7 +50,7 @@
     <div class="area-meta">
         <section class="area-meta-draw">
             <h3>取点</h3>
-            <p class="site-tip">图上点一下落点，也可直接填经纬度。</p>
+            <p class="site-tip">图上点一下落点，也可直接填经纬度。取点方式选「GPS 定位」会请求本机定位；设备不支持或权限被拒会自动退回地图取点。</p>
 
             <div class="coord-row area-coord-row">
                 <label class="area-coord">
@@ -66,6 +66,8 @@
             </div>
 
             <div class="btn-row coord-row">
+                <button class="btn" id="btnGps" type="button"
+                        title="调用本机定位回填经纬度（需设备支持并允许定位权限）">获取当前位置</button>
                 <button class="btn" id="btnLocate" type="button"
                         title="把输入框里的经纬度标到地图上">按坐标定位</button>
                 <button class="btn" id="btnPickReset" type="button"
@@ -115,4 +117,4 @@
     </div>
 </section>
 
-<script src="${ctx}/static/js/site-form.js?v=20261209a"></script>
+<script src="${ctx}/static/js/site-form.js?v=20261214a"></script>
