@@ -17,4 +17,10 @@ public interface FieldReferenceMapper {
  int species(@Param("id") Long id);
  List<Map<String,Object>> speciesOptions();
  List<Map<String,Object>> workers(@Param("org") Long org);
+ /** 新建草稿下拉：项目/区域/样点，按单位权限过滤；all=true 表示超管全量。 */
+ List<Map<String,Object>> projectOptions(@Param("user") Long user,@Param("all") boolean all);
+ List<Map<String,Object>> areaOptions(@Param("project") Long project,
+                                      @Param("user") Long user,
+                                      @Param("all") boolean all);
+ List<Map<String,Object>> siteOptions(@Param("user") Long user,@Param("all") boolean all);
 }

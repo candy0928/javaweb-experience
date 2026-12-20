@@ -21,10 +21,12 @@
         <filter-name>encodingFilter</filter-name>
         <filter-class>org.springframework.web.filter.CharacterEncodingFilter</filter-class>
         <init-param>
+        	<!-- 将请求体用UTF-8编码 -->
             <param-name>encoding</param-name>
             <param-value>UTF-8</param-value>
         </init-param>
         <init-param>
+        	<!-- 同时强制相应也使用UTF-8 -->
             <param-name>forceEncoding</param-name>
             <param-value>true</param-value>
         </init-param>
@@ -59,13 +61,17 @@
         <servlet-name>dispatcher</servlet-name>
         <servlet-class>org.springframework.web.servlet.DispatcherServlet</servlet-class>
         <init-param>
+        <!-- 指定web层子容器得配置文件 spring-mvc.xml，与根容器分离 -->
             <param-name>contextConfigLocation</param-name>
             <param-value>classpath:spring/spring-mvc.xml</param-value>
         </init-param>
+        <!-- 容器启动时就进行初始化，避免第一次请求才初始化导致卡顿 -->
         <load-on-startup>2</load-on-startup>
     </servlet>
     <servlet-mapping>
         <servlet-name>dispatcher</servlet-name>
+        <!-- 拦截所有请求，因为DispatcherServlet是Spring MVC的前端控制器，所有业务请求的唯一入口 -->
+        <!-- 但是给静态资源和jsp页面放行 -->
         <url-pattern>/</url-pattern>
     </servlet-mapping>
 
