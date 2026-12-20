@@ -2421,3 +2421,18 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 @media (max-width: 768px) {
   .sz-sidebar .sz-console-home-mobile { align-self: flex-start; margin: 10px 16px 6px; }
 }
+
+/* 个人中心：邮箱等长内容与“修改”按钮并排，按钮不折行（2026-12-20） */
+.sz-profile-list-edit dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.sz-profile-list-edit dd > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sz-profile-list-edit dd > .sz-text-button { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .sz-profile-list-edit dd { flex-wrap: nowrap; }
+  .sz-profile-list-edit dd > span { font-size: 14px; word-break: break-all; }
+}
+
+@media (max-width: 600px) {
+  /* 个人中心：窄屏缩小标签列，给长邮箱留出宽度，避免在 mid-word 折行 */
+  .sz-profile-list { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+}
