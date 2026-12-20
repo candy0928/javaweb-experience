@@ -12,7 +12,7 @@
     <title><c:out value="${requestScope.workbenchTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
-    <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208g">
+    <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261220a">
     <script src="${ctx}/static/js/list-ui.js" defer></script>
 </head>
 <body class="sz-workbench<c:if test="${consoleMode}"> sz-console</c:if><c:if test="${topbarOnly}"> sz-topbar-only</c:if>">
