@@ -2436,3 +2436,27 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
   /* 个人中心：窄屏缩小标签列，给长邮箱留出宽度，避免在 mid-word 折行 */
   .sz-profile-list { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
 }
+
+/* 手机端宽表格：横向滑动 + 首列冻结 + 不折行（2026-12-20） */
+@media (max-width: 768px) {
+  .sz-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--color-border); border-radius: 10px; }
+  .sz-table-scroll .sz-table { min-width: 760px; }
+  .sz-table-scroll .sz-table th,
+  .sz-table-scroll .sz-table td { white-space: nowrap; }
+  .sz-table-scroll .sz-table th:first-child,
+  .sz-table-scroll .sz-table td:first-child {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--color-card);
+    box-shadow: inset -1px 0 0 var(--color-border);
+  }
+  .sz-table-scroll .sz-table thead th:first-child { background: var(--color-bg); }
+  /* 长文本列允许换行，避免一行被拉得过宽 */
+  .sz-table-scroll .sz-table td.sz-cell-wrap,
+  .sz-table-scroll .sz-table td .sz-wrap-cell { white-space: normal; }
+}
+
+/* 宽表格滑动提示（仅手机显示） */
+.sz-table-hint { display: none; }
+@media (max-width: 768px) {
+  .sz-table-hint { display: block; margin: 8px 0 6px; font-size: 12px; color: var(--color-muted); }
+}

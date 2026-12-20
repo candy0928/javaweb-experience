@@ -201,3 +201,28 @@
     else global.ListUI.initAll();
     global.addEventListener('pageshow', function () { document.querySelectorAll('[data-list-ui]').forEach(function (root) { init(root).reset(); }); });
 }(window));
+
+/* 手机端宽表格：自动加“左右滑动”提示，未包裹的 .sz-table 自动套滚动容器（2026-12-20） */
+(function () {
+    function enhance() {
+        if (!window.matchMedia('(max-width: 768px)').matches) return;
+        document.querySelectorAll('.sz-table').forEach(function (table) {
+            if (table.closest('.sz-table-scroll')) return;
+            if (table.classList.contains('sz-table-scroll') || table.closest('dialog')) return;
+            var wrap = document.createElement('div');
+            wrap.className = 'sz-table-scroll';
+            table.parentNode.insertBefore(wrap, table);
+            wrap.appendChild(table);
+        });
+        document.querySelectorAll('.sz-table-scroll').forEach(function (sc) {
+            var prev = sc.previousElementSibling;
+            if (prev && prev.classList.contains('sz-table-hint')) return;
+            var hint = document.createElement('p');
+            hint.className = 'sz-table-hint';
+            hint.textContent = '左右滑动查看全部列 →';
+            sc.parentNode.insertBefore(hint, sc);
+        });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', enhance);
+    else enhance();
+}());
