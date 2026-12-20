@@ -10,6 +10,8 @@
         <%-- 顶部条中间原来放物种搜索框，现改为平台名称；物种检索能力保留在图鉴页的筛选栏里 --%>
         <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
         <div class="sz-topbar-account">
+            <%-- 首页出口：工作台里随时可回公开首页（桌面顶部与移动端都显示） --%>
+            <a class="sz-back-public" href="${ctx}/">浏览首页</a>
             <c:choose><c:when test="${not empty loginUser}">
               <a class="sz-button" href="${ctx}/home">我的工作台</a>
               <a class="sz-user-name" href="${ctx}/profile?shell=workbench" title="查看并编辑我的资料"><c:out value="${loginUser.realName}"/></a>

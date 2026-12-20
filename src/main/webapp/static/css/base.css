@@ -2332,3 +2332,26 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 .sz-mobile-body .sz-web68-module-grid a:last-child { grid-column: 1 / -1; }
 .sz-mobile-body .sz-web68-module-grid strong { font-size: 20px; }
 .sz-mobile-body .sz-web68-module-grid span { font-size: 14px; }
+
+/* 工作台窄屏（手机）顶栏与首页出口整理（2026-12-20） */
+@media (max-width: 768px) {
+  body.sz-workbench .sz-web68-strip { display: none; }
+  body.sz-workbench .sz-workbench-header-inner { flex-wrap: wrap; border-radius: 18px; gap: 8px; padding: 8px 12px; min-height: 0; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account { flex-wrap: wrap; gap: 8px; font-size: 14px; min-height: 0; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-button,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-back-public { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-user-name,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-logout { font-size: 14px; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-logout { min-height: 38px; padding: 0 8px; }
+  body.sz-workbench .sz-workbench-header .sz-header-title { display: none; }
+}
+@media (max-width: 480px) {
+  /* 顶部 logo 已链接到工作台，窄屏隐藏重复的「我的工作台」按钮 */
+  body.sz-workbench .sz-workbench-header .sz-topbar-account a[href$="/home"] { display: none; }
+}
+
+/* 工作台顶栏“浏览首页”：桌面不折行（2026-12-20） */
+.sz-workbench-header .sz-topbar-account { flex-wrap: nowrap; }
+.sz-workbench-header .sz-back-public { white-space: nowrap; flex: 0 0 auto; }
+.sz-workbench-header .sz-topbar-account .sz-user-name,
+.sz-workbench-header .sz-topbar-account .sz-logout { white-space: nowrap; }
