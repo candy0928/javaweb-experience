@@ -2543,3 +2543,11 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 @media (max-width: 768px) {
   body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-back-public { display: none; }
 }
+
+/* 图鉴分类树在手机上仍按一列竖排（此前被 .sz-master-aside nav 的 flex 规则变成横排）（2026-12-21） */
+@media (max-width: 768px) {
+  .sz-master-aside .sz-taxonomy-tree,
+  .sz-taxonomy .sz-taxonomy-tree { display: block; }
+  .sz-master-aside .sz-taxonomy-tree > details,
+  .sz-taxonomy .sz-taxonomy-tree > details { width: 100%; }
+}
