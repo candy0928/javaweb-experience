@@ -2538,3 +2538,8 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 .sz-mobile-shell .sz-footer-col h4 { margin-bottom: 6px; font-size: 13px; }
 .sz-mobile-shell .sz-footer-col a { padding: 4px 0; font-size: 12px; }
 .sz-mobile-shell .sz-public-footer-bottom { flex-direction: column; gap: 2px; font-size: 12px; padding: 14px 16px 20px; }
+
+/* 手机端工作台顶栏：去掉“浏览首页”，右上角只留菜单与账号（首页在菜单下拉里）（2026-12-21） */
+@media (max-width: 768px) {
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-back-public { display: none; }
+}

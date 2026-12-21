@@ -49,7 +49,6 @@
             </c:choose>
             <a href="<c:out value='${wbPanelUrl}'/>"><c:out value="${pm.label}"/><span aria-hidden="true">›</span></a>
         </c:forEach>
-        <a href="${ctx}/mobile">移动端首页<span aria-hidden="true">›</span></a>
         <a href="${ctx}/mobile/mine">我的<span aria-hidden="true">›</span></a>
     </nav>
 </header>
