@@ -2501,3 +2501,15 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
   .m2-record form.m2-actions > label { flex: 1 1 100% !important; min-width: 0 !important; }
   .m2-record form.m2-actions .sz-field { width: 100%; }
 }
+
+/* 移动 H5 壳在桌面浏览器里打开时，也保持单列主视觉 + 两列模块卡（2026-12-21） */
+.sz-mobile-body .sz-web68-hero {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: auto;
+  padding: 24px;
+}
+.sz-mobile-body .sz-web68-hero-image { height: clamp(160px, 43vw, 250px); }
+.sz-mobile-body .sz-web68-module-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
