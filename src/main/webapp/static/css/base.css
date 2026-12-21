@@ -2513,3 +2513,15 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }
+
+/* 移动端已公开问答：列表卡片与详情（2026-12-21） */
+.sz-mobile-qa-head h2 { margin: 6px 0 8px; font-size: 24px; }
+.sz-mobile-qa-card { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); color: var(--color-text); text-decoration: none; }
+.sz-mobile-qa-card h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.5; }
+.sz-mobile-qa-meta { margin: 0 0 6px; font-size: 12px; color: var(--color-muted); }
+.sz-mobile-qa-excerpt { margin: 0; font-size: 13px; line-height: 1.7; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sz-mobile-qa-title { margin: 8px 0 10px; font-size: 22px; line-height: 1.45; }
+.sz-mobile-qa-block { margin-top: 14px; padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); }
+.sz-mobile-qa-block h2 { margin: 0 0 8px; font-size: 16px; }
+.sz-mobile-qa-block p { margin: 0; line-height: 1.85; color: var(--color-text); white-space: pre-line; }
+.sz-mobile-back-link { display: inline-block; margin-bottom: 4px; }

@@ -1,6 +1,7 @@
 package com.bjfu.senzhi.controller;
 
 import com.bjfu.senzhi.entity.SysUser;
+import com.bjfu.senzhi.mapper.PublicQaMapper;
 import com.bjfu.senzhi.service.menu.MenuItem;
 import com.bjfu.senzhi.service.menu.MenuRegistry;
 import com.bjfu.senzhi.util.CurrentUser;
@@ -8,6 +9,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMethod;
 
 import java.util.ArrayList;
@@ -32,6 +34,9 @@ public class MobileController {
     @Autowired
     private MenuRegistry menuRegistry;
 
+    @Autowired
+    private PublicQaMapper publicQaMapper;
+
     @RequestMapping(value = {"/mobile", "/mobile/index"}, method = RequestMethod.GET)
     public String index(Model model) {
         SysUser me = CurrentUser.get();
@@ -50,6 +55,24 @@ public class MobileController {
     public String mine(Model model) {
         SysUser me = CurrentUser.get();
         fill(model, "mine", "mine", "我的", "/WEB-INF/views/mobile/mine_content.jsp", me);
+        return "mobile/index";
+    }
+
+    /** 手机端已公开问答列表（游客可看；数据与桌面“专家问答”公开区一致） */
+    @RequestMapping(value = "/mobile/qa", method = RequestMethod.GET)
+    public String publicQa(Model model) {
+        SysUser me = CurrentUser.get();
+        fill(model, "qa", "none", "已公开问答", "/WEB-INF/views/mobile/qa_content.jsp", me);
+        model.addAttribute("publicQuestions", publicQaMapper.selectPublic(30));
+        return "mobile/index";
+    }
+
+    /** 手机端公开问答详情（只读，不含附件与个人会话） */
+    @RequestMapping(value = "/mobile/qa/{id}", method = RequestMethod.GET)
+    public String publicQaDetail(@PathVariable("id") Long id, Model model) {
+        SysUser me = CurrentUser.get();
+        fill(model, "qa", "none", "问答详情", "/WEB-INF/views/mobile/qa_detail_content.jsp", me);
+        model.addAttribute("question", publicQaMapper.selectPublicById(id));
         return "mobile/index";
     }
 
@@ -91,7 +114,7 @@ public class MobileController {
         list.add(entry("science", "科普频道", "/science"));
         list.add(entry("announcements", "平台公告", "/announcements"));
         list.add(entry("observations", "公众观察", "/observations"));
-        list.add(entry("publicQa", "已公开问答", "/qa/public"));
+        list.add(entry("publicQa", "已公开问答", "/mobile/qa"));
         list.add(entry("mine", "我的", "/mobile/mine"));
         return list;
     }

@@ -87,6 +87,8 @@
             <mvc:exclude-mapping path="/mobile/index"/>
             <mvc:exclude-mapping path="/mobile/directory"/>
             <mvc:exclude-mapping path="/mobile/mine"/>
+            <mvc:exclude-mapping path="/mobile/qa"/>
+            <mvc:exclude-mapping path="/mobile/qa/**"/>
             <bean class="com.bjfu.senzhi.interceptor.LoginInterceptor"/>
         </mvc:interceptor>
     </mvc:interceptors>

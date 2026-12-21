@@ -47,7 +47,7 @@
 
 <nav class="sz-mobile-more-links" aria-label="更多公开入口">
     <a class="sz-mobile-menu-link" href="${ctx}/mobile/directory">分类目录<span aria-hidden="true">›</span></a>
-    <a class="sz-mobile-menu-link" href="${ctx}/qa/public">已公开问答<span aria-hidden="true">›</span></a>
+    <a class="sz-mobile-menu-link" href="${ctx}/mobile/qa">已公开问答<span aria-hidden="true">›</span></a>
     <a class="sz-mobile-menu-link" href="${ctx}/observations">公众观察<span aria-hidden="true">›</span></a>
     <a class="sz-mobile-menu-link" href="${ctx}/announcements">平台公告<span aria-hidden="true">›</span></a>
     <a class="sz-mobile-menu-link" href="${ctx}/science">科普频道<span aria-hidden="true">›</span></a>
