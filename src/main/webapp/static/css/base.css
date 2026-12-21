@@ -2525,3 +2525,16 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 .sz-mobile-qa-block h2 { margin: 0 0 8px; font-size: 16px; }
 .sz-mobile-qa-block p { margin: 0; line-height: 1.85; color: var(--color-text); white-space: pre-line; }
 .sz-mobile-back-link { display: inline-block; margin-bottom: 4px; }
+
+/* 移动 H5：去掉底部图标标签栏后，页面底部改为网页同款页脚（2026-12-21） */
+.sz-mobile-main { padding-bottom: var(--space-xl); }
+.sz-mobile-shell .sz-public-footer { margin-top: 0; }
+.sz-mobile-shell .sz-public-footer-inner {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
+  padding: 26px 16px 18px;
+}
+.sz-mobile-shell .sz-footer-brand { grid-column: 1 / -1; }
+.sz-mobile-shell .sz-footer-col h4 { margin-bottom: 6px; font-size: 13px; }
+.sz-mobile-shell .sz-footer-col a { padding: 4px 0; font-size: 12px; }
+.sz-mobile-shell .sz-public-footer-bottom { flex-direction: column; gap: 2px; font-size: 12px; padding: 14px 16px 20px; }

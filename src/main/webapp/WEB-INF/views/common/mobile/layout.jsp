@@ -10,7 +10,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#5fb3a1">
     <title><c:out value="${mobileTitle}"/> · 森知移动端</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261221b">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261221c">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261220a">
     <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js?v=20261213d" defer></script>
@@ -40,19 +40,9 @@
             <c:otherwise><div class="sz-state sz-state-empty">暂无内容</div></c:otherwise>
         </c:choose>
     </main>
-    <nav class="sz-mobile-tabs" aria-label="移动端底部导航" data-mobile-background>
-        <c:forEach items="${mobileTabs}" var="tab" varStatus="status">
-            <c:if test="${tab.allowed}">
-                <c:url var="tabUrl" value="${tab.path}"/>
-                <a href="<c:out value='${tabUrl}'/>" class="${tab.key == mobileActive ? 'is-active' : ''}"
-                   <c:if test="${tab.key == mobileActive}">aria-current="page"</c:if>>
-                    <span class="sz-mobile-tab-symbol" aria-hidden="true"><c:choose><c:when test="${tab.key eq 'home'}">⌂</c:when><c:when test="${tab.key eq 'community'}">☷</c:when><c:otherwise>○</c:otherwise></c:choose></span>
-                    <span><c:out value="${tab.label}"/></span>
-                </a>
-            </c:if>
-        </c:forEach>
-    </nav>
-    <jsp:include page="/WEB-INF/views/common/mobile/layout-drawer.jsp"/>
+    
+    <jsp:include page="/WEB-INF/views/common/public-footer.jsp"/>
+      <jsp:include page="/WEB-INF/views/common/mobile/layout-drawer.jsp"/>
   <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
 </div>
 </body>
