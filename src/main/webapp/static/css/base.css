@@ -2587,3 +2587,15 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
     min-height: 38px; height: auto; padding: 0 18px !important; font-size: 14px; margin-top: 0;
   }
 }
+
+/* 手机端：识图快捷卡片改为一列（避免图片压住文字）；控制台单列网格行高自适应（标题不再被下推）（2026-12-21） */
+@media (max-width: 900px) {
+  .sz-m2-cards,
+  .sz-m2-cards.sz-m2-cards-2 { grid-template-columns: minmax(0, 1fr); }
+  .sz-m2-cards .sz-m2-card { padding: 16px 18px; gap: 12px; }
+  .sz-m2-cards .sz-m2-card img { width: 96px; height: 72px; }
+  .sz-m2-cards .sz-m2-card strong { font-size: 18px; }
+}
+@media (max-width: 768px) {
+  body.sz-console .sz-workbench-grid { grid-template-rows: auto minmax(0, 1fr); align-content: start; }
+}
