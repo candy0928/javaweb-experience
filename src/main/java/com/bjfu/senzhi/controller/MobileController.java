@@ -110,11 +110,8 @@ public class MobileController {
         list.add(entry("community", "自然社区", "/community/posts"));
         list.add(entry("expertQ", "专家问答", loggedIn ? "/expert/question/list" : "/preview/expertQ"));
         list.add(entry("field", "野外作业", loggedIn ? "/field/tasks" : "/preview/field"));
-        list.add(entry("directory", "分类目录", "/mobile/directory"));
         list.add(entry("science", "科普频道", "/science"));
         list.add(entry("announcements", "平台公告", "/announcements"));
-        list.add(entry("observations", "公众观察", "/observations"));
-        list.add(entry("publicQa", "已公开问答", "/mobile/qa"));
         list.add(entry("mine", "我的", "/mobile/mine"));
         return list;
     }
