@@ -1,9 +1,22 @@
 /* 结果页单独放大文字，不影响其他模块。 */
 .sz-sound-result { font-size: 17px; line-height: 1.85; }
-.sz-sound-result .sz-panel-heading h2 { font-size: 27px; }
+.sz-sound-result .sz-panel-heading { margin-bottom: 8px; }
+.sz-sound-result .sz-panel-heading h2 { margin: 0; font-size: 21px; }
 .sz-sound-result .sz-eyebrow, .sz-sound-result .sz-badge { font-size: 15px; }
 .sz-sound-result .sz-sound-task-number { font-size: 15px; overflow-wrap: anywhere; }
-.sz-sound-result .sz-sound-conclusion h1 { font-size: 38px; line-height: 1.4; }
+.sz-sound-result .sz-sound-conclusion {
+    padding: clamp(16px, 3vw, 28px);
+    border: 1px solid var(--audio-line);
+    border-inline-start: 4px solid var(--audio-forest);
+    background: var(--audio-paper);
+}
+.sz-sound-result .sz-sound-conclusion h2 {
+    margin: 0 0 7px;
+    color: var(--audio-dark);
+    font-family: var(--audio-serif);
+    font-size: clamp(26px, 4vw, 38px);
+    line-height: 1.35;
+}
 .sz-sound-result .sz-sound-conclusion p { font-size: 17px; }
 .sz-sound-result .sz-profile-fields dt { font-size: 17px; }
 .sz-sound-result .sz-profile-fields > div { grid-template-columns: 112px minmax(0, 1fr); }
@@ -12,6 +25,8 @@
 .sz-sound-result .sz-profile-fields dd { font-size: 18px; }
 .sz-sound-result [data-sound-confidence] strong { font-size: 24px; }
 .sz-sound-result .sz-sound-player strong { font-size: 18px; }
+.sz-sound-result .sz-sound-player { border-color: var(--audio-line); background: var(--audio-sage); }
+.sz-sound-result .sz-sound-player audio { margin-bottom: 0; }
 .sz-sound-spectrum { margin: 18px 0 24px; border: 1px solid #e0e9e4; border-radius: 10px; }
 .sz-sound-spectrum summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 18px; font-size: 16px; color: #356b57; cursor: pointer; list-style: none; }
 .sz-sound-spectrum summary::-webkit-details-marker { display: none; }
@@ -39,7 +54,6 @@
 @media (max-width: 600px) {
     .sz-sound-result .sz-profile-fields > div { grid-template-columns: 96px minmax(0, 1fr); }
     .sz-sound-result { font-size: 16px; }
-    .sz-sound-result .sz-sound-conclusion h1 { font-size: 30px; }
     .sz-sound-result .sz-profile-fields dd { font-size: 17px; }
     .sz-sound-result .sz-button { font-size: 16px; }
     .sz-sound-action-bar { gap: 12px; padding-top: 20px; }

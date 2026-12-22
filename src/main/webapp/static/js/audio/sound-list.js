@@ -1,10 +1,11 @@
-/* 知音列表沿用成员2的删除接口；单条与批量使用相同的权限、CSRF和关联检查。 */
+/* 知音历史和文件共用单条、批量删除交互。 */
 (function () {
     'use strict';
     document.querySelectorAll('[data-sound-list]').forEach(function (root) {
         var busy = false, pending = [], trigger = null;
         var dialog = root.querySelector('[data-list-dialog]');
         var feedback = root.querySelector('[data-list-feedback]');
+        var label = root.dataset.objectLabel;
         var storageKey = 'senzhi:audio-list:' + root.id + ':' + location.pathname;
         var rows = function () { return Array.from(root.querySelectorAll('[data-list-row]')); };
         var selected = function () { return rows().filter(function (row) { return row.checked; }).map(function (row) { return row.value; }); };
@@ -23,7 +24,7 @@
             var list = document.createElement('ul');
             result.failList.forEach(function (item) {
                 var li = document.createElement('li');
-                li.textContent = '任务 ' + item.id + '：' + item.reason;
+                li.textContent = label + ' #' + item.id + '：' + item.reason;
                 list.appendChild(li);
             });
             feedback.appendChild(list);
@@ -37,15 +38,16 @@
             });
             root.querySelector('[data-list-count]').textContent = ids.length;
             root.querySelector('[data-list-clear]').disabled = busy || !ids.length;
-            var reason = canDelete() ? '仅删除本人尚未生成识别结果的任务，已有结果及原音频会保留。' : root.dataset.deleteReason;
+            var reason = canDelete() ? '' : '当前账号没有删除权限。';
             var batch = root.querySelector('[data-list-delete]');
             batch.disabled = busy || !canDelete() || !ids.length;
             batch.title = reason;
-            root.querySelector('[data-list-delete-reason]').textContent = busy ? '正在处理，请稍候。' : reason;
+            var hint = root.querySelector('[data-list-delete-reason]');
+            hint.textContent = busy ? '正在处理，请稍候。' : reason;
+            hint.hidden = !hint.textContent;
             root.querySelectorAll('[data-list-delete-one]').forEach(function (button) {
-                var protectedResult = button.dataset.hasResult === 'true';
-                button.disabled = busy || !canDelete() || protectedResult;
-                button.title = protectedResult ? '任务已有识别结果，保留历史，不允许删除。' : reason;
+                button.disabled = busy || !canDelete();
+                button.title = reason;
             });
             allRows.forEach(function (row) {
                 row.disabled = busy;
@@ -61,8 +63,10 @@
         function confirm(ids, button) {
             if (busy || !canDelete() || !ids.length) return;
             pending = ids.slice(); trigger = button;
-            dialog.querySelector('[data-list-confirm-summary]').textContent = '即将删除 ' + ids.length + ' 条识别任务。';
-            dialog.querySelector('[data-list-confirm-impact]').textContent = '服务端会逐条核对本人归属和关联结果；仅逻辑删除没有结果的任务，原音频、观察及专家问题不会被删除。';
+            dialog.querySelector('h2').textContent = ids.length === 1 ? '确认删除' : '确认批量删除';
+            dialog.setAttribute('aria-label', dialog.querySelector('h2').textContent);
+            dialog.querySelector('[data-list-confirm-summary]').textContent = '即将删除 ' + ids.length + ' 条' + label + '。';
+            dialog.querySelector('[data-list-confirm-impact]').textContent = root.dataset.deleteImpact;
             dialog.showModal();
             dialog.querySelector('[data-list-cancel]').focus();
         }
