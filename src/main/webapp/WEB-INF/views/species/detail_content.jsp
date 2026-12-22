@@ -55,6 +55,14 @@
             图像 <strong><c:out value="${empty imageCount ? 0 : imageCount}"/></strong> 份 /
             音频 <strong><c:out value="${empty audioCount ? 0 : audioCount}"/></strong> 份
         </p>
+        <%-- 物种配图：路径存于 species.cover_image 列（静态资源，不入库二进制），文件在 static/img/species/ --%>
+        <c:if test="${not empty species.coverImage}">
+            <figure class="sz-species-photo">
+                <img src="${pageContext.request.contextPath}${species.coverImage}"
+                     alt="${species.nameCn} 物种图片" loading="lazy">
+                <figcaption>物种样本配图 · 图片来源：GBIF / iNaturalist 开放数据（CC 授权）</figcaption>
+            </figure>
+        </c:if>
         <p class="sz-source-note">样本由识别与观察模块提供，本页仅统计已关联样本。</p>
     </section>
 
@@ -66,7 +74,7 @@
         </section>
     </c:if>
 
-    <%-- 知识关系：点击客体（物种）可跳转对应物种详情 --%>
+    <%-- 知识关系：客体为物种跳物种详情，客体为知识点跳知识详情页 --%>
     <section class="sz-species-relations" aria-label="知识关系">
         <h2>知识关系</h2>
         <c:choose>
@@ -84,6 +92,11 @@
                                     <a class="sz-relation-object" href="${pageContext.request.contextPath}/species/${rel.objectRefId}"
                                        data-fragment-url="${pageContext.request.contextPath}/species/${rel.objectRefId}?fragment=1">
                                         <c:out value="${empty rel.objectName ? '相关物种' : rel.objectName}"/> <span aria-hidden="true">→</span>
+                                    </a>
+                                </c:when>
+                                <c:when test="${rel.objectType == 'ENTITY'}">
+                                    <a class="sz-relation-object" href="${pageContext.request.contextPath}/knowledge/${rel.objectRefId}">
+                                        <c:out value="${empty rel.objectName ? '相关知识' : rel.objectName}"/> <span aria-hidden="true">→</span>
                                     </a>
                                 </c:when>
                                 <c:otherwise>
@@ -107,9 +120,11 @@
             <ul class="sz-entity-list">
                 <c:forEach items="${entities}" var="ent">
                     <li>
-                        <span class="sz-badge"><c:out value="${ent.entityTypeLabel}"/></span>
-                        <strong><c:out value="${ent.name}"/></strong>
-                        <c:if test="${not empty ent.intro}"><small><c:out value="${ent.intro}"/></small></c:if>
+                        <a class="sz-entity-link" href="${pageContext.request.contextPath}/knowledge/${ent.id}">
+                            <span class="sz-badge"><c:out value="${ent.entityTypeLabel}"/></span>
+                            <strong><c:out value="${ent.name}"/></strong>
+                            <c:if test="${not empty ent.intro}"><small><c:out value="${ent.intro}"/></small></c:if>
+                        </a>
                     </li>
                 </c:forEach>
             </ul>

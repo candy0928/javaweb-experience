@@ -23,6 +23,7 @@ public class Species {
     private String intro;
     private String protectionLevel;
     private String source;
+    private String coverImage;
     private Long maintainerId;
     private String auditStatus;
     private Long createBy;
@@ -120,6 +121,14 @@ public class Species {
 
     public void setSource(String source) {
         this.source = source;
+    }
+
+    public String getCoverImage() {
+        return coverImage;
+    }
+
+    public void setCoverImage(String coverImage) {
+        this.coverImage = coverImage;
     }
 
     public Long getMaintainerId() {

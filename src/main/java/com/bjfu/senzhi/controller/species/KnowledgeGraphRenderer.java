@@ -14,7 +14,8 @@ import java.util.List;
  *   <li>SPECIES 节点 → 物种详情 /species/{id}（游客可看）</li>
  *   <li>OBSERVATION 节点 → 公开观察列表 /observations（游客可看；
  *       公开观察列表路由待组长/成员8 开放后切换）</li>
- *   <li>ENTITY 节点不可点（知识实体暂无独立详情页）</li>
+ *   <li>ENTITY 节点 → 知识条目公开页 /knowledge/{id}（游客可看，
+ *       2026-12-14 改：公开知识详情页已存在，节点全部可点）</li>
  * </ul>
  *
  * <p>布局：椭圆环绕（viewBox 640x320，宽度自适应容器）；单物种卫星节点
@@ -97,6 +98,10 @@ final class KnowledgeGraphRenderer {
                 // 公开观察列表（游客可看；只含 APPROVED + PUBLIC，隐藏精确坐标）
                 href = ctx + "/observations?speciesId=" + centerSpeciesId;
                 hint = "查看公开观察列表";
+            } else if ("ENTITY".equals(type)) {
+                // 知识条目公开页（游客可看；点击知识点查看详情）
+                href = ctx + "/knowledge/" + id;
+                hint = "查看知识详情";
             }
         }
         if (href != null) {
