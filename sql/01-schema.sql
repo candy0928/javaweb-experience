@@ -1,16 +1,13 @@
 -- =====================================================================
--- 森知平台  建表脚本（骨架版 v1.1-mini）
--- 数据库：MySQL 8.0   字符集：utf8mb4   引擎：InnoDB
+-- 森知平台  建表脚本（完整版：54 张表）
+-- 数据库：MySQL 8.0+   字符集：utf8mb4   引擎：InnoDB
 -- 说明：
---   1) 骨架阶段只建「登录与权限」3 张表，其余 38 张表由各模块负责人在
---      表结构评审后追加到本文件（见 docs/成员分工-v1.0 第 2 节表归属裁定）。
+--   1) 覆盖基础资料、识别 / 知音、物种与知识、社区、问答、单位与野外作业、
+--      通知 / 公告、RBAC 等全部模块。
 --   2) 本文件可重复执行：先 DROP TABLE IF EXISTS 再 CREATE。
---   3) 已包含的问题修复（对应 问题汇总-2026-11-30）：
---      - B4 重置密码：sys_user 增加 security_question / security_answer_hash
---      - B1 软删+唯一键冲突：sys_user_role 只用 status(ACTIVE/REVOKED) 表达撤销，
---        不再使用 deleted 字段，避免「撤销后重新授权」撞唯一键
---   4) 未沿用基线的「无物理外键」做法：本骨架 3 张表带物理外键，
---      后续 38 张表是否加外键由组会决定（报告需补逻辑外键清单）。
+--   3) 原 sql/pending 中的 4 张表（post_image、post_revision、
+--      species_suggestion、audio_list_removal）已并入本文件，新库无需再执行它们。
+--   4) 数据库默认字符集 utf8mb4，排序规则 utf8mb4_general_ci。
 -- =====================================================================
 
 SET NAMES utf8mb4;
@@ -65,6 +62,10 @@ DROP TABLE IF EXISTS api_config;
 DROP TABLE IF EXISTS sys_org_member;
 DROP TABLE IF EXISTS sys_org;
 DROP TABLE IF EXISTS announcement;
+DROP TABLE IF EXISTS post_image;
+DROP TABLE IF EXISTS post_revision;
+DROP TABLE IF EXISTS species_suggestion;
+DROP TABLE IF EXISTS audio_list_removal;
 DROP TABLE IF EXISTS sys_role_func;
 DROP TABLE IF EXISTS sys_func;
 DROP TABLE IF EXISTS sys_user_role;
@@ -261,6 +262,7 @@ CREATE TABLE api_config (
   api_code    VARCHAR(50)  NOT NULL,
   api_name    VARCHAR(100) NOT NULL,
   base_url    VARCHAR(300) DEFAULT NULL,
+  model_name  VARCHAR(60)  DEFAULT NULL,
   secret_key  VARCHAR(200) DEFAULT NULL COMMENT '仅后端使用，禁止下发前端',
   call_mode   VARCHAR(20)  NOT NULL DEFAULT 'SIMULATED' COMMENT 'SIMULATED/REMOTE_API',
   status      VARCHAR(20)  NOT NULL DEFAULT 'ACTIVE',
@@ -365,6 +367,7 @@ CREATE TABLE IF NOT EXISTS expert_question (
   status         VARCHAR(20)  NOT NULL DEFAULT 'UNASSIGNED',
   is_public      TINYINT      NOT NULL DEFAULT 0,
   from_chat_msg_id BIGINT     DEFAULT NULL COMMENT '由本人有效会话的BOT消息转来',
+  source_type    VARCHAR(20)  NOT NULL DEFAULT 'MANUAL',
   create_time    DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
   update_time    DATETIME     DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
   deleted        TINYINT      NOT NULL DEFAULT 0,
@@ -429,7 +432,7 @@ CREATE TABLE post (
   KEY idx_post_status_publish (status, deleted, publish_time, id),
   KEY idx_post_author (author_id, deleted, id),
   CONSTRAINT ck_post_category CHECK (category IN ('OBSERVATION_NOTE', 'SCIENCE', 'ASK_ID')),
-  CONSTRAINT ck_post_status CHECK (status IN ('DRAFT', 'REVIEW', 'PUBLISHED', 'REJECTED', 'OFFLINE')),
+  CONSTRAINT ck_post_status CHECK (status IN ('DRAFT', 'REVIEW', 'PUBLISHED', 'REVISION_REVIEW', 'REJECTED', 'OFFLINE')),
   CONSTRAINT ck_post_publish_time CHECK (status NOT IN ('PUBLISHED', 'OFFLINE') OR publish_time IS NOT NULL),
   CONSTRAINT ck_post_deleted CHECK (deleted IN (0, 1))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='保存社区帖子工作稿及当前审核状态';
@@ -1231,3 +1234,64 @@ CREATE TABLE announcement (
   PRIMARY KEY (id),
   KEY idx_announcement_status (status, deleted, publish_time)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='全站公告';
+
+-- =====================================================================
+-- 以下 4 张表原在 sql/pending，2026-12-23 并入本文件（完整建表）
+-- =====================================================================
+-- 知音个人列表的删除记录（已有任务、结果及附件仍可供关联业务读取）
+CREATE TABLE audio_list_removal (
+    owner_id BIGINT NOT NULL,
+    record_type VARCHAR(10) NOT NULL,
+    record_id BIGINT NOT NULL,
+    removed_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (owner_id, record_type, record_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
+
+-- 社区帖子图片（任务书 6(1)「填写标题、正文并上传图片」）
+CREATE TABLE post_image (
+    id          BIGINT NOT NULL AUTO_INCREMENT,
+    post_id     BIGINT NOT NULL,
+    file_id     BIGINT NOT NULL,
+    uploader_id BIGINT NULL,
+    sort_no     INT    NOT NULL DEFAULT 0,
+    create_time DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_pi_post (post_id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='帖子图片';
+
+-- 已发布帖子的修订流程
+CREATE TABLE post_revision (
+    id             BIGINT NOT NULL AUTO_INCREMENT,
+    post_id        BIGINT NOT NULL,
+    title          VARCHAR(200) NOT NULL,
+    content        MEDIUMTEXT NOT NULL,
+    image_ids      VARCHAR(200) NULL,
+    status         VARCHAR(20) NOT NULL DEFAULT 'PENDING',
+    review_opinion VARCHAR(500) NULL,
+    reviewer_id    BIGINT NULL,
+    create_time    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    review_time    DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_pr_post (post_id),
+    KEY idx_pr_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='帖子修订（已发布内容的待审修改）';
+
+-- 物种知识建议（专家提交 / 管理员审核）
+CREATE TABLE species_suggestion (
+    id              BIGINT       NOT NULL AUTO_INCREMENT,
+    species_id      BIGINT       NOT NULL COMMENT '物种ID',
+    expert_id       BIGINT       NOT NULL COMMENT '提交专家',
+    field_code      VARCHAR(32)  NOT NULL COMMENT '建议修改的字段',
+    suggested_value TEXT         NOT NULL COMMENT '建议内容',
+    reason          VARCHAR(500) NOT NULL COMMENT '依据说明',
+    status          VARCHAR(20)  NOT NULL DEFAULT 'PENDING' COMMENT 'PENDING/APPROVED/REJECTED',
+    reviewer_id     BIGINT       NULL COMMENT '审核人',
+    review_note     VARCHAR(500) NULL COMMENT '审核意见',
+    create_time     DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    review_time     DATETIME     NULL,
+    PRIMARY KEY (id),
+    KEY idx_ss_species (species_id),
+    KEY idx_ss_expert (expert_id),
+    KEY idx_ss_status (status)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci COMMENT='物种知识建议';
+

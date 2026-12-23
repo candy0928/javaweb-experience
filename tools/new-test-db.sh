@@ -7,7 +7,7 @@ set -euo pipefail
 SUFFIX="${1:-test}"
 DB="senzhi_${SUFFIX}"
 USER="t_${SUFFIX}"
-PASS="${2:-Test!2026}"
+PASS="${2:-123456}"
 ROOT_DIR="$(cd "$(dirname "$0")/.." && pwd)"
 MYSQL="${MYSQL:-mysql}"
 MYSQL_ARGS="${MYSQL_ARGS:--uroot -p123456}"
