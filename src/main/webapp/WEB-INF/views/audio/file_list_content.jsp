@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261222g">
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261223b">
 <div class="m2-page sz-audio sz-audio-records">
     <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
     <c:if test="${not empty error}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${error}"/></div></c:if>

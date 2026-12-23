@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211g">
+<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261223b">
 <section class="m5-chat-page">
 <h1 class="m5-qa-title">智能问答</h1>
 <c:if test="${not empty successMessage}">

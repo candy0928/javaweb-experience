@@ -3,7 +3,7 @@
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211b">
+<link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261223b">
 <div class="m5-question m5-cert"><section class="sz-panel">
 <c:if test="${not empty successMessage}"><p class="sz-alert sz-alert-info" role="status"><c:out value="${successMessage}"/></p></c:if>
 <p class="m5-cert-lead">提交后由管理员审核，结果可在站内通知查看。</p>

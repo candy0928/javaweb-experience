@@ -1,7 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261222g">
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261223b">
 <div class="sz-audio">
     <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
     <section data-sound-page data-guest-lock="${guestMode}" data-context="${ctx}" data-csrf-page="${ctx}/identify/file/list">

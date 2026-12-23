@@ -210,7 +210,7 @@
 
 /* ===== 2026-12-11 知道预览页：居中式布局（参考 DeepSeek 首页） ===== */
 .m5-pv2 { border-top: 0; }
-.m5-pv2-title { margin: 0 0 6px 24px; }
+.m5-pv2-title { margin: 0 0 6px; }
 .m5-pv2-center { max-width: 900px; margin: 46px auto 30px; text-align: center; }
 .m5-pv2-slogan {
     display: flex;

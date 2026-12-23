@@ -6,7 +6,7 @@
 </c:if>
 <c:choose><c:when test="${audioMode}">
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261208c">
-<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209c">
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261223b">
 <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
 </c:when><c:otherwise><link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261210a"><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
 <input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>">

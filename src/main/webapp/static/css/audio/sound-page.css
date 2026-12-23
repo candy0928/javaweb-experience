@@ -17,15 +17,8 @@
 }
 
 body.sz-workbench #main-content:has(> .sz-audio) > .sz-page-heading {
-    margin: 8px auto 20px;
+    margin: 0 auto 20px;
     padding: 0;
-}
-body.sz-workbench #main-content:has(> .sz-audio) > .sz-page-heading h1 {
-    color: #1f493e;
-    font-family: "Noto Serif SC", "Songti SC", "STSong", SimSun, serif;
-    font-size: clamp(28px, 4vw, 46px);
-    font-weight: 700;
-    letter-spacing: .04em;
 }
 .sz-audio [hidden] { display: none !important; }
 .sz-audio :is(a, button, input, select):focus-visible {

@@ -6,9 +6,9 @@
 </c:if>
 <c:choose><c:when test="${audioMode}">
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261208c">
-<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209c">
+<link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261223b">
 <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
-</c:when><c:otherwise><link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209g"><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
+</c:when><c:otherwise><link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261223b"><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
 <section class="sz-panel" id="m2-history" data-m2-list data-can-delete="${workbenchPermissions['IDENTIFY']}" data-delete-url="${ctx}/api/identify/task/batchDelete" data-object-label="识别任务" data-csrf="<c:out value='${uploadCsrf}'/>" data-owner-id="${loginUser.id}" data-total="${page.total}" data-page-num="${page.pageNum}" data-page-size="${page.pageSize}">
 <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="selection"/></jsp:include>
 <form method="get" action="${ctx}/identify/task/list" class="m2-actions"><c:if test="${audioMode}"><input type="hidden" name="module" value="audio"></c:if><label>关键词<input class="sz-field" name="keyword" maxlength="80" value="<c:out value='${listFilters.keyword}'/>" placeholder="任务编号、类型或状态"></label><input type="hidden" name="pageSize" value="${page.pageSize}"><button class="sz-button sz-button-primary" type="submit">查询</button><a class="sz-button" href="${ctx}/identify/task/list${audioMode ? '?module=audio' : ''}">重置</a></form><div class="m2-table-scroll"><table class="sz-table"><thead><tr><th class="sz-audio-select"><input type="checkbox" data-list-all aria-label="全选本页任务"></th><th>任务</th><th>类型</th><th>状态</th><th>创建时间</th><th>操作</th></tr></thead><tbody>

@@ -13,7 +13,7 @@
     .sz-scene-body p { margin: 4px 0 0; color: var(--color-muted); font-size: 14px; line-height: 1.9; }
     @media (max-width: 900px) { .sz-preview-scenes { grid-template-columns: minmax(0, 1fr); } }
 </style>
-<c:if test="${previewModule eq 'qa'}"><link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261211e"></c:if>
+<c:if test="${previewModule eq 'qa'}"><link rel="stylesheet" href="${ctx}/static/css/m5-question.css?v=20261223b"></c:if>
 <section class="sz-public-section sz-preview${previewModule eq 'qa' ? ' m5-pv2' : ''}">
     <c:if test="${previewModule ne 'qa' and previewModule ne 'field'}"><p class="sz-eyebrow">游客预览</p></c:if>
     <h1 class="sz-preview-title sz-serif${previewModule eq 'qa' ? ' m5-pv2-title' : ''}">
