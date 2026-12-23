@@ -12,19 +12,29 @@
 <input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>">
 <c:if test="${not empty error}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${error}"/></div></c:if>
 
-<link rel="stylesheet" href="${ctx}/static/css/identify/gallery.css?v=gallery5">
+<link rel="stylesheet" href="${ctx}/static/css/identify/gallery.css?v=gallery6">
 <c:if test="${empty error}">
 <section class="sz-panel" id="gallery" data-api="${ctx}/api/file">
   <div class="gallery-head">
     <div class="gallery-title">
-      <h2>我的图库 <small>${page.total} 项</small></h2>
+      <h2>${galleryScope eq 'all' ? '全部图片' : '我的图库'} <small>${page.total} 项</small></h2>
       <button type="button" class="sz-button sz-button-primary" id="toggleUpload" aria-controls="galleryUpload"
               aria-expanded="${param.view eq 'upload'}">
         <span>＋ ${param.shell eq 'workbench' ? '上传文件' : '上传图片'}</span><span>收起上传</span>
       </button>
+      <c:if test="${galleryAdmin}">
+        <nav class="gallery-scope" aria-label="图库范围">
+          <c:url var="mineScopeUrl" value="/identify/file/list"><c:if test="${param.shell eq 'workbench'}"><c:param name="shell" value="workbench"/></c:if></c:url>
+          <c:url var="allScopeUrl" value="/identify/file/list"><c:param name="scope" value="all"/><c:if test="${param.shell eq 'workbench'}"><c:param name="shell" value="workbench"/></c:if></c:url>
+          <a href="<c:out value='${mineScopeUrl}'/>" class="${galleryScope eq 'all' ? '' : 'is-active'}">我的图库</a>
+          <a href="<c:out value='${allScopeUrl}'/>" class="${galleryScope eq 'all' ? 'is-active' : ''}">全部图片</a>
+        </nav>
+      </c:if>
+      <c:if test="${galleryScope eq 'all'}"><small class="gallery-scope-note">管理员视图：显示所有用户上传的图片；重命名/删除仅对本人的图片可用。</small></c:if>
     </div>
     <form method="get" action="${ctx}/identify/file/list" class="gallery-filters">
       <c:if test="${param.shell eq 'workbench'}"><input type="hidden" name="shell" value="workbench"></c:if>
+      <c:if test="${galleryScope eq 'all'}"><input type="hidden" name="scope" value="all"></c:if>
       <input type="hidden" name="pageSize" value="${page.pageSize}">
       <input class="sz-field" name="keyword" aria-label="文件名" maxlength="80" value="<c:out value='${listFilters.keyword}'/>" placeholder="搜索文件名">
       <select class="sz-field" name="fileType" aria-label="格式">
@@ -43,7 +53,8 @@
         <option value="size" ${listFilters.sort eq 'size' ? 'selected' : ''}>从大到小</option>
       </select>
       <button class="sz-button sz-button-primary">查询</button>
-      <a class="sz-button" href="${ctx}/identify/file/list${param.shell eq 'workbench' ? '?shell=workbench' : ''}">重置</a>
+      <c:url var="galleryResetUrl" value="/identify/file/list"><c:if test="${param.shell eq 'workbench'}"><c:param name="shell" value="workbench"/></c:if><c:if test="${galleryScope eq 'all'}"><c:param name="scope" value="all"/></c:if></c:url>
+      <a class="sz-button" href="<c:out value='${galleryResetUrl}'/>">重置</a>
     </form>
   </div>
   <div id="galleryUpload" ${param.view eq 'upload' ? '' : 'hidden'}>
@@ -63,13 +74,14 @@
     <c:forEach items="${page.list}" var="f">
       <c:set var="imageFile" value="${f.mediaType eq 'IMAGE'}"/>
       <c:set var="busy" value="${usedImages.contains(f.fileId)}"/>
+      <c:set var="mine" value="${galleryScope ne 'all' or (not empty loginUser and f.uploaderId eq loginUser.id)}"/>
       <article class="gallery-card" data-id="${f.fileId}">
         <c:choose><c:when test="${imageFile}">
           <button type="button" class="gallery-photo" data-action="preview" aria-label="预览图片">
             <img loading="lazy" src="${ctx}/api/file/${f.fileId}/thumbnail" alt="<c:out value='${f.originalName}'/>">
           </button>
           <span class="gallery-badge ${busy ? 'in-use' : ''}">${busy ? '已使用' : '未使用'}</span>
-          <c:if test="${not busy}"><input type="checkbox" aria-label="选择图片 ${f.fileId}" class="gallery-pick" value="${f.fileId}"></c:if>
+          <c:if test="${not busy and mine}"><input type="checkbox" aria-label="选择图片 ${f.fileId}" class="gallery-pick" value="${f.fileId}"></c:if>
         </c:when><c:otherwise>
           <audio controls preload="none" src="${ctx}${f.url}"></audio>
         </c:otherwise></c:choose>
@@ -77,12 +89,13 @@
           <strong><c:out value="${f.originalName}"/></strong>
           <small class="gallery-meta">#${f.fileId} · <c:out value="${f.fileType}"/> · <fmt:formatNumber value="${f.fileSize / 1024}" maxFractionDigits="1"/> KB
             <c:if test="${not empty f.imageWidth}"> · ${f.imageWidth} × ${f.imageHeight}</c:if>
+            <c:if test="${galleryScope eq 'all'}"><br>上传者 #<c:out value="${f.uploaderId}"/></c:if>
             <br><fmt:formatDate value="${f.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/>
           </small>
           <div class="gallery-actions">
             <a href="${ctx}${f.url}" target="_blank" rel="noopener">查看原件</a>
-            <c:if test="${workbenchPermissions['IDENTIFY']}"><a href="${ctx}/${imageFile ? 'identify' : 'audio'}/task/new?fileId=${f.fileId}">${imageFile ? '识别' : '声音辨识'}</a></c:if>
-            <c:if test="${imageFile}">
+            <c:if test="${workbenchPermissions['IDENTIFY'] and mine}"><a href="${ctx}/${imageFile ? 'identify' : 'audio'}/task/new?fileId=${f.fileId}">${imageFile ? '识别' : '声音辨识'}</a></c:if>
+            <c:if test="${imageFile and mine}">
               <button type="button" data-action="rename">重命名</button>
               <button type="button" data-action="delete" ${busy ? 'disabled' : ''}>删除</button>
             </c:if>

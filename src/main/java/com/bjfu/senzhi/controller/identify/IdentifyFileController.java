@@ -63,11 +63,15 @@ public class IdentifyFileController {
                        @RequestParam(value="mediaType",required=false)String mediaType,
                        @RequestParam(value="fileType",required=false)String fileType,
                        HttpServletRequest r,Model model){
-        actor(r);model(model,r);
+        Long uid = actor(r);model(model,r);
+        boolean galleryAdmin = roles != null && roles.hasFunc(uid, "USER_ADMIN");
+        boolean galleryAll = galleryAdmin && "all".equals(r.getParameter("scope"))
+                && !"audio".equals(r.getParameter("module"));
         // 类型与格式筛选：只接受白名单，避免把任意值拼进 SQL
         // 知音入口固定查询音频，防止重置、翻页或改参数后混入图片；计数和分页使用同一条件。
         boolean workbench = "workbench".equals(r.getParameter("shell"));
           String media = "audio".equals(r.getParameter("module")) ? "AUDIO" : (workbench ? null : "IMAGE");
+          if (galleryAll) media = "IMAGE";
         String format = formatFilter(fileType);
         // 类型与格式冲突时以类型为准（选"图片"却选 MP3 时忽略格式，避免空列表）
         if (media != null && format != null
@@ -86,11 +90,16 @@ public class IdentifyFileController {
         String sort = r.getParameter("sort");
         if (!Arrays.asList("name","size","oldest").contains(sort)) sort = "newest";
         filters.put("sort",sort);
-        PageResult<FileView> page = search.files(new PageQuery(pageNum,pageSize),keyword,media,format,sort);
+        if (galleryAll) filters.put("scope","all");
+        PageResult<FileView> page = galleryAll
+                ? search.filesAll(new PageQuery(pageNum,pageSize),keyword,media,format,sort)
+                : search.files(new PageQuery(pageNum,pageSize),keyword,media,format,sort);
         model.addAttribute("page",page);
         java.util.List<Long> ids = new java.util.ArrayList<>();
         for (FileView item : page.getList()) if ("IMAGE".equals(item.getMediaType())) ids.add(item.getFileId());
         model.addAttribute("usedImages", gallery.used(ids));
+        model.addAttribute("galleryAdmin", galleryAdmin);
+        model.addAttribute("galleryScope", galleryAll ? "all" : "mine");
         return "identify/file_list";
     }
 
@@ -135,8 +144,10 @@ public class IdentifyFileController {
     @GetMapping("/api/file/{id}/thumbnail")
     public void thumbnail(@PathVariable("id") Long id, HttpServletRequest request, HttpServletResponse response) throws IOException {
         Long user = actor(request);
-        if (!"IMAGE".equals(files.metadataMine(user,id).getMediaType())) throw new BizException(415,"只支持图片");
-        try (InputStream in = files.openMine(user,id);
+        boolean adminView = roles != null && roles.hasFunc(user, "USER_ADMIN");
+        FileInfo meta = adminView ? files.metadataAny(id) : files.metadataMine(user,id);
+        if (!"IMAGE".equals(meta.getMediaType())) throw new BizException(415,"只支持图片");
+        try (InputStream in = adminView ? files.openAny(id) : files.openMine(user,id);
              javax.imageio.stream.ImageInputStream stream = new javax.imageio.stream.MemoryCacheImageInputStream(in)) {
             java.util.Iterator<javax.imageio.ImageReader> readers = javax.imageio.ImageIO.getImageReaders(stream);
             if (!readers.hasNext()) throw new BizException(415,"无法生成缩略图");
@@ -159,9 +170,10 @@ public class IdentifyFileController {
 
     @GetMapping("/api/file/{id}/content")
     public void content(@PathVariable("id")Long id,HttpServletRequest r,HttpServletResponse response)throws IOException {
-        Long actor=actor(r);FileInfo f=files.metadataMine(actor,id);
+        Long actor=actor(r);boolean adminView=roles!=null&&roles.hasFunc(actor,"USER_ADMIN");
+        FileInfo f=adminView?files.metadataAny(id):files.metadataMine(actor,id);
         if(!Arrays.asList("image/png","image/jpeg","audio/mpeg","audio/wav").contains(f.getFileType()))throw new BizException(415,"文件格式不受支持");
-        try(InputStream in=files.openMine(actor,id)){
+        try(InputStream in=adminView?files.openAny(id):files.openMine(actor,id)){
             String type=f.getFileType();
             response.setContentType(type);response.setContentLengthLong(f.getFileSize());
             response.setHeader("X-Content-Type-Options","nosniff");response.setHeader("Cache-Control","private, no-store");

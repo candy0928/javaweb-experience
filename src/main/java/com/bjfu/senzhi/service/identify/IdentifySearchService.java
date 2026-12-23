@@ -13,10 +13,17 @@ import com.bjfu.senzhi.dto.*;import com.bjfu.senzhi.dto.identify.*;import com.bj
         return files(input,word,mediaType,fileType,"newest");
     }
     public PageResult<FileView> files(PageQuery input,String word,String mediaType,String fileType,String sort){
+        return files(input,word,mediaType,fileType,sort,false);
+    }
+    /** 管理员图库：不限上传者（仅图片），其余条件与 files 相同。 */
+    public PageResult<FileView> filesAll(PageQuery input,String word,String mediaType,String fileType,String sort){
+        return files(input,word,mediaType,fileType,sort,true);
+    }
+    private PageResult<FileView> files(PageQuery input,String word,String mediaType,String fileType,String sort,boolean allOwners){
         Long user=actor();String k=key(word);
-        long total=db.files(user,k,mediaType,fileType);PageQuery q=query(input,total);
+        long total=db.files(user,k,mediaType,fileType,allOwners);PageQuery q=query(input,total);
         List<FileView> views=new ArrayList<>();
-        for(FileInfo f:db.filePage(user,k,mediaType,fileType,sort,q.getOffset(),q.getPageSize()))views.add(new FileView(f));
+        for(FileInfo f:db.filePage(user,k,mediaType,fileType,allOwners,sort,q.getOffset(),q.getPageSize()))views.add(new FileView(f));
         return PageResult.of(total,q,views);
     }
 }

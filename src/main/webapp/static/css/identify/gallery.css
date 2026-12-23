@@ -50,3 +50,9 @@
 #toggleUpload[aria-expanded="false"] span:last-child,
 #galleryUpload[hidden] { display:none; }
 #galleryUpload { margin-top:16px; }
+
+/* 管理员图库范围切换（2026-12-23） */
+.gallery-scope { display:inline-flex; gap:6px; margin-left:4px; }
+.gallery-scope a { padding:6px 14px; border:1px solid #d8e5de; border-radius:999px; background:#fff; color:#146148; font-size:13px; text-decoration:none; }
+.gallery-scope a.is-active { background:#17664e; border-color:#17664e; color:#fff; }
+.gallery-scope-note { display:block; flex-basis:100%; color:#587068; font-size:12px; }

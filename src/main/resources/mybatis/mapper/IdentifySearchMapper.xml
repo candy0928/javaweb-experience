@@ -8,14 +8,15 @@
                         WHERE a.owner_id=#{actor} AND a.record_type='TASK' AND a.record_id=identify_task.id)
     </if>
     AND LOCATE(#{keyword},CONCAT(id,' ',task_no,' ',task_type,' ',status,' ',CASE task_type WHEN 'ANIMAL_ID' THEN '动物识别' WHEN 'PLANT_ID' THEN '植物识别' WHEN 'INDIVIDUAL_MATCH' THEN '个体比对' WHEN 'UAV_COUNT' THEN '无人机计数' WHEN 'SOUND_ID' THEN '声音辨识' ELSE '' END,' ',CASE status WHEN 'PENDING' THEN '待处理' WHEN 'PROCESSING' THEN '处理中' WHEN 'SUCCESS' THEN '成功' WHEN 'FAILED' THEN '失败' ELSE '' END))&gt;0</sql>
-<sql id="fileFilter">uploader_id=#{actor} AND deleted=0 AND LOCATE(#{keyword},original_name)&gt;0
-  <if test="mediaType != null and mediaType != ''">AND media_type = #{mediaType}</if>
-  <if test="mediaType != 'IMAGE'">
-      AND NOT EXISTS (SELECT 1 FROM audio_list_removal a
-                      WHERE a.owner_id=#{actor} AND a.record_type='FILE' AND a.record_id=file_info.id)
-  </if>
-  <if test="fileType != null and fileType != ''">AND file_type = #{fileType}</if>
-</sql>
+<sql id="fileFilter">deleted=0 AND LOCATE(#{keyword},original_name)&gt;0
+    <if test="allOwners == null or allOwners == false">AND uploader_id=#{actor}</if>
+    <if test="mediaType != null and mediaType != ''">AND media_type = #{mediaType}</if>
+    <if test="mediaType != 'IMAGE'">
+        AND NOT EXISTS (SELECT 1 FROM audio_list_removal a
+                        WHERE a.owner_id=#{actor} AND a.record_type='FILE' AND a.record_id=file_info.id)
+    </if>
+    <if test="fileType != null and fileType != ''">AND file_type = #{fileType}</if>
+  </sql>
 <select id="tasks" resultType="long">SELECT COUNT(*) FROM identify_task WHERE <include refid="taskFilter"/></select>
 <select id="taskPage" resultMap="com.bjfu.senzhi.mapper.identify.IdentifyTaskMapper.task">SELECT * FROM identify_task WHERE <include refid="taskFilter"/> ORDER BY create_time DESC,id DESC LIMIT #{offset},#{limit}</select>
 <select id="files" resultType="long">SELECT COUNT(*) FROM file_info WHERE <include refid="fileFilter"/></select>
