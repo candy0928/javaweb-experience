@@ -49,7 +49,8 @@
                         <td><c:out value="${r.sourceType eq 'IDENTIFY' ? '识别任务' : r.sourceType}"/></td>
                         <td><c:out value="${r.collectTime}"/></td>
                         <td><c:out value="${empty r.orgName ? '—' : r.orgName}"/></td>
-                        <td class="sz-sample-actions"><c:if test="${not empty r.speciesId}"><a href="${ctx}/species/${r.speciesId}">物种介绍</a></c:if></td>
+                        <td class="sz-sample-actions"><c:if test="${not empty r.speciesId}">
+                        <a href="${ctx}/species/${r.speciesId}">物种介绍</a></c:if></td>
                     </tr>
                 </c:forEach>
                 <c:if test="${empty rows}"><tr><td colspan="9" class="sz-sample-empty">当前条件下没有样本。</td></tr></c:if>

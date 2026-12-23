@@ -179,17 +179,22 @@
           AND deleted = 0
     </update>
 
-    <!-- 引用检查：连已逻辑删的任务一起数，避免历史任务断链 -->
+    <!--
+      引用检查一律只数「未删除」的下游数据：
+      历史样点 / 历史任务被逻辑删除后已经不可见、也不会再被验收读取，
+      如果仍把它们算作阻塞条件，区域就永远删不掉（删了样点还是报"还有 1 个样点"）。
+    -->
     <select id="countFieldTasks" resultType="int">
-        SELECT COUNT(*) FROM field_task WHERE work_area_id = #{id}
+        SELECT COUNT(*) FROM field_task WHERE work_area_id = #{id} AND deleted = 0
     </select>
 
-    <!--
-      样点也是区域的下游数据：连已逻辑删的样点一起数，删区域会让样点 area_id 悬空。
-      样点只挂 AREA 不挂 ZONE，所以这里只按 area_id 数即可。
-    -->
     <select id="countSites" resultType="int">
-        SELECT COUNT(*) FROM survey_site WHERE area_id = #{id}
+        SELECT COUNT(*) FROM survey_site WHERE area_id = #{id} AND deleted = 0
+    </select>
+
+    <!-- 项目绑定：一个区域被几个项目引用（多对多中间表） -->
+    <select id="countProjectBindings" resultType="int">
+        SELECT COUNT(*) FROM project_area WHERE area_id = #{id} AND deleted = 0
     </select>
 
     <select id="countZones" resultType="int">

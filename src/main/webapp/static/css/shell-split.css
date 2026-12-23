@@ -272,3 +272,31 @@ body.sz-public .sz-web68-page .sz-web68-page-main { min-width: 0; }
 body.sz-public .sz-web68-home-grid { grid-template-columns: minmax(0, 1fr); }
 /* 分类目录仍留在内容区左侧（那是图鉴的目录树，不是站点导航） */
 body.sz-public .sz-master-detail { margin-top: 0; }
+
+/* ==========================================================================
+   侧栏分组子项缩进（2026-12-20 老师意见）
+   —— 点开「我的」「调查作业」等分组后，子项相对分组标题右移，形成层级；
+      分组标题与顶层菜单对齐；左侧加一条细导线，一眼看出从属关系。
+   ========================================================================== */
+.sz-sidebar .sz-nav-group > summary.sz-nav-group-title {
+    padding-left: 15px;
+}
+.sz-sidebar .sz-nav-group > .sz-nav-item {
+    position: relative;
+    padding-left: 32px;
+}
+/* 子项前的小横线，表示"属于上面那个分组" */
+.sz-sidebar .sz-nav-group > .sz-nav-item::before {
+    content: "";
+    position: absolute;
+    left: 18px;
+    top: 50%;
+    width: 6px;
+    height: 1px;
+    background: var(--color-border);
+    transform: translateY(-50%);
+}
+@media (max-width: 768px) {
+    .sz-sidebar .sz-nav-group > .sz-nav-item { padding-left: 12px !important; }
+    .sz-sidebar .sz-nav-group > .sz-nav-item::before { display: none; }
+}

@@ -27,7 +27,11 @@
     <c:when test="${empty detail.messages}">
     <section class="m5-chat-welcome">
         <span class="m5-chat-welcome-mark" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L4 18l1.2-3.6C4.4 13 4 11.6 4 10c0-3.9 3.6-7 8-7z"/><path d="M9 9.5h6M9 12.5h4"/></svg>
+            <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.5"
+                 stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 3c4.4 0 8 3.1 8 7s-3.6 7-8 7c-.9 0-1.8-.1-2.6-.4L4 18l1.2-3.6C4.4 13 4 11.6 4 10c0-3.9 3.6-7 8-7z"/>
+                <path d="M9 9.5h6M9 12.5h4"/>
+            </svg>
         </span>
         <h2>你好，欢迎来到森知</h2>
         <p>你可以向我询问野生动植物相关知识</p>
@@ -48,12 +52,29 @@
                 <div class="m5-refs">
                     <span class="m5-refs-title">知识引用</span>
                     <ul>
-                        <c:forEach items="${message.references}" var="ref"><li><c:choose><c:when test="${ref.available}"><c:choose><c:when test="${not empty ref.linkUrl}"><a class="sz-text-link" href="${ctx}${ref.linkUrl}"><c:out value="${ref.refDesc}"/></a></c:when><c:otherwise><c:out value="${ref.refDesc}"/></c:otherwise></c:choose></c:when><c:otherwise>该知识来源当前不可用</c:otherwise></c:choose></li></c:forEach>
+                        <c:forEach items="${message.references}" var="ref">
+                            <li>
+                                <c:choose>
+                                    <c:when test="${ref.available}">
+                                        <c:choose>
+                                            <c:when test="${not empty ref.linkUrl}">
+                                                <a class="sz-text-link" href="${ctx}${ref.linkUrl}"><c:out value="${ref.refDesc}"/></a>
+                                            </c:when>
+                                            <c:otherwise><c:out value="${ref.refDesc}"/></c:otherwise>
+                                        </c:choose>
+                                    </c:when>
+                                    <c:otherwise>该知识来源当前不可用</c:otherwise>
+                                </c:choose>
+                            </li>
+                        </c:forEach>
                         <c:if test="${empty message.references}"><li>暂无可用引用</li></c:if>
                     </ul>
                 </div>
                 <c:if test="${canAsk}">
-                <c:url var="transfer" value="/expert/question/new"><c:param name="sourceType" value="CHAT_MESSAGE"/><c:param name="sourceId" value="${message.id}"/></c:url>
+                <c:url var="transfer" value="/expert/question/new">
+                    <c:param name="sourceType" value="CHAT_MESSAGE"/>
+                    <c:param name="sourceId" value="${message.id}"/>
+                </c:url>
                 <a class="m5-transfer" data-expert-transfer="CHAT_MESSAGE" href="<c:out value='${transfer}'/>">继续请教专家 →</a>
                 </c:if>
                 </c:if>
@@ -72,7 +93,10 @@
     <label class="m5-visually-hidden" for="question">输入你想了解的问题</label>
     <textarea id="question" name="question" maxlength="2000" required rows="1" placeholder="输入你想了解的问题……"></textarea>
     <button id="send-button" class="m5-send" type="submit" aria-label="发送问题">
-        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12l16-8-6 8 6 8-16-8z"/></svg>
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M4 12l16-8-6 8 6 8-16-8z"/>
+        </svg>
     </button>
 </form>
 </section>

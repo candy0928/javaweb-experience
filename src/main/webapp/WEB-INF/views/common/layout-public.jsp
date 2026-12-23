@@ -8,12 +8,13 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
-    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
+    <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261221g">
     <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
     <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208h">
-    <script src="${ctx}/static/js/list-ui.js?v=20261204c" defer></script>
+    <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261213c" defer></script>
+    <script src="${ctx}/static/js/header-menu.js?v=20261220c" defer></script>
     <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261213d"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
@@ -28,8 +29,8 @@
         <%-- 顶部中间同样改为平台名称，与工作台顶栏保持一致；物种检索在图鉴页筛选栏里 --%>
         <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
         <c:choose>
-            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-public-user" href="${ctx}/profile?shell=workbench" title="查看并编辑我的资料"><c:out value="${loginUser.realName}"/></a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
-            <c:otherwise><div class="sz-public-auth"><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
+            <c:when test="${not empty loginUser}"><div class="sz-public-auth"><button type="button" class="sz-header-menu-toggle" data-header-menu-toggle aria-controls="public-header-menu" aria-expanded="false">菜单 <span aria-hidden="true">☰</span></button><a class="sz-button" href="${ctx}/home">我的工作台</a><a class="sz-public-user" href="${ctx}/profile?shell=workbench" title="查看并编辑我的资料"><c:out value="${loginUser.realName}"/></a><a class="sz-button sz-button-quiet" href="${ctx}/logout">退出登录</a></div></c:when>
+            <c:otherwise><div class="sz-public-auth"><button type="button" class="sz-header-menu-toggle" data-header-menu-toggle aria-controls="public-header-menu" aria-expanded="false">菜单 <span aria-hidden="true">☰</span></button><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>
     <div class="sz-web68-nav-row"><div class="sz-web68-frame">
@@ -50,6 +51,22 @@
             </c:forEach>
         </nav>
     </div></div>
+    <nav id="public-header-menu" class="sz-header-menu-panel" data-header-menu-panel aria-label="手机端功能菜单" hidden>
+        <c:forEach items="${requestScope.publicMenus}" var="menu">
+            <c:set var="gatedModule" value="${menu.key eq 'identify' or menu.key eq 'audio' or menu.key eq 'qa' or menu.key eq 'expertQ' or menu.key eq 'field'}"/>
+            <c:choose>
+                <c:when test="${empty loginUser and gatedModule and menu.key ne 'identify' and menu.key ne 'audio' and menu.key ne 'expertQ'}">
+                    <c:url var="panelUrl" value="/preview/${menu.key}"/>
+                </c:when>
+                <c:otherwise>
+                    <c:url var="panelUrl" value="${menu.path}"/>
+                </c:otherwise>
+            </c:choose>
+            <a href="<c:out value='${panelUrl}'/>"><c:out value="${menu.label}"/><span aria-hidden="true">›</span></a>
+        </c:forEach>
+        <c:if test="${not empty loginUser}"><a href="${ctx}/home">我的工作台<span aria-hidden="true">›</span></a></c:if>
+        <a href="${ctx}/mobile/mine">我的<span aria-hidden="true">›</span></a>
+    </nav>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
     <%-- 公开前台只保留顶部导航：原来的"探索森知"左侧栏与顶栏条目高度重复，已移除（web68-side 不再渲染）。 --%>

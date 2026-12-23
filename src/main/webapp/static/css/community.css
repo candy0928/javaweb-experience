@@ -328,3 +328,135 @@
 .community-search-panel .community-filter-box { margin-bottom: 0; }
 .community-search-panel .community-search { grid-column: 1 / -1; margin: 0; }
 @media (max-width: 900px) { .community-search-panel { grid-template-columns: minmax(0, 1fr); } }
+
+/* 举报详情中的目标帖子：复用审核详情的卡片基调，但不提供帖子审核操作。 */
+.community-report-target-header {
+    display: grid;
+    gap: var(--space-sm);
+    margin: var(--space-md) 0 0;
+}
+.community-report-target-header h3 {
+    margin: 0;
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
+}
+.community-report-target-header .community-meta { gap: var(--space-sm) var(--space-md); }
+.community-report-target-body {
+    min-height: 8rem;
+    margin-top: var(--space-lg);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    line-height: 1.9;
+}
+.community-report-target .sz-post-image-gallery { margin: var(--space-lg) 0 0; }
+
+/* 公开帖子详情：与编辑页使用相同的工作区宽度和留白节奏。 */
+.community-detail {
+    box-sizing: border-box;
+    width: min(100%, 1180px);
+    max-width: 1180px;
+    margin-inline: auto;
+    padding: var(--space-xl);
+    gap: var(--space-lg);
+}
+.community-detail > .community-return-button {
+    align-self: flex-start;
+    justify-self: start;
+    width: max-content;
+    margin: 0 0 var(--space-sm);
+}
+.community-detail-header {
+    display: grid;
+    gap: var(--space-md);
+    padding-bottom: var(--space-lg);
+    border-bottom: 1px solid var(--color-border);
+}
+.community-detail-header .sz-badge { width: max-content; }
+.community-detail-header h1 {
+    margin: 0;
+    overflow-wrap: anywhere;
+}
+.community-detail-header .community-meta { gap: var(--space-sm) 16px; }
+.community-detail .sz-post-image-gallery { margin: 0; }
+.community-detail .community-post-body {
+    box-sizing: border-box;
+    width: 100%;
+    min-height: 10rem;
+    margin: 0;
+    padding: var(--space-xl);
+    background: var(--color-card);
+    line-height: 1.9;
+}
+.community-post-actions {
+    display: grid;
+    gap: var(--space-lg);
+    padding: var(--space-lg) 0 var(--space-xl);
+    border-bottom: 1px solid var(--color-border);
+}
+.community-post-actions .community-actions {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    margin: 0;
+    gap: var(--space-lg);
+}
+.community-post-actions .community-actions > p {
+    display: inline-flex;
+    align-items: center;
+    margin: 0;
+}
+.community-post-actions .community-actions form {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-sm);
+    margin: 0;
+}
+.community-post-actions .community-actions form > p[role="status"] { margin: 0; }
+.community-detail .community-report {
+    margin: 0;
+    padding: var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-bg);
+}
+.community-detail .community-report summary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 34px;
+    padding: var(--space-sm) var(--space-md);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+    font-weight: 650;
+    line-height: 1.5;
+}
+.community-detail .community-report summary::-webkit-details-marker { display: none; }
+.community-detail .community-report[open] summary,
+.community-detail .community-report summary:hover,
+.community-detail .community-report summary:focus-visible {
+    border-color: var(--color-primary);
+    background: var(--color-soft);
+    outline: none;
+}
+.community-detail .community-report .community-form { margin-top: var(--space-md); }
+.community-comments-section {
+    margin-top: var(--space-md);
+    padding: var(--space-lg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-sm);
+    background: var(--color-card);
+}
+.community-comments-section > h2 { margin: 0 0 var(--space-md); }
+.community-comments-section > .sz-state-empty {
+    margin: 0 0 var(--space-lg);
+    padding: 0;
+}
+.community-comments-section > .community-form { margin-top: var(--space-lg); }
+.community-comments-section .community-comment:last-child { margin-bottom: 0; }
+
+@media (max-width: 760px) {
+    .community-detail { width: 100%; padding: var(--space-lg); }
+    .community-comments-section { padding: var(--space-md); }
+}

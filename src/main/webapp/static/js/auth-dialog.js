@@ -60,6 +60,10 @@
     var data = new URLSearchParams(new FormData(form));
     if (btn) btn.disabled = true;
     showError('');
+	
+	
+	
+	//提交注册
     return fetch(form.action, {
       method: 'POST',
       credentials: 'same-origin',

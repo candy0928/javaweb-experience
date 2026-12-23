@@ -5,6 +5,8 @@ import java.util.*;
 public final class FieldRules {
     private static final Map<String,String> EDGES=new LinkedHashMap<>();
     static {
+    	//publish：把计划变成可执行的计划，校验几何与材料，写快照，但不指定人
+    	//assgin：把可执行计划落实到具体执行人
         edge("DRAFT","publish","UNASSIGNED");edge("UNASSIGNED","assign","PUBLISHED");
         edge("PUBLISHED","accept","STARTED");edge("PUBLISHED","refuse","UNASSIGNED");
         edge("STARTED","start","EXECUTING");edge("EXECUTING","submit","SUBMITTED");

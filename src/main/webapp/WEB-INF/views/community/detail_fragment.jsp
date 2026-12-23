@@ -1,6 +1,7 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
+<jsp:include page="community_styles.jsp"/>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <article class="sz-panel community-detail" data-master-fragment>
     <c:url var="back" value="/community/posts">
@@ -10,9 +11,9 @@
         <c:param name="pageNum" value="${listPageNum}"/>
         <c:param name="pageSize" value="${listPageSize}"/>
     </c:url>
-    <a data-md-back href="<c:out value='${back}'/>">返回社区帖子</a>
+    <a class="sz-button community-return-button" data-md-back href="<c:out value='${back}'/>">返回社区帖子</a>
     <c:if test="${not empty notice}"><p role="status"><c:out value="${notice}"/></p></c:if>
-    <header>
+    <header class="community-detail-header">
         <span class="sz-badge sz-badge-success"><c:out value="${post.categoryLabel}"/></span>
         <h1><c:out value="${post.title}"/></h1>
         <p class="community-meta"><span><c:out value="${post.authorName}" default="社区用户"/></span>
@@ -28,6 +29,7 @@
         </div>
     </c:if>
     <div class="community-prose community-post-body"><c:out value="${post.content}"/></div>
+    <div class="community-post-actions">
     <div class="community-actions">
     <p>点赞 <span data-community-like-count><c:out value="${post.likeCount}"/></span></p>
     <c:choose>
@@ -60,7 +62,8 @@
         </form>
         </details>
     </c:if>
-    <section id="post-comments" aria-label="帖子评论">
+    </div>
+    <section id="post-comments" class="community-comments-section" aria-label="帖子评论">
         <h2>评论（<c:out value="${comments.total}"/>）</h2>
         <c:if test="${empty comments.list}"><p class="sz-state sz-state-empty">暂无评论</p></c:if>
         <c:forEach items="${comments.list}" var="comment">

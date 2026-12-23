@@ -58,7 +58,10 @@ public class ExpertCertificationServiceImpl implements ExpertCertificationServic
         ExpertProfile profile=profileMapper.findMine(userId);
         String oldStatus=null;
         if (profile==null) {
-            profile=new ExpertProfile();profile.setUserId(userId);profile.setDirection(value);profile.setIntro(description);
+            profile=new ExpertProfile();
+            profile.setUserId(userId);
+            profile.setDirection(value);
+            profile.setIntro(description);
             if (profileMapper.insert(profile)!=1 || profile.getId()==null) { throw new IllegalStateException("申请保存失败"); }
         } else {
             if (!"REJECTED".equals(profile.getCertStatus())) { throw new BizException(409,"当前状态不允许提交或修改申请"); }
@@ -87,7 +90,9 @@ public class ExpertCertificationServiceImpl implements ExpertCertificationServic
         if (profileId==null || profileId<=0) { throw new BizException(404,"申请不存在或账号不可用"); }
         if (!"APPROVED".equals(decision) && !"REJECTED".equals(decision)) { throw new BizException(422,"仅允许通过或驳回"); }
         String reason=opinion==null ? "" : opinion.trim();
-        if (reason.length()>500 || ("REJECTED".equals(decision) && reason.isEmpty())) { throw new BizException(422,"驳回需填写原因，审核意见最多500个字符"); }
+        if (reason.length()>500 || ("REJECTED".equals(decision) && reason.isEmpty())) {
+            throw new BizException(422,"驳回需填写原因，审核意见最多500个字符");
+        }
         ExpertProfile initial=profileMapper.findActive(profileId);
         if (initial==null || profileMapper.lockActiveUser(initial.getUserId())==null) { throw new BizException(404,"申请不存在或账号不可用"); }
         ExpertProfile profile=profileMapper.lockProfile(profileId);

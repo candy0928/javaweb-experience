@@ -170,6 +170,10 @@
                 #{status}, #{createBy})
     </insert>
 
+
+
+
+
     <insert id="insertUser" parameterType="com.bjfu.senzhi.entity.SysUser"
             useGeneratedKeys="true" keyProperty="id">
         INSERT INTO sys_user (account, password_hash, real_name, email, status,
@@ -184,6 +188,9 @@
         INSERT INTO sys_user_role (user_id, role_id, status, grant_by, grant_time)
         VALUES (#{userId}, #{roleId}, 'ACTIVE', NULL, NOW())
     </insert>
+
+
+
 
     <select id="countByAccount" resultType="int">
         SELECT COUNT(*) FROM sys_user WHERE account = #{account}

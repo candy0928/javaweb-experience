@@ -9,8 +9,7 @@ import java.util.List;
 /**
  * 作业区业务接口（成员7）。
  *
- * <p>给成员8 预留的三个方法（他建任务时挑区域用），第一轮先实现前两个，
- * {@code contains} 等第二轮做分区校验时再补：</p>
+ * <p>给成员8 预留的三个方法（建任务时挑区域用）</p>
  * <pre>
  *   List&lt;WorkArea&gt; listByOrg(Long orgId);           // 按单位查区域/分区
  *   List&lt;WorkArea&gt; listZones(Long parentId);         // 查某区域的直接分区

@@ -10,17 +10,10 @@ import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
 import java.io.IOException;
 
-/**
- * 浏览壳模式开关（2026-12-06）。
- *
- * <p>识图与知音从顶部导航进入时带 {@code ?shell=public}，本过滤器把模式记进会话，
- * 使上传/提交后的 302 跳转仍停留在无工作台侧栏的页面；点击工作台侧栏链接带
- * {@code ?shell=workbench} 时清除，恢复正常工作台布局。</p>
- */
 public class ShellModeFilter implements Filter {
-
+	//session里面的key
     private static final String ATTR = "publicShell";
-
+    //session里面存的标记，没存过就是null
     /** 识别流程页：识图/知音的新建页与结果页 */
     private static final java.util.regex.Pattern FLOW = java.util.regex.Pattern.compile(
             ".*/(identify|audio)/task/(new|\\d+)$");
@@ -34,11 +27,14 @@ public class ShellModeFilter implements Filter {
             throws IOException, ServletException {
         if (req instanceof HttpServletRequest) {
             HttpServletRequest request = (HttpServletRequest) req;
+            //从URL查询串读取shell参数 比如访问/identify/task/new?shell=public，所以shell=public
             String shell = request.getParameter("shell");
+            //拿会话，没有会话就新创建一个
             HttpSession session = request.getSession();
             if ("public".equals(shell)) {
                 session.setAttribute(ATTR, Boolean.TRUE);
             } else if ("workbench".equals(shell)) {
+            	//删掉标签，防止用户出不来
                 session.removeAttribute(ATTR);
             }
             Object flag = session.getAttribute(ATTR);

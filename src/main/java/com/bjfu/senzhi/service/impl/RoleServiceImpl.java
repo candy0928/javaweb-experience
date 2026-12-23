@@ -173,8 +173,8 @@ public class RoleServiceImpl implements RoleService {
             throw new BizException(404, "角色不存在：" + roleCode);
         }
 
-        int before = roleMapper.countUserRole(userId, roleCode);
-        roleMapper.upsertUserRole(userId, roleId, operatorId);
+        int before = roleMapper.countUserRole(userId, roleCode);//判断是不是首次授权
+        roleMapper.upsertUserRole(userId, roleId, operatorId);//授予角色
 
         if (before == 0) {
             audit(operatorId, "GRANT", "为用户 " + user.getAccount() + " 授予角色 " + roleCode);
@@ -212,8 +212,8 @@ public class RoleServiceImpl implements RoleService {
         if (SUPER_ADMIN.equals(roleCode) && roleMapper.countEnabledSuperAdmins() <= 1) {
             throw new BizException(409, "A0302 禁止操作最后一个有效超级管理员");
         }
-        Long roleId = roleMapper.selectRoleIdByCode(roleCode);
-        roleMapper.revokeUserRole(userId, roleId, operatorId);
+        Long roleId = roleMapper.selectRoleIdByCode(roleCode);//查角色id
+        roleMapper.revokeUserRole(userId, roleId, operatorId);//执行撤销
 
         audit(operatorId, "REVOKE", "撤销用户 " + userId + " 的角色 " + roleCode + "，原因：" + reason);
         bizHistoryService.record("USER_ROLE", userId, "ACTIVE", "REVOKED", "ADMIN", reason);

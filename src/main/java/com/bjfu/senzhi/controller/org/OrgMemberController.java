@@ -28,7 +28,6 @@ import java.util.List;
 /**
  * 单位成员管理 Controller —— 成员7。
  *
- * <p>路径遵循 2026-12-04 全组前缀规范：</p>
  * <ul>
  *   <li>页面：{@code GET /admin/org/member/list?orgId=}</li>
  *   <li>JSON：{@code GET /api/org/member/list}、{@code /api/org/member/candidates}、
@@ -41,7 +40,7 @@ import java.util.List;
  * <p><b>数据范围</b>：每个入口在 {@code requireFunc} 之后都必须再过
  * {@link DataScopeService#requireSameOrg}——单位管理者只能管本单位成员，
  * 系统管理员与超管不受限。只做功能位判定的话，手输 {@code ?orgId=其他单位}
- * 就能给别的单位加人（2026-12-04 复核时发现的越权，已补）。</p>
+ * 就能给别的单位加人。</p>
  */
 @Controller
 public class OrgMemberController {
@@ -102,7 +101,7 @@ public class OrgMemberController {
         }
     }
 
-    /** 候选人（弹窗里选人用），关键字可空 */
+    /** 候选人（弹窗里选人用，由单位管理者分配成员），关键字可空 */
     @RequestMapping(value = "/api/org/member/candidates", method = RequestMethod.GET)
     @ResponseBody
     public Result<List<SysOrgMember>> candidates(@RequestParam(value = "orgId", required = false) Long orgId,

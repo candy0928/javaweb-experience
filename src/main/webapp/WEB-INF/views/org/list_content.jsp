@@ -36,7 +36,7 @@
 
 <p class="sz-list-stats">
     共 <strong>${page.total}</strong> 条 ｜ 第 <strong>${page.total == 0 ? 0 : page.pageNum}</strong> / <strong>${page.totalPages}</strong> 页
-    <%-- 数据范围只对单位管理员有影响，收进 ⓘ，不占正文 --%>
+    <%-- 数据范围只对单位管理员有影响，收进 ⓘ --%>
     <c:if test="${not empty scopeOrgId}">
         <details class="sz-tip">
             <summary aria-label="说明">i</summary>
@@ -80,9 +80,6 @@
                 </td>
                 <td>
                     <c:out value="${o.orgName}"/>
-                    <c:if test="${not empty o.intro}">
-                        <div class="sz-count"><c:out value="${o.intro}"/></div>
-                    </c:if>
                 </td>
                 <td>
                     <c:choose>

@@ -81,7 +81,7 @@
             var input = document.getElementById('profileEditInput');
             var current = {realName: form.realName.value, email: form.email.value, phone: form.phone.value};
             var editing = null;
-
+			//找data-profile-edit
             document.querySelectorAll('[data-profile-edit]').forEach(function (btn) {
                 btn.addEventListener('click', function () {
                     editing = btn.getAttribute('data-profile-edit');

@@ -255,3 +255,20 @@
     .sz-sample-cards { grid-template-columns: 1fr; }
     .sz-sample-head { flex-direction: column; }
 }
+
+/* 手机端指标卡：从 6×1 改为 3×2（2026-12-20） */
+@media (max-width: 640px) {
+    .sz-ov2-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .sz-ov2-kpi { padding: 10px 9px; border-radius: 10px; min-width: 0; }
+    .sz-ov2-kpi-label { font-size: 12px; }
+    .sz-ov2-kpi-value { font-size: 20px; margin: 2px 0; }
+    .sz-ov2-kpi-value span { font-size: 12px; }
+    .sz-ov2-kpi-sub { font-size: 10.5px; line-height: 1.5; overflow-wrap: anywhere; }
+}
+
+@media (max-width: 640px) {
+    /* 覆盖 .sz-ov2-top .sz-ov2-kpis{1fr} 的手机规则，保持 3×2 */
+    .sz-ov2-top .sz-ov2-kpis,
+    .sz-ov2-top .sz-ov2-kpi { min-width: 0; }
+    .sz-ov2-top .sz-ov2-kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+}

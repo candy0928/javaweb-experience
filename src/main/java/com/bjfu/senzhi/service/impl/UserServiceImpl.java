@@ -212,6 +212,11 @@ public class UserServiceImpl implements UserService {
         return (names == null) ? "" : names;
     }
 
+    
+    
+    
+    
+    
     @Override
     @org.springframework.transaction.annotation.Transactional
     public SysUser register(String account, String realName, String email,
@@ -250,7 +255,7 @@ public class UserServiceImpl implements UserService {
         user.setSecurityQuestion(securityQuestion.trim());
         user.setSecurityAnswerHash(PasswordUtil.encode(securityAnswer.trim().toLowerCase()));
         user.setStatus("ENABLED");
-        userMapper.insertUser(user);
+        userMapper.insertUser(user);//
         userMapper.insertUserRole(user.getId(), 1L);   // 1 = USER
         log.info("新用户注册 account={} id={}", acc, user.getId());
         return user;

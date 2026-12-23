@@ -18,8 +18,18 @@ public class MockAnswerEngine {
     }
     public Answer answer(String question) {
         String text=question.trim().toLowerCase(Locale.ROOT);
-        for (Template t:templates) { if (t.question.toLowerCase(Locale.ROOT).equals(text)) { return new Answer("TEMPLATE",t.answer); } }
-        for (Template t:templates) { for (String keyword:t.keywords) { if (text.contains(keyword.toLowerCase(Locale.ROOT))) { return new Answer("KEYWORD",t.answer); } } }
+        for (Template t:templates) {
+            if (t.question.toLowerCase(Locale.ROOT).equals(text)) {
+                return new Answer("TEMPLATE",t.answer);
+            }
+        }
+        for (Template t:templates) {
+            for (String keyword:t.keywords) {
+                if (text.contains(keyword.toLowerCase(Locale.ROOT))) {
+                    return new Answer("KEYWORD",t.answer);
+                }
+            }
+        }
         return new Answer("TEMPLATE","当前模拟问答未命中已有模板，请尝试描述物种、影像采集、观察记录或平台操作问题。本回答不是大模型生成，相关知识参考以实际列出的来源为准。");
     }
     public static class Template {
@@ -28,6 +38,9 @@ public class MockAnswerEngine {
     }
     public static class Answer {
         public final String mode, content;
-        public Answer(String mode,String content) { this.mode=mode; this.content=content; }
+        public Answer(String mode,String content) {
+            this.mode=mode;
+            this.content=content;
+        }
     }
 }

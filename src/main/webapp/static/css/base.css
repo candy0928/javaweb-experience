@@ -2302,3 +2302,300 @@ textarea {
 .sz-forgot-back { display: inline-block; margin-top: 14px; font-size: 13px; color: #2f7d5e; text-decoration: none; }
 .sz-auth__forgot { color: #5fb3a1; text-decoration: none; }
 .sz-auth__forgot:hover { text-decoration: underline; }
+
+/* ==========================================================================
+   H5 端完善（2026-12-20）：我的页、更多入口、抽屉登录与工作台分组
+   ========================================================================== */
+.sz-mobile-hero-actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.sz-mobile-more-links { margin-top: 4px; }
+.sz-mobile-search { display: flex; gap: 8px; margin: 14px 0 10px; }
+.sz-mobile-search .sz-field { flex: 1 1 auto; min-width: 0; min-height: 44px; }
+.sz-mobile-search .sz-button { flex: 0 0 auto; min-height: 44px; }
+.sz-mobile-drawer-group { margin: 18px 0 2px; font-size: 12px; letter-spacing: .08em; color: var(--color-muted); }
+.sz-mobile-drawer-subgroup { margin: 14px 0 0; font-size: 12px; color: var(--color-primary-dark); }
+.sz-mobile-account { padding-bottom: 6px; }
+.sz-mobile-account .sz-drawer-user { margin: 8px 0 10px; }
+.sz-mobile-account-name { display: block; font-size: 12px; color: var(--color-muted); }
+.sz-mobile-account .sz-mobile-menu-link { border-bottom: 1px solid var(--color-border); }
+.sz-mobile-card nav { display: block; }
+
+/* H5 端：英文条在移动壳层不显示（2026-12-20） */
+body.sz-mobile-body .sz-web68-strip { display: none; }
+
+/* H5 首页与桌面端统一：头部登录按钮、首页间距（2026-12-20） */
+.sz-mobile-header .sz-mobile-header-login { margin-left: auto; min-height: 40px; padding: 0 16px; }
+.sz-mobile-header .sz-mobile-header-login + .sz-mobile-menu-button { margin-left: 0; }
+.sz-mobile-body .sz-web68-hero { margin-bottom: 14px; }
+.sz-mobile-body .sz-web68-hero h1 { font-size: clamp(24px, 7vw, 34px); }
+.sz-mobile-body .sz-web68-module-grid a { min-height: 84px; padding: 12px 14px; }
+.sz-mobile-body .sz-web68-module-grid a:nth-child(n) { grid-column: span 1; }
+.sz-mobile-body .sz-web68-module-grid a:last-child { grid-column: 1 / -1; }
+.sz-mobile-body .sz-web68-module-grid strong { font-size: 20px; }
+.sz-mobile-body .sz-web68-module-grid span { font-size: 14px; }
+
+/* 工作台窄屏（手机）顶栏与首页出口整理（2026-12-20） */
+@media (max-width: 768px) {
+  body.sz-workbench .sz-web68-strip { display: none; }
+  body.sz-workbench .sz-workbench-header-inner { flex-wrap: wrap; border-radius: 18px; gap: 8px; padding: 8px 12px; min-height: 0; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account { flex-wrap: wrap; gap: 8px; font-size: 14px; min-height: 0; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-button,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-back-public { min-height: 38px; padding: 0 14px; font-size: 14px; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-user-name,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-logout { font-size: 14px; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-logout { min-height: 38px; padding: 0 8px; }
+  body.sz-workbench .sz-workbench-header .sz-header-title { display: none; }
+}
+@media (max-width: 480px) {
+  /* 顶部 logo 已链接到工作台，窄屏隐藏重复的「我的工作台」按钮 */
+  body.sz-workbench .sz-workbench-header .sz-topbar-account a[href$="/home"] { display: none; }
+}
+
+/* 工作台顶栏“浏览首页”：桌面不折行（2026-12-20） */
+.sz-workbench-header .sz-topbar-account { flex-wrap: nowrap; }
+.sz-workbench-header .sz-back-public { white-space: nowrap; flex: 0 0 auto; }
+.sz-workbench-header .sz-topbar-account .sz-user-name,
+.sz-workbench-header .sz-topbar-account .sz-logout { white-space: nowrap; }
+
+/* 页脚在手机上改为“品牌一行 + 三列并排”（2026-12-20） */
+@media (max-width: 600px) {
+  .sz-public-footer .sz-public-footer-inner {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px 14px;
+  }
+  .sz-public-footer .sz-footer-brand { grid-column: 1 / -1; }
+  .sz-public-footer .sz-footer-col h4 { margin-bottom: 6px; font-size: 13px; }
+  .sz-public-footer .sz-footer-col a { padding: 4px 0; font-size: 12px; }
+  .sz-public-footer .sz-public-footer-bottom { flex-direction: column; gap: 2px; font-size: 12px; }
+}
+
+/* 公开头部手机排版（2026-12-20）：森知+登录同一行（登录靠右），平台名换到森知下面 */
+@media (max-width: 768px) {
+  .sz-public .sz-public-header-inner {
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand . auth" "title title title";
+    gap: 2px 10px;
+    align-items: center;
+  }
+  .sz-public .sz-public-header-inner > .sz-brand { grid-area: brand; }
+  .sz-public .sz-public-header-inner > .sz-header-title {
+    grid-area: title;
+    display: block;
+    margin: 2px 0 0;
+    text-align: left;
+    font-size: 14px;
+    line-height: 1.5;
+    letter-spacing: 0;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+  }
+  .sz-public .sz-public-header-inner > .sz-public-auth {
+    grid-area: auth;
+    justify-self: end;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    gap: 6px;
+  }
+  .sz-public .sz-public-header-inner .sz-public-auth .sz-button { padding: 7px 14px; font-size: 13px; }
+  .sz-public .sz-public-header-inner .sz-public-auth .sz-auth-login { padding: 7px 18px; font-size: 13px; }
+  .sz-public .sz-public-header-inner .sz-public-auth .sz-public-user { font-size: 13px; }
+}
+
+/* 公开页窄屏：隐藏顶部英文条（与工作台/H5 一致） */
+@media (max-width: 768px) {
+  body.sz-public .sz-web68-strip { display: none; }
+}
+
+/* 管理台（console 壳）手机端：侧栏账号区被隐藏，保留一个“浏览首页”入口（2026-12-20） */
+.sz-console-home-mobile { display: none; }
+@media (max-width: 768px) {
+  .sz-sidebar .sz-console-home-mobile {
+    display: inline-flex; align-items: center;
+    margin: 0 16px 8px; padding: 7px 14px;
+    border: 1px solid var(--color-border); border-radius: 999px;
+    background: #fff; color: var(--color-text);
+    font-size: 13px; text-decoration: none;
+  }
+}
+
+@media (max-width: 768px) {
+  .sz-sidebar .sz-console-home-mobile { align-self: flex-start; margin: 10px 16px 6px; }
+}
+
+/* 个人中心：邮箱等长内容与“修改”按钮并排，按钮不折行（2026-12-20） */
+.sz-profile-list-edit dd { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 10px; min-width: 0; }
+.sz-profile-list-edit dd > span { flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
+.sz-profile-list-edit dd > .sz-text-button { flex: 0 0 auto; white-space: nowrap; }
+
+@media (max-width: 600px) {
+  .sz-profile-list-edit dd { flex-wrap: nowrap; }
+  .sz-profile-list-edit dd > span { font-size: 14px; word-break: break-all; }
+}
+
+@media (max-width: 600px) {
+  /* 个人中心：窄屏缩小标签列，给长邮箱留出宽度，避免在 mid-word 折行 */
+  .sz-profile-list { grid-template-columns: 48px minmax(0, 1fr); gap: 10px; }
+}
+
+/* 手机端宽表格：横向滑动 + 首列冻结 + 不折行（2026-12-20） */
+@media (max-width: 768px) {
+  .sz-table-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--color-border); border-radius: 10px; }
+  .sz-table-scroll .sz-table { min-width: 760px; }
+  .sz-table-scroll .sz-table th,
+  .sz-table-scroll .sz-table td { white-space: nowrap; }
+  .sz-table-scroll .sz-table th:first-child,
+  .sz-table-scroll .sz-table td:first-child {
+    position: sticky; left: 0; z-index: 1;
+    background: var(--color-card);
+    box-shadow: inset -1px 0 0 var(--color-border);
+  }
+  .sz-table-scroll .sz-table thead th:first-child { background: var(--color-bg); }
+  /* 长文本列允许换行，避免一行被拉得过宽 */
+  .sz-table-scroll .sz-table td.sz-cell-wrap,
+  .sz-table-scroll .sz-table td .sz-wrap-cell { white-space: normal; }
+}
+
+/* 宽表格滑动提示（仅手机显示） */
+.sz-table-hint { display: none; }
+@media (max-width: 768px) {
+  .sz-table-hint { display: block; margin: 8px 0 6px; font-size: 12px; color: var(--color-muted); }
+}
+
+/* 手机端：隐藏横排模块导航，改用顶部“菜单”下拉（2026-12-20） */
+.sz-header-menu-toggle { display: none; }
+@media (max-width: 768px) {
+  body.sz-public .sz-public-header .sz-web68-nav-row,
+  body.sz-workbench .sz-workbench-header .sz-web68-nav-row { display: none; }
+  .sz-header-menu-toggle {
+    display: inline-flex; align-items: center; gap: 6px;
+    min-height: 38px; padding: 0 14px; flex: 0 0 auto; white-space: nowrap;
+    border: 1px solid var(--color-border); border-radius: 999px;
+    background: #fff; color: var(--color-text); font: inherit; font-size: 14px; cursor: pointer;
+  }
+  .sz-header-menu-panel {
+    display: block; position: absolute; left: 12px; right: 12px; top: calc(100% + 4px); z-index: 120;
+    max-height: 72vh; overflow-y: auto; padding: 10px;
+    border: 1px solid var(--color-border); border-radius: 14px; background: #fff;
+    box-shadow: 0 18px 40px rgba(0, 0, 0, .16);
+  }
+  .sz-header-menu-panel[hidden] { display: none; }
+  .sz-header-menu-panel a {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    min-height: 44px; padding: 0 12px; border-radius: 9px;
+    color: var(--color-text); text-decoration: none; font-size: 15px;
+  }
+  .sz-header-menu-panel a:hover { background: var(--color-soft); }
+  body.sz-public .sz-public-header .sz-public-auth { flex-wrap: nowrap; align-items: center; }
+}
+@media (max-width: 480px) {
+  body.sz-public .sz-public-header .sz-public-auth .sz-public-user { display: none; }
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-user-name { display: none; }
+}
+
+/* 手机端：公开页登录态隐藏重复的“我的工作台”，窄屏筛选表单允许换行（2026-12-20） */
+@media (max-width: 480px) {
+  body.sz-public .sz-public-header .sz-public-auth a[href$="/home"] { display: none; }
+}
+@media (max-width: 768px) {
+  .m2-record form.m2-actions { flex-wrap: wrap !important; white-space: normal !important; width: 100%; }
+  .m2-record form.m2-actions > label { flex: 1 1 100% !important; min-width: 0 !important; }
+  .m2-record form.m2-actions .sz-field { width: 100%; }
+}
+
+/* 移动 H5 壳在桌面浏览器里打开时，也保持单列主视觉 + 两列模块卡（2026-12-21） */
+.sz-mobile-body .sz-web68-hero {
+  grid-template-columns: minmax(0, 1fr);
+  min-height: auto;
+  padding: 24px;
+}
+.sz-mobile-body .sz-web68-hero-image { height: clamp(160px, 43vw, 250px); }
+.sz-mobile-body .sz-web68-module-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+/* 移动端已公开问答：列表卡片与详情（2026-12-21） */
+.sz-mobile-qa-head h2 { margin: 6px 0 8px; font-size: 24px; }
+.sz-mobile-qa-card { display: block; padding: 16px; margin-bottom: 12px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); color: var(--color-text); text-decoration: none; }
+.sz-mobile-qa-card h3 { margin: 0 0 6px; font-size: 17px; line-height: 1.5; }
+.sz-mobile-qa-meta { margin: 0 0 6px; font-size: 12px; color: var(--color-muted); }
+.sz-mobile-qa-excerpt { margin: 0; font-size: 13px; line-height: 1.7; color: var(--color-muted); display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.sz-mobile-qa-title { margin: 8px 0 10px; font-size: 22px; line-height: 1.45; }
+.sz-mobile-qa-block { margin-top: 14px; padding: 16px; border: 1px solid var(--color-border); border-radius: 12px; background: var(--color-card); }
+.sz-mobile-qa-block h2 { margin: 0 0 8px; font-size: 16px; }
+.sz-mobile-qa-block p { margin: 0; line-height: 1.85; color: var(--color-text); white-space: pre-line; }
+.sz-mobile-back-link { display: inline-block; margin-bottom: 4px; }
+
+/* 移动 H5：去掉底部图标标签栏后，页面底部改为网页同款页脚（2026-12-21） */
+.sz-mobile-main { padding-bottom: var(--space-xl); }
+.sz-mobile-shell .sz-public-footer { margin-top: 0; }
+.sz-mobile-shell .sz-public-footer-inner {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px 14px;
+  padding: 26px 16px 18px;
+}
+.sz-mobile-shell .sz-footer-brand { grid-column: 1 / -1; }
+.sz-mobile-shell .sz-footer-col h4 { margin-bottom: 6px; font-size: 13px; }
+.sz-mobile-shell .sz-footer-col a { padding: 4px 0; font-size: 12px; }
+.sz-mobile-shell .sz-public-footer-bottom { flex-direction: column; gap: 2px; font-size: 12px; padding: 14px 16px 20px; }
+
+/* 手机端工作台顶栏：去掉“浏览首页”，右上角只留菜单与账号（首页在菜单下拉里）（2026-12-21） */
+@media (max-width: 768px) {
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-back-public { display: none; }
+}
+
+/* 图鉴分类树在手机上仍按一列竖排（此前被 .sz-master-aside nav 的 flex 规则变成横排）（2026-12-21） */
+@media (max-width: 768px) {
+  .sz-master-aside .sz-taxonomy-tree,
+  .sz-taxonomy .sz-taxonomy-tree { display: block; }
+  .sz-master-aside .sz-taxonomy-tree > details,
+  .sz-taxonomy .sz-taxonomy-tree > details { width: 100%; }
+}
+
+/* 手机端：公开页与工作台头部完全对齐（同一套 brand/title/账号布局与按钮尺寸）（2026-12-21） */
+@media (max-width: 768px) {
+  body.sz-public .sz-public-header-inner,
+  body.sz-workbench .sz-workbench-header-inner {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas: "brand . auth" "title title title";
+    gap: 2px 10px;
+    align-items: center;
+    padding: 15px 20px;
+    min-height: 0;
+    border-radius: 0;
+  }
+  body.sz-public .sz-public-header-inner > .sz-brand,
+  body.sz-workbench .sz-workbench-header-inner > .sz-brand { grid-area: brand; }
+  body.sz-public .sz-public-header-inner > .sz-header-title,
+  body.sz-workbench .sz-workbench-header-inner > .sz-header-title {
+    grid-area: title; display: block; margin: 2px 0 0; text-align: left;
+    font-size: 14px; line-height: 1.5; letter-spacing: 0;
+    white-space: normal; overflow: visible; text-overflow: clip;
+  }
+  body.sz-public .sz-public-header-inner > .sz-public-auth,
+  body.sz-workbench .sz-workbench-header-inner > .sz-topbar-account { grid-area: auth; justify-self: end; }
+  /* 按钮统一：字号 14px、高 38px */
+  body.sz-public .sz-public-header .sz-public-auth .sz-button,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-button,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-logout {
+    min-height: 38px; height: auto; padding: 0 14px; font-size: 14px; line-height: 1.4;
+    display: inline-flex; align-items: center;
+  }
+  body.sz-public .sz-public-header .sz-public-auth .sz-auth-login,
+  body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-button-primary {
+    min-height: 38px; height: auto; padding: 0 18px !important; font-size: 14px; margin-top: 0;
+  }
+}
+
+/* 手机端：识图快捷卡片改为一列（避免图片压住文字）；控制台单列网格行高自适应（标题不再被下推）（2026-12-21） */
+@media (max-width: 900px) {
+  .sz-m2-cards,
+  .sz-m2-cards.sz-m2-cards-2 { grid-template-columns: minmax(0, 1fr); }
+  .sz-m2-cards .sz-m2-card { padding: 16px 18px; gap: 12px; }
+  .sz-m2-cards .sz-m2-card img { width: 96px; height: 72px; }
+  .sz-m2-cards .sz-m2-card strong { font-size: 18px; }
+}
+@media (max-width: 768px) {
+  body.sz-console .sz-workbench-grid { grid-template-rows: auto minmax(0, 1fr); align-content: start; }
+}

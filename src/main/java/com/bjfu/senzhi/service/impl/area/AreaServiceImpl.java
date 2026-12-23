@@ -68,7 +68,7 @@ public class AreaServiceImpl implements AreaService {
         String st = (status == null) ? null : status.trim();
         if (st != null && st.isEmpty()) { st = null; }
 
-        int total = areaMapper.countFiltered(orgId, kw, st);
+        int total = areaMapper.countFiltered(orgId, kw, st);//统计符合条件的记录数，前端分页用
         List<WorkArea> list = areaMapper.selectPageFiltered(q.getOffset(), q.getPageSize(), orgId, kw, st);
         return PageResult.of(total, q, list);
     }
@@ -240,6 +240,14 @@ public class AreaServiceImpl implements AreaService {
         int tasks = areaMapper.countFieldTasks(id);
         if (tasks > 0) {
             throw new BizException(409, "已有 " + tasks + " 个野外任务引用该作业区，按规范只能停用，不能删除");
+        }
+
+        // 多对多另一端：被项目挂在 project_area 里。直接删会让项目的中间表留下指向空区域的绑定，
+        // 项目详情虽然查不到它，但 project_area 会变成脏数据，所以先要求解绑。
+        int bindings = areaMapper.countProjectBindings(id);
+        if (bindings > 0) {
+            throw new BizException(409, "该作业区已被 " + bindings
+                    + " 个项目引用，请先在项目里取消勾选（或先删除项目）再删区域");
         }
 
         int rows = areaMapper.softDelete(id, operatorId);
@@ -435,8 +443,7 @@ public class AreaServiceImpl implements AreaService {
     /**
      * 圆 → 64 边形 GeoJSON（首尾闭合）。
      *
-     * <p>半径换算成度数时除以"每度多少米"，<b>不要再乘 180/π</b>——前端 area-map.js
-     * 早期就是因为多乘了一次，圆大了 57 倍。</p>
+     * <p>半径换算成度数时除以"每度多少米"，<b>不要再乘 180/π</b>——前端 area-map.js。</p>
      */
     private String circleGeoJson(double lng, double lat, double radiusM) {
         final int n = 64;

@@ -3,9 +3,12 @@ package com.bjfu.senzhi.controller.community;
 import com.bjfu.senzhi.dto.PageQuery;
 import com.bjfu.senzhi.dto.PageResult;
 import com.bjfu.senzhi.dto.Result;
+import com.bjfu.senzhi.entity.Post;
 import com.bjfu.senzhi.entity.ReportRecord;
 import com.bjfu.senzhi.exception.BizException;
+import com.bjfu.senzhi.service.PostService;
 import com.bjfu.senzhi.service.ReportService;
+import org.springframework.beans.factory.annotation.Autowired;
 import com.bjfu.senzhi.util.StatusDict;
 import org.springframework.http.MediaType;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -35,9 +38,18 @@ import static com.bjfu.senzhi.controller.community.CommunityRequest.*;
 public class ReportController {
     private static final String LIST = "/admin/community/report/list";
     private final ReportService reports;
+    private final PostService posts;
 
-    public ReportController(ReportService reports) {
+    // 注入举报业务服务及只读帖子查询服务
+    @Autowired
+    public ReportController(ReportService reports, PostService posts) {
         this.reports = reports;
+        this.posts = posts;
+    }
+
+    // 保留既有隔离测试使用的单参数构造方法。
+    public ReportController(ReportService reports) {
+        this(reports, null);
     }
 
     @PostMapping(value = "/api/report/submit", consumes = MediaType.APPLICATION_JSON_VALUE)
@@ -89,7 +101,19 @@ public class ReportController {
 
     @GetMapping("/admin/community/report/{id}")
     public String detail(@PathVariable("id") String id, HttpServletRequest request, Model model) {
-        model.addAttribute("report", reports.get(actor(), parseId(id)));
+        ReportRecord report = reports.get(actor(), parseId(id));
+        model.addAttribute("report", report);
+        // 仅补充目标帖子的当前公开版本，举报处理仍由 ReportService.handle 完成。
+        if (posts != null && report.getBizId() != null && report.getPostTitle() != null) {
+            try {
+                Post targetPost = posts.getForReview(actor(), report.getBizId());
+                model.addAttribute("targetPost", targetPost);
+                model.addAttribute("targetPostImages", posts.imageFileIds(targetPost.getId()));
+            } catch (BizException e) {
+                // 帖子可能在打开详情前被删除；保留举报记录并由页面显示不可用提示。
+                if (e.getCode() != 404) throw e;
+            }
+        }
         model.addAttribute("csrfToken", csrf(request));
         return "community/report_detail";
     }
