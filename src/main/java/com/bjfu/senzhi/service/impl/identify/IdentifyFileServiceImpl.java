@@ -63,7 +63,10 @@ public class IdentifyFileServiceImpl implements IdentifyFileService {
     }
     @Override public FileInfo metadataMine(Long actor,Long id) {
         actor=authenticatedActor(actor);if(id==null||id<1)throw new BizException(422,"无效的文件编号");
-        FileInfo f=mapper.findOwned(id,actor);
+        // 社区等业务在写事务内确认附件后再绑定，避免与图库删除交错。
+        FileInfo f=TransactionSynchronizationManager.isActualTransactionActive()
+                && !TransactionSynchronizationManager.isCurrentTransactionReadOnly()
+                ? mapper.lockOwnedFile(id,actor) : mapper.findOwned(id,actor);
         if(f==null)throw new BizException(404,"文件不存在或无权访问");
         return f;
     }

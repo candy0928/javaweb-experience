@@ -3,5 +3,5 @@ import org.apache.ibatis.annotations.Param;import java.util.*;import com.bjfu.se
 public interface IdentifySearchMapper {
  long tasks(@Param("actor")Long a,@Param("keyword")String k,@Param("mediaType")String mediaType);List<IdentifyTask> taskPage(@Param("actor")Long a,@Param("keyword")String k,@Param("mediaType")String mediaType,@Param("offset")int o,@Param("limit")int l);
  long files(@Param("actor")Long a,@Param("keyword")String k,@Param("mediaType")String mediaType,@Param("fileType")String fileType);
-List<FileInfo> filePage(@Param("actor")Long a,@Param("keyword")String k,@Param("mediaType")String mediaType,@Param("fileType")String fileType,@Param("offset")int o,@Param("limit")int l);
+List<FileInfo> filePage(@Param("actor")Long a,@Param("keyword")String k,@Param("mediaType")String mediaType,@Param("fileType")String fileType,@Param("sort")String sort,@Param("offset")int o,@Param("limit")int l);
 }

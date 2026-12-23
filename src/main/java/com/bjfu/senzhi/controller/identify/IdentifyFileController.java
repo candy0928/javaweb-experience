@@ -28,6 +28,7 @@ public class IdentifyFileController {
     private static final Logger log=LoggerFactory.getLogger(IdentifyFileController.class);
     @Autowired private com.bjfu.senzhi.service.RoleService roles;
     @Autowired private com.bjfu.senzhi.service.identify.IdentifySearchService search;
+    @Autowired private com.bjfu.senzhi.service.identify.GalleryService gallery;
     private final IdentifyFileService files;
     @Autowired private com.bjfu.senzhi.service.identify.FileAccessService access;
     @Autowired public IdentifyFileController(IdentifyFileService files){this.files=files;}
@@ -44,7 +45,7 @@ public class IdentifyFileController {
         HttpSession s=r.getSession(false);Object expected=s==null?null:s.getAttribute(SESSION_CSRF);
         String supplied=r.getHeader("X-CSRF-Token");
         if(expected==null||supplied==null||!MessageDigest.isEqual(expected.toString().getBytes(StandardCharsets.UTF_8),supplied.getBytes(StandardCharsets.UTF_8)))
-            throw new BizException(403,"页面已过期，请刷新后重新上传");
+            throw new BizException(403,"页面已过期，请刷新后重试");
     }
     private void model(Model model,HttpServletRequest r){
         java.util.Map<String,Boolean> permissions=new java.util.LinkedHashMap<>();
@@ -80,7 +81,16 @@ public class IdentifyFileController {
         model.addAttribute("listFilters",filters);
         model.addAttribute("mediaType",filters.get("mediaType"));
         model.addAttribute("fileType",filters.get("fileType"));
-        model.addAttribute("page",search.files(new PageQuery(pageNum,pageSize),keyword,media,format));
+        if (workbench) filters.put("shell","workbench");
+        if ("audio".equals(r.getParameter("module"))) filters.put("module","audio");
+        String sort = r.getParameter("sort");
+        if (!Arrays.asList("name","size","oldest").contains(sort)) sort = "newest";
+        filters.put("sort",sort);
+        PageResult<FileView> page = search.files(new PageQuery(pageNum,pageSize),keyword,media,format,sort);
+        model.addAttribute("page",page);
+        java.util.List<Long> ids = new java.util.ArrayList<>();
+        for (FileView item : page.getList()) if ("IMAGE".equals(item.getMediaType())) ids.add(item.getFileId());
+        model.addAttribute("usedImages", gallery.used(ids));
         return "identify/file_list";
     }
 
@@ -107,6 +117,46 @@ public class IdentifyFileController {
             return Result.ok(files.upload(actor,file.getOriginalFilename(),file.getContentType(),in,file.getSize()));
         }
     }
+    @PostMapping("/api/file/{id}/rename") @ResponseBody
+    public Result<Void> rename(@PathVariable("id") Long id, @RequestParam("base") String base, HttpServletRequest request) {
+        Long user = actor(request);
+        verifyCsrf(request);
+        gallery.rename(user, id, base);
+        return Result.ok();
+    }
+
+    @PostMapping("/api/file/batchDelete") @ResponseBody
+    public Result<Integer> remove(@RequestParam("ids") java.util.List<Long> ids, HttpServletRequest request) {
+        Long user = actor(request);
+        verifyCsrf(request);
+        return Result.ok(gallery.remove(user, ids));
+    }
+
+    @GetMapping("/api/file/{id}/thumbnail")
+    public void thumbnail(@PathVariable("id") Long id, HttpServletRequest request, HttpServletResponse response) throws IOException {
+        Long user = actor(request);
+        if (!"IMAGE".equals(files.metadataMine(user,id).getMediaType())) throw new BizException(415,"只支持图片");
+        try (InputStream in = files.openMine(user,id);
+             javax.imageio.stream.ImageInputStream stream = new javax.imageio.stream.MemoryCacheImageInputStream(in)) {
+            java.util.Iterator<javax.imageio.ImageReader> readers = javax.imageio.ImageIO.getImageReaders(stream);
+            if (!readers.hasNext()) throw new BizException(415,"无法生成缩略图");
+            javax.imageio.ImageReader reader = readers.next();
+            try {
+                reader.setInput(stream,true,true);
+                int step = Math.max(1, (Math.max(reader.getWidth(0),reader.getHeight(0))+479)/480);
+                javax.imageio.ImageReadParam options = reader.getDefaultReadParam();
+                options.setSourceSubsampling(step,step,0,0);
+                java.awt.image.BufferedImage image = reader.read(0,options);
+                response.setHeader("Cache-Control","private, no-store");
+                response.setHeader("X-Content-Type-Options","nosniff");
+                response.setContentType("image/png");
+                javax.imageio.ImageIO.write(image,"png",response.getOutputStream());
+            } finally {
+                reader.dispose();
+            }
+        }
+    }
+
     @GetMapping("/api/file/{id}/content")
     public void content(@PathVariable("id")Long id,HttpServletRequest r,HttpServletResponse response)throws IOException {
         Long actor=actor(r);FileInfo f=files.metadataMine(actor,id);

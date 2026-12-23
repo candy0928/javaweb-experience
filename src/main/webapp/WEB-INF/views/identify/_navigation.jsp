@@ -10,7 +10,7 @@
     <c:when test="${requestScope.navModule eq 'audio'}">
         <a class="is-current" href="${ctx}/audio/task/new">音频识别</a>
         <a href="${ctx}/identify/task/list" data-guest-lock="${guestMode}">识别历史</a>
-        <a href="${ctx}/identify/file/list" data-guest-lock="${guestMode}">我的文件</a>
+        <a href="${ctx}/identify/file/list" data-guest-lock="${guestMode}">我的图库</a>
         <a href="${ctx}/identify/task/new">图片辨识 ↗</a>
     </c:when>
     <c:otherwise><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise>

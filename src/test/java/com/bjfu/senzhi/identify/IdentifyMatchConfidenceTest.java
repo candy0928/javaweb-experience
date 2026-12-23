@@ -111,7 +111,7 @@ public class IdentifyMatchConfidenceTest {
         IdentifyTask task=new IdentifyTask();task.id=77L;task.taskType="INDIVIDUAL_MATCH";task.status="SUCCESS";task.mediaType="IMAGE";task.fileId=100L;
         com.bjfu.senzhi.service.IdentifyTaskService tasksSvc=(com.bjfu.senzhi.service.IdentifyTaskService)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{com.bjfu.senzhi.service.IdentifyTaskService.class},(o,m,a)->"detailMine".equals(m.getName())?new com.bjfu.senzhi.dto.identify.IdentifyTaskDetail(task,java.util.Arrays.asList(stored)):null);
         IdentifyFileService filesSvc=(IdentifyFileService)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{IdentifyFileService.class},(o,m,a)->"metadataMine".equals(m.getName())?image(null):null);
-        com.bjfu.senzhi.mapper.identify.IdentifyPageMapper reviews=(com.bjfu.senzhi.mapper.identify.IdentifyPageMapper)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{com.bjfu.senzhi.mapper.identify.IdentifyPageMapper.class},(o,m,a)->java.util.Collections.emptyList());
+        com.bjfu.senzhi.mapper.identify.IdentifyPageMapper reviews=(com.bjfu.senzhi.mapper.identify.IdentifyPageMapper)Proxy.newProxyInstance(getClass().getClassLoader(),new Class[]{com.bjfu.senzhi.mapper.identify.IdentifyPageMapper.class},(o,m,a)->"deletionStateOwned".equals(m.getName()) ? java.util.Collections.emptyMap() : java.util.Collections.emptyList());
         IdentifyPageService page=new IdentifyPageService(tasksSvc,filesSvc,allowRoles(),reviews);
         @SuppressWarnings("unchecked") Map<String,Object> view=page.detail(77L);
         @SuppressWarnings("unchecked") Map<String,Object> row=(Map<String,Object>)((java.util.List<?>)view.get("results")).get(0);

@@ -2,31 +2,119 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<section class="m2-page m2-visual sz-audio sz-audio-records"><c:if test="${not requestScope.shellPublic and not audioMode}">
+<section class="m2-page m2-visual m2-gallery"><c:if test="${not requestScope.shellPublic and not audioMode}">
 </c:if>
 <c:choose><c:when test="${audioMode}">
 <link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261208c">
 <link rel="stylesheet" href="${ctx}/static/css/audio/sound-page.css?v=20261209c">
 <jsp:include page="/WEB-INF/views/audio/_navigation.jsp"/>
 </c:when><c:otherwise><link rel="stylesheet" href="${ctx}/static/css/identify/identify-pages.css?v=20261210a"><jsp:include page="/WEB-INF/views/identify/_card_nav.jsp"/></c:otherwise></c:choose>
-<section class="sz-panel m2-file-upload"><div class="m2-title-row"><div><h2>${audioMode ? "上传音频" : (param.shell eq 'workbench' ? "上传图片/音频" : "上传图片")}</h2></div></div><p class="m2-muted">${audioMode ? "MP3 / WAV · 单文件不超过 10MB" : (param.shell eq 'workbench' ? "JPG / JPEG / PNG · 单文件不超过 20MB；MP3 / WAV · 单文件不超过 10MB。上传文件不会自动生成识别结果。" : "JPG / JPEG / PNG · 单文件不超过 20MB。上传文件不会自动生成识别结果。")}</p>
-<form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list${audioMode ? '?module=audio&amp;mediaType=AUDIO' : ''}" data-limit="${maxImageBytes}" data-audio-only="${audioMode}">
-<input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>"><label for="m2Image" class="m2-upload-label">选择文件</label><input id="m2Image" name="file" type="file" accept="${audioMode ? '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav' : (param.shell eq 'workbench' ? '.jpg,.jpeg,.png,.mp3,.wav,image/jpeg,image/png,audio/mpeg,audio/wav' : '.jpg,.jpeg,.png,image/jpeg,image/png')}" required><button type="submit" id="m2Submit" class="sz-button sz-button-primary">上传文件</button><progress id="m2Progress" value="0" max="100" hidden></progress><p id="m2Message" class="m2-feedback" role="status" aria-live="polite"></p><noscript>请启用JavaScript后上传。</noscript></form>
-<c:if test="${not empty error}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${error}"/></div></c:if></section>
-<c:if test="${empty error}"><section class="sz-panel m2-record" id="m2-file-list" data-can-delete="false" data-delete-url="" data-object-label="文件"><h2>文件列表</h2><c:if test="${not audioMode}"><p class="m2-muted">已上传的图片暂不支持删除，识别结果请前往“识别历史”查看。</p></c:if><form method="get" action="${ctx}/identify/file/list" class="m2-actions"><c:if test="${audioMode}"><input type="hidden" name="module" value="audio"></c:if><label>关键词<input class="sz-field" name="keyword" maxlength="80" value="<c:out value='${listFilters.keyword}'/>" placeholder="原始文件名"></label>
-<c:choose><c:when test="${audioMode}"><input type="hidden" name="mediaType" value="AUDIO"></c:when><c:otherwise><c:if test="${param.shell ne 'workbench'}"><input type="hidden" name="mediaType" value="IMAGE"></c:if></c:otherwise></c:choose>
-<label>格式<select class="sz-field" name="fileType">
-    <option value="">全部格式</option>
-<c:if test="${not audioMode}">
-    <option value="image/jpeg" <c:if test="${fileType == 'image/jpeg'}">selected</c:if>>JPG / JPEG</option>
-    <option value="image/png" <c:if test="${fileType == 'image/png'}">selected</c:if>>PNG</option>
+<input type="hidden" id="m2Csrf" value="<c:out value='${uploadCsrf}'/>">
+<c:if test="${not empty error}"><div class="sz-alert sz-alert-error" role="alert"><c:out value="${error}"/></div></c:if>
+
+<link rel="stylesheet" href="${ctx}/static/css/identify/gallery.css?v=gallery5">
+<c:if test="${empty error}">
+<section class="sz-panel" id="gallery" data-api="${ctx}/api/file">
+  <div class="gallery-head">
+    <div class="gallery-title">
+      <h2>我的图库 <small>${page.total} 项</small></h2>
+      <button type="button" class="sz-button sz-button-primary" id="toggleUpload" aria-controls="galleryUpload"
+              aria-expanded="${param.view eq 'upload'}">
+        <span>＋ ${param.shell eq 'workbench' ? '上传文件' : '上传图片'}</span><span>收起上传</span>
+      </button>
+    </div>
+    <form method="get" action="${ctx}/identify/file/list" class="gallery-filters">
+      <c:if test="${param.shell eq 'workbench'}"><input type="hidden" name="shell" value="workbench"></c:if>
+      <input type="hidden" name="pageSize" value="${page.pageSize}">
+      <input class="sz-field" name="keyword" aria-label="文件名" maxlength="80" value="<c:out value='${listFilters.keyword}'/>" placeholder="搜索文件名">
+      <select class="sz-field" name="fileType" aria-label="格式">
+        <option value="">全部格式</option>
+        <option value="image/jpeg" ${fileType eq 'image/jpeg' ? 'selected' : ''}>JPG / JPEG</option>
+        <option value="image/png" ${fileType eq 'image/png' ? 'selected' : ''}>PNG</option>
+        <c:if test="${param.shell eq 'workbench'}">
+          <option value="audio/mpeg" ${fileType eq 'audio/mpeg' ? 'selected' : ''}>MP3</option>
+          <option value="audio/wav" ${fileType eq 'audio/wav' ? 'selected' : ''}>WAV</option>
+        </c:if>
+      </select>
+      <select class="sz-field" name="sort" aria-label="排序">
+        <option value="newest">最新上传</option>
+        <option value="oldest" ${listFilters.sort eq 'oldest' ? 'selected' : ''}>最早上传</option>
+        <option value="name" ${listFilters.sort eq 'name' ? 'selected' : ''}>按名称</option>
+        <option value="size" ${listFilters.sort eq 'size' ? 'selected' : ''}>从大到小</option>
+      </select>
+      <button class="sz-button sz-button-primary">查询</button>
+      <a class="sz-button" href="${ctx}/identify/file/list${param.shell eq 'workbench' ? '?shell=workbench' : ''}">重置</a>
+    </form>
+  </div>
+  <div id="galleryUpload" ${param.view eq 'upload' ? '' : 'hidden'}>
+    <section class="sz-panel m2-file-upload">
+<p class="m2-muted">${audioMode ? "MP3 / WAV · 单文件不超过 10MB" : (param.shell eq 'workbench' ? "JPG / JPEG / PNG · 单文件不超过 20MB；MP3 / WAV · 单文件不超过 10MB。" : "JPG / JPEG / PNG · 单文件不超过 20MB。")}</p>
+<form id="m2Upload" method="post" enctype="multipart/form-data" action="${ctx}/api/file/upload" data-list-url="${ctx}/identify/file/list${param.shell eq 'workbench' ? '?shell=workbench' : ''}" data-limit="${maxImageBytes}" data-audio-only="${audioMode}">
+<label for="m2Image" class="m2-upload-label">选择文件（可多选）</label><input id="m2Image" name="file" type="file" multiple accept="${audioMode ? '.mp3,.wav,audio/mpeg,audio/wav,audio/x-wav' : (param.shell eq 'workbench' ? '.jpg,.jpeg,.png,.mp3,.wav,image/jpeg,image/png,audio/mpeg,audio/wav' : '.jpg,.jpeg,.png,image/jpeg,image/png')}" required><button type="submit" id="m2Submit" class="sz-button sz-button-primary">上传文件</button><progress id="m2Progress" value="0" max="100" hidden></progress><p id="m2Message" class="m2-feedback" role="status" aria-live="polite"></p><noscript>请启用JavaScript后上传。</noscript></form>
+    </section>
+  </div>
+  <div class="gallery-tools">
+    <label><input type="checkbox" id="galleryAll"> 全选本页可删图片</label>
+    <button type="button" class="sz-button" id="galleryDelete" disabled>批量删除</button>
+    <small>只有标为“未使用”的图片可以删除。</small>
+  </div>
+  <p id="galleryStatus" role="status"></p>
+  <div class="gallery-grid">
+    <c:forEach items="${page.list}" var="f">
+      <c:set var="imageFile" value="${f.mediaType eq 'IMAGE'}"/>
+      <c:set var="busy" value="${usedImages.contains(f.fileId)}"/>
+      <article class="gallery-card" data-id="${f.fileId}">
+        <c:choose><c:when test="${imageFile}">
+          <button type="button" class="gallery-photo" data-action="preview" aria-label="预览图片">
+            <img loading="lazy" src="${ctx}/api/file/${f.fileId}/thumbnail" alt="<c:out value='${f.originalName}'/>">
+          </button>
+          <span class="gallery-badge ${busy ? 'in-use' : ''}">${busy ? '已使用' : '未使用'}</span>
+          <c:if test="${not busy}"><input type="checkbox" aria-label="选择图片 ${f.fileId}" class="gallery-pick" value="${f.fileId}"></c:if>
+        </c:when><c:otherwise>
+          <audio controls preload="none" src="${ctx}${f.url}"></audio>
+        </c:otherwise></c:choose>
+        <div class="gallery-body">
+          <strong><c:out value="${f.originalName}"/></strong>
+          <small class="gallery-meta">#${f.fileId} · <c:out value="${f.fileType}"/> · <fmt:formatNumber value="${f.fileSize / 1024}" maxFractionDigits="1"/> KB
+            <c:if test="${not empty f.imageWidth}"> · ${f.imageWidth} × ${f.imageHeight}</c:if>
+            <br><fmt:formatDate value="${f.createTime}" pattern="yyyy-MM-dd HH:mm" timeZone="Asia/Shanghai"/>
+          </small>
+          <div class="gallery-actions">
+            <a href="${ctx}${f.url}" target="_blank" rel="noopener">查看原件</a>
+            <c:if test="${workbenchPermissions['IDENTIFY']}"><a href="${ctx}/${imageFile ? 'identify' : 'audio'}/task/new?fileId=${f.fileId}">${imageFile ? '识别' : '声音辨识'}</a></c:if>
+            <c:if test="${imageFile}">
+              <button type="button" data-action="rename">重命名</button>
+              <button type="button" data-action="delete" ${busy ? 'disabled' : ''}>删除</button>
+            </c:if>
+          </div>
+        </div>
+      </article>
+    </c:forEach>
+  </div>
+  <c:if test="${empty page.list}"><p class="sz-state sz-state-empty">暂无匹配文件，请上传文件或调整筛选条件。</p></c:if>
+  <c:set var="listBasePath" value="/identify/file/list" scope="request"/>
+  <jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include>
+  <dialog id="galleryRename" aria-labelledby="renameTitle">
+    <form id="renameForm">
+      <h3 id="renameTitle">重命名图片</h3>
+      <label for="renameBase">图片名称</label>
+      <div class="rename-field">
+        <input class="sz-field" id="renameBase" required autocomplete="off">
+        <span id="renameExt"></span>
+      </div>
+      <p role="alert" id="renameError"></p>
+      <div class="rename-buttons">
+        <button class="sz-button" type="button" id="renameCancel">取消</button>
+        <button class="sz-button sz-button-primary" type="submit">保存</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="galleryPreview" aria-labelledby="galleryCaption">
+    <form method="dialog"><button class="sz-button">关闭</button></form>
+    <img alt=""><p id="galleryCaption"></p>
+  </dialog>
+</section>
 </c:if>
-<c:if test="${audioMode or param.shell eq 'workbench'}">
-    <option value="audio/mpeg" <c:if test="${fileType == 'audio/mpeg'}">selected</c:if>>MP3</option>
-    <option value="audio/wav" <c:if test="${fileType == 'audio/wav'}">selected</c:if>>WAV</option>
-</c:if>
-</select></label>
-<input type="hidden" name="pageSize" value="${page.pageSize}"><button class="sz-button sz-button-primary" type="submit">查询</button><a class="sz-button" href="${ctx}/identify/file/list${audioMode ? '?module=audio' : ''}">重置</a></form><div class="m2-table-scroll"><table class="sz-table"><thead><tr><th>编号</th><th>原始文件名</th><th>介质/格式</th><th>大小（字节）</th><th>上传时间</th><th>操作</th></tr></thead><tbody>
-<c:forEach items="${page.list}" var="f"><tr data-sound-row><td data-label="编号">#<c:out value="${f.fileId}"/></td><td class="m2-name-cell" data-label="原始文件名"><c:out value="${f.originalName}"/></td><td data-label="介质/格式"><c:out value="${audioMode ? '音频' : f.mediaType}"/><small class="m2-task-number"><c:out value="${f.fileType}"/></small></td><td data-label="大小（字节）"><c:out value="${f.fileSize}"/></td><td class="m2-nowrap" data-label="上传时间"><fmt:formatDate value="${f.createTime}" pattern="MM-dd HH:mm" timeZone="Asia/Shanghai"/></td><td data-label="操作"><div class="sz-audio-row-actions"><c:url var="preview" value="${f.url}"/><a class="sz-button" href="<c:out value='${preview}'/>" target="_blank" rel="noopener">查看原件</a><c:if test="${workbenchPermissions['IDENTIFY']}"><c:choose><c:when test="${f.mediaType == 'IMAGE'}"><a class="sz-button" href="${ctx}/identify/task/new?fileId=${f.fileId}">创建图片任务</a></c:when><c:otherwise><a class="sz-button" href="${ctx}/audio/task/new?fileId=${f.fileId}">声音辨识</a></c:otherwise></c:choose></c:if></div></td></tr></c:forEach>
-<c:if test="${empty page.list}"><tr><td colspan="6"><div class="sz-state sz-state-empty">暂无文件，上传后会显示在这里。</div></td></tr></c:if></tbody></table></div><c:set var="listBasePath" value="/identify/file/list" scope="request"/><jsp:include page="/WEB-INF/views/common/list-toolbar.jsp"><jsp:param name="part" value="pager"/></jsp:include></section></c:if>
-</section><script src="${ctx}/static/js/identify/file_upload.js?v=20261209a" defer></script>
+</section>
+<script src="${ctx}/static/js/identify/file_upload.js?v=gallery1" defer></script>
+<script src="${ctx}/static/js/identify/gallery.js?v=gallery5" defer></script>
