@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <section class="m2-page m2-visual" id="m2-new" data-guest-lock="${guestMode}" data-context="${ctx}">
-<jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/><c:if test="${param.recover == '1'}"><p class="m2-note" role="status">登录状态已恢复，请重新确认任务。原表单不会自动重放；已上传文件仍可从“我的文件”继续使用。</p></c:if>
+<jsp:include page="/WEB-INF/views/identify/_navigation.jsp"/><c:if test="${param.recover == '1'}"><p class="m2-note" role="status">登录状态已恢复，请重新确认任务。原表单不会自动重放；已上传文件仍可从“我的图库”继续使用。</p></c:if>
 
 
 <div class="m2-types" role="group" aria-label="任务类型">
@@ -28,5 +28,5 @@
 <fieldset id="m2-reference" hidden><label>物种<select class="sz-field" id="m2-individual-species"><option value="">请选择物种</option><c:forEach items="${individualSpecies}" var="s"><option value="${s.id}"><c:out value="${s.nameCn}"/></option></c:forEach></select></label><label>选择已有个体档案<select class="sz-field" name="individualId" id="m2-individual-options"><option value="">先选择物种</option></select></label><label>选择我的参考图片<select class="sz-field" name="referenceFileId"><option value="">请选择参考素材</option><c:forEach items="${referenceFiles}" var="f"><c:if test="${f.mediaType == 'IMAGE'}"><option value="${f.fileId}">#${f.fileId} <c:out value="${f.originalName}"/></option></c:if></c:forEach></select></label></fieldset><button class="sz-button sz-button-primary m2-start" type="submit" id="m2CreateButton" <c:if test="${empty uploadedFile}">disabled</c:if>>开始模拟识别 →</button>
 </form>
 <a class="m2-text-link" href="${ctx}/identify/file/list">使用已有文件 ↗</a>
-</aside></div><noscript><p class="sz-alert sz-alert-error">本地图片上传需要JavaScript；已上传图片可从“我的文件”进入创建任务。</p></noscript>
+</aside></div><noscript><p class="sz-alert sz-alert-error">本地图片上传需要JavaScript；已上传图片可从“我的图库”进入创建任务。</p></noscript>
 </section><script src="${ctx}/static/js/identify/task-create.js?v=20261209m" defer></script>

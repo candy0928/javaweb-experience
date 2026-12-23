@@ -10,10 +10,13 @@ import com.bjfu.senzhi.dto.*;import com.bjfu.senzhi.dto.identify.*;import com.bj
  public PageResult<IdentifyTask> tasks(PageQuery input,String word,String mediaType){Long user=actor();if(!roles.hasFunc(user,"IDENTIFY"))throw new BizException(403,"无识别权限");String k=key(word);long total=db.tasks(user,k,mediaType);PageQuery q=query(input,total);return PageResult.of(total,q,db.taskPage(user,k,mediaType,q.getOffset(),q.getPageSize()));}
  public PageResult<FileView> files(PageQuery input,String word){return files(input,word,null,null);}
     public PageResult<FileView> files(PageQuery input,String word,String mediaType,String fileType){
+        return files(input,word,mediaType,fileType,"newest");
+    }
+    public PageResult<FileView> files(PageQuery input,String word,String mediaType,String fileType,String sort){
         Long user=actor();String k=key(word);
         long total=db.files(user,k,mediaType,fileType);PageQuery q=query(input,total);
         List<FileView> views=new ArrayList<>();
-        for(FileInfo f:db.filePage(user,k,mediaType,fileType,q.getOffset(),q.getPageSize()))views.add(new FileView(f));
+        for(FileInfo f:db.filePage(user,k,mediaType,fileType,sort,q.getOffset(),q.getPageSize()))views.add(new FileView(f));
         return PageResult.of(total,q,views);
     }
 }

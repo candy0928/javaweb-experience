@@ -39,7 +39,7 @@ public class IdentifyTaskServiceImpl implements IdentifyTaskService {
         if(!StatusDict.isValid(StatusDict.IDENTIFY_TYPE,taskType))throw new BizException(422,"识别任务类型无效");
         String expected="SOUND_ID".equals(taskType)?"AUDIO":"IMAGE";
         if(!expected.equals(mediaType))throw new BizException(422,"任务类型与文件介质不匹配");
-        FileInfo file=files.findOwned(fileId,actor);
+        FileInfo file=files.lockOwnedFile(fileId,actor);
         if(file==null)throw new BizException(404,"文件不存在或无权访问");
         if(!expected.equals(file.getMediaType()))throw new BizException(422,"上传文件介质与任务不匹配");
         boolean mime="AUDIO".equals(expected)?Arrays.asList("audio/mpeg","audio/wav").contains(file.getFileType()):Arrays.asList("image/jpeg","image/png").contains(file.getFileType());

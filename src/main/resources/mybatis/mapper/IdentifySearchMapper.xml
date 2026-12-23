@@ -11,5 +11,11 @@
 <select id="tasks" resultType="long">SELECT COUNT(*) FROM identify_task WHERE <include refid="taskFilter"/></select>
 <select id="taskPage" resultMap="com.bjfu.senzhi.mapper.identify.IdentifyTaskMapper.task">SELECT * FROM identify_task WHERE <include refid="taskFilter"/> ORDER BY create_time DESC,id DESC LIMIT #{offset},#{limit}</select>
 <select id="files" resultType="long">SELECT COUNT(*) FROM file_info WHERE <include refid="fileFilter"/></select>
-<select id="filePage" resultType="com.bjfu.senzhi.entity.identify.FileInfo">SELECT * FROM file_info WHERE <include refid="fileFilter"/> ORDER BY create_time DESC,id DESC LIMIT #{offset},#{limit}</select>
+<select id="filePage" resultType="com.bjfu.senzhi.entity.identify.FileInfo">SELECT * FROM file_info WHERE <include refid="fileFilter"/> ORDER BY
+<choose>
+    <when test="sort == 'name'">original_name ASC</when>
+    <when test="sort == 'size'">file_size DESC</when>
+    <when test="sort == 'oldest'">create_time ASC</when>
+    <otherwise>create_time DESC</otherwise>
+</choose>,id DESC LIMIT #{offset},#{limit}</select>
 </mapper>

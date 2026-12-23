@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.GalleryMapper">
+    <!-- 社区扩展表由独立补丁安装，基础库不包含它们。 -->
+    <select id="communityTables" resultType="string">
+        SELECT LOWER(table_name) FROM information_schema.tables
+        WHERE table_schema=DATABASE() AND table_name IN ('post_image','post_revision')
+    </select>
+    <sql id="ids"><foreach collection="ids" item="id" open="(" separator="," close=")">#{id}</foreach></sql>
+    <select id="usedImages" resultType="long">
+        SELECT f.id FROM file_info f WHERE f.id IN <include refid="ids"/> AND (
+            EXISTS (SELECT 1 FROM file_relation r WHERE r.file_id=f.id AND r.deleted=0)
+            OR EXISTS (SELECT 1 FROM identify_task t WHERE t.file_id=f.id AND t.deleted=0)
+            OR EXISTS (SELECT 1 FROM species_sample s WHERE s.file_id=f.id AND s.deleted=0)
+            OR EXISTS (SELECT 1 FROM expert_profile e WHERE e.proof_file_id=f.id)
+            <if test="posts">OR EXISTS (SELECT 1 FROM post_image i WHERE i.file_id=f.id)</if>
+            <if test="revisions">OR EXISTS (SELECT 1 FROM post_revision v WHERE v.status='PENDING'
+                AND FIND_IN_SET(f.id,v.image_ids)>0)</if>
+        )
+    </select>
+    <sql id="mine">uploader_id=#{owner} AND deleted=0 AND media_type='IMAGE'</sql>
+    <update id="rename">
+        UPDATE file_info SET original_name=#{name},update_by=#{owner}
+        WHERE id=#{id} AND <include refid="mine"/>
+    </update>
+    <update id="remove">
+        UPDATE file_info SET deleted=1,update_by=#{owner}
+        WHERE id IN <include refid="ids"/> AND <include refid="mine"/>
+    </update>
+</mapper>

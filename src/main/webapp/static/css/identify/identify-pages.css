@@ -65,3 +65,17 @@
 
 /* 文件行操作按钮不换行 */
 .m2-record td .m2-actions { display: inline-flex !important; align-items: center; flex-wrap: nowrap !important; gap: 8px; white-space: nowrap; }
+
+
+.sz-m2-cards.gallery-nav { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.gallery-nav.sz-m2-cards-2 { grid-template-columns:repeat(2,minmax(0,1fr)); }
+@media(max-width:980px) {
+  .gallery-nav .sz-m2-card { padding:12px; gap:8px; }
+  .gallery-nav .sz-m2-card img { width:42%; height:auto; aspect-ratio:112/92; }
+}
+@media(max-width:680px) {
+  .sz-m2-cards.gallery-nav { gap:8px; }
+  .gallery-nav .sz-m2-card { padding:10px 4px; flex-direction:column-reverse; }
+  .gallery-nav .sz-m2-card strong { font-size:15px; }
+  .gallery-nav .sz-m2-card img { width:85%; aspect-ratio:5/3; }
+}
