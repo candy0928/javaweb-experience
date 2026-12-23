@@ -26,6 +26,37 @@ public class RoleServiceImpl implements RoleService {
     private static final Logger log = LoggerFactory.getLogger(RoleServiceImpl.class);
 
     private static final String SUPER_ADMIN = "SUPER_ADMIN";
+    /** 登录时选定的身份（会话属性）；未设置时保持旧的“多身份并集”口径（非 Web 调用/旧测试）。 */
+    private static final String ACTIVE_ROLE_KEY = "loginActiveRole";
+
+    /** 当前请求的会话里是否已选定身份；只有动作人本人且会话有该属性时才裁剪。 */
+    private static String activeRole(Long userId) {
+        if (userId == null) {
+            return null;
+        }
+        try {
+            SysUser current = CurrentUser.get();
+            if (current == null || current.getId() == null || !userId.equals(current.getId())) {
+                return null;
+            }
+            org.springframework.web.context.request.RequestAttributes attrs =
+                    org.springframework.web.context.request.RequestContextHolder.getRequestAttributes();
+            if (!(attrs instanceof org.springframework.web.context.request.ServletRequestAttributes)) {
+                return null;
+            }
+            javax.servlet.http.HttpSession session = ((org.springframework.web.context.request.ServletRequestAttributes) attrs)
+                    .getRequest().getSession(false);
+            Object value = session == null ? null : session.getAttribute(ACTIVE_ROLE_KEY);
+            return value instanceof String ? (String) value : null;
+        } catch (RuntimeException ignored) {
+            return null;
+        }
+    }
+
+    private Set<String> unscopedRoles(Long userId) {
+        List<String> codes = roleMapper.selectRoleCodes(userId);
+        return (codes == null) ? Collections.<String>emptySet() : new HashSet<String>(codes);
+    }
 
     @Autowired
     private RoleMapper roleMapper;
@@ -40,6 +71,10 @@ public class RoleServiceImpl implements RoleService {
     public boolean hasRole(Long userId, String roleCode) {
         if (userId == null || roleCode == null || roleCode.isEmpty()) {
             return false;
+        }
+        String active = activeRole(userId);
+        if (active != null) {
+            return active.equals(roleCode) && unscopedRoles(userId).contains(roleCode);
         }
         return roleMapper.countUserRole(userId, roleCode) > 0;
     }
@@ -73,6 +108,11 @@ public class RoleServiceImpl implements RoleService {
         if (userId == null || permCode == null || permCode.isEmpty()) {
             return false;
         }
+        // 登录时选了身份：只按该身份的权限判定（避免“普通用户 + 超管”同时拿到超管权限）
+        if (activeRole(userId) != null) {
+            Set<String> scoped = allFuncs(userId);
+            return scoped.contains("*") || scoped.contains(permCode);
+        }
         // RBAC 五表：人员 → 身份 → 权限（sys_role_func / sys_func）；超管走 is_super
         if (roleMapper.countSuperRole(userId) > 0) {
             return true;
@@ -86,8 +126,25 @@ public class RoleServiceImpl implements RoleService {
         if (userId == null) {
             return Collections.emptySet();
         }
-        List<String> codes = roleMapper.selectRoleCodes(userId);
-        return (codes == null) ? Collections.<String>emptySet() : new HashSet<String>(codes);
+        Set<String> all = unscopedRoles(userId);
+        String active = activeRole(userId);
+        if (active != null) {
+            Set<String> scoped = new HashSet<String>();
+            if (all.contains(active)) {
+                scoped.add(active);
+            }
+            return scoped;
+        }
+        return all;
+    }
+
+    @Override
+    public java.util.List<com.bjfu.senzhi.dto.RoleOption> loginRolesOf(Long userId) {
+        if (userId == null) {
+            return Collections.emptyList();
+        }
+        List<com.bjfu.senzhi.dto.RoleOption> roles = roleMapper.selectUserRoles(userId);
+        return roles == null ? Collections.<com.bjfu.senzhi.dto.RoleOption>emptyList() : roles;
     }
 
 
@@ -115,6 +172,22 @@ public class RoleServiceImpl implements RoleService {
     public Set<String> allFuncs(Long userId) {
         Set<String> result = new HashSet<String>();
         if (userId == null) {
+            return result;
+        }
+        String active = activeRole(userId);
+        if (active != null) {
+            // 登录身份失效（如角色被撤销）时不再给任何权限
+            if (!unscopedRoles(userId).contains(active)) {
+                return result;
+            }
+            if (SUPER_ADMIN.equals(active) && roleMapper.countSuperRole(userId) > 0) {
+                result.add("*");
+                return result;
+            }
+            List<String> codes = roleMapper.selectFuncCodesByRole(userId, active);
+            if (codes != null) {
+                result.addAll(codes);
+            }
             return result;
         }
         if (roleMapper.countSuperRole(userId) > 0) {

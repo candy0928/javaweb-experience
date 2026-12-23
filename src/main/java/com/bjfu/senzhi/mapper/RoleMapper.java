@@ -17,6 +17,12 @@ public interface RoleMapper {
     /** 用户当前生效的角色码（status='ACTIVE'） */
     List<String> selectRoleCodes(@Param("userId") Long userId);
 
+    /** 登录时可选的生效身份（含超级管理员，按角色 id 排序） */
+    List<RoleOption> selectUserRoles(@Param("userId") Long userId);
+
+    /** 指定身份的功能权限码（登录时选定身份后，权限只取该身份） */
+    List<String> selectFuncCodesByRole(@Param("userId") Long userId, @Param("roleCode") String roleCode);
+
     /** 用户的有效功能权限串（多个角色用逗号拼接；超管为 *） */
     List<String> selectPermFlags(@Param("userId") Long userId);
 

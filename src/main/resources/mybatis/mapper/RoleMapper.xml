@@ -53,6 +53,23 @@
         WHERE ur.user_id = #{userId} AND ur.status = 'ACTIVE'
     </select>
 
+    <select id="selectUserRoles" resultMap="roleOptionMap">
+        SELECT r.id, r.role_code, r.role_name, r.is_super
+        FROM sys_user_role ur
+        JOIN sys_role r ON r.id = ur.role_id
+        WHERE ur.user_id = #{userId} AND ur.status = 'ACTIVE'
+        ORDER BY r.id
+    </select>
+
+    <select id="selectFuncCodesByRole" resultType="java.lang.String">
+        SELECT DISTINCT f.func_code
+        FROM sys_user_role ur
+        JOIN sys_role r ON r.id = ur.role_id
+        JOIN sys_role_func rf ON rf.role_id = ur.role_id
+        JOIN sys_func f ON f.id = rf.func_id
+        WHERE ur.user_id = #{userId} AND ur.status = 'ACTIVE' AND r.role_code = #{roleCode}
+    </select>
+
     <select id="countSuperRole" resultType="int">
         SELECT COUNT(*) FROM sys_user_role ur
         JOIN sys_role r ON r.id = ur.role_id

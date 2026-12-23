@@ -47,6 +47,12 @@ public interface RoleService {
     /** 用户当前生效的角色码集合（只含 status='ACTIVE'） */
     Set<String> rolesOf(Long userId);
 
+    /**
+     * 登录时可选择的身份（只含 status='ACTIVE'，含超级管理员，按角色 id 排序）。
+     * 多身份账号登录时先选身份；未选身份前不建立登录会话。
+     */
+    java.util.List<com.bjfu.senzhi.dto.RoleOption> loginRolesOf(Long userId);
+
     /** 用户拥有的全部功能权限码（一次查询）；超管返回包含 "*" */
     java.util.Set<String> allFuncs(Long userId);
 

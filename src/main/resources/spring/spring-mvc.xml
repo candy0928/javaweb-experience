@@ -54,6 +54,7 @@
         <mvc:interceptor>
             <mvc:mapping path="/**"/>
             <mvc:exclude-mapping path="/login"/>
+            <mvc:exclude-mapping path="/login/choose-role"/>
             <mvc:exclude-mapping path="/logout"/>
             <mvc:exclude-mapping path="/hello"/>
             <mvc:exclude-mapping path="/health"/>

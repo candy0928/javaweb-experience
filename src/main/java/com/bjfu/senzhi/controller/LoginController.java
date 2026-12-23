@@ -1,5 +1,6 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.RoleOption;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
 import com.bjfu.senzhi.interceptor.LoginInterceptor;
@@ -16,6 +17,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
+import java.util.Collections;
+import java.util.List;
 
 /**
  * 登录 / 退出 / 首页。
@@ -27,6 +30,12 @@ import javax.servlet.http.HttpSession;
 public class LoginController {
 
     private static final Logger log = LoggerFactory.getLogger(LoginController.class);
+
+    /** 会话属性：登录时选定的身份（RoleService 按它裁剪权限与菜单）。 */
+    private static final String ACTIVE_ROLE_KEY = "loginActiveRole";
+    /** 多身份账号的“待选身份”登录态（尚未真正登录）。 */
+    private static final String PENDING_USER_KEY = "loginPendingUserId";
+    private static final String PENDING_REDIRECT_KEY = "loginPendingRedirect";
 
     @Autowired
     private UserService userService;
@@ -74,22 +83,23 @@ public class LoginController {
                           Model model) {
         try {
             SysUser user = userService.login(account, password);
-            HttpSession old = request.getSession(false);
-            if (old != null) {
-                old.invalidate(); // 防会话固定攻击：登录成功后换新会话
+            List<RoleOption> roles = roleService.loginRolesOf(user.getId());
+            // 多身份账号（如“注册用户 + 超级管理员”）：先在登录页选身份，再建立登录会话
+            if (roles.size() > 1) {
+                HttpSession old = request.getSession(false);
+                if (old != null) {
+                    old.invalidate();
+                }
+                HttpSession pendingSession = request.getSession(true);
+                pendingSession.setAttribute(PENDING_USER_KEY, user.getId());
+                if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+                    pendingSession.setAttribute(PENDING_REDIRECT_KEY, redirect);
+                }
+                pendingSession.setMaxInactiveInterval(10 * 60);
+                return "redirect:/login/choose-role";
             }
-            HttpSession session = request.getSession(true);
-            session.setAttribute(LoginInterceptor.SESSION_USER, user);
-            session.setMaxInactiveInterval(30 * 60); // 30 分钟
-
-            // 超管登录后固定进系统概览，不回到登录前页面
-            if (roleService.hasRole(user.getId(), "SUPER_ADMIN")) {
-                return "redirect:/admin/overview";
-            }
-            if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
-                return "redirect:" + redirect;
-            }
-            return landingFrom(request);
+            String roleCode = roles.isEmpty() ? null : roles.get(0).getRoleCode();
+            return completeLogin(request, roleCode, redirect, user);
         } catch (BizException e) {
             // 独立登录页已删除：失败时回首页并让弹窗显示错误，不能让用户看到 404
             log.info("登录被拒绝：{}", e.getMessage());
@@ -103,6 +113,82 @@ public class LoginController {
             }
             return target.toString();
         }
+    }
+
+    /** 多身份账号：选择本次登录身份（页面）。 */
+    @RequestMapping(value = "/login/choose-role", method = RequestMethod.GET)
+    public String chooseRolePage(HttpServletRequest request, Model model) {
+        HttpSession session = request.getSession(false);
+        if (session != null && session.getAttribute(LoginInterceptor.SESSION_USER) != null) {
+            return landingFrom(request);
+        }
+        Object pending = session == null ? null : session.getAttribute(PENDING_USER_KEY);
+        if (!(pending instanceof Long)) {
+            return "redirect:/?modal=login";
+        }
+        SysUser user = userService.getById((Long) pending);
+        if (user == null) {
+            session.removeAttribute(PENDING_USER_KEY);
+            return "redirect:/?modal=login&loginError=" + urlEncode("账号状态已变化，请重新登录");
+        }
+        List<RoleOption> roles = roleService.loginRolesOf(user.getId());
+        if (roles.size() <= 1) {
+            return completeLogin(request, roles.isEmpty() ? null : roles.get(0).getRoleCode(),
+                    (String) session.getAttribute(PENDING_REDIRECT_KEY), user);
+        }
+        model.addAttribute("pendingAccount", user.getAccount());
+        model.addAttribute("roles", roles);
+        return "login/choose_role";
+    }
+
+    /** 多身份账号：提交所选身份，完成登录。 */
+    @RequestMapping(value = "/login/choose-role", method = RequestMethod.POST)
+    public String chooseRoleSubmit(@RequestParam(value = "roleCode", required = false) String roleCode,
+                                   HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Object pending = session == null ? null : session.getAttribute(PENDING_USER_KEY);
+        if (!(pending instanceof Long) || roleCode == null || roleCode.trim().isEmpty()) {
+            return "redirect:/?modal=login&loginError=" + urlEncode("登录已过期，请重新登录");
+        }
+        SysUser user = userService.getById((Long) pending);
+        List<RoleOption> roles = user == null ? Collections.<RoleOption>emptyList()
+                : roleService.loginRolesOf(user.getId());
+        String chosen = roleCode.trim();
+        boolean allowed = false;
+        for (RoleOption role : roles) {
+            if (chosen.equals(role.getRoleCode())) {
+                allowed = true;
+                break;
+            }
+        }
+        if (!allowed) {
+            return "redirect:/?modal=login&loginError=" + urlEncode("请选择有效的登录身份");
+        }
+        String redirect = session.getAttribute(PENDING_REDIRECT_KEY) instanceof String
+                ? (String) session.getAttribute(PENDING_REDIRECT_KEY) : null;
+        return completeLogin(request, chosen, redirect, user);
+    }
+
+    /** 建立登录会话：换新 Session，写入登录人与本次身份；按身份给落点。 */
+    private String completeLogin(HttpServletRequest request, String roleCode, String redirect, SysUser user) {
+        HttpSession old = request.getSession(false);
+        if (old != null) {
+            old.invalidate(); // 防会话固定攻击：登录成功后换新会话
+        }
+        HttpSession session = request.getSession(true);
+        session.setAttribute(LoginInterceptor.SESSION_USER, user);
+        if (roleCode != null && !roleCode.isEmpty()) {
+            session.setAttribute(ACTIVE_ROLE_KEY, roleCode);
+        }
+        session.setMaxInactiveInterval(30 * 60);
+        // 以超级管理员身份进入，固定进系统概览，不回到登录前页面
+        if ("SUPER_ADMIN".equals(roleCode)) {
+            return "redirect:/admin/overview";
+        }
+        if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+            return "redirect:" + redirect;
+        }
+        return landing(user);
     }
 
     /** 登录后的个人首页 */
