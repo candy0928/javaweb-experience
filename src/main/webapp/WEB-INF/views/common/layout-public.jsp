@@ -15,7 +15,7 @@
     <script src="${ctx}/static/js/master-detail.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/auth-dialog.js?v=20261213c" defer></script>
     <script src="${ctx}/static/js/header-menu.js?v=20261220c" defer></script>
-    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261213d"></c:if>
+    <c:if test="${requestScope.publicActive == 'atlas'}"><link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261215b"></c:if>
     <c:if test="${requestScope.publicCommunity}"><script src="${ctx}/static/js/community-interactions.js" defer></script></c:if>
 </head>
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">

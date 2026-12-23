@@ -1035,6 +1035,7 @@ CREATE TABLE IF NOT EXISTS species (
   intro            TEXT         NULL COMMENT '简介',
   protection_level VARCHAR(50)  NULL DEFAULT NULL COMMENT '保护等级；仅有明确来源时录入(国家一级/国家二级/三有名录)，否则为空',
   source           VARCHAR(300) NULL DEFAULT NULL COMMENT '资料来源',
+  cover_image      VARCHAR(200) NULL DEFAULT NULL COMMENT '封面配图路径（静态资源，仅存路径不存文件）',
   maintainer_id    BIGINT       NULL DEFAULT NULL COMMENT '维护专家(sys_user.id，逻辑引用)；NULL 表示暂无指定维护人',
   audit_status     VARCHAR(20)  NOT NULL DEFAULT 'APPROVED' COMMENT '审核状态：PENDING/APPROVED/REJECTED/OFFLINE(状态字典§2)',
   create_by        BIGINT       NULL DEFAULT NULL COMMENT '创建人(sys_user.id)',

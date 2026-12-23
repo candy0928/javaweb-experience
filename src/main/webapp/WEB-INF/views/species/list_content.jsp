@@ -61,6 +61,9 @@
                     <li>
                         <a class="sz-species-result" href="${pageContext.request.contextPath}/species/${item.id}"
                            data-fragment-url="${pageContext.request.contextPath}/species/${item.id}?fragment=1">
+                            <c:if test="${not empty item.coverImage}">
+                                <img class="sz-species-cover" src="${pageContext.request.contextPath}${item.coverImage}" alt="<c:out value='${item.nameCn}'/> 缩略图" loading="lazy">
+                            </c:if>
                             <span>
                                 <strong><c:out value="${item.nameCn}"/></strong>
                                 <em><c:out value="${item.nameLatin}" default=""/></em>

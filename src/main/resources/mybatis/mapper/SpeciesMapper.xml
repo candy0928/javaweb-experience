@@ -33,7 +33,7 @@
 
     <select id="selectPage" resultType="species">
         SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
-               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source, s.cover_image,
                s.maintainer_id, s.audit_status, s.create_time, s.update_time
         FROM species s
         WHERE <include refid="pageFilter"/>
@@ -43,7 +43,7 @@
 
     <select id="selectPublicById" resultType="species">
         SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
-               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source, s.cover_image,
                s.maintainer_id, s.audit_status, s.create_time, s.update_time
         FROM species s
         WHERE s.id = #{id} AND <include refid="publicFilter"/>
@@ -125,7 +125,7 @@
 
     <select id="selectForAdmin" resultType="species">
         SELECT s.id, s.taxon_node_id, s.name_cn, s.name_latin, s.category, s.class_path,
-               s.habitat, s.morphology, s.intro, s.protection_level, s.source,
+               s.habitat, s.morphology, s.intro, s.protection_level, s.source, s.cover_image,
                s.maintainer_id, s.audit_status, s.create_time, s.update_time
         FROM species s
         WHERE s.id = #{id} AND s.deleted = 0
