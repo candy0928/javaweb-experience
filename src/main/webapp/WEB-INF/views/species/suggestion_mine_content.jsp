@@ -3,7 +3,7 @@
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%@ taglib prefix="fn" uri="http://java.sun.com/jsp/jstl/functions" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261210b">
+<link rel="stylesheet" href="${ctx}/static/css/species.css?v=20261223a">
 
 <c:if test="${submitted}"><p class="sz-alert sz-alert-info" role="status">建议已提交，等待管理员审核。</p></c:if>
 

@@ -2,7 +2,7 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <%@ taglib prefix="fmt" uri="http://java.sun.com/jsp/jstl/fmt" %>
 <%-- 我的收藏（成员4 交付；登录可见；URL：/my/favorites，片段：?fragment=1） --%>
-<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css?v=20261209a">
+<link rel="stylesheet" href="${pageContext.request.contextPath}/static/css/species.css?v=20261223a">
 <section class="sz-panel">
     <div class="sz-fav-count"><span class="sz-badge sz-badge-success">共 <c:out value="${page.total}"/> 条</span></div>
 
