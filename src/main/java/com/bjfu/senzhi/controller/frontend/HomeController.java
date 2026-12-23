@@ -12,6 +12,8 @@ import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.GetMapping;
 
+import javax.servlet.http.HttpServletRequest;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -38,7 +40,12 @@ public class HomeController {
     private PostService postService;
 
     @GetMapping({"/", "/index"})
-    public String home(Model model) {
+    public String home(HttpServletRequest request, Model model) {
+        // 手机访问根地址直接进入移动端 H5；桌面浏览器仍看公开首页。
+        // 手机上想强制看桌面版：在地址后加 ?desktop=1
+        if (!"1".equals(request.getParameter("desktop")) && isMobileUA(request.getHeader("User-Agent"))) {
+            return "redirect:/mobile";
+        }
         model.addAttribute("publicMenus", PublicNavigationAdvice.items());
 
         try {
@@ -74,6 +81,21 @@ public class HomeController {
         }
 
         return "frontend/public_preview";
+    }
+
+
+    /** 是否是手机（不含平板/桌面）。用于根地址在手机上进入移动端 H5。 */
+    private static boolean isMobileUA(String ua) {
+        if (ua == null) {
+            return false;
+        }
+        String s = ua.toLowerCase(java.util.Locale.ROOT);
+        if (s.contains("ipad")) {
+            return false;
+        }
+        return s.contains("mobile") || s.contains("android") || s.contains("iphone")
+                || s.contains("ipod") || s.contains("windows phone") || s.contains("harmonyos")
+                || s.contains("hmos") || s.contains("opera mini") || s.contains("iemobile");
     }
 
     /** 按分类补若干张物种卡（不足时自动少展示，不抛错） */
