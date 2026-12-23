@@ -20,29 +20,6 @@
     <a href="${ctx}${empty loginUser ? '/preview/field' : '/field/tasks'}"><strong>野外作业</strong><span>调查采集验收</span></a>
 </nav>
 
-<c:choose>
-    <c:when test="${empty loginUser}">
-        <section class="sz-mobile-note">
-            <p class="sz-eyebrow">一起观察，一起求知</p>
-            <h2>分享你的自然手记。</h2>
-            <p>公开图鉴、科普、公告与社区无需登录即可浏览；上传、问答和个人记录需要登录。</p>
-            <div class="sz-mobile-hero-actions">
-                <a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录 / 注册</a>
-                <a class="sz-text-link" href="${ctx}/community/posts">浏览自然社区 →</a>
-            </div>
-        </section>
-    </c:when>
-    <c:otherwise>
-        <section class="sz-mobile-note">
-            <p class="sz-eyebrow">欢迎回来</p>
-            <h2><c:out value="${loginUser.realName}"/>，今天继续观察。</h2>
-            <p>你的识别记录、收藏、问答与调查任务都已在「我的」里。</p>
-            <div class="sz-mobile-hero-actions">
-                <a class="sz-button sz-button-primary" href="${ctx}/mobile/mine">进入我的</a>
-                <a class="sz-text-link" href="${ctx}/community/posts">浏览自然社区 →</a>
-            </div>
-        </section>
-    </c:otherwise>
-</c:choose>
+
 
 
