@@ -24,6 +24,15 @@
 .sz-auth__hint{margin-top:16px;font-size:12px;color:#b0b0b0}
 .sz-auth__error{display:none;margin:0 0 14px;padding:10px 12px;border-radius:8px;background:#fdeeec;color:#b23f34;font-size:13px}
 .sz-auth__error[data-show="1"]{display:block}
+.sz-auth__role-hint{margin:0 0 12px;font-size:13px;color:#5a6f68;line-height:1.7}
+.sz-auth__role-btn{display:flex;align-items:center;gap:10px;width:100%;margin-bottom:10px;padding:13px 16px;border:1px solid #e3ece9;border-radius:10px;background:#fff;text-align:left;cursor:pointer;font:inherit;color:#262626}
+.sz-auth__role-btn:hover,.sz-auth__role-btn:focus-visible{border-color:#5fb3a1;background:#f5fbf9;outline:none}
+.sz-auth__role-btn:disabled{opacity:.6;cursor:not-allowed}
+.sz-auth__role-btn strong{display:block;font-size:16px}
+.sz-auth__role-btn .sz-auth__role-desc{display:block;margin-top:2px;font-size:12px;color:#818181}
+.sz-auth__role-btn i{margin-left:auto;color:#5fb3a1;font-style:normal;font-size:18px}
+.sz-auth__role-back{margin-top:2px;padding:0;border:0;background:none;color:#5fb3a1;font-size:13px;cursor:pointer}
+.sz-auth__role-back:hover{text-decoration:underline}
 @media (max-width:600px){.sz-auth__box{width:100%}.sz-auth__head{padding:18px 20px 14px}.sz-auth__body{padding:18px 20px 22px}}
 </style>
 <div class="sz-auth" id="sz-auth" data-context="${ctx}" hidden aria-hidden="true">
@@ -36,6 +45,14 @@
     </div>
     <div class="sz-auth__body">
       <p class="sz-auth__error" data-auth-error></p>
+
+      <%-- 多身份：登录成功后就在弹窗里选身份（不跳独立页面） --%>
+      <div class="sz-auth__role" data-auth-role-panel hidden>
+        <p class="sz-auth__role-hint">账号 <strong data-auth-role-account></strong> 同时拥有多个身份，请选择本次进入的身份：</p>
+        <p class="sz-auth__error" data-auth-role-error></p>
+        <div data-auth-role-list></div>
+        <button type="button" class="sz-auth__role-back" data-auth-role-back>← 返回登录</button>
+      </div>
 
       <%-- 登录表单 --%>
       <form data-auth-form="login" action="${ctx}/login" method="post" autocomplete="on">

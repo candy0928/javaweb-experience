@@ -57,7 +57,7 @@
     <jsp:include page="/WEB-INF/views/common/public-footer.jsp"/>
 </c:if>
 <c:if test="${empty loginUser}">
-    <script src="${ctx}/static/js/auth-dialog.js?v=20261213c" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261223c" defer></script>
     <jsp:include page="/WEB-INF/views/common/auth-dialog.jsp"/>
 </c:if>
 </body>

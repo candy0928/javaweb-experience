@@ -14,6 +14,15 @@
     register: ['注册', '注册后可保存识别结果、收藏与观察记录']
   };
 
+  var ROLE_DESC = {
+    SUPER_ADMIN: '系统概览、账号与权限、全部管理功能',
+    ADMIN: '内容审核、基础资料维护、账号治理',
+    EXPERT: '专家问答、鉴定与答复',
+    ORG_MANAGER: '单位、调查项目与作业区',
+    FIELD_WORKER: '野外任务、现场采集与验收',
+    USER: '识图、知音、图鉴收藏、提问与社区'
+  };
+
   function q(sel, el) { return (el || document).querySelector(sel); }
   function qa(sel, el) { return Array.prototype.slice.call((el || document).querySelectorAll(sel)); }
 
@@ -38,6 +47,8 @@
   }
 
   function switchTo(mode) {
+    var rolePanel = q('[data-auth-role-panel]', root);
+    if (rolePanel) { rolePanel.hidden = true; }
     qa('[data-auth-form]', root).forEach(function (f) {
       f.hidden = f.getAttribute('data-auth-form') !== mode;
     });
@@ -53,6 +64,100 @@
     if (!box) return;
     box.textContent = msg || '';
     box.setAttribute('data-show', msg ? '1' : '0');
+  }
+
+  function showRoleError(msg) {
+    var box = q('[data-auth-role-error]', root);
+    if (!box) return;
+    box.textContent = msg || '';
+    box.setAttribute('data-show', msg ? '1' : '0');
+  }
+
+  function showRoleChooser(account, roles) {
+    var panel = q('[data-auth-role-panel]', root);
+    if (!panel) return;
+    qa('[data-auth-form]', root).forEach(function (f) { f.hidden = true; });
+    panel.hidden = false;
+    var acc = q('[data-auth-role-account]', panel);
+    if (acc) acc.textContent = account || '';
+    showRoleError('');
+    var list = q('[data-auth-role-list]', panel);
+    list.innerHTML = '';
+    (roles || []).forEach(function (role) {
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'sz-auth__role-btn';
+      var text = document.createElement('span');
+      var name = document.createElement('strong');
+      name.textContent = role.roleName || role.roleCode || '';
+      text.appendChild(name);
+      var desc = document.createElement('span');
+      desc.className = 'sz-auth__role-desc';
+      desc.textContent = ROLE_DESC[role.roleCode] || '';
+      if (desc.textContent) text.appendChild(desc);
+      var arrow = document.createElement('i');
+      arrow.setAttribute('aria-hidden', 'true');
+      arrow.textContent = '→';
+      btn.appendChild(text);
+      btn.appendChild(arrow);
+      btn.addEventListener('click', function () { chooseRole(role.roleCode, btn); });
+      list.appendChild(btn);
+    });
+    var title = q('[data-auth-title]', root), sub = q('[data-auth-sub]', root);
+    if (title) title.textContent = '选择登录身份';
+    if (sub) sub.textContent = '该账号拥有多个身份，请选择本次进入的身份';
+    showError('');
+  }
+
+  function chooseRole(roleCode, btn) {
+    var base = root.getAttribute('data-context') || '';
+    if (btn) btn.disabled = true;
+    showRoleError('');
+    var body = new URLSearchParams();
+    body.set('roleCode', roleCode);
+    fetch(base + '/api/auth/choose-role', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: body.toString()
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error('服务器返回异常，请稍后重试'); });
+    }).then(function (res) {
+      if (!res || res.code !== 0) { throw new Error((res && res.message) || '选择身份失败'); }
+      if (res.data && res.data.redirect) { location.href = res.data.redirect; return; }
+      throw new Error('未能获取跳转地址');
+    }).catch(function (e) {
+      showRoleError(e.message || '选择身份失败，请稍后重试');
+      if (btn) btn.disabled = false;
+    });
+  }
+
+  function submitLogin(form) {
+    var btn = q('button[type=submit]', form);
+    var base = root.getAttribute('data-context') || '';
+    var data = new URLSearchParams(new FormData(form));
+    if (btn) btn.disabled = true;
+    showError('');
+    return fetch(base + '/api/auth/login', {
+      method: 'POST',
+      credentials: 'same-origin',
+      headers: { 'X-Requested-With': 'XMLHttpRequest', 'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8' },
+      body: data.toString()
+    }).then(function (r) {
+      return r.json().catch(function () { throw new Error('服务器返回异常，请稍后重试'); });
+    }).then(function (res) {
+      if (!res || res.code !== 0) { throw new Error((res && res.message) || '登录失败'); }
+      if (res.data && res.data.chooseRole) {
+        showRoleChooser(res.data.account, res.data.roles || []);
+        return;
+      }
+      if (res.data && res.data.redirect) { location.href = res.data.redirect; return; }
+      throw new Error('未能获取跳转地址');
+    }).catch(function (e) {
+      showError(e.message || '登录失败，请稍后重试');
+    }).then(function () {
+      if (btn) btn.disabled = false;
+    });
   }
 
   function submitRegister(form) {
@@ -163,9 +268,16 @@
 
     root.addEventListener('submit', function (e) {
       var form = e.target;
-      if (form.getAttribute('data-auth-form') !== 'register') return;
-      e.preventDefault();
-      submitRegister(form);
+      var mode = form.getAttribute('data-auth-form');
+      if (mode === 'register') {
+        e.preventDefault();
+        submitRegister(form);
+        return;
+      }
+      if (mode === 'login') {
+        e.preventDefault();
+        submitLogin(form);
+      }
     });
 
     document.addEventListener('keydown', function (e) {
@@ -178,6 +290,11 @@
         else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
       }
     });
+
+    var roleBack = q('[data-auth-role-back]', root);
+    if (roleBack) {
+      roleBack.addEventListener('click', function () { switchTo('login'); });
+    }
 
     // 登录表单：带上当前地址作为 redirect，登录后回到原页面
     updateRedirect();

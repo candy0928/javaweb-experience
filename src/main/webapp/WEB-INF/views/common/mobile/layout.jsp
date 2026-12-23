@@ -15,7 +15,7 @@
     <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/mobile-ui.js" defer></script>
-    <script src="${ctx}/static/js/auth-dialog.js?v=20261220a" defer></script>
+    <script src="${ctx}/static/js/auth-dialog.js?v=20261223c" defer></script>
 </head>
 <body class="sz-mobile-body" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <div class="sz-mobile-shell" data-mobile-shell data-atlas-ui

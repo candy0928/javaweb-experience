@@ -1,5 +1,6 @@
 package com.bjfu.senzhi.controller;
 
+import com.bjfu.senzhi.dto.Result;
 import com.bjfu.senzhi.dto.RoleOption;
 import com.bjfu.senzhi.entity.SysUser;
 import com.bjfu.senzhi.exception.BizException;
@@ -14,6 +15,7 @@ import org.springframework.ui.Model;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.ResponseBody;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpSession;
@@ -167,6 +169,84 @@ public class LoginController {
         String redirect = session.getAttribute(PENDING_REDIRECT_KEY) instanceof String
                 ? (String) session.getAttribute(PENDING_REDIRECT_KEY) : null;
         return completeLogin(request, chosen, redirect, user);
+    }
+
+    /** 登录（AJAX 弹窗内）：多身份时不跳页，返回可选择的身份列表。 */
+    @RequestMapping(value = "/api/auth/login", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<java.util.Map<String, Object>> loginApi(
+            @RequestParam(value = "account", required = false) String account,
+            @RequestParam(value = "password", required = false) String password,
+            @RequestParam(value = "redirect", required = false) String redirect,
+            HttpServletRequest request) {
+        try {
+            SysUser user = userService.login(account, password);
+            List<RoleOption> roles = roleService.loginRolesOf(user.getId());
+            if (roles.size() > 1) {
+                HttpSession old = request.getSession(false);
+                if (old != null) {
+                    old.invalidate();
+                }
+                HttpSession pending = request.getSession(true);
+                pending.setAttribute(PENDING_USER_KEY, user.getId());
+                if (redirect != null && redirect.startsWith("/") && !redirect.startsWith("//")) {
+                    pending.setAttribute(PENDING_REDIRECT_KEY, redirect);
+                }
+                pending.setMaxInactiveInterval(10 * 60);
+                java.util.Map<String, Object> data = new java.util.LinkedHashMap<String, Object>();
+                data.put("chooseRole", true);
+                data.put("account", user.getAccount());
+                data.put("roles", roles);
+                return Result.ok(data);
+            }
+            String roleCode = roles.isEmpty() ? null : roles.get(0).getRoleCode();
+            return Result.ok(redirectData(request, completeLogin(request, roleCode, redirect, user)));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        }
+    }
+
+    /** 选择登录身份（AJAX 弹窗内）：完成后返回跳转地址。 */
+    @RequestMapping(value = "/api/auth/choose-role", method = RequestMethod.POST)
+    @ResponseBody
+    public Result<java.util.Map<String, Object>> chooseRoleApi(
+            @RequestParam(value = "roleCode", required = false) String roleCode,
+            HttpServletRequest request) {
+        HttpSession session = request.getSession(false);
+        Object pending = session == null ? null : session.getAttribute(PENDING_USER_KEY);
+        if (!(pending instanceof Long) || roleCode == null || roleCode.trim().isEmpty()) {
+            return Result.fail(403, "登录已过期，请重新登录");
+        }
+        SysUser user = userService.getById((Long) pending);
+        List<RoleOption> roles = user == null ? Collections.<RoleOption>emptyList()
+                : roleService.loginRolesOf(user.getId());
+        String chosen = roleCode.trim();
+        boolean allowed = false;
+        for (RoleOption role : roles) {
+            if (chosen.equals(role.getRoleCode())) {
+                allowed = true;
+                break;
+            }
+        }
+        if (!allowed) {
+            return Result.fail(422, "请选择有效的登录身份");
+        }
+        String redirect = session.getAttribute(PENDING_REDIRECT_KEY) instanceof String
+                ? (String) session.getAttribute(PENDING_REDIRECT_KEY) : null;
+        try {
+            return Result.ok(redirectData(request, completeLogin(request, chosen, redirect, user)));
+        } catch (BizException e) {
+            return Result.fail(e.getCode(), e.getMessage());
+        }
+    }
+
+    /** 把 completeLogin 的 "redirect:/xxx" 转成带 contextPath 的跳转地址。 */
+    private java.util.Map<String, Object> redirectData(HttpServletRequest request, String target) {
+        String path = target != null && target.startsWith("redirect:")
+                ? target.substring("redirect:".length()) : "/";
+        java.util.Map<String, Object> data = new java.util.LinkedHashMap<String, Object>();
+        data.put("redirect", request.getContextPath() + path);
+        return data;
     }
 
     /** 建立登录会话：换新 Session，写入登录人与本次身份；按身份给落点。 */

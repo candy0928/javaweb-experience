@@ -73,7 +73,8 @@ public class AuthRateLimitFilter implements Filter {
     }
 
     private int limitOf(String path, String method) {
-        if ("/login".equals(path) && "POST".equalsIgnoreCase(method)) { return 10; }
+        if (("/login".equals(path) || "/api/auth/login".equals(path)) && "POST".equalsIgnoreCase(method)) { return 10; }
+        if ("/api/auth/choose-role".equals(path) && "POST".equalsIgnoreCase(method)) { return 20; }
         if ("/auth/register".equals(path) && "POST".equalsIgnoreCase(method)) { return 5; }
         if ("/auth/check-account".equals(path)) { return 30; }
         if ("/forgot".equals(path) && "POST".equalsIgnoreCase(method)) { return 5; }
