@@ -66,7 +66,7 @@ body.sz-topbar-only .sz-breadcrumb { margin-top: 4px; }
 }
 
 /* ---------- 管理员 / 超管：左侧栏单壳（不渲染顶部条） ---------- */
-/* 管理台内容区上限放宽到 1560px（web68.css 里默认 1280，宽表格在 1920 全屏下会被挤到出滑块）。
+/* 管理台内容区上限放宽到 1560px（senzhi.css 里默认 1280，宽表格在 1920 全屏下会被挤到出滑块）。
    窄于这个宽度时才由表格容器出横向滑块。 */
 body.sz-console .sz-workbench-grid {
     max-width: 1560px;
@@ -263,13 +263,13 @@ body.sz-console .sz-atlas-main { padding: 24px 32px 48px; }
 
 /* ---------- 公开前台（游客 / 注册用户）：只保留顶部导航 ---------- */
 /* 原来"探索森知"左侧栏与顶栏条目几乎逐条重复，已从 JSP 里删掉，这里把两列栅格收成单列 */
-body.sz-public .sz-web68-page,
-body.sz-public-home .sz-web68-page {
+body.sz-public .sz-senzhi-page,
+body.sz-public-home .sz-senzhi-page {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
 }
-body.sz-public .sz-web68-page .sz-web68-page-main { min-width: 0; }
-body.sz-public .sz-web68-home-grid { grid-template-columns: minmax(0, 1fr); }
+body.sz-public .sz-senzhi-page .sz-senzhi-page-main { min-width: 0; }
+body.sz-public .sz-senzhi-home-grid { grid-template-columns: minmax(0, 1fr); }
 /* 分类目录仍留在内容区左侧（那是图鉴的目录树，不是站点导航） */
 body.sz-public .sz-master-detail { margin-top: 0; }
 

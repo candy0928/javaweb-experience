@@ -9,7 +9,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><c:out value="${requestScope.publicTitle}"/> · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261221g">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
+    <link rel="stylesheet" href="${ctx}/static/css/senzhi.css?v=20261223a">
     <link rel="stylesheet" href="${ctx}/static/css/shell-split.css?v=20261208h">
     <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
     <script src="${ctx}/static/js/master-detail.js?v=20261213d" defer></script>
@@ -21,10 +21,10 @@
 <body class="sz-public <c:out value='${requestScope.publicPageClass}'/>" data-logged-in="${not empty loginUser}" data-ctx="${ctx}">
 <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
 <header class="sz-public-header">
-    <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/senzhi-strip.jsp"/>
     <div class="sz-public-header-inner">
         <a class="sz-brand" href="<c:out value='${publicHomeUrl}'/>">
-            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
+            <img class="sz-senzhi-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
         </a>
         <%-- 顶部中间同样改为平台名称，与工作台顶栏保持一致；物种检索在图鉴页筛选栏里 --%>
         <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
@@ -33,7 +33,7 @@
             <c:otherwise><div class="sz-public-auth"><button type="button" class="sz-header-menu-toggle" data-header-menu-toggle aria-controls="public-header-menu" aria-expanded="false">菜单 <span aria-hidden="true">☰</span></button><a class="sz-button sz-button-primary sz-auth-login" href="${ctx}/login" data-auth-open="login">登录</a></div></c:otherwise>
         </c:choose>
     </div>
-    <div class="sz-web68-nav-row"><div class="sz-web68-frame">
+    <div class="sz-senzhi-nav-row"><div class="sz-senzhi-frame">
         <nav class="sz-public-nav" aria-label="公开前台导航">
             <c:forEach items="${requestScope.publicMenus}" var="menu">
                 <%-- 需要登录的模块：游客先看预览页，登录用户仍是真实页面 --%>
@@ -69,8 +69,8 @@
     </nav>
 </header>
 <main id="main-content" class="sz-public-main" tabindex="-1">
-    <%-- 公开前台只保留顶部导航：原来的"探索森知"左侧栏与顶栏条目高度重复，已移除（web68-side 不再渲染）。 --%>
-    <div class="sz-web68-page"><div class="sz-web68-page-main">
+    <%-- 公开前台只保留顶部导航：原来的"探索森知"左侧栏与顶栏条目高度重复，已移除（senzhi-side 不再渲染）。 --%>
+    <div class="sz-senzhi-page"><div class="sz-senzhi-page-main">
     <%-- publicAside/publicContent只能由服务端指定固定JSP路径，禁止读取请求参数作为路径。 --%>
     <c:if test="${not empty requestScope.publicAside}">
         <div class="sz-master-detail" data-master-detail>

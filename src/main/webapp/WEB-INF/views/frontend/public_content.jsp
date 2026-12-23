@@ -3,16 +3,16 @@
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <c:if test="${requestScope.publicPreview}"><div class="sz-preview-strip"><span class="sz-badge sz-badge-success">首页 · 界面联调</span><span>此处为开发预览，正式首页位于站点入口。</span><a href="${ctx}/">打开正式首页 →</a></div></c:if>
 <c:if test="${homeDataError}"><p class="sz-alert sz-alert-error" role="alert">部分公开内容暂不可用，请稍后重试。</p></c:if>
-<div class="sz-web68-home-grid">
-    <div class="sz-web68-home-content">
-        <section class="sz-web68-hero" id="explore" aria-labelledby="explore-title">
-            <div class="sz-web68-hero-copy">
+<div class="sz-senzhi-home-grid">
+    <div class="sz-senzhi-home-content">
+        <section class="sz-senzhi-hero" id="explore" aria-labelledby="explore-title">
+            <div class="sz-senzhi-hero-copy">
                 <h1 id="explore-title">森知野生动植物识别与知识服务平台</h1>
                 <p>通过照片和声音辨识野生动植物，查阅物种图鉴，分享观察并向专家求证。平台也支持野外调查的任务分派、现场采集和成果验收。</p>
             </div>
-            <img class="sz-web68-hero-image" src="${ctx}/static/img/forest-hero-generated.jpg" alt="群山间的森林与晨雾" fetchpriority="high">
+            <img class="sz-senzhi-hero-image" src="${ctx}/static/img/forest-hero-generated.jpg" alt="群山间的森林与晨雾" fetchpriority="high">
         </section>
-        <nav class="sz-web68-module-grid" id="ways" aria-label="平台功能入口">
+        <nav class="sz-senzhi-module-grid" id="ways" aria-label="平台功能入口">
             <a href="${ctx}/identify/task/new?shell=public"><strong>识图</strong><span>图像物种识别</span></a>
             <a href="${ctx}/audio/task/new?shell=public"><strong>知音</strong><span>野生动物辨声</span></a>
             <a href="${ctx}/species/list"><strong>知识</strong><span>物种分类图鉴</span></a>

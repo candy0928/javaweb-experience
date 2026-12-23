@@ -1637,45 +1637,45 @@ body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: minm
 .sz-profile-card .sz-hint { margin-top: 14px; font-size: 13px; color: var(--color-muted); line-height: 1.8; }
 
 /* 模块页左侧「探索森知」栏（2026-12-08） */
-.sz-web68-page { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px; max-width: 1320px; margin: 0 auto; padding: 32px 24px 56px; align-items: start; }
-.sz-web68-page-main { min-width: 0; }
-.sz-web68-side h2 { color: #5fb3a1; font-size: 22px; margin: 0 0 20px; }
-.sz-web68-side ul { list-style: none; margin: 0; padding: 0; }
-.sz-web68-side li { margin: 0 0 2px; }
-.sz-web68-side a { display: block; padding: 13px 16px; border-radius: 10px; color: #555; text-decoration: none; font-size: 15.5px; }
-.sz-web68-side a:hover { background: #f2f2f2; color: #3d8b78; }
-.sz-web68-side a[aria-current] { background: #f2f2f2; color: #3d8b78; font-weight: 650; }
+.sz-senzhi-page { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 36px; max-width: 1320px; margin: 0 auto; padding: 32px 24px 56px; align-items: start; }
+.sz-senzhi-page-main { min-width: 0; }
+.sz-senzhi-side h2 { color: #5fb3a1; font-size: 22px; margin: 0 0 20px; }
+.sz-senzhi-side ul { list-style: none; margin: 0; padding: 0; }
+.sz-senzhi-side li { margin: 0 0 2px; }
+.sz-senzhi-side a { display: block; padding: 13px 16px; border-radius: 10px; color: #555; text-decoration: none; font-size: 15.5px; }
+.sz-senzhi-side a:hover { background: #f2f2f2; color: #3d8b78; }
+.sz-senzhi-side a[aria-current] { background: #f2f2f2; color: #3d8b78; font-weight: 650; }
 .sz-no-sidebar .sz-workbench-grid { grid-template-columns: 240px minmax(0, 1fr); }
-.sz-no-sidebar .sz-web68-side { padding: 32px 0 0 24px; }
+.sz-no-sidebar .sz-senzhi-side { padding: 32px 0 0 24px; }
 .sz-no-sidebar .sz-main { padding-left: 24px; }
-@media (max-width: 1000px) { .sz-web68-page, .sz-no-sidebar .sz-workbench-grid { grid-template-columns: 1fr; } .sz-web68-side { display: none; } }
+@media (max-width: 1000px) { .sz-senzhi-page, .sz-no-sidebar .sz-workbench-grid { grid-template-columns: 1fr; } .sz-senzhi-side { display: none; } }
 
 /* publicShell 工作台：左侧「探索森知」+ 右侧内容 */
 body.sz-workbench.sz-no-sidebar .sz-workbench-grid { grid-template-columns: 240px minmax(0, 1fr); align-items: start; }
-body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 30px 0 0 24px; background: #fff; }
-body.sz-workbench.sz-no-sidebar .sz-web68-side a { color: #555; }
+body.sz-workbench.sz-no-sidebar .sz-senzhi-side { padding: 30px 0 0 24px; background: #fff; }
+body.sz-workbench.sz-no-sidebar .sz-senzhi-side a { color: #555; }
 body.sz-workbench.sz-no-sidebar .sz-main { padding: 24px 24px 48px 8px; }
 
 /* 模块页左侧栏与首页完全一致（最终覆盖，2026-12-08） */
-.sz-web68-side h2 { margin: 0 0 15px; padding: 0; color: var(--color-primary); font-size: 18px; font-weight: 750; letter-spacing: 1px; }
-.sz-web68-side ul { list-style: none; margin: 0; padding: 0; }
-.sz-web68-side a { display: block; padding: 10px 15px; border-radius: 8px; color: var(--color-muted); font-size: 14px; text-decoration: none; }
-.sz-web68-side a:is(:hover, [aria-current]) { background: var(--color-soft); color: var(--color-text); font-weight: 700; }
-.sz-web68-page { max-width: var(--public-width); padding-inline: var(--web68-gutter, 24px); padding-block: 30px; gap: var(--web68-gap, 28px); }
-body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 30px 0 0; }
+.sz-senzhi-side h2 { margin: 0 0 15px; padding: 0; color: var(--color-primary); font-size: 18px; font-weight: 750; letter-spacing: 1px; }
+.sz-senzhi-side ul { list-style: none; margin: 0; padding: 0; }
+.sz-senzhi-side a { display: block; padding: 10px 15px; border-radius: 8px; color: var(--color-muted); font-size: 14px; text-decoration: none; }
+.sz-senzhi-side a:is(:hover, [aria-current]) { background: var(--color-soft); color: var(--color-text); font-weight: 700; }
+.sz-senzhi-page { max-width: var(--public-width); padding-inline: var(--senzhi-gutter, 24px); padding-block: 30px; gap: var(--senzhi-gap, 28px); }
+body.sz-workbench.sz-no-sidebar .sz-senzhi-side { padding: 30px 0 0; }
 body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
-body.sz-workbench.sz-no-sidebar .sz-workbench-grid { gap: var(--web68-gap, 28px); }
+body.sz-workbench.sz-no-sidebar .sz-workbench-grid { gap: var(--senzhi-gap, 28px); }
 
 /* 统一首页与模块页的容器度量（2026-12-08 最终） */
-.sz-web68-page { max-width: none; margin: 0; padding: 0; gap: var(--web68-gap, 30px); grid-template-columns: 240px minmax(0, 1fr); }
-body.sz-workbench.sz-no-sidebar .sz-workbench-grid { padding-block: 30px; gap: var(--web68-gap, 30px); }
-body.sz-workbench.sz-no-sidebar .sz-web68-side { padding: 0; }
+.sz-senzhi-page { max-width: none; margin: 0; padding: 0; gap: var(--senzhi-gap, 30px); grid-template-columns: 240px minmax(0, 1fr); }
+body.sz-workbench.sz-no-sidebar .sz-workbench-grid { padding-block: 30px; gap: var(--senzhi-gap, 30px); }
+body.sz-workbench.sz-no-sidebar .sz-senzhi-side { padding: 0; }
 body.sz-workbench.sz-no-sidebar .sz-main { padding: 0 0 40px; }
 
 
 /* 物种图鉴左栏固定：确保分类目录在桌面端保持吸顶（2026-12-09） */
-.sz-web68-page-main .sz-master-aside { position: sticky !important; top: 16px !important; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
-@media (max-width: 900px) { .sz-web68-page-main .sz-master-aside { position: static !important; max-height: none; } }
+.sz-senzhi-page-main .sz-master-aside { position: sticky !important; top: 16px !important; align-self: start; max-height: calc(100vh - 32px); overflow-y: auto; }
+@media (max-width: 900px) { .sz-senzhi-page-main .sz-master-aside { position: static !important; max-height: none; } }
 
 /* 统一分页样式（2026-12-10）：共N条 第x/y页 [每页下拉] 条/页 */
 .sz-pager { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px; padding: 14px 4px; }
@@ -2019,8 +2019,8 @@ textarea {
 }
 
 /* 知道预览页：让外层包装也撑满，标语与输入框才能真正垂直居中 */
-.sz-public-main:has(.m5-pv2) .sz-web68-page,
-.sz-public-main:has(.m5-pv2) .sz-web68-page-main {
+.sz-public-main:has(.m5-pv2) .sz-senzhi-page,
+.sz-public-main:has(.m5-pv2) .sz-senzhi-page-main {
     flex: 1 0 auto;
     display: flex;
     flex-direction: column;
@@ -2051,7 +2051,7 @@ textarea {
     align-self: center !important;
 }
 
-.sz-public-main:has(.m5-pv2) .sz-web68-page-main {
+.sz-public-main:has(.m5-pv2) .sz-senzhi-page-main {
     width: 100% !important;
     align-items: stretch !important;
 }
@@ -2320,22 +2320,22 @@ textarea {
 .sz-mobile-card nav { display: block; }
 
 /* H5 端：英文条在移动壳层不显示（2026-12-20） */
-body.sz-mobile-body .sz-web68-strip { display: none; }
+body.sz-mobile-body .sz-senzhi-strip { display: none; }
 
 /* H5 首页与桌面端统一：头部登录按钮、首页间距（2026-12-20） */
 .sz-mobile-header .sz-mobile-header-login { margin-left: auto; min-height: 40px; padding: 0 16px; }
 .sz-mobile-header .sz-mobile-header-login + .sz-mobile-menu-button { margin-left: 0; }
-.sz-mobile-body .sz-web68-hero { margin-bottom: 14px; }
-.sz-mobile-body .sz-web68-hero h1 { font-size: clamp(24px, 7vw, 34px); }
-.sz-mobile-body .sz-web68-module-grid a { min-height: 84px; padding: 12px 14px; }
-.sz-mobile-body .sz-web68-module-grid a:nth-child(n) { grid-column: span 1; }
-.sz-mobile-body .sz-web68-module-grid a:last-child { grid-column: 1 / -1; }
-.sz-mobile-body .sz-web68-module-grid strong { font-size: 20px; }
-.sz-mobile-body .sz-web68-module-grid span { font-size: 14px; }
+.sz-mobile-body .sz-senzhi-hero { margin-bottom: 14px; }
+.sz-mobile-body .sz-senzhi-hero h1 { font-size: clamp(24px, 7vw, 34px); }
+.sz-mobile-body .sz-senzhi-module-grid a { min-height: 84px; padding: 12px 14px; }
+.sz-mobile-body .sz-senzhi-module-grid a:nth-child(n) { grid-column: span 1; }
+.sz-mobile-body .sz-senzhi-module-grid a:last-child { grid-column: 1 / -1; }
+.sz-mobile-body .sz-senzhi-module-grid strong { font-size: 20px; }
+.sz-mobile-body .sz-senzhi-module-grid span { font-size: 14px; }
 
 /* 工作台窄屏（手机）顶栏与首页出口整理（2026-12-20） */
 @media (max-width: 768px) {
-  body.sz-workbench .sz-web68-strip { display: none; }
+  body.sz-workbench .sz-senzhi-strip { display: none; }
   body.sz-workbench .sz-workbench-header-inner { flex-wrap: wrap; border-radius: 18px; gap: 8px; padding: 8px 12px; min-height: 0; }
   body.sz-workbench .sz-workbench-header .sz-topbar-account { flex-wrap: wrap; gap: 8px; font-size: 14px; min-height: 0; }
   body.sz-workbench .sz-workbench-header .sz-topbar-account .sz-button,
@@ -2403,7 +2403,7 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 
 /* 公开页窄屏：隐藏顶部英文条（与工作台/H5 一致） */
 @media (max-width: 768px) {
-  body.sz-public .sz-web68-strip { display: none; }
+  body.sz-public .sz-senzhi-strip { display: none; }
 }
 
 /* 管理台（console 壳）手机端：侧栏账号区被隐藏，保留一个“浏览首页”入口（2026-12-20） */
@@ -2464,8 +2464,8 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 /* 手机端：隐藏横排模块导航，改用顶部“菜单”下拉（2026-12-20） */
 .sz-header-menu-toggle { display: none; }
 @media (max-width: 768px) {
-  body.sz-public .sz-public-header .sz-web68-nav-row,
-  body.sz-workbench .sz-workbench-header .sz-web68-nav-row { display: none; }
+  body.sz-public .sz-public-header .sz-senzhi-nav-row,
+  body.sz-workbench .sz-workbench-header .sz-senzhi-nav-row { display: none; }
   .sz-header-menu-toggle {
     display: inline-flex; align-items: center; gap: 6px;
     min-height: 38px; padding: 0 14px; flex: 0 0 auto; white-space: nowrap;
@@ -2503,13 +2503,13 @@ body.sz-mobile-body .sz-web68-strip { display: none; }
 }
 
 /* 移动 H5 壳在桌面浏览器里打开时，也保持单列主视觉 + 两列模块卡（2026-12-21） */
-.sz-mobile-body .sz-web68-hero {
+.sz-mobile-body .sz-senzhi-hero {
   grid-template-columns: minmax(0, 1fr);
   min-height: auto;
   padding: 24px;
 }
-.sz-mobile-body .sz-web68-hero-image { height: clamp(160px, 43vw, 250px); }
-.sz-mobile-body .sz-web68-module-grid {
+.sz-mobile-body .sz-senzhi-hero-image { height: clamp(160px, 43vw, 250px); }
+.sz-mobile-body .sz-senzhi-module-grid {
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 10px;
 }

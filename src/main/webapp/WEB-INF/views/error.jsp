@@ -7,10 +7,10 @@
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
     <title>出错了 · 森知平台</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261213d">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
+    <link rel="stylesheet" href="${ctx}/static/css/senzhi.css?v=20261223a">
 </head>
 <body class="sz-status-page">
-<jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
+<jsp:include page="/WEB-INF/views/common/senzhi-strip.jsp"/>
 
 <main class="sz-panel sz-status-card">
     <h1>操作未完成</h1>

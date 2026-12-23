@@ -1,16 +1,16 @@
 <%@ page contentType="text/html;charset=UTF-8" pageEncoding="UTF-8" %>
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
-<%-- 移动首页：与桌面端首页同一套内容（sz-web68-hero + sz-web68-module-grid），窄屏由响应式样式自适应 --%>
-<section class="sz-web68-hero" id="explore" aria-labelledby="explore-title">
-    <div class="sz-web68-hero-copy">
+<%-- 移动首页：与桌面端首页同一套内容（sz-senzhi-hero + sz-senzhi-module-grid），窄屏由响应式样式自适应 --%>
+<section class="sz-senzhi-hero" id="explore" aria-labelledby="explore-title">
+    <div class="sz-senzhi-hero-copy">
         <h1 id="explore-title">森知野生动植物识别与知识服务平台</h1>
         <p>通过照片和声音辨识野生动植物，查阅物种图鉴，分享观察并向专家求证。平台也支持野外调查的任务分派、现场采集和成果验收。</p>
     </div>
-    <img class="sz-web68-hero-image" src="${ctx}/static/img/forest-hero-generated.jpg" alt="群山间的森林与晨雾" fetchpriority="high">
+    <img class="sz-senzhi-hero-image" src="${ctx}/static/img/forest-hero-generated.jpg" alt="群山间的森林与晨雾" fetchpriority="high">
 </section>
 
-<nav class="sz-web68-module-grid" id="ways" aria-label="平台功能入口">
+<nav class="sz-senzhi-module-grid" id="ways" aria-label="平台功能入口">
     <a href="${ctx}/identify/task/new?shell=public"><strong>识图</strong><span>图像物种识别</span></a>
     <a href="${ctx}/audio/task/new?shell=public"><strong>知音</strong><span>野生动物辨声</span></a>
     <a href="${ctx}/species/list"><strong>知识</strong><span>物种分类图鉴</span></a>

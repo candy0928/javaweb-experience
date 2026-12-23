@@ -4,7 +4,7 @@
 <footer class="sz-public-footer">
     <div class="sz-public-footer-inner">
         <div class="sz-footer-brand">
-            <div class="sz-footer-logo"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></div>
+            <div class="sz-footer-logo"><img class="sz-senzhi-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></div>
             <p>野生动植物识别与知识服务平台。<br>让每一次发现，都成为认识自然的开始。</p>
         </div>
         <c:choose>

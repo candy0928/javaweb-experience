@@ -11,7 +11,7 @@
     <meta name="theme-color" content="#5fb3a1">
     <title><c:out value="${mobileTitle}"/> · 森知移动端</title>
     <link rel="stylesheet" href="${ctx}/static/css/base.css?v=20261221g">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261220a">
+    <link rel="stylesheet" href="${ctx}/static/css/senzhi.css?v=20261223a">
     <script src="${ctx}/static/js/list-ui.js?v=20261220b" defer></script>
     <script src="${ctx}/static/js/atlas-ui.js?v=20261213d" defer></script>
     <script src="${ctx}/static/js/mobile-ui.js" defer></script>
@@ -23,10 +23,10 @@
      data-mobile-atlas-url="<c:out value='${mobileAtlasUrl}'/>"
      data-auto-drawer="<c:out value='${mobileAutoDrawer}'/>">
     <a class="sz-skip-link" href="#main-content">跳到主要内容</a>
-    <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/senzhi-strip.jsp"/>
     <header class="sz-mobile-header" data-mobile-background>
         <c:choose>
-            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></a><c:if test="${empty loginUser}"><a class="sz-button sz-mobile-header-login" href="${ctx}/login" data-auth-open="login">登录</a></c:if></c:when>
+            <c:when test="${mobileSection == 'home'}"><a class="sz-mobile-brand" href="<c:out value='${mobileHomeUrl}'/>"><img class="sz-senzhi-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44"></a><c:if test="${empty loginUser}"><a class="sz-button sz-mobile-header-login" href="${ctx}/login" data-auth-open="login">登录</a></c:if></c:when>
             <c:otherwise><a class="sz-mobile-back" href="<c:out value='${mobileHomeUrl}'/>" aria-label="返回移动首页">‹</a><h1><c:out value="${mobileTitle}"/></h1></c:otherwise>
         </c:choose>
         <button type="button" class="sz-button sz-mobile-menu-button" data-drawer-open="menu" aria-controls="mobile-drawer" aria-expanded="false" aria-label="打开功能菜单">菜单 <span aria-hidden="true">☰</span></button>

@@ -2,10 +2,10 @@
 <%@ taglib prefix="c" uri="http://java.sun.com/jsp/jstl/core" %>
 <c:set var="ctx" value="${pageContext.request.contextPath}"/>
 <header class="sz-workbench-header">
-    <jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
+    <jsp:include page="/WEB-INF/views/common/senzhi-strip.jsp"/>
     <div class="sz-workbench-header-inner">
         <a class="sz-brand" href="${ctx}/home" aria-label="森知平台工作台首页">
-            <img class="sz-web68-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
+            <img class="sz-senzhi-logo" src="${ctx}/static/img/senzhi-wordmark.svg?v=20261208c" alt="森知" width="88" height="44">
         </a>
         <%-- 顶部条中间原来放物种搜索框，现改为平台名称；物种检索能力保留在图鉴页的筛选栏里 --%>
         <p class="sz-header-title"><c:out value="森知野生动植物识别与知识服务平台"/></p>
@@ -20,7 +20,7 @@
               </c:when><c:otherwise><a class="sz-button sz-button-primary" href="${ctx}/login" data-auth-open="login">登录</a></c:otherwise></c:choose>
         </div>
     </div>
-    <div class="sz-web68-nav-row"><div class="sz-web68-frame">
+    <div class="sz-senzhi-nav-row"><div class="sz-senzhi-frame">
         <nav class="sz-workbench-public-nav" aria-label="平台模块">
             <c:forEach items="${requestScope.publicMenus}" var="menu">
                 <%-- 游客在识图/知音页点「知道」「野外作业」时走预览页，避免被踢去登录 --%>

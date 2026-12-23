@@ -8,7 +8,7 @@
   判定依据是 MenuRegistry 下发的菜单分组，不写死角色码：
     菜单全部落在「我的」分组 → 只有顶栏；出现任何职责分组 → 只留侧栏。
   注意：分组名「我的」= MenuRegistry.G_MINE，改常量名要同步这里。
-  预览壳（shellPublic）仍走 web68 侧栏，不参与本判定。
+  预览壳（shellPublic）仍走 senzhi 侧栏，不参与本判定。
 --%>
 <c:set var="mgmtMenuCount" value="0"/>
 <c:forEach items="${requestScope.workbenchMenus}" var="shellMenu">

@@ -7,10 +7,10 @@
     <meta charset="UTF-8">
     <title>课程知识点示例 · Servlet + JDBC</title>
     <link rel="stylesheet" href="${ctx}/static/css/app.css?v=20261208c">
-    <link rel="stylesheet" href="${ctx}/static/css/web68.css?v=20261210d">
+    <link rel="stylesheet" href="${ctx}/static/css/senzhi.css?v=20261223a">
 </head>
 <body>
-<jsp:include page="/WEB-INF/views/common/web68-strip.jsp"/>
+<jsp:include page="/WEB-INF/views/common/senzhi-strip.jsp"/>
 <header class="topbar">
     <strong>森知平台</strong>
     <span class="badge">Servlet + JDBC 示例</span>
