@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.bjfu.senzhi.mapper.identify.AudioListMapper">
+    <insert id="removeTask">
+        INSERT INTO audio_list_removal (owner_id, record_type, record_id)
+        SELECT submitter_id, 'TASK', id
+        FROM identify_task
+        WHERE id = #{id} AND submitter_id = #{owner} AND deleted = 0
+          AND task_type = 'SOUND_ID' AND media_type = 'AUDIO'
+        ON DUPLICATE KEY UPDATE removed_at = audio_list_removal.removed_at
+    </insert>
+    <insert id="removeFile">
+        INSERT INTO audio_list_removal (owner_id, record_type, record_id)
+        SELECT uploader_id, 'FILE', id
+        FROM file_info
+        WHERE id = #{id} AND uploader_id = #{owner} AND deleted = 0 AND media_type = 'AUDIO'
+        ON DUPLICATE KEY UPDATE removed_at = audio_list_removal.removed_at
+    </insert>
+</mapper>

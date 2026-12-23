@@ -207,7 +207,7 @@
     function enhance() {
         if (!window.matchMedia('(max-width: 768px)').matches) return;
         document.querySelectorAll('.sz-table').forEach(function (table) {
-            if (table.closest('.sz-table-scroll')) return;
+            if (table.closest('.sz-table-scroll, .sz-audio-records .m2-table-scroll')) return;
             if (table.classList.contains('sz-table-scroll') || table.closest('dialog')) return;
             var wrap = document.createElement('div');
             wrap.className = 'sz-table-scroll';
